@@ -19,13 +19,12 @@ extension TabDataValues {
 }
 
 @MainActor
-public class CosmeticFilteringTabHelper: TabObserver, TabPolicyDecider {
+public class CosmeticFilteringTabHelper: TabObserver {
 
   private weak var tab: (any TabState)?
-  private var mainFrameURL: URL?
-  /// Cached standard selectors. Key is the URL's `baseDomain`.
+  /// Cached standard selectors. Key is the frame URL's `baseDomain`.
   private var hiddenStandardSelectors: [String: Set<String>] = [:]
-  /// Cached aggressive selectors. Key is the URL's `baseDomain`.
+  /// Cached aggressive selectors. Key is the frame URL's `baseDomain`.
   private var hiddenAggressiveSelectors: [String: Set<String>] = [:]
 
   public init(
@@ -35,7 +34,6 @@ public class CosmeticFilteringTabHelper: TabObserver, TabPolicyDecider {
     if FeatureList.kUseProfileWebViewConfiguration.enabled {
       tab.addObserver(self)
     }
-    tab.addPolicyDecider(self)
   }
 
   // MARK: - TabObserver
@@ -46,20 +44,6 @@ public class CosmeticFilteringTabHelper: TabObserver, TabPolicyDecider {
 
   public func tabWillBeDestroyed(_ tab: some TabState) {
     tab.removeObserver(self)
-  }
-
-  // MARK: - TabPolicyDecider
-
-  @MainActor
-  public func tab(
-    _ tab: some TabState,
-    shouldAllowRequest request: URLRequest,
-    requestInfo: WebRequestInfo
-  ) async -> WebPolicyDecision {
-    if let mainDocumentURL = request.mainDocumentURL, mainDocumentURL != mainFrameURL {
-      self.mainFrameURL = mainDocumentURL
-    }
-    return .allow
   }
 
   /// Removes all selectors from the selectors caches.
@@ -93,15 +77,14 @@ public class CosmeticFilteringTabHelper: TabObserver, TabPolicyDecider {
     hiddenAggressiveSelectors[baseDomain] = cachedAggressiveSelectors
   }
 
-  /// Combine new selectors with the cached selectors for the tab's visibleURL.
+  /// Combine new selectors with the cached selectors for the frame's URL.
   func standardAndAggressiveSelectors(
+    for frameURL: URL,
     from models: [AdBlockGroupsManager.CosmeticFilterModelTuple]
   ) -> (Set<String>, Set<String>) {
     var cachedStandardSelectors: Set<String> = .init()
     var cachedAggressiveSelectors: Set<String> = .init()
-    if let mainFrameURL = mainFrameURL,
-      let (standard, aggressive) = cachedSelectors(for: mainFrameURL)
-    {
+    if let (standard, aggressive) = cachedSelectors(for: frameURL) {
       cachedStandardSelectors = standard
       cachedAggressiveSelectors = aggressive
     }
@@ -126,7 +109,7 @@ public class CosmeticFilteringTabHelper: TabObserver, TabPolicyDecider {
     for frameURL: URL
   ) async -> (UserScriptType.ContentCosmeticSetup, Set<String>)? {
     guard let tab = tab,
-      let mainFrameURL = mainFrameURL,
+      let mainFrameURL = tab.lastCommittedURL,
       let braveShieldsHelper = tab.braveShieldsHelper,
       // shield level is determined by the main frame
       case let mainFrameShieldLevel = braveShieldsHelper.shieldLevel(
@@ -143,7 +126,10 @@ public class CosmeticFilteringTabHelper: TabObserver, TabPolicyDecider {
       forFrameURL: frameURL,
       isAdBlockEnabled: mainFrameShieldLevel.isEnabled
     )
-    let (standardSelectors, aggressiveSelectors) = standardAndAggressiveSelectors(from: models)
+    let (standardSelectors, aggressiveSelectors) = standardAndAggressiveSelectors(
+      for: frameURL,
+      from: models
+    )
 
     var proceduralActions: Set<String> = []
     for modelTuple in models {
@@ -193,7 +179,7 @@ extension CosmeticFilteringTabHelper: @MainActor CosmeticFilteringTabHelperBridg
     classes: Set<String>,
   ) async -> (Set<String>?, Set<String>?) {
     guard let tab = tab,
-      let mainFrameURL,
+      let mainFrameURL = tab.lastCommittedURL,
       let braveShieldsHelper = tab.braveShieldsHelper,
       // shield level is determined by the main frame
       case let mainFrameShieldLevel = braveShieldsHelper.shieldLevel(
@@ -241,7 +227,7 @@ extension CosmeticFilteringTabHelper: @MainActor CosmeticFilteringTabHelperBridg
 
     // cache blocked selectors
     cacheSelectors(
-      for: mainFrameURL,
+      for: frameURL,
       standardSelectors: standardSelectors,
       aggressiveSelectors: aggressiveSelectors
     )
@@ -255,11 +241,3 @@ extension Int? {
     return NSNumber(integerLiteral: self)
   }
 }
-
-#if DEBUG
-extension CosmeticFilteringTabHelper {
-  func setMainFrameURLForTesting(_ mainFrameURL: URL) {
-    self.mainFrameURL = mainFrameURL
-  }
-}
-#endif

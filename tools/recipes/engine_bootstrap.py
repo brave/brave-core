@@ -245,6 +245,25 @@ def _ensure_vpython3(depot_tools_dest: str | Path) -> str:
     return str(depot_tools / VPYTHON3)
 
 
+def _absolute_repo_roots(argv: list[str]) -> list[str]:
+    """Makes the `--recipes-repo` paths absolute.
+
+    A relative path is the caller's, which the engine, running in another
+    directory, would read wrongly.
+    """
+    resolved: list[str] = []
+    previous = ''
+    for arg in argv:
+        if previous == '--recipes-repo':
+            arg = str(Path(arg).expanduser().resolve())
+        elif arg.startswith('--recipes-repo='):
+            root = arg.split('=', 1)[1]
+            arg = f'--recipes-repo={Path(root).expanduser().resolve()}'
+        resolved.append(arg)
+        previous = arg
+    return resolved
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
 
@@ -273,8 +292,13 @@ def main(argv: list[str] | None = None) -> int:
         help='Root directory the job runs in (forwarded to '
         'engine.py); the bootstrap checkouts are deployed here',
     )
+    # Forwarded, but declared here so the path after `--recipes-repo` is not
+    # taken for the recipe.
+    parser.add_argument('--recipes-repo', action='append', default=[])
+    parser.add_argument('--main-repo')
     parser.add_argument('--verbose', action='store_true')
     args, _ = parser.parse_known_args(argv)
+    argv = _absolute_repo_roots(argv)
 
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO)
 

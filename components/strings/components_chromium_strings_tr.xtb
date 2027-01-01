@@ -22,11 +22,13 @@
 <translation id="2017237562285586622">Güvenlik duvarınızın veya virüsten korunma programınızın ayarlarından,
         Brave'un ağa erişmesine izin verin.</translation>
 <translation id="4949828774841497663">Uygulamalar &gt; Sistem Ayarları &gt; Ağ'a gidip etkin ağı seçin, Ayrıntılar... düğmesini tıklayın ve seçilmiş olabilecek tüm proxy'lerin seçimini kaldırın.</translation>
+<translation id="8478154085901340543">Hatırlatıcı: Brave'un en iyi güvenlik özellikleri cebinizde</translation>
 <translation id="3269554930871094325">Brave menüsü &gt; <ph name="SETTINGS_TITLE"/> &gt; <ph name="SYSTEM_TITLE"/> &gt; <ph name="PROXIES_TITLE"/> &gt; Ağ ve internet &gt; Proxy'ye gidip "Ayarları otomatik olarak algıla"nın seçimini kaldırın.</translation>
 <translation id="6159073403999048272">Bu sayfalar Brave geliştiricilerinin kullanması için tasarlanmış olup etkin şekilde yönetilmiyor veya test edilmemiş olabilir. Bu özellikleri etkinleştirmek için <ph name="BEGIN_LINK"/>chrome://chrome-urls<ph name="LINK_END"/> adresine giderek hata ayıklama sayfalarını etkinleştirme düğmesini tıklayın ve tekrar bu sayfaya gelin.</translation>
 <translation id="2765022094254723779">Brave ayrıca diğer <ph name="BEGIN_LINK_OSS"/>açık kaynak yazılımlardan<ph name="END_LINK_OSS"/> yararlanılarak geliştirilmiştir.</translation>
 <translation id="9156965752763025780">Değişiklikleriniz, Brave tekrar başlatıldığında geçerli olacak.</translation>
 <translation id="8828443087767259398">Brave'un eşlemeye devam edebilmesi için Bluetooth'a erişmesi gerekiyor. <ph name="IDS_BLUETOOTH_DEVICE_CHOOSER_AUTHORIZE_BLUETOOTH_LINK"/></translation>
+<translation id="6828757829023033545">Hareket halindeyken Brave'un güvenliğinden yararlanmak için Brave uygulamasını kullanın</translation>
 <translation id="6477625882876869143">Brave, <ph name="BEGIN_LINK_CHROMIUM"/>Brave<ph name="END_LINK_CHROMIUM"/> açık kaynak projesiyle hazırlanmıştır.</translation>
 <translation id="4068928808254189629">Brave menüsü &gt;
           <ph name="SETTINGS_TITLE"/>

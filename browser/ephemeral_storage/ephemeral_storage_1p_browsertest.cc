@@ -31,7 +31,8 @@ class EphemeralStorage1pBrowserTest : public EphemeralStorageBrowserTest {
 };
 
 IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest, FirstPartyIsEphemeral) {
-  SetCookieSetting(a_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(a_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   WebContents* first_party_tab = LoadURLInNewTab(a_site_ephemeral_storage_url_);
 
@@ -66,9 +67,12 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest, FirstPartyIsEphemeral) {
 
 IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
                        StorageIsPartitionedAndCleared) {
-  SetCookieSetting(a_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
-  SetCookieSetting(b_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
-  SetCookieSetting(c_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(a_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(b_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(c_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   WebContents* first_party_tab = LoadURLInNewTab(b_site_ephemeral_storage_url_);
   WebContents* site_a_tab1 = LoadURLInNewTab(a_site_ephemeral_storage_url_);
@@ -155,8 +159,10 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
 
 IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
                        IndexedDbAvailabilityInES) {
-  SetCookieSetting(a_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
-  SetCookieSetting(b_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(a_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(b_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   WebContents* site_a = LoadURLInNewTab(a_site_ephemeral_storage_url_);
   WebContents* site_b = LoadURLInNewTab(b_site_ephemeral_storage_url_);
@@ -181,8 +187,8 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
                        ServiceWorkerUnavailable) {
   GURL a_site_ephemeral_storage_worker_url =
       https_server_.GetURL("a.com", "/workers/service_worker_setup.html");
-  SetCookieSetting(a_site_ephemeral_storage_worker_url,
-                   CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(a_site_ephemeral_storage_worker_url,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   // Ephemeral website should not allow service worker registration.
   WebContents* site_a_tab =
@@ -199,7 +205,8 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
 
 IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
                        LocalStorageWorksBetweenFrames) {
-  SetCookieSetting(b_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(b_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   WebContents* site_b_tab1 = LoadURLInNewTab(b_site_ephemeral_storage_url_);
   WebContents* site_b_tab2 = LoadURLInNewTab(b_site_ephemeral_storage_url_);
@@ -244,8 +251,10 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
 
 IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
                        NavigationCookiesAreCleared) {
-  SetCookieSetting(a_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
-  SetCookieSetting(b_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(a_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(b_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   GURL a_site_set_cookie_url = https_server_.GetURL(
       "a.com", "/set-cookie?name=acom;path=/;SameSite=None;Secure");
@@ -322,7 +331,8 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
 
 IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
                        FirstPartyNestedInThirdParty) {
-  SetCookieSetting(a_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(a_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   auto* web_contents = browser()->tab_strip_model()->GetActiveWebContents();
 
@@ -370,7 +380,8 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
 
 IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
                        NetworkCookiesAreSetIn1p) {
-  SetCookieSetting(a_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(a_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
   GURL a_site_set_cookie_url = https_server_.GetURL(
       "a.com", "/set-cookie?name=acom;path=/;SameSite=None;Secure");
 
@@ -486,7 +497,8 @@ IN_PROC_BROWSER_TEST_F(
   brave_shields::SetBraveShieldsEnabled(content_settings(), false,
                                         a_site_ephemeral_storage_url_);
   // Enable 1PES on b.com.
-  SetCookieSetting(b_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(b_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   // Navigate to a.com which includes b.com.
   WebContents* site_a_tab_network_cookies =
@@ -543,7 +555,8 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
   }
 
   // Enable 1p Ephemeral Storage mode.
-  SetCookieSetting(a_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(a_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   {
     ValuesFromFrame first_party_values =
@@ -576,7 +589,8 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
   }
 
   // Disable 1p Ephemeral Storage mode.
-  SetCookieSetting(a_site_ephemeral_storage_url_, CONTENT_SETTING_DEFAULT);
+  SetCookieSettingAndFlush(a_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_DEFAULT);
 
   // Reload the page.
   first_party_tab->GetController().Reload(content::ReloadType::NORMAL, true);
@@ -592,7 +606,8 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
   }
 
   // Re-enable 1p Ephemeral Storage mode.
-  SetCookieSetting(a_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(a_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   // Reload the page.
   first_party_tab->GetController().Reload(content::ReloadType::NORMAL, true);
@@ -610,7 +625,8 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
 
 IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
                        FarblingTokenIsEphemeral) {
-  SetCookieSetting(a_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(a_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   WebContents* first_party_tab = LoadURLInNewTab(a_site_ephemeral_storage_url_);
 
@@ -658,7 +674,8 @@ class EphemeralStorage1pDisabledBrowserTest
 // option is enabled.
 IN_PROC_BROWSER_TEST_F(EphemeralStorage1pDisabledBrowserTest,
                        SessionOnlyModeUsesEphemeralStorage) {
-  SetCookieSetting(b_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(b_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   WebContents* first_party_tab = LoadURLInNewTab(a_site_ephemeral_storage_url_);
 
@@ -705,7 +722,8 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pDisabledBrowserTest,
 
 IN_PROC_BROWSER_TEST_F(EphemeralStorage1pDisabledBrowserTest,
                        SessionOnlyModeUsesEphemeralStorageForNetworkCookies) {
-  SetCookieSetting(b_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(b_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   // Navigate to a.com which includes b.com.
   WebContents* site_a_tab_network_cookies =

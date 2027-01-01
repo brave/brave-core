@@ -5,7 +5,7 @@
 
 syntax = "proto3";
 
-package recipe_modules.brave.chromium_checkout.examples.full;
+package recipe_modules.browser.chromium_checkout.examples.full;
 
 message InputProperties {
   // Chromium ref (e.g. `refs/tags/151.0.7917.1`) to check out in the example.

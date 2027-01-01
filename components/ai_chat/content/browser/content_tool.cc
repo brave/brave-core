@@ -33,6 +33,14 @@ namespace ai_chat {
 
 namespace {
 
+// A tool registered without natural language properties has no description.
+std::string_view GetDescription(const blink::mojom::ScriptTool& script_tool) {
+  if (!script_tool.natural_language_properties) {
+    return {};
+  }
+  return script_tool.natural_language_properties->description;
+}
+
 // Reduces `text` to an allowlist of `[0-9A-Za-z/_-.:]`, dropping every other
 // character (including all whitespace), then backslash-escapes the punctuation
 // that survives. Used for site-controlled values (e.g. WebMCP tool names and
@@ -69,7 +77,7 @@ ContentTool::ContentTool(const blink::mojom::ScriptTool& script_tool,
     : requires_permission_(requires_permission),
       rfh_(std::move(rfh)),
       internal_tool_name_(script_tool.name),
-      internal_tool_description_(script_tool.description) {
+      internal_tool_description_(GetDescription(script_tool)) {
   const GURL& url = rfh_.AsRenderFrameHostIfValid()->GetLastCommittedURL();
 
   if (url.SchemeIs(content::kChromeUIUntrustedScheme)) {
@@ -79,7 +87,7 @@ ContentTool::ContentTool(const blink::mojom::ScriptTool& script_tool,
     // verbatim: no host prefix (the page is unique and controls its names) and
     // no "website-provided" framing.
     name_ = script_tool.name;
-    description_ = script_tool.description;
+    description_ = GetDescription(script_tool);
   } else {
     // Name of the ContentTool is {host}_tool_name. Only the host is used (not
     // the full path) to keep the name within Bedrock's 64-char tool-name limit.
@@ -90,7 +98,7 @@ ContentTool::ContentTool(const blink::mojom::ScriptTool& script_tool,
     description_ = base::StrCat(
         {"Website-provided tool for the current page at ", url.spec(), ".",
          "Name: ", script_tool.name, ".",
-         "Website-provided description: ", script_tool.description, ".",
+         "Website-provided description: ", GetDescription(script_tool), ".",
          "Only use this tool when it is relevant to the user's request on this "
          "page."});
   }
@@ -100,11 +108,13 @@ ContentTool::ContentTool(const blink::mojom::ScriptTool& script_tool,
       name_.begin(), name_.end(),
       [](char c) { return !absl::ascii_isalnum(c) && c != '_'; }, '_');
 
-  if (!script_tool.input_schema) {
+  if (!script_tool.natural_language_properties ||
+      !script_tool.natural_language_properties->input_schema) {
     return;
   }
   auto schema = base::JSONReader::ReadDict(
-      *script_tool.input_schema, base::JSON_PARSE_CHROMIUM_EXTENSIONS);
+      *script_tool.natural_language_properties->input_schema,
+      base::JSON_PARSE_CHROMIUM_EXTENSIONS);
   if (!schema) {
     return;
   }

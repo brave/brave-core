@@ -71,7 +71,7 @@ WaybackMachineBubbleView::WaybackMachineBubbleView(
   SetShowCloseButton(true);
   set_fixed_width(kBubbleWidth);
   set_should_ignore_snapping(true);
-  set_title_margins(gfx::Insets(kPadding));
+  set_frame_margins({.title = gfx::Insets(kPadding)});
   set_margins(gfx::Insets::TLBR(0, kPadding, kPadding, kPadding));
 
   SetLayoutManager(std::make_unique<views::BoxLayout>(

@@ -36,6 +36,7 @@
 #include "ui/base/accelerators/accelerator.h"
 #include "ui/base/metadata/metadata_header_macros.h"
 #include "ui/gfx/geometry/rounded_corners_f.h"
+#include "ui/gfx/geometry/size.h"
 
 #if BUILDFLAG(ENABLE_SPEEDREADER)
 #include "brave/browser/ui/views/speedreader/reader_mode_toolbar_view.h"
@@ -113,6 +114,7 @@ class BraveBrowserView : public BrowserView,
 #endif
   bool GetTabStripVisible() const override;
   bool ShouldShowWindowTitle() const override;
+  gfx::Size GetContentsSize() const override;
   void OnActiveTabChanged(content::WebContents* old_contents,
                           content::WebContents* new_contents,
                           int index,
@@ -150,7 +152,8 @@ class BraveBrowserView : public BrowserView,
 
   // BookmarkTabHelperObserver:
   void URLStarredChanged(content::WebContents* web_contents,
-                         bool starred) override;
+                         bool starred,
+                         bool is_bookmark_added_or_removed) override;
 
   // commands::AcceleratorService:
   void OnAcceleratorsChanged(
@@ -182,17 +185,8 @@ class BraveBrowserView : public BrowserView,
   // callback; BraveMultiContentsView forwards its web panel container's.
   void OnPanelVisibilityChanged();
 
-  // Re-applies the side panel border so the content corner radii track the
-  // sidebar control view's visibility. Wired as SidebarContainerView's
-  // control-view-visibility-changed callback.
-  void OnSidebarControlViewVisibilityChanged();
-
   SidebarContainerView* sidebar_container_view() {
     return sidebar_container_view_;
-  }
-
-  TabStripPlacementCoordinator* tab_strip_placement_coordinator() {
-    return tab_strip_placement_.get();
   }
 
   FocusModeTopOverlay* focus_mode_top_overlay() {
@@ -272,6 +266,7 @@ class BraveBrowserView : public BrowserView,
       TabStripModel* tab_strip_model,
       const TabStripModelChange& change,
       const TabStripSelectionChange& selection) override;
+  void OnSplitTabChanged(const SplitTabChange& change) override;
   views::CloseRequestResult OnWindowCloseRequested() override;
   void ConfirmBrowserCloseWithPendingDownloads(
       int download_count,
@@ -284,7 +279,7 @@ class BraveBrowserView : public BrowserView,
                                             bool visible) override;
   void ShowSplitView(bool focus_active_view) override;
   void HideSplitView() override;
-  void ReparentTopContainerForEndOfImmersive() override;
+  void ReparentTopContainerToBrowserView() override;
   bool ShouldDrawTabStrokes() const override;
   void UpdateTabSearchBubbleHost() override;
 

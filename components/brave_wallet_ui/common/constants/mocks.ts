@@ -14,6 +14,9 @@ import {
 } from '../../constants/types'
 import type { TokenBalancesRegistry } from '../slices/entities/token-balance.entity'
 
+// utils
+import { bigIntToUint128 } from '$wallet/utils/polkadot-utils'
+
 // images
 import {
   ETHIcon,
@@ -748,6 +751,143 @@ BraveWallet.SignCardanoTransactionRequest = {
       },
     ],
   }),
+}
+
+/**
+ * DOT has 10 decimals, so these planck amounts render as 0.0158 DOT and
+ * 0.5 DOT.
+ */
+const mockPolkadotPartialFeePlanck = BigInt(158000000)
+const mockPolkadotTipPlanck = BigInt(5000000000)
+
+const mockPolkadotChainProperties: BraveWallet.PolkadotChainProperties = {
+  ss58Format: { val: 0 },
+  tokenDecimals: [10],
+  tokenSymbol: ['DOT'],
+}
+
+const toU128Hex = (planck: bigint) =>
+  `0x${planck.toString(16).padStart(32, '0')}`
+
+/**
+ * The `SignerPayloadJSON` polkadot-js hands the extension. The panel only
+ * renders this raw, behind the warning, when the call could not be described.
+ */
+const makeMockPolkadotSignerPayload = (method: string, tip: bigint) =>
+  JSON.stringify({
+    address: mockPolkadotAccount.address,
+    assetId: null,
+    blockHash:
+      '0x4f8e2a4a1d2c04f6b3e9b2d1c0a7f5e3d9c8b7a695847362514'
+      + '0f3e2d1c0b9a8f7e6',
+    blockNumber: '0x017d7840',
+    era: '0xb502',
+    genesisHash:
+      '0x91b171bb158e2d3848fa23a9f1c25182fb8e20313b2c1eb49219da7a70ce90c3',
+    metadataHash: null,
+    method,
+    mode: 0,
+    nonce: '0x00000011',
+    signedExtensions: [
+      'CheckNonZeroSender',
+      'CheckSpecVersion',
+      'CheckTxVersion',
+      'CheckGenesis',
+      'CheckMortality',
+      'CheckNonce',
+      'CheckWeight',
+      'ChargeAssetTxPayment',
+      'CheckMetadataHash',
+    ],
+    specVersion: '0x0010222e',
+    tip: toU128Hex(tip),
+    transactionVersion: '0x0000001a',
+    version: 4,
+    withSignedTransaction: true,
+  })
+
+const makeMockSignPolkadotTransactionRequest = (
+  id: number,
+  method: string,
+  tip: bigint,
+): BraveWallet.SignPolkadotTransactionRequest => ({
+  id,
+  accountId: mockPolkadotAccount.accountId,
+  dappOriginInfo: {
+    originSpec: 'https://polkadot.js.org',
+    eTldPlusOne: 'polkadot.js.org',
+  },
+  chainId: {
+    chainId: BraveWallet.POLKADOT_MAINNET,
+    coin: BraveWallet.CoinType.DOT,
+  },
+  rawPayloadJson: makeMockPolkadotSignerPayload(method, tip),
+  // The UI decodes the call from the browser's details rather than from these,
+  // so stories can leave them empty.
+  metadataBytes: [],
+  chainProperties: mockPolkadotChainProperties,
+  signaturePayload: undefined,
+})
+
+// `balances.transferKeepAlive(dest, value)`.
+export const mockSignPolkadotTransactionRequest =
+  makeMockSignPolkadotTransactionRequest(
+    1,
+    '0x05030062d3e6e0e6a1b2a7f4f3b2d1c0a7f5e3d9c8b7a69584736251'
+      + '40f3e2070010a5d4e8',
+    BigInt(0),
+  )
+
+// `staking.bond(value, payee)`, with a tip on top of the network fee.
+export const mockSignPolkadotTransactionRequestWithTip =
+  makeMockSignPolkadotTransactionRequest(
+    2,
+    '0x07000b00407a10f35a00',
+    mockPolkadotTipPlanck,
+  )
+
+// A call whose index is not in the chain's metadata, so nothing can name it.
+export const mockUndescribableSignPolkadotTransactionRequest =
+  makeMockSignPolkadotTransactionRequest(3, '0x6300', BigInt(0))
+
+export const mockPolkadotSignRequestDetails: //
+BraveWallet.PolkadotSignRequestDetails = {
+  asHuman: JSON.stringify({
+    args: {
+      dest: { Id: '14Gjs1TD93gnwEBfDMHoCgsuf1s2TVKUP6Z1qKmAZnZ8cW5q' },
+      value: '12.3456 DOT',
+    },
+    method: 'transferKeepAlive',
+    section: 'balances',
+  }),
+  tip: bigIntToUint128(BigInt(0)),
+  fee: { partialFee: bigIntToUint128(mockPolkadotPartialFeePlanck) },
+}
+
+export const mockPolkadotSignRequestDetailsWithTip: //
+BraveWallet.PolkadotSignRequestDetails = {
+  asHuman: JSON.stringify({
+    args: {
+      value: '250.0000 DOT',
+      payee: { Staked: null },
+    },
+    method: 'bond',
+    section: 'staking',
+  }),
+  tip: bigIntToUint128(mockPolkadotTipPlanck),
+  fee: { partialFee: bigIntToUint128(mockPolkadotPartialFeePlanck) },
+}
+
+/**
+ * polkadot-js leaves `method`/`section` unset for a call index it cannot find
+ * in the chain's metadata, which is what the panel reads as undescribable.
+ * The fee is null too: the chain cannot price a call it cannot decode.
+ */
+export const mockUndescribablePolkadotSignRequestDetails: //
+BraveWallet.PolkadotSignRequestDetails = {
+  asHuman: JSON.stringify({ args: {}, callIndex: '0x6300' }),
+  tip: bigIntToUint128(BigInt(0)),
+  fee: undefined,
 }
 
 export type NativeAssetBalanceRegistry = Record<

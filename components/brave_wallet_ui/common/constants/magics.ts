@@ -32,3 +32,10 @@ export const SKIP_PRICE_LOOKUP_COINGECKO_ID = 'skip-coingecko-price'
  * This may turn into a pref in the future.
  */
 export const HIDE_SMALL_BALANCES_FIAT_THRESHOLD = 1
+
+/**
+ * How long the panel has to be uncovered before the user can continue after
+ * another window covered it, so a press made while it was still covered
+ * cannot count.
+ */
+export const OCCLUSION_GRACE_PERIOD_MS = 1000

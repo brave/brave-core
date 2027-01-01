@@ -1,11 +1,12 @@
 diff --git a/components/policy/resources/policy_templates.py b/components/policy/resources/policy_templates.py
-index 84b6587702556427598de34e5a62ce0560133316..7acaf725793ab9f0bc3f88d248a6e429b49f4102 100755
+index 84b6587702556427598de34e5a62ce0560133316..6565172741d0d2f4f99ca161d9e08811240971e7 100755
 --- a/components/policy/resources/policy_templates.py
 +++ b/components/policy/resources/policy_templates.py
-@@ -539,5 +539,6 @@ def main():
+@@ -539,5 +539,7 @@ def main():
          _WriteDepFile(args.deps_file, args.dest, files)
  
  
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
 +from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
  if '__main__' == __name__:
      sys.exit(main())

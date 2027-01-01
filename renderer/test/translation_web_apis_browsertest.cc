@@ -5,9 +5,8 @@
 
 #include "base/path_service.h"
 #include "brave/components/constants/brave_paths.h"
-#include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/test/base/in_process_browser_test.h"
-#include "chrome/test/base/ui_test_utils.h"
+#include "chrome/test/base/chrome_test_utils.h"
+#include "chrome/test/base/platform_browser_test.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
@@ -15,13 +14,13 @@
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "url/gurl.h"
 
-class TranslationWebAPIsBrowserTest : public InProcessBrowserTest {
+class TranslationWebAPIsBrowserTest : public PlatformBrowserTest {
  public:
   TranslationWebAPIsBrowserTest()
       : https_server_(net::EmbeddedTestServer::TYPE_HTTPS) {}
 
   void SetUpOnMainThread() override {
-    InProcessBrowserTest::SetUpOnMainThread();
+    PlatformBrowserTest::SetUpOnMainThread();
 
     base::FilePath test_data_dir;
     base::PathService::Get(brave::DIR_TEST_DATA, &test_data_dir);
@@ -35,10 +34,10 @@ class TranslationWebAPIsBrowserTest : public InProcessBrowserTest {
 };
 
 IN_PROC_BROWSER_TEST_F(TranslationWebAPIsBrowserTest, NotExposedToPages) {
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(
-      browser(), https_server_.GetURL("/simple.html")));
   content::WebContents* web_contents =
-      browser()->tab_strip_model()->GetActiveWebContents();
+      chrome_test_utils::GetActiveWebContents(this);
+  ASSERT_TRUE(content::NavigateToURL(web_contents,
+                                     https_server_.GetURL("/simple.html")));
 
   EXPECT_EQ(false, content::EvalJs(web_contents, "'LanguageDetector' in self"));
   EXPECT_EQ(false, content::EvalJs(web_contents, "'Translator' in self"));

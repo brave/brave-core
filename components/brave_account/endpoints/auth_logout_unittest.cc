@@ -18,13 +18,13 @@ namespace {
 using AuthLogoutTestCase = EndpointTestCase<AuthLogout>;
 
 const AuthLogoutTestCase* Success() {
-  static const base::NoDestructor<AuthLogoutTestCase> kSuccess(
+  static const base::NoDestructor<AuthLogoutTestCase> kTestCase(
       {.test_name = "success",
        .http_status_code = net::HTTP_NO_CONTENT,
        .raw_response_body = "",
        .expected_response = {.net_error = net::OK,
                              .status_code = net::HTTP_NO_CONTENT}});
-  return kSuccess.get();
+  return kTestCase.get();
 }
 
 // clang-format off
@@ -38,7 +38,7 @@ const AuthLogoutTestCase* Success() {
 //   - plain text errors returned by AWS/load balancer
 // clang-format on
 const AuthLogoutTestCase* Error() {
-  static const base::NoDestructor<AuthLogoutTestCase> kError(
+  static const base::NoDestructor<AuthLogoutTestCase> kTestCase(
       {.test_name = "error",
        .http_status_code = net::HTTP_UNAUTHORIZED,
        .raw_response_body =
@@ -47,7 +47,7 @@ const AuthLogoutTestCase* Error() {
                 "status": 401 })",
        .expected_response = {.net_error = net::OK,
                              .status_code = net::HTTP_UNAUTHORIZED}});
-  return kError.get();
+  return kTestCase.get();
 }
 
 using AuthLogoutTest = EndpointTest<AuthLogout>;

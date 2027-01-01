@@ -197,12 +197,6 @@ std::vector<ActionPtr> ApplyBraveSpecificModifications(
         l10n_util::GetStringUTF8(IDS_CUSTOMIZE_TOOLBAR_TOGGLE_BOOKMARKS_PANEL);
   }
 
-  if (auto task_manager_it =
-          std::ranges::find(actions, ActionId::kTaskManager, get_action_id);
-      task_manager_it != actions.end()) {
-    (*task_manager_it)->icon_url = get_icon_url(kLeoWindowTaskManagerIcon);
-  }
-
   if (auto read_anything_it = std::ranges::find(
           actions, ActionId::kShowReadAnything, get_action_id);
       read_anything_it != actions.end()) {
@@ -257,7 +251,8 @@ std::vector<BraveAction> ListBraveSpecificActions(
 
   std::vector<BraveAction> brave_actions;
   brave_actions.push_back(kShowAddBookmarkButton);
-  if (prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled)) {
+  if (prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled) ||
+      prefs->GetBoolean(prefs::kVerticalTabsEnabled)) {
     brave_actions.push_back(kShowVerticalTabToggleButtonAction);
   }
 

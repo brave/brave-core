@@ -28,12 +28,14 @@
 #include "base/version.h"
 #include "brave/components/brave_component_updater/browser/brave_on_demand_updater.h"
 #include "brave/components/local_ai/core/on_device_speech_models_state.h"
+#include "brave/components/local_ai/core/on_device_speech_recognition.mojom-shared.h"
 #include "brave/components/local_ai/core/pref_names.h"
 #include "brave/components/local_ai/core/utils.h"
 #include "components/component_updater/component_installer.h"
 #include "components/component_updater/component_updater_service.h"
 #include "components/prefs/pref_change_registrar.h"
 #include "components/prefs/pref_service.h"
+#include "components/update_client/cancellation.h"
 #include "components/update_client/crx_update_item.h"
 #include "components/update_client/update_client.h"
 #include "components/update_client/update_client_errors.h"
@@ -80,7 +82,7 @@ const ComponentConfig& GetComponentConfig(OnDeviceSpeechModel model) {
 }
 
 // Owns one model's component registration for the whole session and follows
-// the master switch and the model's own enabled pref, so the model is on disk
+// the master switch and `prefs::kOnDeviceSpeechModel`, so the model is on disk
 // only while `ShouldInstallOnDeviceSpeechModel` is true for it. It is also the
 // one place that decides when an install request for the model is over, and
 // answers it with whether the model is installed.
@@ -108,7 +110,7 @@ class ModelComponentRegistrar : public component_updater::ServiceObserver {
         base::BindRepeating(&ModelComponentRegistrar::Sync,
                             base::Unretained(this)));
     pref_change_registrar_.Add(
-        GetOnDeviceSpeechModelEnabledPref(model_),
+        prefs::kOnDeviceSpeechModel,
         base::BindRepeating(&ModelComponentRegistrar::Sync,
                             base::Unretained(this)));
     Sync();
@@ -154,14 +156,12 @@ class ModelComponentRegistrar : public component_updater::ServiceObserver {
   void Sync() {
     PrefService* local_state = pref_change_registrar_.prefs();
     if (!ShouldInstallOnDeviceSpeechModel(local_state, model_)) {
-      const std::string_view enabled_pref =
-          GetOnDeviceSpeechModelEnabledPref(model_);
       // The switch or a feature took the model away. Enabling the model does
       // not outlive them, so turning them back on asks again rather than
       // downloading. Clearing it runs `Sync` again, and that run removes the
       // model.
-      if (local_state->GetBoolean(enabled_pref)) {
-        local_state->ClearPref(enabled_pref);
+      if (GetEnabledOnDeviceSpeechModel(local_state) == model_) {
+        local_state->ClearPref(prefs::kOnDeviceSpeechModel);
         return;
       }
       Unregister();
@@ -241,6 +241,18 @@ class ModelComponentRegistrar : public component_updater::ServiceObserver {
     // them.
     const bool was_registered =
         cus_ && cus_->UnregisterComponent(std::string(config().id));
+    // The service waits for an update in flight before it uninstalls what it
+    // had registered. Cancelling the update stops its download, so the files do
+    // not land only to be removed. An update past the point where it can be
+    // cancelled still lands, and `ComponentReady` does not publish it.
+    //
+    // A request made again before the cancelled update ends joins that update,
+    // and gets false when it ends. Nothing downloads the model then, until the
+    // next request, the next update check or the next browser start.
+    if (was_registered) {
+      cus_->Cancel(std::string(config().id),
+                   update_client::CancelMode::kDeletePartialDownload);
+    }
     // Published before the files go, so nothing acts on a model whose files
     // are on their way out.
     OnDeviceSpeechModelsState::GetInstance()->SetInstallDir(model_,
@@ -396,9 +408,10 @@ void OnDeviceSpeechModelsComponentInstallerPolicy::ComponentReady(
   if (install_dir.empty()) {
     return;
   }
-  // Unregistration is deferred behind an in-flight update, so this still fires
-  // for a download that started before the switch turned off or the model was
-  // disabled.
+  // Unregistration is deferred behind an in-flight update. The update is
+  // cancelled, but one past the point where it can be cancelled still lands, so
+  // this still fires for a download that started before the switch turned off
+  // or the model was disabled.
   if (!ShouldInstallOnDeviceSpeechModel(local_state_, model_)) {
     return;
   }

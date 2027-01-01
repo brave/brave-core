@@ -15,7 +15,7 @@
 #include "base/strings/strcat.h"
 #include "base/time/time.h"
 #include "base/values.h"
-#include "brave/brave_domains/service_domains.h"
+#include "brave/components/brave_domains/service_domains.h"
 #include "brave/components/brave_stats/browser/brave_stats_updater_util.h"
 #include "brave/components/l10n/common/locale_util.h"
 #include "mojo/public/cpp/bindings/struct_ptr.h"
@@ -80,14 +80,14 @@ AIChatFeedbackAPI::~AIChatFeedbackAPI() = default;
 void AIChatFeedbackAPI::SendRating(
     bool is_liked,
     bool is_premium,
-    const base::span<const mojom::ConversationTurnPtr>& history,
+    const EngineConsumer::ConversationHistoryView& history,
     const std::string& model_name,
     api_request_helper::APIRequestHelper::ResultCallback on_complete_callback) {
   base::DictValue payload;
 
   base::ListValue chat;
   int id = 0;
-  for (auto& turn : history) {
+  for (const mojom::ConversationTurn* turn : history) {
     base::DictValue turn_dict;
     turn_dict.Set("id", id);
     turn_dict.Set("type", turn->character_type == mojom::CharacterType::HUMAN

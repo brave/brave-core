@@ -9,10 +9,9 @@
 #include "brave/components/constants/brave_paths.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser_commands.h"
 #include "chrome/common/chrome_paths.h"
-#include "chrome/test/base/in_process_browser_test.h"
-#include "chrome/test/base/ui_test_utils.h"
+#include "chrome/test/base/chrome_test_utils.h"
+#include "chrome/test/base/platform_browser_test.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
 #include "components/content_settings/core/common/content_settings.h"
 #include "content/public/browser/navigation_handle.h"
@@ -54,10 +53,10 @@ class RedirectObserver : public WebContentsObserver {
   std::map<GURL, bool> sts_header_for_url_;
 };
 
-class BraveNetworkDelegateBaseBrowserTest : public InProcessBrowserTest {
+class BraveNetworkDelegateBaseBrowserTest : public PlatformBrowserTest {
  public:
   void SetUpOnMainThread() override {
-    InProcessBrowserTest::SetUpOnMainThread();
+    PlatformBrowserTest::SetUpOnMainThread();
     host_resolver()->AddRule("*", "127.0.0.1");
 
     base::FilePath test_data_dir;
@@ -70,12 +69,12 @@ class BraveNetworkDelegateBaseBrowserTest : public InProcessBrowserTest {
   }
 
   content::WebContents* active_contents() {
-    return browser()->tab_strip_model()->GetActiveWebContents();
+    return chrome_test_utils::GetActiveWebContents(this);
   }
 
   HostContentSettingsMap* content_settings() {
     return HostContentSettingsMapFactory::GetForProfile(
-        browser()->GetProfile());
+        chrome_test_utils::GetProfile(this));
   }
 
  private:
@@ -88,7 +87,7 @@ IN_PROC_BROWSER_TEST_F(BraveNetworkDelegateBaseBrowserTest, FirstPartySTS) {
       embedded_test_server()->GetURL("c.com", "/iframe_hsts.html");
 
   RedirectObserver redirect_observer(active_contents());
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), third_party));
+  ASSERT_TRUE(content::NavigateToURL(active_contents(), third_party));
 
   EXPECT_TRUE(redirect_observer.has_sts_header(third_party));
 }
@@ -100,7 +99,7 @@ IN_PROC_BROWSER_TEST_F(BraveNetworkDelegateBaseBrowserTest, ThirdPartySTS) {
       embedded_test_server()->GetURL("a.com", "/hsts.html");
 
   RedirectObserver redirect_observer(active_contents());
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), first_party));
+  ASSERT_TRUE(content::NavigateToURL(active_contents(), first_party));
 
   EXPECT_FALSE(redirect_observer.has_sts_header(third_party));
 }

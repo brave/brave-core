@@ -11,9 +11,13 @@ import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.doReturn;
 
 import android.app.Activity;
+import android.os.SystemClock;
 import android.text.TextUtils;
 import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.View;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
@@ -261,6 +265,149 @@ public class BraveExclusiveAccessNoticeTest {
     @Test
     public void showWithoutTextDoesNothing() {
         assertTrue(mNotice.show(null));
+        assertFalse(mNotice.isVisible());
+    }
+
+    private TextView noticeView() {
+        mContent.measure(
+                View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(2000, View.MeasureSpec.EXACTLY));
+        mContent.layout(0, 0, 1000, 2000);
+        return (TextView) mContent.getChildAt(mContent.getChildCount() - 1);
+    }
+
+    /** Drags from the middle of the notice by (dx, dy) in five moves over {@code durationMs}. */
+    private void swipe(TextView view, float dx, float dy, long durationMs, boolean release) {
+        long down = SystemClock.uptimeMillis();
+        send(view, MotionEvent.ACTION_DOWN, down, down, 0, 0);
+        int moves = 5;
+        for (int i = 1; i <= moves; i++) {
+            send(
+                    view,
+                    MotionEvent.ACTION_MOVE,
+                    down,
+                    down + durationMs * i / moves,
+                    dx * i / moves,
+                    dy * i / moves);
+        }
+        if (release) send(view, MotionEvent.ACTION_UP, down, down + durationMs, dx, dy);
+    }
+
+    private void send(TextView view, int action, long down, long time, float dx, float dy) {
+        MotionEvent event = MotionEvent.obtain(down, time, action, 500 + dx, 100 + dy, 0);
+        // Real events are in the view's own coordinates, which shift as the view moves.
+        event.offsetLocation(-view.getTranslationX(), -view.getTranslationY());
+        view.dispatchTouchEvent(event);
+        event.recycle();
+    }
+
+    /** Swipes by a fraction of the notice's size, slowly, so only the distance can dismiss it. */
+    private void assertSwipeDismisses(float widthFraction, float heightFraction) {
+        mNotice.update(TEXT);
+        TextView view = noticeView();
+
+        float dx = view.getWidth() * widthFraction;
+        float dy = view.getHeight() * heightFraction;
+        swipe(view, dx, dy, 2000, true);
+        advanceMs(1000);
+
+        assertFalse(mNotice.isVisible());
+    }
+
+    @Test
+    public void swipeRightDismisses() {
+        assertSwipeDismisses(0.8f, 0);
+    }
+
+    @Test
+    public void swipeLeftDismisses() {
+        assertSwipeDismisses(-0.8f, 0);
+    }
+
+    @Test
+    public void swipeUpDismisses() {
+        assertSwipeDismisses(0, -0.8f);
+    }
+
+    @Test
+    public void shortFastFlingDismisses() {
+        mNotice.update(TEXT);
+        TextView view = noticeView();
+
+        swipe(view, 60, 0, 40, true);
+        advanceMs(1000);
+
+        assertFalse(mNotice.isVisible());
+    }
+
+    @Test
+    public void swipeDownDoesNotDismiss() {
+        mNotice.update(TEXT);
+        TextView view = noticeView();
+
+        swipe(view, 0, 400, 100, true);
+
+        assertTrue(mNotice.isVisible());
+        assertEquals(0f, view.getTranslationY(), 0f);
+    }
+
+    @Test
+    public void shortDragSpringsBackAndGetsFreshTimeout() {
+        mNotice.update(TEXT);
+        TextView view = noticeView();
+        advanceMs(3000);
+
+        // Past the touch slop, short of a third of the width.
+        swipe(view, view.getWidth() * 0.4f, 0, 3000, true);
+        advanceMs(1500);
+
+        // Past the 1s that were left, so the timer was restarted.
+        assertTrue(mNotice.isVisible());
+        assertEquals(0f, view.getTranslationX(), 0f);
+        assertEquals(1f, view.getAlpha(), 0f);
+        advanceMs(BraveExclusiveAccessNotice.AUTO_HIDE_DELAY_MS - 1500);
+        assertFalse(mNotice.isVisible());
+    }
+
+    @Test
+    public void timerIsPausedWhileFingerIsDown() {
+        mNotice.update(TEXT);
+        TextView view = noticeView();
+
+        swipe(view, view.getWidth() * 0.1f, 0, 100, false);
+        advanceMs(BraveExclusiveAccessNotice.AUTO_HIDE_DELAY_MS * 2);
+
+        assertTrue(mNotice.isVisible());
+    }
+
+    @Test
+    public void tapDoesNotExtendTimer() {
+        mNotice.update(TEXT);
+        TextView view = noticeView();
+        advanceMs(3000);
+
+        swipe(view, 0, 0, 50, true);
+        advanceMs(BraveExclusiveAccessNotice.AUTO_HIDE_DELAY_MS - 3000);
+
+        assertFalse(mNotice.isVisible());
+    }
+
+    @Test
+    public void swipeDismissStillReshowsOnFocusRegain() {
+        assertSwipeDismisses(0.8f, 0);
+
+        mNotice.onWindowFocusChanged(mActivity, true);
+
+        assertTrue(mNotice.isVisible());
+    }
+
+    @Test
+    public void accessibilityDismissActionHidesNotice() {
+        mNotice.update(TEXT);
+        TextView view = noticeView();
+
+        assertTrue(view.performAccessibilityAction(AccessibilityNodeInfo.ACTION_DISMISS, null));
+
         assertFalse(mNotice.isVisible());
     }
 }

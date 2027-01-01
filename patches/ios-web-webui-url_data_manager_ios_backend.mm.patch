@@ -1,8 +1,8 @@
 diff --git a/ios/web/webui/url_data_manager_ios_backend.mm b/ios/web/webui/url_data_manager_ios_backend.mm
-index e651ff754d7bdd12d335a6a3555219f5da428ee8..7060bdd069974419a8456c1e67cf34c6d988d694 100644
+index 86d83bd94979a4a3bf0d712c0b927c4e66cd2c4d..d2edb8cb6be87647423461f310414ef39829ae14 100644
 --- a/ios/web/webui/url_data_manager_ios_backend.mm
 +++ b/ios/web/webui/url_data_manager_ios_backend.mm
-@@ -360,7 +360,7 @@ void URLRequestChromeJob::GetResponseInfo(net::HttpResponseInfo* info) {
+@@ -384,7 +384,7 @@ void URLRequestChromeJob::GetResponseInfo(net::HttpResponseInfo* info) {
    // that is compatible with a given WebUI URL, and append it to the existing
    // response headers.
    if (add_content_security_policy_) {

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/infobars/infobar_view.h b/chrome/browser/ui/views/infobars/infobar_view.h
-index ec46fba06614681b673bb4f286d5f4e679334242..1ff0ad93923d2c4a0105af32d38ddd4cf26ab2fb 100644
+index c79cc8f6ea068dc8ad162cb7bf468a162bd7f681..55304c34425ab42cc109059c83601af77ddf3e0f 100644
 --- a/chrome/browser/ui/views/infobars/infobar_view.h
 +++ b/chrome/browser/ui/views/infobars/infobar_view.h
 @@ -141,6 +141,7 @@ class InfoBarView : public infobars::InfoBar,

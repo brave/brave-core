@@ -8,7 +8,9 @@
 #include <utility>
 
 #include "base/functional/bind.h"
+#include "base/location.h"
 #include "base/logging.h"
+#include "base/task/sequenced_task_runner.h"
 #include "brave/components/ai_chat/content/browser/pdf_text_helper.h"
 #include "components/pdf/browser/pdf_document_helper.h"
 #include "content/public/browser/web_contents.h"
@@ -47,10 +49,24 @@ void PdfTextExtractor::TryRegisterForDocumentLoad() {
 }
 
 void PdfTextExtractor::OnDocumentLoadComplete() {
-  OnDocumentReady();
+  // This runs from inside PDFDocumentHelper (either its PdfHost
+  // OnDocumentLoadComplete() handler, or RegisterForDocumentLoadComplete()
+  // during a DidFinishLoad() observer notification). OnDocumentReady() can
+  // reach Finish() synchronously (e.g. GetPdfBytes() fails inline when the
+  // renderer never bound a PdfListener), which destroys the WebContents and
+  // the PDFDocumentHelper with it while the helper is still on the stack.
+  // Post so that destruction happens after the helper has returned.
+  base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+      FROM_HERE, base::BindOnce(&PdfTextExtractor::OnDocumentReady,
+                                weak_ptr_factory_.GetWeakPtr()));
 }
 
 void PdfTextExtractor::OnDocumentReady() {
+  // Extraction may already have finished (e.g. timeout) while the task posted
+  // by OnDocumentLoadComplete() was pending.
+  if (!GetWebContents()) {
+    return;
+  }
   ExtractTextFromLoadedPdf(*GetWebContents(),
                            base::BindOnce(&PdfTextExtractor::Finish,
                                           weak_ptr_factory_.GetWeakPtr()));

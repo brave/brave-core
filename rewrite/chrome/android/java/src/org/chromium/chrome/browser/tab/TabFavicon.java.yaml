@@ -1,0 +1,40 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Identify a favicon by its own page's URL, not the tab's URL
+
+      As soon as a navigation starts, Tab#getUrl() is the URL of the page
+      being opened. A favicon still belongs to the page on screen. So the old
+      page's icon was stored under the new page's address, and the new page
+      showed it.
+
+      This replaces each read of Tab#getUrl() that identifies a favicon with
+      getFaviconPageUrl(). The count of 8 makes a Chromium change to the
+      number of reads fail the rewrite. It must run before the helper is added,
+      so that the helper keeps its own read of Tab#getUrl().
+    count: 8
+    regex:
+      pattern: 'mTab.getUrl()'
+      replace: 'getFaviconPageUrl()'
+
+  - description: |-
+      Add the URL of the page a favicon belongs to
+
+      That is the last committed page: the page on screen while another page
+      is loading. Tab#getUrl() is already the page being opened by then, so the
+      two differ. With nothing pending they are the same. It falls back to
+      Tab#getUrl() when nothing has committed yet or the tab has not loaded.
+    add_after_line:
+      line: 'public class TabFavicon extends TabWebContentsUserData {'
+      code: |4
+              private GURL getFaviconPageUrl() {
+                  GURL tabUrl = mTab.getUrl();
+                  WebContents webContents = mTab.getWebContents();
+                  if (webContents == null || mTab.getPendingLoadParams() != null) return tabUrl;
+                  GURL committedUrl = webContents.getLastCommittedUrl();
+                  return committedUrl == null || committedUrl.isEmpty() ? tabUrl : committedUrl;
+              }

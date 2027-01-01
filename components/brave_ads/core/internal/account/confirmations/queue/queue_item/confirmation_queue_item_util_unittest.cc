@@ -6,6 +6,7 @@
 #include "brave/components/brave_ads/core/internal/account/confirmations/queue/queue_item/confirmation_queue_item_util.h"
 
 #include "base/test/values_test_util.h"
+#include "brave/components/brave_ads/core/internal/account/confirmations/non_reward/non_reward_confirmation_util.h"
 #include "brave/components/brave_ads/core/internal/account/confirmations/queue/queue_item/confirmation_queue_item_builder.h"
 #include "brave/components/brave_ads/core/internal/account/confirmations/queue/queue_item/confirmation_queue_item_info.h"
 #include "brave/components/brave_ads/core/internal/account/confirmations/queue/queue_item/confirmation_queue_item_util_constants.h"
@@ -15,6 +16,8 @@
 #include "brave/components/brave_ads/core/internal/account/tokens/confirmation_tokens/test/confirmation_tokens_test_util.h"
 #include "brave/components/brave_ads/core/internal/account/tokens/test/token_generator_test_util.h"
 #include "brave/components/brave_ads/core/internal/account/transactions/test/transaction_test_constants.h"
+#include "brave/components/brave_ads/core/internal/account/transactions/test/transactions_test_util.h"
+#include "brave/components/brave_ads/core/internal/account/transactions/transaction_info.h"
 #include "brave/components/brave_ads/core/internal/ad_units/test/ad_test_constants.h"
 #include "brave/components/brave_ads/core/internal/common/test/test_base.h"
 #include "brave/components/brave_ads/core/internal/common/test/time_test_util.h"
@@ -170,6 +173,30 @@ TEST_F(BraveAdsConfirmationQueueItemUtilTest,
                            mojom::ConfirmationType::kViewedImpression,
                            mojom::AdType::kNotificationAd, created_at,
                            expected_reward, expected_user_data));
+}
+
+TEST_F(BraveAdsConfirmationQueueItemUtilTest,
+       DoesNotRebuildDynamicUserDataForConversionWithRewardsUser) {
+  // Arrange
+  test::MockConfirmationUserData();
+
+  const TransactionInfo transaction = test::BuildUnreconciledTransaction(
+      /*value=*/0.01, mojom::AdType::kNotificationAd,
+      mojom::ConfirmationType::kConversion,
+      /*use_random_uuids=*/false);
+  std::optional<ConfirmationInfo> confirmation =
+      BuildNonRewardConfirmation(transaction, /*user_data=*/{});
+  ASSERT_TRUE(confirmation);
+
+  // Act
+  const ConfirmationInfo rebuilt_confirmation =
+      RebuildConfirmationDynamicUserData(*confirmation);
+
+  // Assert
+
+  // `diagnosticId` must not be reattached on a retry either, see
+  // `RebuildConfirmationDynamicUserData`.
+  EXPECT_THAT(rebuilt_confirmation.user_data.dynamic, ::testing::IsEmpty());
 }
 
 }  // namespace brave_ads

@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/search_engines/android/BUILD.gn b/chrome/browser/search_engines/android/BUILD.gn
+index 5f22475cdd74cf3d58a82fb22881c5990654d484..7b08b87a4f04273ea899c2d1f6d7ad14fc3cecff 100644
+--- a/chrome/browser/search_engines/android/BUILD.gn
++++ b/chrome/browser/search_engines/android/BUILD.gn
+@@ -149,6 +149,7 @@ android_resources("java_resources") {
+     "java/res/xml/keyboard_shortcut_preferences.xml",
+   ]
+   deps = [
++    "//brave/android:java_resources",
+     "//chrome/browser/ui/android/strings:ui_strings_grd",
+     "//components/browser_ui/settings/android:java_resources",
+     "//components/browser_ui/styles/android:java_resources",

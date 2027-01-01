@@ -70,6 +70,35 @@
 
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
 -All/BookmarkEditorViewTest.EditorFullyShown/1
+-All/PrintContentAnalysisUtilsTest.PrintIfAllowedByPolicyWarnedThenBypass/0
+-All/PrintContentAnalysisUtilsTest.PrintIfAllowedByPolicyWarnedThenBypass/1
+-All/TabStripTest.ChangingLayoutTypeResizesTabs/0
+-All/TabStripTest.ChangingLayoutTypeResizesTabs/1
+-ChromeBrowsingDataRemoverDelegateTest.DomainReliability_Beacons_WithFilter
+-ChromeBrowsingDataRemoverDelegateTest.RemoveSafeBrowsingCookieForever
+-ChromeBrowsingDataRemoverDelegateWithPasswordsTest.RemovePasswordStatisticsByOrigin
+-ClientSideDetectionHostTest.NavigationCancelsShouldClassifyUrl
+-ComponentLoaderTest.AddOrReplace
+-ExtensionUpdaterTest.TestGalleryRequestsWithOrganicBrand
+-KnownUnexpectedBehavior/FendCoreParamTest.Test/MixedFractionUnitSubtraction
+-KnownUnexpectedBehavior/FendCoreParamTest.Test/MorePrecision
+-KnownUnexpectedBehavior/FendCoreParamTest.Test/NegativeRoundingAboveHalf
+-KnownUnexpectedBehavior/FendCoreParamTest.Test/NegativeRoundingHalfEven
+-KnownUnexpectedBehavior/FendCoreParamTest.Test/NegativeRoundingHalfOdd
+-KnownUnexpectedBehavior/FendCoreParamTest.Test/PositiveRoundingAboveHalf
+-KnownUnexpectedBehavior/FendCoreParamTest.Test/PositiveRoundingHalfEven
+-KnownUnexpectedBehavior/FendCoreParamTest.Test/PositiveRoundingHalfOdd
+-MayFail/FendCoreParamTest.Test/PercentSymbol
+-MayFail/FendCoreParamTest.Test/UnitConversion
+-MetadataDatabaseTestWithIndexesOnDisk/MetadataDatabaseTest.UpdateTrackerTest/0
+-MetadataDatabaseTestWithIndexesOnDisk/MetadataDatabaseTest.UpdateTrackerTest/1
+-NeedOrNoNeedKey/RecordHandlerImplTest.UploadsGapRecordOnServerFailure/0
+-NeedOrNoNeedKey/RecordHandlerImplTest.UploadsGapRecordOnServerFailure/1
+-NeedOrNoNeedKey/RecordHandlerImplTest.UploadsGapRecordOnServerFailure/2
+-NeedOrNoNeedKey/RecordHandlerImplTest.UploadsGapRecordOnServerFailure/3
+-NoStatePrefetchTest.LinkManagerAbandonInactivePrerender
+-PasswordStatusCheckServiceBaseTest.PasswordCheck_Error
+-ReloadButtonMetricsTest.LogFirstPaintMetrics
 
 # 1.1% flake rate over 30 days per LUCI Analysis (39185 passed, 1 failed, 451 flaky).
 -All/ChromeAuthenticatorRequestDelegateTestWithPassword.DiscoverPasswords/0
@@ -85,6 +114,8 @@
 
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 75 failed, 0 flaky).
 -All/ClientSideDetectionHostCreditCardFormReferringAppTest.ProceedsToClassification/android_messages_NoReferringApp
+-SaveCardBubbleLoggingTest.Metrics_ShowBubble/9
+-SaveCardBubbleLoggingTest.Metrics_Unknown/9
 
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 168 failed, 0 flaky).
 -All/ClientSideDetectionHostCreditCardFormReferringAppTest.ProceedsToClassification/chrome_NoReferringApp
@@ -109,6 +140,7 @@
 
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 104 failed, 0 flaky).
 -All/ClientSideDetectionHostSkipImageClassificationScoringTest.AllOtherTypesSkipWhenFeatureIsEnabled/TriggerModel
+-SaveCardBubbleLoggingTest.Metrics_CancleButton/4
 
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 90 failed, 0 flaky).
 -All/ClientSideDetectionHostSkipImageClassificationScoringTest.TriggerModelsDoesNotSkipWhenFeatureIsEnabled/ClipboardCopyApi
@@ -121,12 +153,15 @@
 
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 144 failed, 0 flaky).
 -All/ClientSideDetectionHostSkipImageClassificationScoringTest.TriggerModelsDoesNotSkipWhenFeatureIsEnabled/FullscreenApi
+-SaveCardBubbleLoggingTest.Metrics_SaveButton/9
 
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 121 failed, 0 flaky).
 -All/ClientSideDetectionHostSkipImageClassificationScoringTest.TriggerModelsDoesNotSkipWhenFeatureIsEnabled/ImageEmbeddingMatch
 
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 94 failed, 0 flaky).
 -All/ClientSideDetectionHostSkipImageClassificationScoringTest.TriggerModelsDoesNotSkipWhenFeatureIsEnabled/KeyboardLockRequested
+-SaveCardBubbleLoggingTest.Metrics_SaveButton/10
+-SaveCardBubbleLoggingTest.Metrics_ShowIconOnly/4
 
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 113 failed, 0 flaky).
 -All/ClientSideDetectionHostSkipImageClassificationScoringTest.TriggerModelsDoesNotSkipWhenFeatureIsEnabled/NotificationPermissionPrompt
@@ -245,12 +280,6 @@
 # 1.8% flake rate over 30 days per LUCI Analysis (37784 passed, 2 failed, 692 flaky).
 -All/PrintContentAnalysisUtilsTest.GetPrintAnalysisData_SystemPrintBeforePrintDocument/0
 
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--All/PrintContentAnalysisUtilsTest.PrintIfAllowedByPolicyWarnedThenBypass/0
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--All/PrintContentAnalysisUtilsTest.PrintIfAllowedByPolicyWarnedThenBypass/1
-
 # 2.9% flake rate over 30 days per LUCI Analysis (37345 passed, 1 failed, 1106 flaky).
 -All/ProcessDiceHeaderDelegateImplTestEnableSync.EnableSync/0
 
@@ -307,12 +336,6 @@
 
 # 2.8% flake rate over 30 days per LUCI Analysis (38567 passed, 0 failed, 1100 flaky).
 -All/SkillsNavigationThrottleCreationTest.ChecksThrottleCreation/WebClientOrigin
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--All/TabStripTest.ChangingLayoutTypeResizesTabs/0
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--All/TabStripTest.ChangingLayoutTypeResizesTabs/1
 
 # 7.6% flake rate over 30 days per LUCI Analysis (1100 passed, 0 failed, 90 flaky).
 -AppServiceWebAppIconTest.GetNonMaskableCompressedIconDatas
@@ -401,17 +424,8 @@
 # 4.3% flake rate over 30 days per LUCI Analysis (37938 passed, 0 failed, 1725 flaky).
 -ChromeBrowsingDataRemoverDelegateTest.ClearNewTabPageLocalStorage
 
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--ChromeBrowsingDataRemoverDelegateTest.DomainReliability_Beacons_WithFilter
-
 # 7.3% flake rate over 30 days per LUCI Analysis (36753 passed, 0 failed, 2911 flaky).
 -ChromeBrowsingDataRemoverDelegateTest.RemoveLensOverlayWebUIStorage
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--ChromeBrowsingDataRemoverDelegateTest.RemoveSafeBrowsingCookieForever
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--ChromeBrowsingDataRemoverDelegateWithPasswordsTest.RemovePasswordStatisticsByOrigin
 
 # 1.6% flake rate over 30 days per LUCI Analysis (39045 passed, 1 failed, 621 flaky).
 -ChromeContentBrowserClientTestWithWebContents.QueryInstalledWebAppsByManifestIdFrameUrlOutOfScope
@@ -439,6 +453,7 @@
 
 # 85.1% flake rate over 30 days per LUCI Analysis (177 passed, 0 failed, 1013 flaky).
 -ChromeShelfControllerArcDefaultAppsTest.DeferredLaunchMetric
+-QuickInsertClientImplTest.GetsSharedURLLoaderFactory
 
 # 14.9% flake rate over 30 days per LUCI Analysis (1013 passed, 0 failed, 177 flaky).
 -ChromeShelfControllerPromiseAppsTest.PromiseAppGetsPinnedByMatchingSyncData
@@ -448,12 +463,6 @@
 
 # 2.6% flake rate over 30 days per LUCI Analysis (38648 passed, 4 failed, 1010 flaky).
 -ChromeUsbDelegateRenderFrameTest.OpenAndNavigateCrossOrigin
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--ClientSideDetectionHostTest.NavigationCancelsShouldClassifyUrl
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--ComponentLoaderTest.AddOrReplace
 
 # 1.6% flake rate over 30 days per LUCI Analysis (39010 passed, 3 failed, 650 flaky).
 -ContentSettingBubbleModelTest.CookiesContentSettingReflectedWhenCookiesBlocked
@@ -560,9 +569,6 @@
 # 94.2% flake rate over 30 days per LUCI Analysis (27 passed, 0 failed, 440 flaky).
 -ExtensionScriptAndCaptureVisibleTest.UserHostRestrictions_HasHostPermission
 
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--ExtensionUpdaterTest.TestGalleryRequestsWithOrganicBrand
-
 # 11.1% flake rate over 30 days per LUCI Analysis (34198 passed, 0 failed, 4249 flaky).
 -FilesRequestHandlerTest.FileIsLarge_LocalAnalysis
 
@@ -598,42 +604,20 @@
 
 # 5.0% flake rate over 30 days per LUCI Analysis (19 passed, 0 failed, 1 flaky).
 -GlicActivityManagerOsNotificationTest.ExperimentalTriggeringTask_NotificationClicked_ProcessesRow
-
-# 5.0% flake rate over 30 days per LUCI Analysis (19 passed, 0 failed, 1 flaky).
 -GlicActivityManagerOsNotificationTest.ExperimentalTriggeringTask_TaskComplete_ClosesNotification
-
-# 5.0% flake rate over 30 days per LUCI Analysis (19 passed, 0 failed, 1 flaky).
 -GlicActivityManagerOsNotificationTest.NonExperimentalTask_DoesNotShowNotification
+-GlicActivityManagerTest.DefaultState
+-GlicActivityManagerTest.ExperimentalTriggeringTaskShowsDoneNotificationWhenFlagDisabled
+-GlicActivityManagerTest.MultipleTasksNeedAttentionNudgeShowsMultipleTasksText
+-GlicActivityManagerTest.MultipleTasksNeedAttentionRemainsInPopoverUntilAllClicked
+-GlicActivityManagerTest.NoDuplicatedTaskNudgeStateUpdates
+-GlicActivityManagerTest.OnActorTaskStopped_ProcessStoppedTasksAndUpdatesBubbleAndNudge
+-GlicActivityManagerTest.RequiresTaskProcessing_FeatureModeRules
+-GlicActivityManagerTest.StartNotificationNotRepeatedAfterRowClicked
 
 # 10.0% flake rate over 30 days per LUCI Analysis (18 passed, 0 failed, 2 flaky).
 -GlicActivityManagerTest.CancelledTaskClearsStartNotificationTracking
-
-# 5.0% flake rate over 30 days per LUCI Analysis (19 passed, 0 failed, 1 flaky).
--GlicActivityManagerTest.DefaultState
-
-# 5.0% flake rate over 30 days per LUCI Analysis (19 passed, 0 failed, 1 flaky).
--GlicActivityManagerTest.ExperimentalTriggeringTaskShowsDoneNotificationWhenFlagDisabled
-
-# 5.0% flake rate over 30 days per LUCI Analysis (19 passed, 0 failed, 1 flaky).
--GlicActivityManagerTest.MultipleTasksNeedAttentionNudgeShowsMultipleTasksText
-
-# 5.0% flake rate over 30 days per LUCI Analysis (19 passed, 0 failed, 1 flaky).
--GlicActivityManagerTest.MultipleTasksNeedAttentionRemainsInPopoverUntilAllClicked
-
-# 5.0% flake rate over 30 days per LUCI Analysis (19 passed, 0 failed, 1 flaky).
--GlicActivityManagerTest.NoDuplicatedTaskNudgeStateUpdates
-
-# 5.0% flake rate over 30 days per LUCI Analysis (19 passed, 0 failed, 1 flaky).
--GlicActivityManagerTest.OnActorTaskStopped_ProcessStoppedTasksAndUpdatesBubbleAndNudge
-
-# 10.0% flake rate over 30 days per LUCI Analysis (18 passed, 0 failed, 2 flaky).
 -GlicActivityManagerTest.PausedTaskUpdatesNudgeAndBubbleSubscribers
-
-# 5.0% flake rate over 30 days per LUCI Analysis (19 passed, 0 failed, 1 flaky).
--GlicActivityManagerTest.RequiresTaskProcessing_FeatureModeRules
-
-# 5.0% flake rate over 30 days per LUCI Analysis (19 passed, 0 failed, 1 flaky).
--GlicActivityManagerTest.StartNotificationNotRepeatedAfterRowClicked
 
 # 2.8% flake rate over 30 days per LUCI Analysis (36938 passed, 5 failed, 1045 flaky).
 -GlicButtonControllerTest.FromBrowserWindowInterface
@@ -734,30 +718,6 @@
 # 88.2% flake rate over 30 days per LUCI Analysis (141 passed, 0 failed, 1049 flaky).
 -KioskLaunchControllerTest.LoadProfileErrorShouldBeStored
 
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--KnownUnexpectedBehavior/FendCoreParamTest.Test/MixedFractionUnitSubtraction
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--KnownUnexpectedBehavior/FendCoreParamTest.Test/MorePrecision
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--KnownUnexpectedBehavior/FendCoreParamTest.Test/NegativeRoundingAboveHalf
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--KnownUnexpectedBehavior/FendCoreParamTest.Test/NegativeRoundingHalfEven
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--KnownUnexpectedBehavior/FendCoreParamTest.Test/NegativeRoundingHalfOdd
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--KnownUnexpectedBehavior/FendCoreParamTest.Test/PositiveRoundingAboveHalf
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--KnownUnexpectedBehavior/FendCoreParamTest.Test/PositiveRoundingHalfEven
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--KnownUnexpectedBehavior/FendCoreParamTest.Test/PositiveRoundingHalfOdd
-
 # 2.7% flake rate over 30 days per LUCI Analysis (38555 passed, 1 failed, 1082 flaky).
 -LCPPPrefetchSubresourceAsyncFlag/LoadingPredictorTabHelperTest.MainFrameNavigation/0
 
@@ -782,20 +742,8 @@
 # 5.1% flake rate over 30 days per LUCI Analysis (37603 passed, 0 failed, 2037 flaky).
 -LookalikeThrottleTest.SpoofsBlocked
 
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--MayFail/FendCoreParamTest.Test/PercentSymbol
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--MayFail/FendCoreParamTest.Test/UnitConversion
-
 # 2.8% flake rate over 30 days per LUCI Analysis (38532 passed, 0 failed, 1107 flaky).
 -MediaStreamDevicePermissionContextTests.TestMicSecureQueryingUrl
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--MetadataDatabaseTestWithIndexesOnDisk/MetadataDatabaseTest.UpdateTrackerTest/0
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--MetadataDatabaseTestWithIndexesOnDisk/MetadataDatabaseTest.UpdateTrackerTest/1
 
 # 2.8% flake rate over 30 days per LUCI Analysis (38558 passed, 4 failed, 1106 flaky).
 -MetricsWebContentsObserverTest.RecordFeatureUsageIgnoresChromeExtensionUpdates
@@ -814,21 +762,6 @@
 
 # 1.1% flake rate over 30 days per LUCI Analysis (38068 passed, 0 failed, 413 flaky).
 -NativeDesktopMediaListDelegatedTest.FocusAfterSelect
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--NeedOrNoNeedKey/RecordHandlerImplTest.UploadsGapRecordOnServerFailure/0
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--NeedOrNoNeedKey/RecordHandlerImplTest.UploadsGapRecordOnServerFailure/1
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--NeedOrNoNeedKey/RecordHandlerImplTest.UploadsGapRecordOnServerFailure/2
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--NeedOrNoNeedKey/RecordHandlerImplTest.UploadsGapRecordOnServerFailure/3
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--NoStatePrefetchTest.LinkManagerAbandonInactivePrerender
 
 # 3.7% flake rate over 30 days per LUCI Analysis (38179 passed, 2 failed, 1485 flaky).
 -NonWorkerExtension/ExtensionsPushMessagingServiceTest.GetSubscriptionPersistsUserVisibleOnlyFalse/0
@@ -908,9 +841,6 @@
 # 89.9% flake rate over 30 days per LUCI Analysis (9 passed, 76 failed, 4 flaky).
 -PasswordStatusCheckServiceBaseTest.PasswordCheckSignedOutWithPasswords
 
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--PasswordStatusCheckServiceBaseTest.PasswordCheck_Error
-
 # 1.5% flake rate over 30 days per LUCI Analysis (39068 passed, 2 failed, 601 flaky).
 -PasswordStatusCheckServiceBaseTest.PrefInitialized
 
@@ -974,9 +904,6 @@
 # 2.8% flake rate over 30 days per LUCI Analysis (38545 passed, 4 failed, 1122 flaky).
 -PushMessagingNotificationManagerTest.IsTabVisibleViewSource
 
-# 85.1% flake rate over 30 days per LUCI Analysis (177 passed, 0 failed, 1013 flaky).
--QuickInsertClientImplTest.GetsSharedURLLoaderFactory
-
 # 7.0% flake rate over 30 days per LUCI Analysis (19008 passed, 0 failed, 1427 flaky).
 -ReadAnythingControllerUnitTest.AutomaticToggleDoesNotUpdatePreference
 
@@ -985,9 +912,6 @@
 
 # 79.1% flake rate over 30 days per LUCI Analysis (4263 passed, 0 failed, 16174 flaky).
 -ReadAnythingControllerUnitTest.OnDistillationStateChanged_OpenWithDistillationEmpty_OpensInSidePanel
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
--ReloadButtonMetricsTest.LogFirstPaintMetrics
 
 # 84.0% flake rate over 30 days per LUCI Analysis (6345 passed, 0 failed, 33328 flaky).
 -RestoreTabsTest.RestoreTabsRestoresFavicons
@@ -1003,36 +927,35 @@
 
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 175 failed, 0 flaky).
 -SaveCardBubbleLoggingTest.Metrics_CancleButton/10
+-SaveCardBubbleLoggingTest.Metrics_NotInteracted/4
+-SaveCardBubbleLoggingTest.Metrics_ShowIconOnly/10
 
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 79 failed, 0 flaky).
 -SaveCardBubbleLoggingTest.Metrics_CancleButton/3
 
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 104 failed, 0 flaky).
--SaveCardBubbleLoggingTest.Metrics_CancleButton/4
-
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 139 failed, 0 flaky).
 -SaveCardBubbleLoggingTest.Metrics_CancleButton/9
+-SaveCardBubbleLoggingTest.Metrics_NotInteracted/3
 
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 150 failed, 0 flaky).
 -SaveCardBubbleLoggingTest.Metrics_Closed/10
+-SaveCardBubbleLoggingTest.Metrics_LegalMessageLinkedClicked/4
 
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 87 failed, 0 flaky).
 -SaveCardBubbleLoggingTest.Metrics_Closed/3
 
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 109 failed, 0 flaky).
 -SaveCardBubbleLoggingTest.Metrics_Closed/4
+-SaveCardBubbleLoggingTest.Metrics_ShowBubble/3
 
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 74 failed, 0 flaky).
 -SaveCardBubbleLoggingTest.Metrics_Closed/9
+-SaveCardBubbleLoggingTest.Metrics_LegalMessageLinkedClicked/3
+-SaveCardBubbleLoggingTest.Metrics_NotInteracted/10
+-SaveCardBubbleLoggingTest.Metrics_NotInteracted/9
 
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 88 failed, 0 flaky).
 -SaveCardBubbleLoggingTest.Metrics_LegalMessageLinkedClicked/10
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 74 failed, 0 flaky).
--SaveCardBubbleLoggingTest.Metrics_LegalMessageLinkedClicked/3
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 150 failed, 0 flaky).
--SaveCardBubbleLoggingTest.Metrics_LegalMessageLinkedClicked/4
 
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 191 failed, 0 flaky).
 -SaveCardBubbleLoggingTest.Metrics_LegalMessageLinkedClicked/9
@@ -1049,50 +972,20 @@
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 170 failed, 0 flaky).
 -SaveCardBubbleLoggingTest.Metrics_LostFocus/9
 
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 74 failed, 0 flaky).
--SaveCardBubbleLoggingTest.Metrics_NotInteracted/10
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 139 failed, 0 flaky).
--SaveCardBubbleLoggingTest.Metrics_NotInteracted/3
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 175 failed, 0 flaky).
--SaveCardBubbleLoggingTest.Metrics_NotInteracted/4
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 74 failed, 0 flaky).
--SaveCardBubbleLoggingTest.Metrics_NotInteracted/9
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 94 failed, 0 flaky).
--SaveCardBubbleLoggingTest.Metrics_SaveButton/10
-
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 100 failed, 0 flaky).
 -SaveCardBubbleLoggingTest.Metrics_SaveButton/3
 
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 161 failed, 0 flaky).
 -SaveCardBubbleLoggingTest.Metrics_SaveButton/4
 
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 144 failed, 0 flaky).
--SaveCardBubbleLoggingTest.Metrics_SaveButton/9
-
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 73 failed, 0 flaky).
 -SaveCardBubbleLoggingTest.Metrics_ShowBubble/10
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 109 failed, 0 flaky).
--SaveCardBubbleLoggingTest.Metrics_ShowBubble/3
 
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 96 failed, 0 flaky).
 -SaveCardBubbleLoggingTest.Metrics_ShowBubble/4
 
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 75 failed, 0 flaky).
--SaveCardBubbleLoggingTest.Metrics_ShowBubble/9
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 175 failed, 0 flaky).
--SaveCardBubbleLoggingTest.Metrics_ShowIconOnly/10
-
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 137 failed, 0 flaky).
 -SaveCardBubbleLoggingTest.Metrics_ShowIconOnly/3
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 94 failed, 0 flaky).
--SaveCardBubbleLoggingTest.Metrics_ShowIconOnly/4
 
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 80 failed, 0 flaky).
 -SaveCardBubbleLoggingTest.Metrics_ShowIconOnly/9
@@ -1105,9 +998,6 @@
 
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 68 failed, 0 flaky).
 -SaveCardBubbleLoggingTest.Metrics_Unknown/4
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 75 failed, 0 flaky).
--SaveCardBubbleLoggingTest.Metrics_Unknown/9
 
 # 4.0% flake rate over 30 days per LUCI Analysis (19124 passed, 0 failed, 791 flaky).
 -ScheduledRestartManagerTest.IsInLullWindowMalformed

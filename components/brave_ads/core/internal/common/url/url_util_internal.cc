@@ -10,6 +10,9 @@
 
 #include "base/check.h"
 #include "base/containers/fixed_flat_set.h"
+#include "base/feature_list.h"
+#include "brave/components/brave_recap/common/features.h"
+#include "brave/components/brave_recap/common/webui_constants.h"
 #include "net/base/registry_controlled_domains/registry_controlled_domain.h"
 #include "net/base/url_util.h"
 #include "url/gurl.h"
@@ -30,6 +33,14 @@ constexpr std::string_view kSearchEnginesPath = "/searchEngines";
 constexpr std::string_view kSearchPath = "/search";
 constexpr std::string_view kDefaultSearchPath = "/search/defaultSearch";
 constexpr std::string_view kSearchQuery = "search";
+
+bool IsAllowedInternalRootHost(std::string_view host) {
+  if (host == kBraveRecapHost) {
+    return base::FeatureList::IsEnabled(brave_recap::features::kBraveRecap);
+  }
+
+  return kAllowedInternalRootHosts.contains(host);
+}
 
 }  // namespace
 
@@ -59,7 +70,7 @@ bool ShouldSupportInternalUrl(const GURL& url) {
   std::string_view url_host = url.host();
   std::string_view url_path = url.path();
 
-  if (kAllowedInternalRootHosts.contains(url_host)) {
+  if (IsAllowedInternalRootHost(url_host)) {
     // Only support the root path for these hosts, without a query.
     return url_path == "/" && !url.has_query();
   }

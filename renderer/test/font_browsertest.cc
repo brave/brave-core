@@ -5,21 +5,22 @@
 
 #include "base/path_service.h"
 #include "brave/components/constants/brave_paths.h"
-#include "chrome/test/base/in_process_browser_test.h"
-#include "chrome/test/base/ui_test_utils.h"
+#include "chrome/test/base/chrome_test_utils.h"
+#include "chrome/test/base/platform_browser_test.h"
 #include "content/public/test/browser_test.h"
+#include "content/public/test/browser_test_utils.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "url/gurl.h"
 
-class FontBrowserTest : public InProcessBrowserTest {
+class FontBrowserTest : public PlatformBrowserTest {
  public:
   FontBrowserTest() : https_server_(net::EmbeddedTestServer::TYPE_HTTPS) {}
 
   ~FontBrowserTest() override = default;
 
   void SetUpOnMainThread() override {
-    InProcessBrowserTest::SetUpOnMainThread();
+    PlatformBrowserTest::SetUpOnMainThread();
 
     base::FilePath test_data_dir;
     base::PathService::Get(brave::DIR_TEST_DATA, &test_data_dir);
@@ -39,5 +40,6 @@ IN_PROC_BROWSER_TEST_F(FontBrowserTest, FreetypeRegression) {
   // See https://github.com/brave/brave-browser/issues/29893
   // and https://bugs.chromium.org/p/chromium/issues/detail?id=1434194
   const GURL url = https_server_.GetURL("/freetype-crash.html");
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
+  ASSERT_TRUE(content::NavigateToURL(
+      chrome_test_utils::GetActiveWebContents(this), url));
 }

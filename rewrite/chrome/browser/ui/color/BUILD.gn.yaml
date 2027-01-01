@@ -4,6 +4,11 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
+  - description:
+      Import the Brave colour mixer lists the substitutions below add.
+    add_import:
+      import: //brave/browser/ui/color/sources.gni
+
   - description: Add the Brave colour mixer sources.
     add_literal_to_list:
       target: mixers

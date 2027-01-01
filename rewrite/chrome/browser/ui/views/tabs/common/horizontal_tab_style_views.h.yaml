@@ -13,12 +13,6 @@ substitutions:
       friend_type: class BraveVerticalTabStyle
 
   - description: |-
-      Virtualise GetSeparatorBounds for BraveVerticalTabStyle.
-    make_virtual:
-      class_name: HorizontalTabStyleViews
-      method_name: GetSeparatorBounds
-
-  - description: |-
       Virtualise IsHovering for BraveVerticalTabStyle.
     make_virtual:
       class_name: HorizontalTabStyleViews

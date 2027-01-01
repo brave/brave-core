@@ -24,7 +24,7 @@ substitutions:
       re_flags: [DOTALL]
       replace: |-
         content::WebContents* restored_contents = \1
-          return MaybeRestoreTabTreeHierarchy(browser, restored_contents, extra_data);
+          return MaybeRestoreBraveExtraData(browser, restored_contents, extra_data);
 
   - description: |-
       Try restoration of tree tab hierarchy when restoring a tab in
@@ -34,5 +34,5 @@ substitutions:
         '(WebContents\*\ ReplaceRestoredTab\(.*?)(return\ raw_web_contents;)'
       re_flags: [DOTALL]
       replace: |-
-        \1MaybeRestoreTabTreeHierarchy(browser, raw_web_contents, extra_data);
+        \1MaybeRestoreBraveExtraData(browser, raw_web_contents, extra_data);
           \2

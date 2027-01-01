@@ -43,6 +43,7 @@ const committedContent = (
 interface RenderOverrides {
   associateTab?: jest.Mock
   disassociateContent?: jest.Mock
+  submitHumanConversationEntry?: jest.Mock
 }
 
 const renderConversation = (overrides: RenderOverrides = {}) =>
@@ -57,6 +58,10 @@ const renderConversation = (overrides: RenderOverrides = {}) =>
           uiHandler={{
             associateTab: overrides.associateTab ?? jest.fn(),
             disassociateContent: overrides.disassociateContent ?? jest.fn(),
+          }}
+          conversationHandler={{
+            submitHumanConversationEntry:
+              overrides.submitHumanConversationEntry ?? jest.fn(),
           }}
           initialState={{ isStandalone: false }}
           conversationProps={{ isMainConversation: true }}
@@ -371,6 +376,42 @@ describe('useProvideConversationContext default tab attachment', () => {
     },
   )
 
+  it('attachFiles skips text files over the size limit without reading them', async () => {
+    const processTextFile = jest.fn().mockResolvedValue({ processedFile: null })
+    const rendered = renderHook(() => useConversation(), {
+      wrapper: ({ children }: { children: React.ReactNode }) => (
+        <MockContext uiHandler={{ processTextFile }}>{children}</MockContext>
+      ),
+    })
+
+    const makeFile = (name: string, type: string, size: number) => {
+      const file = new File(['hi'], name, { type })
+      Object.defineProperty(file, 'size', { value: size })
+      file.arrayBuffer = jest.fn(async () => new ArrayBuffer(2))
+      return file
+    }
+    const atLimit = makeFile(
+      'big.log',
+      'text/plain',
+      Mojom.MAX_TEXT_FILE_SIZE_BYTES,
+    )
+    // Unknown types, like videos, go down the text path too.
+    const overLimit = makeFile(
+      'movie.mp4',
+      'video/mp4',
+      Mojom.MAX_TEXT_FILE_SIZE_BYTES + 1,
+    )
+
+    await act(async () => {
+      await rendered.result.current.attachFiles([atLimit, overLimit])
+    })
+
+    expect(atLimit.arrayBuffer).toHaveBeenCalled()
+    expect(overLimit.arrayBuffer).not.toHaveBeenCalled()
+    expect(processTextFile).toHaveBeenCalledTimes(1)
+    expect(processTextFile).toHaveBeenCalledWith(expect.anything(), 'big.log')
+  })
+
   it('clears staged content and attaches the new tab when the default changes', async () => {
     const associateTab = jest.fn()
     const disassociateContent = jest.fn()
@@ -406,6 +447,58 @@ describe('useProvideConversationContext default tab attachment', () => {
     )
     expect(associateTab).toHaveBeenCalledTimes(1)
     expect(associateTab).toHaveBeenCalledWith(tab(20), CONVERSATION_UUID)
+  })
+})
+
+describe('useProvideConversationContext submitInputTextToAPI', () => {
+  beforeEach(() => {
+    clearAllDataForTesting()
+  })
+
+  const setUp = async () => {
+    const submitHumanConversationEntry = jest.fn()
+    const rendered = renderConversation({ submitHumanConversationEntry })
+    await act(async () => {
+      await rendered.result.current.conversation.api.getState.fetch()
+    })
+    return { rendered, submitHumanConversationEntry }
+  }
+
+  it('submits multi-line text', async () => {
+    const { rendered, submitHumanConversationEntry } = await setUp()
+    act(() => {
+      rendered.result.current.conversation.setInputText(['a', '\n', 'b'])
+    })
+    act(() => {
+      rendered.result.current.conversation.submitInputTextToAPI()
+    })
+    expect(submitHumanConversationEntry).toHaveBeenCalledWith(
+      'a\nb',
+      expect.anything(),
+      null,
+    )
+  })
+
+  it('does not submit empty content', async () => {
+    const { rendered, submitHumanConversationEntry } = await setUp()
+    act(() => {
+      rendered.result.current.conversation.setInputText([])
+    })
+    act(() => {
+      rendered.result.current.conversation.submitInputTextToAPI()
+    })
+    expect(submitHumanConversationEntry).not.toHaveBeenCalled()
+  })
+
+  it('does not submit whitespace only content', async () => {
+    const { rendered, submitHumanConversationEntry } = await setUp()
+    act(() => {
+      rendered.result.current.conversation.setInputText([' ', '\n', ''])
+    })
+    act(() => {
+      rendered.result.current.conversation.submitInputTextToAPI()
+    })
+    expect(submitHumanConversationEntry).not.toHaveBeenCalled()
   })
 })
 

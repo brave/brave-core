@@ -4,7 +4,12 @@ include_rules = [
   "+brave/renderer",
   "+brave/app",
   "+brave/utility",
-  "+brave/components/brave_shields/core/browser",
-  "+brave/components/brave_wallet/common",
   "+brave/test/base",
 ]
+
+specific_include_rules = {
+  "testing_profile\\.cc": [
+    "+brave/components/constants/pref_names.h",
+    "+components/gcm_driver/gcm_buildflags.h",
+  ],
+}

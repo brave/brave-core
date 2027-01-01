@@ -1,0 +1,30 @@
+diff --git a/chrome/browser/ui/views/page_info/page_info_bubble_view_browsertest.cc b/chrome/browser/ui/views/page_info/page_info_bubble_view_browsertest.cc
+index 7662cdb7d9d0956a840c043f9b9fdf2fbbb280aa..75cadf6328ae7ba64ab237ff6d4858dc54cb5a1f 100644
+--- a/chrome/browser/ui/views/page_info/page_info_bubble_view_browsertest.cc
++++ b/chrome/browser/ui/views/page_info/page_info_bubble_view_browsertest.cc
+@@ -93,6 +93,7 @@
+ #include "content/public/test/test_navigation_observer.h"
+ #include "content/public/test/test_utils.h"
+ #include "media/base/media_switches.h"
++#include "net/base/features.h"
+ #include "net/dns/mock_host_resolver.h"
+ #include "net/test/cert_test_util.h"
+ #include "net/test/embedded_test_server/http_request.h"
+@@ -210,7 +211,7 @@ class PageInfoBubbleViewBrowserTest : public InProcessBrowserTest {
+   PageInfoBubbleViewBrowserTest() {
+     feature_list_.InitWithFeatures(
+         {/*enabled_features=*/features::kFileSystemAccessPersistentPermissions},
+-        {/*disabled_features=*/privacy_sandbox::
++        {net::features::kBraveHttpsByDefault, /*disabled_features=*/privacy_sandbox::
+              kPrivacySandboxAdPrivacyUxDeprecation});
+   }
+ 
+@@ -1269,7 +1270,7 @@ class PageInfoBubbleViewAboutThisSiteBrowserTest : public InProcessBrowserTest {
+         {
+             page_info::kPageInfoAboutThisSiteMoreLangs,
+         },
+-        {});
++        {net::features::kBraveHttpsByDefault, });
+   }
+ 
+   void SetUpOnMainThread() override {

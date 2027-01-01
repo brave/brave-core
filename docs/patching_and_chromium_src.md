@@ -246,15 +246,25 @@ helpers from
 [`override_utils`](https://github.com/brave/brave-core/blob/master/script/override_utils.py).
 
 If a patched file has `if __name__ == '__main__'` line, then you should inline
-`brave/chromium_src/...` file right before it:
+`brave/chromium_src/...` file right before it, otherwise the inline call should
+be the last line in the file. Prefer the `inline_chromium_src_override`
+[plaster](plaster.md) rewriter, which adds `brave/script` to `sys.path` and
+inserts the override call in the right location automatically:
 
+```yaml
+substitutions:
+  - description: Load the Brave chromium_src override.
+    inline_chromium_src_override: {}
 ```
+
+which produces:
+
+```python
+import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
 from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
 if __name__ == '__main__':
   sys.exit(main())
 ```
-
-otherwise the inline call should be the last line in the file.
 
 You can fully replace functions/variables/classes in the inlined file with a
 help of `override_utils` helpers. These helpers will fail if an object to

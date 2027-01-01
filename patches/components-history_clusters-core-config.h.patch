@@ -1,5 +1,5 @@
 diff --git a/components/history_clusters/core/config.h b/components/history_clusters/core/config.h
-index 8a53746c798631954b3ec3e82983d46653c5c6b2..03df5f13d585266387a389fe810bff201267555c 100644
+index ea154a1545f5f6d49385b0d5e13c786e64eba941..84e92ccc8a29206ef8fffe4b82c31798b415f994 100644
 --- a/components/history_clusters/core/config.h
 +++ b/components/history_clusters/core/config.h
 @@ -28,7 +28,7 @@ struct Config {

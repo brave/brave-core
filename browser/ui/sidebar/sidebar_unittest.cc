@@ -10,13 +10,14 @@
 #include "base/memory/raw_ptr.h"
 #include "base/scoped_observation.h"
 #include "base/strings/string_number_conversions.h"
+#include "base/test/scoped_feature_list.h"
 #include "brave/browser/ui/sidebar/sidebar_model.h"
 #include "brave/browser/ui/sidebar/sidebar_service_factory.h"
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/brave_origin/buildflags/buildflags.h"
 #include "brave/components/brave_talk/buildflags/buildflags.h"
-#include "brave/components/sidebar/browser/constants.h"
+#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/sidebar/browser/sidebar_service.h"
 #include "chrome/browser/history/history_service_factory.h"
 #include "chrome/common/pref_names.h"
@@ -29,6 +30,14 @@
 #include "testing/gtest/include/gtest/gtest.h"
 #include "ui/views/bubble/bubble_border.h"
 #include "url/gurl.h"
+
+#if BUILDFLAG(ENABLE_AI_CHAT)
+#include "brave/components/ai_chat/core/common/features.h"
+#endif
+
+#if BUILDFLAG(ENABLE_BRAVE_TALK)
+#include "brave/components/brave_talk/constants.h"
+#endif
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
 #include "brave/components/brave_wallet/common/web_ui_constants.h"
@@ -70,7 +79,13 @@ class MockSidebarModelObserver : public SidebarModel::Observer {
 
 class SidebarModelTest : public testing::Test {
  public:
-  SidebarModelTest() = default;
+  SidebarModelTest() {
+#if BUILDFLAG(ENABLE_AI_CHAT)
+    // SidebarService only creates the Leo item while kAIChat is enabled. Pin
+    // it before the profile and SidebarService are created in SetUp().
+    scoped_feature_list_.InitAndEnableFeature(ai_chat::features::kAIChat);
+#endif
+  }
 
   ~SidebarModelTest() override = default;
 
@@ -92,6 +107,7 @@ class SidebarModelTest : public testing::Test {
   SidebarModel* model() { return model_.get(); }
   SidebarService* service() { return service_; }
 
+  base::test::ScopedFeatureList scoped_feature_list_;
   content::BrowserTaskEnvironment browser_task_environment_;
   testing::NiceMock<MockSidebarModelObserver> observer_;
   std::unique_ptr<TestingProfile> profile_;
@@ -132,17 +148,20 @@ TEST_F(SidebarModelTest, ItemsChangedTest) {
   // Update the "brave software" item w/ url change.
   SidebarItemUpdate expected_update{brave_item_index, false, true};
   EXPECT_CALL(observer_, OnItemUpdated(testing::_, expected_update)).Times(1);
-  service()->UpdateItem(GURL("https://www.brave.com/"),
-                        GURL("https://brave.com/"), u"brave software",
-                        u"brave software");
+  service()->UpdateItem(SidebarItem::CreateWebTabItem(
+                            GURL("https://www.brave.com/"), u"brave software"),
+                        SidebarItem::CreateWebTabItem(
+                            GURL("https://brave.com/"), u"brave software"));
   testing::Mock::VerifyAndClearExpectations(&observer_);
 
   // Update the same item w/o url change.
   expected_update.url_updated = false;
   expected_update.title_updated = true;
   EXPECT_CALL(observer_, OnItemUpdated(testing::_, expected_update)).Times(1);
-  service()->UpdateItem(GURL("https://brave.com/"), GURL("https://brave.com/"),
-                        u"brave software", u"brave");
+  service()->UpdateItem(
+      SidebarItem::CreateWebTabItem(GURL("https://brave.com/"),
+                                    u"brave software"),
+      SidebarItem::CreateWebTabItem(GURL("https://brave.com/"), u"brave"));
   testing::Mock::VerifyAndClearExpectations(&observer_);
 
   // Move item at 1 to at index 2.
@@ -251,6 +270,28 @@ TEST_F(SidebarModelTest, TopItemTest) {
 #endif
 }
 
+// GetDefaultPanelItem() keeps returning a panel item until the last one is
+// gone, and picks it by preference rather than display order.
+TEST_F(SidebarModelTest, GetDefaultPanelItemTest) {
+  const auto has_built_in_panel_item = [this] {
+    return std::ranges::any_of(service()->items(), [](const SidebarItem& item) {
+      return item.is_built_in_type() && item.opens_in_panel();
+    });
+  };
+
+  while (has_built_in_panel_item()) {
+    EXPECT_TRUE(GetDefaultPanelItem(service()->items()));
+
+    const auto& items = service()->items();
+    auto iter = std::ranges::find_if(items, [](const SidebarItem& item) {
+      return item.is_built_in_type() && item.opens_in_panel();
+    });
+    service()->RemoveItemAt(std::distance(items.begin(), iter));
+  }
+
+  EXPECT_FALSE(GetDefaultPanelItem(service()->items()));
+}
+
 TEST(SidebarUtilTest, SidebarShowOptionsDefaultTest) {
   EXPECT_EQ(SidebarService::ShowSidebarOption::kShowNever,
             GetDefaultShowSidebarOption(version_info::Channel::STABLE));
@@ -268,9 +309,9 @@ TEST(SidebarUtilTest, SidebarShowOptionsDefaultTest) {
 
 TEST(SidebarUtilTest, ConvertURLToBuiltInItemURLTest) {
 #if BUILDFLAG(ENABLE_BRAVE_TALK)
-  EXPECT_EQ(GURL(kBraveTalkURL),
+  EXPECT_EQ(GURL(brave_talk::kBraveTalkURL),
             ConvertURLToBuiltInItemURL(GURL("https://talk.brave.com")));
-  EXPECT_EQ(GURL(kBraveTalkURL),
+  EXPECT_EQ(GURL(brave_talk::kBraveTalkURL),
             ConvertURLToBuiltInItemURL(
                 GURL("https://talk.brave.com/1Ar1vHfLBWX2sAdi")));
 #endif

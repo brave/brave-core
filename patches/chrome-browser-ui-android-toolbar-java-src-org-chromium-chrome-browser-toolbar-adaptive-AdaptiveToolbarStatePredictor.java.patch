@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/adaptive/AdaptiveToolbarStatePredictor.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/adaptive/AdaptiveToolbarStatePredictor.java
-index 6af23a0a3299efc4acae2d05536eb4065bc72d7c..30e8a076eb8217299077d48d3b5880a0545db397 100644
+index cc4878ef62cf71b07df98d76d58d260aca802a9d..49ad44c0a33bad2943d49733aa6c9683415e44da 100644
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/adaptive/AdaptiveToolbarStatePredictor.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/adaptive/AdaptiveToolbarStatePredictor.java
-@@ -250,7 +250,7 @@ public class AdaptiveToolbarStatePredictor {
+@@ -252,7 +252,7 @@ public class AdaptiveToolbarStatePredictor {
          return AdaptiveToolbarButtonVariant.UNKNOWN;
      }
  

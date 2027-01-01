@@ -2,6 +2,7 @@
 
 use core::cell::Cell;
 use core::ops::{Range, RangeFrom, RangeTo};
+use core::{u16, u8};
 
 use crate::common::{
     DebugAbbrevOffset, DebugAddrBase, DebugAddrIndex, DebugInfoOffset, DebugLineOffset,
@@ -146,7 +147,17 @@ impl<T> DebugInfo<T> {
     ///
     /// This is useful when `R` implements `Reader` but `T` does not.
     ///
-    /// Used by `DwarfSections::borrow`.
+    /// ## Example Usage
+    ///
+    /// ```rust,no_run
+    /// # let load_section = || unimplemented!();
+    /// // Read the DWARF section into a `Vec` with whatever object loader you're using.
+    /// let owned_section: gimli::DebugInfo<Vec<u8>> = load_section();
+    /// // Create a reference to the DWARF section.
+    /// let section = owned_section.borrow(|section| {
+    ///     gimli::EndianSlice::new(&section, gimli::LittleEndian)
+    /// });
+    /// ```
     pub fn borrow<'a, F, R>(&'a self, mut borrow: F) -> DebugInfo<R>
     where
         F: FnMut(&'a T) -> R,
@@ -574,7 +585,7 @@ where
     // reader.
     if 2 <= version && version <= 4 {
         abbrev_offset = parse_debug_abbrev_offset(&mut rest, format)?;
-        address_size = rest.read_address_size()?;
+        address_size = rest.read_u8()?;
         // Before DWARF5, all units in the .debug_info section are compilation
         // units, and all units in the .debug_types section are type units.
         unit_type = match unit_offset {
@@ -583,7 +594,7 @@ where
         };
     } else if version == 5 {
         unit_type = parse_unit_type(&mut rest)?;
-        address_size = rest.read_address_size()?;
+        address_size = rest.read_u8()?;
         abbrev_offset = parse_debug_abbrev_offset(&mut rest, format)?;
     } else {
         return Err(Error::UnknownVersion(u64::from(version)));
@@ -872,6 +883,7 @@ where
     }
 
     /// Return the input buffer after the last attribute.
+    #[allow(clippy::inline_always)]
     #[inline(always)]
     fn after_attrs(&self) -> Result<R> {
         if let Some(attrs_len) = self.attrs_len.get() {
@@ -880,7 +892,7 @@ where
             Ok(input)
         } else {
             let mut attrs = self.attrs();
-            while attrs.next()?.is_some() {}
+            while let Some(_) = attrs.next()? {}
             Ok(attrs.input)
         }
     }
@@ -900,6 +912,7 @@ where
     }
 
     /// Parse an entry. Returns `Ok(None)` for null entries.
+    #[allow(clippy::inline_always)]
     #[inline(always)]
     fn parse(
         input: &mut R,
@@ -911,9 +924,7 @@ where
         if code == 0 {
             return Ok(None);
         };
-        let abbrev = abbreviations
-            .get(code)
-            .ok_or(Error::UnknownAbbreviation(code))?;
+        let abbrev = abbreviations.get(code).ok_or(Error::UnknownAbbreviation)?;
         Ok(Some(DebuggingInformationEntry {
             offset: UnitOffset(offset),
             attrs_slice: input.clone(),
@@ -1132,6 +1143,8 @@ impl<R: Reader> Attribute<R> {
     /// name.
     ///
     /// See "Table 7.5: Attribute encodings" and "Table 7.6: Attribute form encodings".
+    #[allow(clippy::cyclomatic_complexity)]
+    #[allow(clippy::match_same_arms)]
     pub fn value(&self) -> AttributeValue<R> {
         // Table 7.5 shows the possible attribute classes for each name.
         // Table 7.6 shows the possible attribute classes for each form.
@@ -1848,7 +1861,7 @@ where
             AttributeValue::Data8(data) => data as i64,
             AttributeValue::Sdata(data) => data,
             AttributeValue::Udata(data) => {
-                if data > i64::MAX as u64 {
+                if data > i64::max_value() as u64 {
                     // Maybe we should emit a warning here
                     return None;
                 }
@@ -1967,7 +1980,7 @@ fn allow_section_offset(name: constants::DwAt, version: u16) -> bool {
     }
 }
 
-pub(crate) fn parse_attribute<R: Reader>(
+pub(crate) fn parse_attribute<'unit, R: Reader>(
     input: &mut R,
     encoding: Encoding,
     spec: AttributeSpecification,
@@ -2181,7 +2194,7 @@ pub(crate) fn parse_attribute<R: Reader>(
                 AttributeValue::DebugRngListsIndex(DebugRngListsIndex(index))
             }
             _ => {
-                return Err(Error::UnknownForm(form));
+                return Err(Error::UnknownForm);
             }
         };
         let attr = Attribute {
@@ -2192,7 +2205,7 @@ pub(crate) fn parse_attribute<R: Reader>(
     }
 }
 
-pub(crate) fn skip_attributes<R: Reader>(
+pub(crate) fn skip_attributes<'unit, R: Reader>(
     input: &mut R,
     encoding: Encoding,
     specs: &[AttributeSpecification],
@@ -2247,7 +2260,7 @@ pub(crate) fn skip_attributes<R: Reader>(
                     input.skip_leb128()?;
                 }
                 _ => {
-                    return Err(Error::UnknownForm(form));
+                    return Err(Error::UnknownForm);
                 }
             };
             break;
@@ -2281,6 +2294,7 @@ impl<'abbrev, 'entry, 'unit, R: Reader> AttrsIter<'abbrev, 'entry, 'unit, R> {
     /// Returns `None` when iteration is finished. If an error
     /// occurs while parsing the next attribute, then this error
     /// is returned, and all subsequent calls return `None`.
+    #[allow(clippy::inline_always)]
     #[inline(always)]
     pub fn next(&mut self) -> Result<Option<Attribute<R>>> {
         if self.attributes.is_empty() {
@@ -2426,7 +2440,7 @@ impl<'abbrev, 'unit, R: Reader> EntriesRaw<'abbrev, 'unit, R> {
         let abbrev = self
             .abbreviations
             .get(code)
-            .ok_or(Error::UnknownAbbreviation(code))?;
+            .ok_or(Error::UnknownAbbreviation)?;
         if abbrev.has_children() {
             self.depth += 1;
         }
@@ -2633,6 +2647,7 @@ impl<'abbrev, 'unit, R: Reader> EntriesCursor<'abbrev, 'unit, R> {
     /// println!("The first entry with no children is {:?}",
     ///          first_entry_with_no_children.unwrap());
     /// ```
+    #[allow(clippy::type_complexity)]
     pub fn next_dfs(
         &mut self,
     ) -> Result<Option<(isize, &DebuggingInformationEntry<'abbrev, 'unit, R>)>> {
@@ -3090,7 +3105,17 @@ impl<T> DebugTypes<T> {
     ///
     /// This is useful when `R` implements `Reader` but `T` does not.
     ///
-    /// Used by `DwarfSections::borrow`.
+    /// ## Example Usage
+    ///
+    /// ```rust,no_run
+    /// # let load_section = || unimplemented!();
+    /// // Read the DWARF section into a `Vec` with whatever object loader you're using.
+    /// let owned_section: gimli::DebugTypes<Vec<u8>> = load_section();
+    /// // Create a reference to the DWARF section.
+    /// let section = owned_section.borrow(|section| {
+    ///     gimli::EndianSlice::new(&section, gimli::LittleEndian)
+    /// });
+    /// ```
     pub fn borrow<'a, F, R>(&'a self, mut borrow: F) -> DebugTypes<R>
     where
         F: FnMut(&'a T) -> R,
@@ -3206,7 +3231,7 @@ mod tests {
     // Mixin methods for `Section` to help define binary test data.
 
     trait UnitSectionMethods {
-        fn unit<E>(self, unit: &mut UnitHeader<EndianSlice<'_, E>>) -> Self
+        fn unit<'input, E>(self, unit: &mut UnitHeader<EndianSlice<'input, E>>) -> Self
         where
             E: Endianity;
         fn die<F>(self, code: u64, attr: F) -> Self
@@ -3219,7 +3244,7 @@ mod tests {
     }
 
     impl UnitSectionMethods for Section {
-        fn unit<E>(self, unit: &mut UnitHeader<EndianSlice<'_, E>>) -> Self
+        fn unit<'input, E>(self, unit: &mut UnitHeader<EndianSlice<'input, E>>) -> Self
         where
             E: Endianity,
         {
@@ -3234,7 +3259,7 @@ mod tests {
             };
 
             let section = match unit.version() {
-                2..=4 => section
+                2 | 3 | 4 => section
                     .mark(&start)
                     .L16(unit.version())
                     .offset(unit.debug_abbrev_offset.0, unit.format())
@@ -3276,7 +3301,7 @@ mod tests {
                 }
             };
 
-            let section = section.append_bytes(unit.entries_buf.slice()).mark(&end);
+            let section = section.append_bytes(unit.entries_buf.into()).mark(&end);
 
             unit.unit_length = (&end - &start) as usize;
             length.set_const(unit.unit_length as u64);
@@ -3341,7 +3366,7 @@ mod tests {
         let buf = &mut EndianSlice::new(&buf, LittleEndian);
 
         match parse_debug_abbrev_offset(buf, Format::Dwarf32) {
-            Err(Error::UnexpectedEof(_)) => {}
+            Err(Error::UnexpectedEof(_)) => assert!(true),
             otherwise => panic!("Unexpected result: {:?}", otherwise),
         };
     }
@@ -3365,7 +3390,7 @@ mod tests {
         let buf = &mut EndianSlice::new(&buf, LittleEndian);
 
         match parse_debug_abbrev_offset(buf, Format::Dwarf64) {
-            Err(Error::UnexpectedEof(_)) => {}
+            Err(Error::UnexpectedEof(_)) => assert!(true),
             otherwise => panic!("Unexpected result: {:?}", otherwise),
         };
     }
@@ -3388,7 +3413,7 @@ mod tests {
         let buf = &mut EndianSlice::new(&buf, LittleEndian);
 
         match parse_debug_info_offset(buf, Format::Dwarf32) {
-            Err(Error::UnexpectedEof(_)) => {}
+            Err(Error::UnexpectedEof(_)) => assert!(true),
             otherwise => panic!("Unexpected result: {:?}", otherwise),
         };
     }
@@ -3412,7 +3437,7 @@ mod tests {
         let buf = &mut EndianSlice::new(&buf, LittleEndian);
 
         match parse_debug_info_offset(buf, Format::Dwarf64) {
-            Err(Error::UnexpectedEof(_)) => {}
+            Err(Error::UnexpectedEof(_)) => assert!(true),
             otherwise => panic!("Unexpected result: {:?}", otherwise),
         };
     }
@@ -3464,7 +3489,7 @@ mod tests {
         let rest = &mut EndianSlice::new(&buf, LittleEndian);
 
         match parse_unit_header(rest, DebugInfoOffset(0).into()) {
-            Err(Error::UnknownVersion(0xcdab)) => {}
+            Err(Error::UnknownVersion(0xcdab)) => assert!(true),
             otherwise => panic!("Unexpected result: {:?}", otherwise),
         };
 
@@ -3472,7 +3497,7 @@ mod tests {
         let rest = &mut EndianSlice::new(&buf, LittleEndian);
 
         match parse_unit_header(rest, DebugInfoOffset(0).into()) {
-            Err(Error::UnknownVersion(1)) => {}
+            Err(Error::UnknownVersion(1)) => assert!(true),
             otherwise => panic!("Unexpected result: {:?}", otherwise),
         };
     }
@@ -3483,7 +3508,7 @@ mod tests {
         let rest = &mut EndianSlice::new(&buf, LittleEndian);
 
         match parse_unit_header(rest, DebugInfoOffset(0).into()) {
-            Err(Error::UnexpectedEof(_)) => {}
+            Err(Error::UnexpectedEof(_)) => assert!(true),
             otherwise => panic!("Unexpected result: {:?}", otherwise),
         };
     }
@@ -3819,7 +3844,7 @@ mod tests {
         let rest = &mut EndianSlice::new(&buf, LittleEndian);
 
         match parse_type_offset(rest, Format::Dwarf32) {
-            Err(Error::UnexpectedEof(_)) => {}
+            Err(Error::UnexpectedEof(_)) => assert!(true),
             otherwise => panic!("Unexpected result: {:?}", otherwise),
         };
     }
@@ -4190,30 +4215,34 @@ mod tests {
     fn test_attribute_udata_sdata_value() {
         #[allow(clippy::type_complexity)]
         let tests: &[(
-            AttributeValue<EndianSlice<'_, LittleEndian>>,
+            AttributeValue<EndianSlice<LittleEndian>>,
             Option<u64>,
             Option<i64>,
         )] = &[
             (AttributeValue::Data1(1), Some(1), Some(1)),
             (
-                AttributeValue::Data1(u8::MAX),
-                Some(u64::from(u8::MAX)),
+                AttributeValue::Data1(core::u8::MAX),
+                Some(u64::from(std::u8::MAX)),
                 Some(-1),
             ),
             (AttributeValue::Data2(1), Some(1), Some(1)),
             (
-                AttributeValue::Data2(u16::MAX),
-                Some(u64::from(u16::MAX)),
+                AttributeValue::Data2(core::u16::MAX),
+                Some(u64::from(std::u16::MAX)),
                 Some(-1),
             ),
             (AttributeValue::Data4(1), Some(1), Some(1)),
             (
-                AttributeValue::Data4(u32::MAX),
-                Some(u64::from(u32::MAX)),
+                AttributeValue::Data4(core::u32::MAX),
+                Some(u64::from(std::u32::MAX)),
                 Some(-1),
             ),
             (AttributeValue::Data8(1), Some(1), Some(1)),
-            (AttributeValue::Data8(u64::MAX), Some(u64::MAX), Some(-1)),
+            (
+                AttributeValue::Data8(core::u64::MAX),
+                Some(core::u64::MAX),
+                Some(-1),
+            ),
             (AttributeValue::Sdata(1), Some(1), Some(1)),
             (AttributeValue::Sdata(-1), None, Some(-1)),
             (AttributeValue::Udata(1), Some(1), Some(1)),
@@ -4283,7 +4312,7 @@ mod tests {
                 }
             }
             otherwise => {
-                panic!("Unexpected parse result = {:#?}", otherwise);
+                assert!(false, "Unexpected parse result = {:#?}", otherwise);
             }
         };
     }
@@ -4907,7 +4936,7 @@ mod tests {
                 );
             }
             otherwise => {
-                panic!("Unexpected parse result = {:#?}", otherwise);
+                assert!(false, "Unexpected parse result = {:#?}", otherwise);
             }
         }
 
@@ -4924,7 +4953,7 @@ mod tests {
                 );
             }
             otherwise => {
-                panic!("Unexpected parse result = {:#?}", otherwise);
+                assert!(false, "Unexpected parse result = {:#?}", otherwise);
             }
         }
 
@@ -4941,7 +4970,7 @@ mod tests {
                 );
             }
             otherwise => {
-                panic!("Unexpected parse result = {:#?}", otherwise);
+                assert!(false, "Unexpected parse result = {:#?}", otherwise);
             }
         }
 
@@ -5015,7 +5044,7 @@ mod tests {
                 );
             }
             otherwise => {
-                panic!("Unexpected parse result = {:#?}", otherwise);
+                assert!(false, "Unexpected parse result = {:#?}", otherwise);
             }
         }
 
@@ -5033,10 +5062,8 @@ mod tests {
         assert!(entry.attrs_len.get().is_none());
     }
 
-    fn assert_entry_name<Endian>(
-        entry: &DebuggingInformationEntry<'_, '_, EndianSlice<'_, Endian>>,
-        name: &str,
-    ) where
+    fn assert_entry_name<Endian>(entry: &DebuggingInformationEntry<EndianSlice<Endian>>, name: &str)
+    where
         Endian: Endianity,
     {
         let value = entry
@@ -5050,20 +5077,16 @@ mod tests {
         );
     }
 
-    fn assert_current_name<Endian>(
-        cursor: &EntriesCursor<'_, '_, EndianSlice<'_, Endian>>,
-        name: &str,
-    ) where
+    fn assert_current_name<Endian>(cursor: &EntriesCursor<EndianSlice<Endian>>, name: &str)
+    where
         Endian: Endianity,
     {
         let entry = cursor.current().expect("Should have an entry result");
         assert_entry_name(entry, name);
     }
 
-    fn assert_next_entry<Endian>(
-        cursor: &mut EntriesCursor<'_, '_, EndianSlice<'_, Endian>>,
-        name: &str,
-    ) where
+    fn assert_next_entry<Endian>(cursor: &mut EntriesCursor<EndianSlice<Endian>>, name: &str)
+    where
         Endian: Endianity,
     {
         cursor
@@ -5073,7 +5096,7 @@ mod tests {
         assert_current_name(cursor, name);
     }
 
-    fn assert_next_entry_null<Endian>(cursor: &mut EntriesCursor<'_, '_, EndianSlice<'_, Endian>>)
+    fn assert_next_entry_null<Endian>(cursor: &mut EntriesCursor<EndianSlice<Endian>>)
     where
         Endian: Endianity,
     {
@@ -5085,7 +5108,7 @@ mod tests {
     }
 
     fn assert_next_dfs<Endian>(
-        cursor: &mut EntriesCursor<'_, '_, EndianSlice<'_, Endian>>,
+        cursor: &mut EntriesCursor<EndianSlice<Endian>>,
         name: &str,
         depth: isize,
     ) where
@@ -5102,10 +5125,8 @@ mod tests {
         assert_current_name(cursor, name);
     }
 
-    fn assert_next_sibling<Endian>(
-        cursor: &mut EntriesCursor<'_, '_, EndianSlice<'_, Endian>>,
-        name: &str,
-    ) where
+    fn assert_next_sibling<Endian>(cursor: &mut EntriesCursor<EndianSlice<Endian>>, name: &str)
+    where
         Endian: Endianity,
     {
         {
@@ -5118,7 +5139,7 @@ mod tests {
         assert_current_name(cursor, name);
     }
 
-    fn assert_valid_sibling_ptr<Endian>(cursor: &EntriesCursor<'_, '_, EndianSlice<'_, Endian>>)
+    fn assert_valid_sibling_ptr<Endian>(cursor: &EntriesCursor<EndianSlice<Endian>>)
     where
         Endian: Endianity,
     {
@@ -5498,9 +5519,7 @@ mod tests {
         section.get_contents().unwrap()
     }
 
-    fn test_cursor_next_sibling_with_ptr(
-        cursor: &mut EntriesCursor<'_, '_, EndianSlice<'_, LittleEndian>>,
-    ) {
+    fn test_cursor_next_sibling_with_ptr(cursor: &mut EntriesCursor<EndianSlice<LittleEndian>>) {
         assert_next_dfs(cursor, "001", 0);
 
         // Down to the first child of the root.
@@ -5509,7 +5528,7 @@ mod tests {
 
         // Now iterate all children of the root via `next_sibling`.
 
-        assert_valid_sibling_ptr(cursor);
+        assert_valid_sibling_ptr(&cursor);
         assert_next_sibling(cursor, "004");
         assert_next_sibling(cursor, "006");
         assert_next_sibling(cursor, "010");
@@ -5632,7 +5651,7 @@ mod tests {
         match cursor {
             Err(Error::OffsetOutOfBounds) => {}
             otherwise => {
-                panic!("Unexpected parse result = {:#?}", otherwise);
+                assert!(false, "Unexpected parse result = {:#?}", otherwise);
             }
         }
     }
@@ -5707,13 +5726,11 @@ mod tests {
             node.children()
         }
 
-        fn assert_null<E: Endianity>(
-            node: Result<Option<EntriesTreeNode<'_, '_, '_, EndianSlice<'_, E>>>>,
-        ) {
+        fn assert_null<E: Endianity>(node: Result<Option<EntriesTreeNode<EndianSlice<E>>>>) {
             match node {
                 Ok(None) => {}
                 otherwise => {
-                    panic!("Unexpected parse result = {:#?}", otherwise);
+                    assert!(false, "Unexpected parse result = {:#?}", otherwise);
                 }
             }
         }
@@ -5817,8 +5834,8 @@ mod tests {
 
     #[test]
     fn test_entries_raw() {
-        fn assert_abbrev<'abbrev, Endian>(
-            entries: &mut EntriesRaw<'abbrev, '_, EndianSlice<'_, Endian>>,
+        fn assert_abbrev<'input, 'abbrev, 'unit, Endian>(
+            entries: &mut EntriesRaw<'abbrev, 'unit, EndianSlice<'input, Endian>>,
             tag: DwTag,
         ) -> &'abbrev Abbreviation
         where
@@ -5832,20 +5849,21 @@ mod tests {
             abbrev
         }
 
-        fn assert_null<Endian>(entries: &mut EntriesRaw<'_, '_, EndianSlice<'_, Endian>>)
-        where
+        fn assert_null<'input, 'abbrev, 'unit, Endian>(
+            entries: &mut EntriesRaw<'abbrev, 'unit, EndianSlice<'input, Endian>>,
+        ) where
             Endian: Endianity,
         {
             match entries.read_abbreviation() {
                 Ok(None) => {}
                 otherwise => {
-                    panic!("Unexpected parse result = {:#?}", otherwise);
+                    assert!(false, "Unexpected parse result = {:#?}", otherwise);
                 }
             }
         }
 
-        fn assert_attr<Endian>(
-            entries: &mut EntriesRaw<'_, '_, EndianSlice<'_, Endian>>,
+        fn assert_attr<'input, 'abbrev, 'unit, Endian>(
+            entries: &mut EntriesRaw<'abbrev, 'unit, EndianSlice<'input, Endian>>,
             spec: Option<AttributeSpecification>,
             name: DwAt,
             value: &str,

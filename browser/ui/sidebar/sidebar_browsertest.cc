@@ -7,6 +7,7 @@
 #include <atomic>
 #include <optional>
 #include <string_view>
+#include <vector>
 
 #include "base/check.h"
 #include "base/functional/bind.h"
@@ -97,6 +98,7 @@
 #include "testing/gmock/include/gmock/gmock-matchers.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/base/ui_base_features.h"
 #include "ui/compositor/layer.h"
 #include "ui/display/screen.h"
@@ -247,7 +249,24 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, BasicTest) {
               Optional(browser_view->children().size() - 1));
 }
 
-IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, WebTypePanelTest) {
+// Web and wallet items load in a tab only while the features that open them in
+// a panel are off.
+class SidebarBrowserTestWebTypeItems : public SidebarBrowserTest {
+ public:
+  SidebarBrowserTestWebTypeItems() {
+    std::vector<base::test::FeatureRef> disabled_features = {
+        features::kSidebarWebPanel};
+#if BUILDFLAG(ENABLE_BRAVE_WALLET)
+    disabled_features.push_back(brave_wallet::features::kBraveWalletSidePanel);
+#endif
+    scoped_features_.InitWithFeatures({}, disabled_features);
+  }
+
+ private:
+  base::test::ScopedFeatureList scoped_features_;
+};
+
+IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWebTypeItems, WebTypePanelTest) {
   auto expected_count = GetDefaultItemCount();
   EXPECT_EQ(expected_count, model()->GetAllSidebarItems().size());
 
@@ -264,7 +283,7 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, WebTypePanelTest) {
   // Load NTP in a new tab and activate it. (tab index 1)
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
       browser(), GURL("brave://newtab/"),
-      WindowOpenDisposition::kNewForegroundTab,
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   current_tab_index = tab_model()->active_index();
   EXPECT_EQ(1, current_tab_index);
@@ -294,15 +313,10 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, WebTypePanelTest) {
 }
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
-// Wallet sidebar tests with kBraveWalletSidePanel enabled: wallet item
-// opens as a side panel instead of navigating a tab.
+// Wallet sidebar tests with kBraveWalletSidePanel enabled: wallet item opens
+// as a side panel instead of navigating a tab. Pin the flag so these tests do
+// not depend on the compiled-in default.
 class SidebarBrowserTestWalletSidePanel : public SidebarBrowserTest {
- public:
-  SidebarBrowserTestWalletSidePanel() {
-    wallet_feature_.InitAndEnableFeature(
-        brave_wallet::features::kBraveWalletSidePanel);
-  }
-
  protected:
   // Activates the wallet side panel via SidePanelUI (not OnItemPressed, which
   // also toggles the panel). Returns the item index.
@@ -324,7 +338,8 @@ class SidebarBrowserTestWalletSidePanel : public SidebarBrowserTest {
   }
 
  private:
-  base::test::ScopedFeatureList wallet_feature_;
+  base::test::ScopedFeatureList wallet_feature_{
+      brave_wallet::features::kBraveWalletSidePanel};
 };
 
 IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWalletSidePanel, WalletSidePanel) {
@@ -358,7 +373,7 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWalletSidePanel,
 
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
       browser(), GURL("brave://newtab/"),
-      WindowOpenDisposition::kNewForegroundTab,
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   ASSERT_EQ(2, tab_model()->count());
 
@@ -648,7 +663,7 @@ class SidebarBrowserTestWithVerticalTabs : public SidebarBrowserTest {
   }
 
   void SetVerticalTabOnRight(bool on_right) {
-    GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsOnRight, on_right);
+    GetPrefs()->SetBoolean(prefs::kVerticalTabsOnRight, on_right);
     RunScheduledLayouts();
   }
 
@@ -752,9 +767,8 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWithVerticalTabs,
   SetVerticalTabOnRight(false);
   SetSidebarOnRight(false);
 
-  GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsHideCompletelyWhenCollapsed,
-                         true);
-  GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsCollapsed, true);
+  GetPrefs()->SetBoolean(prefs::kVerticalTabsHideCompletelyWhenCollapsed, true);
+  GetPrefs()->SetBoolean(prefs::kVerticalTabsCollapsed, true);
   RunScheduledLayouts();
   ASSERT_EQ(0, GetVerticalTabStripWidth());
 
@@ -765,10 +779,10 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWithVerticalTabs,
 // width from them, so it covers where the sidebar's hot corner sits at rest.
 IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWithVerticalTabs,
                        HotCornerYieldsToFloatedOpenVerticalTabStripTest) {
-  GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsFloatingEnabled, true);
-  GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsHideCompletelyWhenCollapsed,
+  GetPrefs()->SetBoolean(prefs::kVerticalTabsFloatingEnabled, true);
+  GetPrefs()->SetBoolean(prefs::kVerticalTabsHideCompletelyWhenCollapsed,
                          false);
-  GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsCollapsed, true);
+  GetPrefs()->SetBoolean(prefs::kVerticalTabsCollapsed, true);
 
   for (const bool on_right : {false, true}) {
     SCOPED_TRACE(on_right ? "both on right" : "both on left");
@@ -1145,26 +1159,31 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, PrefsMigrationTest) {
 }
 
 IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, DisabledItemsTest) {
+  using BuiltInItemType = SidebarItem::BuiltInItemType;
+
+  const auto has_item = [](BrowserWindowInterface* browser,
+                           BuiltInItemType type) {
+    const auto items = sidebar::SidebarController::From(browser)
+                           ->model()
+                           ->GetAllSidebarItems();
+    return std::ranges::contains(items, type, &SidebarItem::built_in_item_type);
+  };
+
+  // Ids a build doesn't ship are absent anyway, so no buildflags are needed.
   auto* guest_browser = CreateGuestBrowser();
-  auto* controller = sidebar::SidebarController::From(guest_browser);
-  auto* model = controller->model();
-  for (const auto& item : model->GetAllSidebarItems()) {
-    // Check disabled builtin items are not included in guest browser's items
-    // list.
-    if (item.is_built_in_type()) {
-      EXPECT_FALSE(IsDisabledItemForGuest(item.built_in_item_type));
-    }
+  for (const auto type :
+       {BuiltInItemType::kBookmarks, BuiltInItemType::kReadingList,
+        BuiltInItemType::kChatUI, BuiltInItemType::kPlaylist,
+        BuiltInItemType::kBraveNews}) {
+    EXPECT_FALSE(has_item(guest_browser, type))
+        << "guest window offers built-in item " << static_cast<int>(type);
   }
 
   auto* private_browser = CreateIncognitoBrowser(browser()->GetProfile());
-  controller = sidebar::SidebarController::From(private_browser);
-  model = controller->model();
-  for (const auto& item : model->GetAllSidebarItems()) {
-    // Check disabled builtin items are not included in private browser's items
-    // list.
-    if (item.is_built_in_type()) {
-      EXPECT_FALSE(IsDisabledItemForPrivate(item.built_in_item_type));
-    }
+  for (const auto type : {BuiltInItemType::kChatUI, BuiltInItemType::kPlaylist,
+                          BuiltInItemType::kBraveNews}) {
+    EXPECT_FALSE(has_item(private_browser, type))
+        << "private window offers built-in item " << static_cast<int>(type);
   }
 }
 
@@ -1265,7 +1284,7 @@ IN_PROC_BROWSER_TEST_P(SidebarBrowserTestWithkSidebarShowAlwaysOnStable,
 
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
       browser(), GURL("https://www.brave.com/"),
-      WindowOpenDisposition::kNewForegroundTab,
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
 
   auto* panel_ui = SidePanelUI::From(browser());
@@ -1286,7 +1305,7 @@ IN_PROC_BROWSER_TEST_P(SidebarBrowserTestWithkSidebarShowAlwaysOnStable,
   EXPECT_CALL(observer_, OnActiveIndexChanged(testing::_, testing::_)).Times(0);
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
       browser(), GURL("https://www.brave.com/"),
-      WindowOpenDisposition::kNewForegroundTab,
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   EXPECT_FALSE(panel_ui->IsSidePanelShowing());
   testing::Mock::VerifyAndClearExpectations(&observer_);
@@ -1371,7 +1390,7 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWithTabSpecificAIChat,
 
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
       browser(), GURL("brave://newtab/"),
-      WindowOpenDisposition::kNewForegroundTab,
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   ASSERT_EQ(tab_model()->count(), 2);
 
@@ -1388,11 +1407,11 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWithTabSpecificAIChat,
   // Create two more tab for test below.
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
       browser(), GURL("brave://newtab/"),
-      WindowOpenDisposition::kNewForegroundTab,
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
       browser(), GURL("brave://newtab/"),
-      WindowOpenDisposition::kNewForegroundTab,
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   ASSERT_EQ(tab_model()->count(), 3);
 
@@ -1428,11 +1447,11 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWithTabSpecificAIChat,
   // Open 2 more tabs
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
       browser(), GURL("brave://newtab/"),
-      WindowOpenDisposition::kNewForegroundTab,
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
       browser(), GURL("brave://newtab/"),
-      WindowOpenDisposition::kNewForegroundTab,
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   ASSERT_EQ(tab_model()->count(), 3);
 
@@ -1500,11 +1519,11 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWithTabSpecificAIChat,
   // Open 2 more tabs
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
       browser(), GURL("brave://newtab/"),
-      WindowOpenDisposition::kNewForegroundTab,
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
       browser(), GURL("brave://newtab/"),
-      WindowOpenDisposition::kNewForegroundTab,
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   ASSERT_EQ(tab_model()->count(), 3);
   // Open a "global" panel from Tab 0
@@ -1705,7 +1724,7 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, PanelPositionTest) {
 
   // --- VT and sidebar on the same right side (VT right, sidebar right).
   prefs->SetBoolean(prefs::kSidePanelHorizontalAlignment, true);
-  prefs->SetBoolean(brave_tabs::kVerticalTabsOnRight, true);
+  prefs->SetBoolean(prefs::kVerticalTabsOnRight, true);
   ASSERT_TRUE(VerticalTabController::From(browser())->IsVerticalTabOnRight());
   RunScheduledLayouts();
 
@@ -1910,15 +1929,14 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest,
 }
 
 // Verify that toggling the sidebar UI's visibility while a panel is open
-// re-applies the panel's content corners. SidebarContainerView runs a
-// visibility-changed callback (wired to BraveBrowserView::UpdateBorder() on the
-// panel), so the inner bottom corner flips between the regular radius (sidebar
-// visible) and the window-corner radius (sidebar hidden, panel flush with the
-// window edge) without any other trigger. The inner bottom corner is the
-// lower-right for a right-aligned panel and the lower-left for a left-aligned
-// panel, so the cycle is exercised under both alignments. Each step checks both
-// the helper's computed corners and the corners actually applied to the content
-// child layers.
+// re-applies the panel's content corners. Hiding the control view invalidates
+// the layout, which re-applies the panel's border, so the inner bottom corner
+// flips between the regular radius (sidebar visible) and the window-corner
+// radius (sidebar hidden, panel flush with the window edge) without any other
+// trigger. The inner bottom corner is the lower-right for a right-aligned
+// panel and the lower-left for a left-aligned panel, so the cycle is exercised
+// under both alignments. Each step checks both the helper's computed corners
+// and the corners applied to the content child layers.
 IN_PROC_BROWSER_TEST_F(SidebarBrowserTest,
                        PanelContentCornersFollowSidebarVisibility) {
   auto* panel_ui = SidePanelUI::From(browser());
@@ -1973,7 +1991,7 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest,
         [&]() { return browser_view()->IsSidebarVisible(); }));
     expect_corners(visible);
 
-    // Hide the sidebar UI: the callback must drive UpdateBorder() so the inner
+    // Hide the sidebar UI: the relayout must re-apply the border so the inner
     // bottom corner becomes the window-corner radius.
     service->SetSidebarShowOption(
         SidebarService::ShowSidebarOption::kShowNever);
@@ -2060,8 +2078,9 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, PanelResizeAreaPosition) {
 // Verify that the panel border insets follow the sidebar's horizontal
 // alignment, in both LTR and RTL. Flipping kSidePanelHorizontalAlignment runs
 // through BraveBrowserView::UpdateSideBarHorizontalAlignment() and ends up in
-// SidePanel::UpdateBorder(). The content-facing edge owns the resize strip's
-// gap and the outer edge owns the rounded-corner gap.
+// BraveBrowserViewTabbedLayoutImpl::CalculateSidePanelInsets(). The
+// content-facing edge owns the resize strip's gap and the outer edge owns the
+// rounded-corner gap.
 IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, PanelBorderInsetsFollowAlignment) {
   auto* panel_ui = SidePanelUI::From(browser());
   auto* browser_view = BrowserView::GetBrowserViewForBrowser(browser());
@@ -2077,8 +2096,8 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, PanelBorderInsetsFollowAlignment) {
   // sit on the panel's high-X (right) stored side when the sidebar is leading,
   // and on the low-X (left) side when it is trailing. browser_view
   // mirror-paints the panel in RTL, so the separator still renders against the
-  // contents visually. This mirrors SidePanel::UpdateBorder()'s own
-  // is_sidebar_leading = (IsRightAligned() == IsRTL()) logic.
+  // contents visually. This mirrors the layout's own
+  // (IsSidebarOnLeft() != IsRTL()) leading-edge logic.
   auto verify_state = [&](bool right_aligned,
                           const base::Location& loc = FROM_HERE) {
     SCOPED_TRACE(loc.ToString());
@@ -2206,6 +2225,9 @@ class MockSidePanelUI : public SidePanelUI {
               (),
               (const, override));
   MOCK_METHOD(int, GetCurrentEntryDefaultContentWidth, (), (const, override));
+  MOCK_METHOD(void, OverrideContentsWidth, (int), (override));
+  MOCK_METHOD(void, ResetContentsWidthOverride, (), (override));
+  MOCK_METHOD(bool, CanShow, (), (const, override));
   MOCK_METHOD(bool, IsSidePanelShowing, (), (const, override));
   MOCK_METHOD(bool,
               IsSidePanelEntryShowing,
@@ -2413,16 +2435,17 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest,
       << "Button highlight should be preserved after switching to light theme";
 }
 
-// Exercises the side panel's own rounded outline (SidePanel::UpdateBorder(),
-// via the panel's border -- there's no separate overlay view anymore). An open
-// panel is itself a rounded-corners trigger, so the outline is installed even
-// with the pref off:
+// Exercises the side panel's own rounded outline (installed by
+// SidePanel::UpdateBorderInsets() from the insets that
+// BraveBrowserViewTabbedLayoutImpl::CalculateSidePanelInsets() computes).
+// An open panel is itself a rounded-corners trigger, so the outline is
+// installed even with the pref off:
 //   * the border reserves a slim 1px gap on the top/inner edges (where the
 //     header/content would otherwise be flush with the panel edge) so the
 //     outline has room to show on all four sides, and
 //   * the outer edge reserves either the slim gap or the wider window margin
 //     depending on whether the sidebar is between the panel and the window
-//     edge (see brave::GetPanelOuterEdgeMargin()).
+//     edge.
 IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, PanelRoundedOutline) {
   auto* panel_ui = SidePanelUI::From(browser());
   auto* side_panel = browser_view()->side_panel();
@@ -2613,7 +2636,7 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, SidebarButtonsStayWithinClipBounds) {
                                    sidebar_on_left, vtab_on_right));
 
       prefs->SetBoolean(prefs::kSidePanelHorizontalAlignment, !sidebar_on_left);
-      prefs->SetBoolean(brave_tabs::kVerticalTabsOnRight, vtab_on_right);
+      prefs->SetBoolean(prefs::kVerticalTabsOnRight, vtab_on_right);
       RunScheduledLayouts();
       ASSERT_EQ(sidebar_on_left, IsSidebarUIOnLeft());
       ASSERT_TRUE(GetSidebarContainerView()->IsSidebarVisible());
@@ -2774,11 +2797,10 @@ class SidebarTorBrowserTest : public SidebarBrowserTest {
   std::atomic<int> regular_item_favicon_requests_ = 0;
 };
 
-// A web item's favicon falls back to ImageFetcherService, which uses the
-// system network context. A Tor window must never use it, because the request
-// would go straight to the item's host instead of through Tor. The Tor proxy is
-// not reachable in tests, so any request for the Tor item's favicon that
-// reaches the test server has bypassed Tor.
+// A web item's favicon falls back to ImageFetcherService. A Tor window's
+// request must go through Tor rather than straight to the item's host. The Tor
+// proxy is not reachable in tests, so any request for the Tor item's favicon
+// that reaches the test server has bypassed Tor.
 IN_PROC_BROWSER_TEST_F(SidebarTorBrowserTest,
                        TorWindowSidebarFaviconNotFetchedOutsideTor) {
   BrowserWindowInterface* tor_browser =

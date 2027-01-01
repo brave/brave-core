@@ -1,0 +1,26 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Return null for Brave's content settings types.
+
+      Brave adds its own `ContentSettingsTypes` values, which have no
+      localization string here and reach this function at runtime (Safety
+      Hub's unused site permissions, recent site permissions), so they can't
+      be asserted unreachable.
+    regex:
+      re_pattern: '(getLocalizationStringForContentType\(.*?\n\s*default:\s*)assertNotReachedCase\(contentSettingsType\);'
+      re_flags: [DOTALL]
+      replace: '\1return null;'
+
+  - description: |-
+      Comment out the `assertNotReachedCase` import the default no longer uses.
+    regex:
+      re_pattern: |-
+        ^import \{assertNotReachedCase\} from 'chrome://resources/js/assert.js';$
+      re_flags: [MULTILINE]
+      replace: |-
+        // \g<0>

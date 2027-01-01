@@ -31,6 +31,7 @@
 <translation id="1321110954513621549">Autorisée • Approximative</translation>
 <translation id="1323433172918577554">Afficher plus</translation>
 <translation id="1333965224356556482">Ne pas autoriser les sites à accéder à votre position</translation>
+<translation id="1352358548984352201">Ajoutez des onglets, des images et plus encore comme contexte pour améliorer votre recherche</translation>
 <translation id="1369915414381695676">Site "<ph name="SITE_NAME"/>" ajouté</translation>
 <translation id="1371239764779356792">Autoriser un site à enregistrer des données sur votre appareil</translation>
 <translation id="1383876407941801731">Rechercher</translation>
@@ -62,7 +63,6 @@
 <translation id="1615755956145364867">Les sites peuvent demander à lire du contenu protégé</translation>
 <translation id="1620510694547887537">Caméra</translation>
 <translation id="1621729191093924223">Les fonctionnalités qui nécessitent l'accès au micro ne seront pas disponibles</translation>
-<translation id="1633720957382884102">Sites associés</translation>
 <translation id="1644574205037202324">Historique</translation>
 <translation id="1652197001188145583">Lorsque cette option est activée, les sites peuvent demander à utiliser des appareils NFC. Lorsqu'elle est désactivée, les sites ne peuvent pas utiliser d'appareil NFC.</translation>
 <translation id="1660204651932907780">Autoriser le son des sites (recommandé)</translation>
@@ -76,6 +76,7 @@
 <translation id="1717996979683942279">Lorsque cette option est activée, les sites peuvent demander à gérer les fenêtres sur tous vos écrans. Lorsqu'elle est désactivée, les sites ne peuvent pas gérer les fenêtres sur tous vos écrans.</translation>
 <translation id="1738912554587725807">Bottom sheet des collections de thèmes de l'apparence de la page "Nouvel onglet"</translation>
 <translation id="1743802530341753419">Demander avant d'autoriser les sites à se connecter à un appareil (recommandé)</translation>
+<translation id="2534291364429593865">Notifications d'astuces Brave</translation>
 <translation id="1777815584158991902">Bottom sheet du flux Discover</translation>
 <translation id="1779089405699405702">Décodage d'images</translation>
 <translation id="1781533683087883868">Désactiver les liens du mode Lecture</translation>
@@ -87,6 +88,7 @@
 <translation id="1848033246551405023">Police Sans Serif</translation>
 <translation id="1861244985839668297">Lorsque cette option est activée, les sites peuvent demander à utiliser des périphériques HID. Lorsqu'elle est désactivée, les sites ne peuvent pas utiliser de périphériques HID.</translation>
 <translation id="1861262398884155592">Ce dossier est vide</translation>
+<translation id="1871213582159462941">Posez une question sur une page ou une photo</translation>
 <translation id="1881806992065048905">Bottom sheet de l'apparence de la page "Nouvel onglet"</translation>
 <translation id="1887786770086287077">L'accès à la position est désactivé pour cet appareil. Activez-le dans les <ph name="BEGIN_LINK"/>paramètres Android<ph name="END_LINK"/>.</translation>
 <translation id="1906181697255754968">Les sites accèdent généralement aux fichiers et aux dossiers sur votre appareil pour proposer des fonctionnalités comme la sauvegarde automatique de votre travail</translation>
@@ -184,6 +186,7 @@
 <translation id="2750481671343847896">Autoriser les sites à afficher des invites de connexion de services d'identité</translation>
 <translation id="2789132527330338807">Les sites peuvent demander à créer un plan 3D de votre environnement ou à suivre la position de la caméra</translation>
 <translation id="2790501146643349491">Lorsque cette option est activée, les sites fermés récemment peuvent terminer l'envoi et la réception de données. Lorsqu'elle est désactivée, les sites fermés récemment ne peuvent pas terminer l'envoi ni la réception de données.</translation>
+<translation id="1708222144403389505">Activez les notifications pour recevoir des astuces afin de profiter au maximum de Brave</translation>
 <translation id="2795716239552913152">Les sites utilisent généralement votre position pour vous proposer des fonctionnalités ou des informations pertinentes, comme les actualités locales ou les magasins à proximité</translation>
 <translation id="2800760947029405028">Importer une image</translation>
 <translation id="2802908157808345702">Ne pas autoriser les sites à envoyer des pop-ups ni à utiliser des redirections</translation>
@@ -211,7 +214,6 @@
 <translation id="3069226013421428034">Autorisez la connexion tierce pour un site spécifique.</translation>
 <translation id="3084983642903364837">Modifiez votre page d'accueil plus tard via le menu à trois points.</translation>
 <translation id="310297983047869047">Diapositive précédente</translation>
-<translation id="3108122610701115301">Définir par défaut</translation>
 <translation id="310979712355504754">Tout supprimer</translation>
 <translation id="311394601889664316">Ne pas autoriser les sites à modifier les fichiers ni les dossiers sur votre appareil</translation>
 <translation id="3114012059975132928">Lecteur vidéo</translation>
@@ -232,7 +234,6 @@
 <translation id="3232293466644486101">Supprimer les données de navigation…</translation>
 <translation id="3242646949159196181">Lorsque cette option est activée, le son des sites est activé. Lorsqu'elle est désactivée, le son des sites est désactivé.</translation>
 <translation id="3273479183583863618">Baisses de prix dans les onglets</translation>
-<translation id="3285500645985761267">Autoriser les sites associés à voir votre activité dans le groupe</translation>
 <translation id="3295019059349372795">Chapitre 11 : La merveilleuse cité d'émeraude</translation>
 <translation id="3295602654194328831">Masquer les informations</translation>
 <translation id="3333961966071413176">Tous les contacts</translation>
@@ -261,7 +262,6 @@
 <translation id="363748948745453283">Position approximative utilisée</translation>
 <translation id="3641456520301071208">Les sites peuvent demander votre position</translation>
 <translation id="3658847490588580244">Bottom sheet du navigateur par défaut</translation>
-<translation id="3669841141196828854">{COUNT,plural, =1{<ph name="RWS_MEMBERS_COUNT"/> site du groupe de sites de <ph name="RWS_OWNER"/> qui peuvent voir votre activité dans le groupe}one{<ph name="RWS_MEMBERS_COUNT"/> site du groupe de sites de <ph name="RWS_OWNER"/> qui peuvent voir votre activité dans le groupe}other{<ph name="RWS_MEMBERS_COUNT"/> sites du groupe de sites de <ph name="RWS_OWNER"/> qui peuvent voir votre activité dans le groupe}}</translation>
 <translation id="3676777756440746804">Les sites ne peuvent pas vous demander d'utiliser les informations qu'ils ont enregistrées vous concernant</translation>
 <translation id="3677897809642449131">Les sites peuvent demander à utiliser les capteurs de mouvement</translation>
 <translation id="3678318839615834650">Bottom sheet des cartes de la page Nouvel onglet ouverte à pleine hauteur</translation>
@@ -343,6 +343,7 @@
 <translation id="443552056913301231">Cela supprimera toutes les données locales, y compris les cookies, et réinitialisera toutes les autorisations pour <ph name="ORIGIN"/></translation>
 <translation id="43076815069546662">Bottom sheet des couleurs Brave ouverte à pleine hauteur</translation>
 <translation id="4468959413250150279">Coupez le son d'un site spécifique.</translation>
+<translation id="4472575034687746823">Commencer</translation>
 <translation id="4475912480633855319">{COOKIES,plural, =1{# cookie}one{# cookie}other{# cookies}}</translation>
 <translation id="4478158430052450698">Facilite la personnalisation du zoom en fonction des sites</translation>
 <translation id="4479647676395637221">Demander avant d'autoriser des sites à utiliser ma caméra (recommandé)</translation>
@@ -535,16 +536,15 @@
 <translation id="656065428026159829">Voir plus</translation>
 <translation id="6561560012278703671">Activer les notifications discrètes (empêche les notifications de vous interrompre)</translation>
 <translation id="6593061639179217415">Version ordinateur</translation>
-<translation id="659938948789980540">{COUNT,plural, =1{Cookies autorisés pour <ph name="RWS_MEMBERS_COUNT"/> site <ph name="RWS_OWNER"/>}one{Cookies autorisés pour <ph name="RWS_MEMBERS_COUNT"/> site <ph name="RWS_OWNER"/>}other{Cookies autorisés pour <ph name="RWS_MEMBERS_COUNT"/> sites <ph name="RWS_OWNER"/>}}</translation>
 <translation id="6608650720463149374"><ph name="GIGABYTES"/> Go</translation>
 <translation id="6612358246767739896">Contenu protégé</translation>
 <translation id="6619015782482868078">Thème Aqua</translation>
 <translation id="662080504995468778">Rester</translation>
 <translation id="6630443592285535486">Saisissez le code hexadécimal ici</translation>
 <translation id="6635327442719709864">Les sites peuvent demander à utiliser des ports série quand cette option est activée et ne peuvent pas quand elle est désactivée.</translation>
+<translation id="6669390930482049506">M'avertir</translation>
 <translation id="6678072580827808850">Examiner le contrôle de sécurité</translation>
 <translation id="6682057173375416470">Recevoir des articles suggérés sur la page "Nouvel onglet"</translation>
-<translation id="6683865262523156564">Ce site fait partie d'un groupe qui peut voir votre activité. Le groupe est défini par <ph name="RWS_OWNER"/>.</translation>
 <translation id="6689172468748959065">Photos de profil</translation>
 <translation id="6697925417670533197">Téléchargements actifs</translation>
 <translation id="6709432001666529933">Demander avant d'autoriser les sites à suivre vos mains (recommandé)</translation>

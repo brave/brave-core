@@ -4,8 +4,8 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 #include "brave/components/constants/network_constants.h"
-#include "chrome/test/base/in_process_browser_test.h"
-#include "chrome/test/base/ui_test_utils.h"
+#include "chrome/test/base/chrome_test_utils.h"
+#include "chrome/test/base/platform_browser_test.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/content_mock_cert_verifier.h"
@@ -14,13 +14,13 @@
 #include "net/http/http_request_headers.h"
 #include "net/test/embedded_test_server/http_request.h"
 
-class BraveAcceptHeaderBrowserTest : public InProcessBrowserTest {
+class BraveAcceptHeaderBrowserTest : public PlatformBrowserTest {
  public:
   BraveAcceptHeaderBrowserTest()
       : https_server_(net::EmbeddedTestServer::TYPE_HTTPS) {}
 
   void SetUpOnMainThread() override {
-    InProcessBrowserTest::SetUpOnMainThread();
+    PlatformBrowserTest::SetUpOnMainThread();
     mock_cert_verifier_.mock_cert_verifier()->set_default_result(net::OK);
     host_resolver()->AddRule("*", "127.0.0.1");
 
@@ -39,18 +39,18 @@ class BraveAcceptHeaderBrowserTest : public InProcessBrowserTest {
   }
 
   void SetUpCommandLine(base::CommandLine* command_line) override {
-    InProcessBrowserTest::SetUpCommandLine(command_line);
+    PlatformBrowserTest::SetUpCommandLine(command_line);
     mock_cert_verifier_.SetUpCommandLine(command_line);
   }
 
   void SetUpInProcessBrowserTestFixture() override {
-    InProcessBrowserTest::SetUpInProcessBrowserTestFixture();
+    PlatformBrowserTest::SetUpInProcessBrowserTestFixture();
     mock_cert_verifier_.SetUpInProcessBrowserTestFixture();
   }
 
   void TearDownInProcessBrowserTestFixture() override {
     mock_cert_verifier_.TearDownInProcessBrowserTestFixture();
-    InProcessBrowserTest::TearDownInProcessBrowserTestFixture();
+    PlatformBrowserTest::TearDownInProcessBrowserTestFixture();
   }
 
   const net::EmbeddedTestServer& https_server() { return https_server_; }
@@ -70,6 +70,7 @@ class BraveAcceptHeaderBrowserTest : public InProcessBrowserTest {
 IN_PROC_BROWSER_TEST_F(BraveAcceptHeaderBrowserTest,
                        NotIncludesSignedExachange) {
   GURL target = https_server().GetURL("a.com", "/index.html");
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), target));
+  content::NavigateToURLBlockUntilNavigationsComplete(
+      chrome_test_utils::GetActiveWebContents(this), target, 1);
   EXPECT_TRUE(header_result());
 }

@@ -11,6 +11,7 @@ import android.view.View.OnLongClickListener;
 
 import androidx.annotation.ColorInt;
 
+import org.chromium.base.Callback;
 import org.chromium.base.supplier.MonotonicObservableSupplier;
 import org.chromium.base.supplier.NonNullObservableSupplier;
 import org.chromium.base.supplier.NullableObservableSupplier;
@@ -25,6 +26,7 @@ import org.chromium.chrome.browser.download.DownloadToolbarButtonState;
 import org.chromium.chrome.browser.fullscreen.FullscreenManager;
 import org.chromium.chrome.browser.layouts.LayoutStateProvider;
 import org.chromium.chrome.browser.omnibox.OmniboxStub;
+import org.chromium.chrome.browser.omnibox.styles.OmniboxResourceProvider;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.tab.TabObscuringHandler;
@@ -121,8 +123,9 @@ public class BraveTopToolbarCoordinator extends TopToolbarCoordinator {
             SnackbarManager snackbarManager,
             Runnable onSigninTapped,
             NonNullObservableSupplier<DownloadToolbarButtonState> downloadButtonStateSupplier,
-            Runnable onDownloadButtonClicked,
-            boolean suppressTabStripAtStart) {
+            Callback<Boolean> onDownloadButtonClicked,
+            boolean suppressTabStripAtStart,
+            OmniboxResourceProvider omniboxResourceProvider) {
         super(
                 controlContainer,
                 toolbarLayout,
@@ -171,7 +174,8 @@ public class BraveTopToolbarCoordinator extends TopToolbarCoordinator {
                 onSigninTapped,
                 downloadButtonStateSupplier,
                 onDownloadButtonClicked,
-                suppressTabStripAtStart);
+                suppressTabStripAtStart,
+                omniboxResourceProvider);
 
         mBraveToolbarLayout = toolbarLayout;
         mBraveMenuButtonCoordinator = browsingModeMenuButtonCoordinator;

@@ -6,20 +6,9 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_ACCOUNT_FLOWS_RESEND_VERIFICATION_EMAIL_H_
 #define BRAVE_COMPONENTS_BRAVE_ACCOUNT_FLOWS_RESEND_VERIFICATION_EMAIL_H_
 
-#include "base/memory/scoped_refptr.h"
-#include "base/memory/weak_ptr.h"
-#include "brave/components/brave_account/brave_account_state_prefs.h"
 #include "brave/components/brave_account/endpoints/verify_resend.h"
 #include "brave/components/brave_account/flows/flow_base.h"
 #include "brave/components/brave_account/mojom/brave_account.mojom.h"
-
-namespace network {
-class SharedURLLoaderFactory;
-}  // namespace network
-
-namespace os_crypt_async {
-class Encryptor;
-}  // namespace os_crypt_async
 
 namespace brave_account {
 
@@ -37,15 +26,7 @@ namespace brave_account {
 // lifetime is tied to this flow (see `FlowBase::SendFlowOwnedRequest`).
 class ResendVerificationEmail : public FlowBase {
  public:
-  ResendVerificationEmail(
-      AccountStatePrefs& account_state_prefs,
-      scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
-      const os_crypt_async::Encryptor& encryptor);
-
-  ResendVerificationEmail(const ResendVerificationEmail&) = delete;
-  ResendVerificationEmail& operator=(const ResendVerificationEmail&) = delete;
-
-  ~ResendVerificationEmail();
+  using FlowBase::FlowBase;
 
   void operator()(
       mojom::VerificationIntentPtr intent,
@@ -55,8 +36,6 @@ class ResendVerificationEmail : public FlowBase {
   void OnResponse(
       mojom::Authentication::ResendVerificationEmailCallback callback,
       endpoints::VerifyResend::Response response);
-
-  base::WeakPtrFactory<ResendVerificationEmail> weak_factory_{this};
 };
 
 }  // namespace brave_account

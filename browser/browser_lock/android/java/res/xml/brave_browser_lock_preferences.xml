@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 The Brave Authors. All rights reserved.
+     This Source Code Form is subject to the terms of the Mozilla Public
+     License, v. 2.0. If a copy of the MPL was not distributed with this file,
+     You can obtain one at https://mozilla.org/MPL/2.0/. -->
+
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <org.chromium.components.browser_ui.settings.LongSummaryTextMessagePreference
+        android:key="browser_lock_description"
+        android:summary="@string/brave_browser_lock_settings_screen_description"
+        android:selectable="false"
+        app:allowDividerBelow="false" />
+
+    <PreferenceCategory
+        android:key="browser_lock_what_to_lock_category"
+        android:title="@string/brave_browser_lock_what_to_lock">
+
+        <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
+            android:key="browser_lock_entire_application"
+            android:title="@string/brave_browser_lock_entire_application"
+            android:persistent="false" />
+
+        <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
+            android:key="browser_lock_private_tabs"
+            android:title="@string/brave_browser_lock_private_tabs"
+            android:persistent="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="browser_lock_screen_capture_category"
+        android:title="@string/brave_browser_lock_screen_capture">
+
+        <!-- android:title is set purely so this entry is indexed/searchable; the custom layout
+             never renders a title view (the category header above provides the visible label).
+             Landing here from a search result still scrolls to and highlights the right row:
+             PreferenceFragmentCompat#scrollToPreference and SettingsContainmentHelper's
+             highlighter both resolve by android:key/row position, not by title text. -->
+        <org.chromium.chrome.browser.privacy.settings.BraveRadioButtonGroupScreenshotModePreference
+            android:key="browser_lock_screenshot_mode"
+            android:title="@string/brave_browser_lock_screen_capture"
+            android:selectable="false" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

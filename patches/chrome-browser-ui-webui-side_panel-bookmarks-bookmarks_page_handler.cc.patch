@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/webui/side_panel/bookmarks/bookmarks_page_handler.cc b/chrome/browser/ui/webui/side_panel/bookmarks/bookmarks_page_handler.cc
+index 7b82a67f27fa896134d403e37951a6a272d7ce07..5939308f9e4fc3a8ad82a753ebb36dda23dba4fd 100644
+--- a/chrome/browser/ui/webui/side_panel/bookmarks/bookmarks_page_handler.cc
++++ b/chrome/browser/ui/webui/side_panel/bookmarks/bookmarks_page_handler.cc
+@@ -404,7 +404,7 @@ std::vector<side_panel::mojom::BookmarksTreeNodePtr> ConstructMojoChildNodes(
+ BookmarksPageHandler::BookmarksPageHandler(
+     mojo::PendingReceiver<side_panel::mojom::BookmarksPageHandler> receiver,
+     mojo::PendingRemote<side_panel::mojom::BookmarksPage> page,
+-    BookmarksSidePanelUI* bookmarks_ui,
++    BookmarksSidePanelUI_ChromiumImpl* bookmarks_ui,
+     content::WebUI* web_ui)
+     : receiver_(this, std::move(receiver)),
+       page_(std::move(page)),

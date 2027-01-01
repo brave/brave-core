@@ -9,6 +9,7 @@
 #include <memory>
 
 #include "base/memory/raw_ref.h"
+#include "brave/browser/ui/peek/buildflags/buildflags.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/brave_rewards/core/buildflags/buildflags.h"
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
@@ -23,6 +24,8 @@ class BraveShieldsUIContentsCache;
 class BraveVPNController;
 class BrowserWindowInterface;
 class ClosingLastTabController;
+class PeekController;
+class PinnedTabResetController;
 class PlaylistSidePanelCoordinator;
 class ShieldsHelpBubbleController;
 class TabCyclingController;
@@ -109,10 +112,16 @@ class BraveBrowserWindowFeatures {
 
   std::unique_ptr<WorkspacesBubbleController> workspaces_bubble_controller_;
 
+#if BUILDFLAG(ENABLE_PEEK)
+  std::unique_ptr<PeekController> peek_controller_;
+#endif
+
   std::unique_ptr<WindowClosingConfirmController>
       window_closing_confirm_controller_;
 
   std::unique_ptr<ClosingLastTabController> closing_last_tab_controller_;
+
+  std::unique_ptr<PinnedTabResetController> pinned_tab_reset_controller_;
 
   std::unique_ptr<BeforeUnloadIgnoreController>
       before_unload_ignore_controller_;

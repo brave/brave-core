@@ -6,7 +6,9 @@
 #ifndef BRAVE_BROWSER_UI_SPEEDREADER_SPEEDREADER_TAB_HELPER_H_
 #define BRAVE_BROWSER_UI_SPEEDREADER_SPEEDREADER_TAB_HELPER_H_
 
+#include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 
 #include "base/memory/weak_ptr.h"
@@ -19,7 +21,7 @@
 #include "brave/components/speedreader/speedreader_util.h"
 #include "brave/components/speedreader/tts_player.h"
 #include "chrome/browser/ui/tabs/contents_observing_tab_feature.h"
-#include "components/dom_distiller/content/browser/distillable_page_utils.h"
+#include "components/web_distiller/content/browser/distillable_page_utils.h"
 #include "mojo/public/cpp/bindings/associated_receiver.h"
 #include "ui/base/unowned_user_data/scoped_unowned_user_data.h"
 #include "url/gurl.h"
@@ -55,7 +57,7 @@ class SpeedreaderTabHelper : public tabs::ContentsObservingTabFeature,
                              public SpeedreaderDelegate,
                              public mojom::SpeedreaderHost,
                              public SpeedreaderService::Observer,
-                             public dom_distiller::DistillabilityObserver,
+                             public web_distiller::DistillabilityObserver,
                              public speedreader::TtsPlayer::Observer {
  public:
   struct Observer : public base::CheckedObserver {
@@ -169,7 +171,7 @@ class SpeedreaderTabHelper : public tabs::ContentsObservingTabFeature,
 
   // SpeedreaderDelegate:
   bool IsPageDistillationAllowed() override;
-  bool IsPageContentPresent() override;
+  bool IsPageContentFor(int64_t navigation_id, const GURL& url) override;
   std::string TakePageContent() override;
   void OnDistillComplete(DistillationResult result) override;
   void OnDistilledDocumentSent() override;
@@ -189,13 +191,15 @@ class SpeedreaderTabHelper : public tabs::ContentsObservingTabFeature,
   void OnAppearanceSettingsChanged(
       const mojom::AppearanceSettings& view_settings) override;
 
-  // dom_distiller::DistillabilityObserver:
-  void OnResult(const dom_distiller::DistillabilityResult& result) override;
+  // web_distiller::DistillabilityObserver:
+  void OnResult(const web_distiller::DistillabilityResult& result) override;
 
   void SetDocumentAttribute(const std::string& attribute,
                             const std::string& value);
 
   void OnGetDocumentSource(bool success, std::string html);
+
+  void DropSingleShowContent();
 
   void TransitStateTo(const DistillState& desired_state,
                       bool no_reload = false);
@@ -212,6 +216,11 @@ class SpeedreaderTabHelper : public tabs::ContentsObservingTabFeature,
 
   std::string single_show_content_;
   GURL single_show_content_url_;
+  // Set when Speedreader has requested the reload which shows the content and
+  // the reload hasn't started yet.
+  bool single_show_content_reload_pending_ = false;
+  // The reload the content is bound to, once it has started.
+  std::optional<int64_t> single_show_content_navigation_id_;
 
   DistillState distill_state_{ViewOriginal()};
 

@@ -13,20 +13,12 @@
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui.h"
 #include "content/public/browser/web_ui_controller.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/base/page_transition_types.h"
-#include "ui/base/window_open_disposition.h"
 #include "url/gurl.h"
+#include "url/origin.h"
 
 namespace brave_wallet {
-
-WalletPageHandler::WalletPageHandler(
-    mojo::PendingReceiver<brave_wallet::mojom::PageHandler> receiver,
-    Profile* profile,
-    content::WebUIController& webui_controller)
-    : profile_(profile),
-      receiver_(this, std::move(receiver)),
-      webui_controller_(webui_controller) {}
-WalletPageHandler::~WalletPageHandler() = default;
 
 void WalletPageHandler::ShowApprovePanelUI() {
   auto* wc = webui_controller_->web_ui()->GetWebContents();
@@ -71,11 +63,16 @@ void WalletPageHandler::OpenTab(const GURL& url) {
     return;
   }
 
-  wc->OpenURL(
-      content::OpenURLParams(url, content::Referrer(),
-                             WindowOpenDisposition::kNewForegroundTab,
-                             ui::PageTransition::PAGE_TRANSITION_LINK, false),
-      /*navigation_handle_callback=*/{});
+  content::OpenURLParams params(
+      url, content::Referrer(),
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
+      ui::PageTransition::PAGE_TRANSITION_LINK,
+      /*is_renderer_initiated=*/false);
+  // These URLs can come from websites, e.g. the block explorer of a network a
+  // dApp added, so open them as a cross-site link would be: without
+  // SameSite=Strict cookies.
+  params.initiator_origin = url::Origin();
+  wc->OpenURL(params, /*navigation_handle_callback=*/{});
 }
 
 }  // namespace brave_wallet

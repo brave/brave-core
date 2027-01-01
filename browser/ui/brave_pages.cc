@@ -25,7 +25,7 @@
 #endif
 
 #if BUILDFLAG(ENABLE_BRAVE_TALK)
-#include "brave/components/sidebar/browser/constants.h"
+#include "brave/components/brave_talk/constants.h"
 #endif
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
@@ -58,7 +58,7 @@ void ShowShortcutsPage(BrowserWindowInterface* browser) {
 
 #if BUILDFLAG(ENABLE_BRAVE_TALK)
 void ShowBraveTalk(BrowserWindowInterface* browser) {
-  ShowSingletonTabOverwritingNTP(browser, GURL(sidebar::kBraveTalkURL));
+  ShowSingletonTabOverwritingNTP(browser, GURL(brave_talk::kBraveTalkURL));
 }
 #endif
 

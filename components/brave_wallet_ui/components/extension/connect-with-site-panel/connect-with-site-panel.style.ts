@@ -9,7 +9,7 @@ import Button from '@brave/nala/react/button'
 import styled from 'styled-components'
 
 // Shared Styles
-import { Row, Column, Text } from '../../shared/style'
+import { Row, Column, Text } from '$wallet/components/shared/style'
 
 export const StyledWrapper = styled.div`
   display: flex;
@@ -142,7 +142,7 @@ export const AddAccountText = styled(Text)`
   color: ${leo.color.text.interactive};
 `
 
-export const AddAcountIcon = styled(Icon)`
+export const AddAccountIcon = styled(Icon)`
   --leo-icon-size: 24px;
   color: ${leo.color.text.interactive};
 `

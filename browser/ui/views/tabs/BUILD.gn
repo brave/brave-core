@@ -34,6 +34,26 @@ if (enable_brave_tree_tabs) {
   }
 }
 
+# Vertical tab strip scroll bar which follows the "show scroll bar" pref. The
+# chromium_src override of
+# //chrome/browser/ui/views/tabs/common/tab_strip_view.cc forward-declares the
+# hooks, and //brave/browser/ui links them.
+source_set("brave_vertical_tab_strip_scrollbar") {
+  sources = [
+    "brave_vertical_tab_strip_scrollbar.cc",
+    "brave_vertical_tab_strip_scrollbar.h",
+  ]
+
+  deps = [
+    "//base",
+    "//brave/browser/ui:brave_tab_prefs",
+    "//chrome/browser/ui/views/tabs/vertical",
+    "//components/prefs",
+    "//ui/base/metadata",
+    "//ui/views",
+  ]
+}
+
 source_set("browser_tests") {
   testonly = true
   defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
@@ -49,11 +69,13 @@ source_set("browser_tests") {
     "//base/test:test_support",
     "//brave/browser/ui",
     "//brave/browser/ui:brave_tab_prefs",
+    "//brave/browser/ui:browser_commands",
     "//brave/browser/ui/tabs:tabs_public",
     "//brave/browser/ui/views/frame/vertical_tabs",
     "//chrome:resources",
     "//chrome:strings",
     "//chrome/browser",
+    "//chrome/browser/prefs:util",
     "//chrome/browser/ui:browser_tabstrip",
     "//chrome/browser/ui:ui_features",
     "//chrome/browser/ui/tabs:features",
@@ -61,6 +83,7 @@ source_set("browser_tests") {
     "//chrome/browser/ui/views/frame:browser_view_header",
     "//chrome/browser/ui/views/frame:horizontal_tab_strip_region_view",
     "//chrome/browser/ui/views/tabs:tab_strip_button",
+    "//chrome/browser/ui/views/tabs/hovercard:hovercard_helpers",
     "//chrome/common",
     "//chrome/test",
     "//chrome/test:test_support",
@@ -115,12 +138,14 @@ source_set("unit_tests") {
     "//chrome/browser/ui/views/tabs/tab",
     "//chrome/test:test_support",
     "//components/prefs:test_support",
+    "//components/split_tabs",
     "//components/tabs:public",
     "//components/tabs:test_support",
     "//content/test:test_support",
     "//testing/gmock",
     "//testing/gtest",
     "//ui/base",
+    "//ui/display",
     "//ui/events",
   ]
 }

@@ -3,11 +3,14 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+#include <string>
+
 #include "base/at_exit.h"
 #include "base/command_line.h"
 #include "base/logging.h"
 #include "base/logging/logging_settings.h"
 #include "base/process/memory.h"
+#include "base/task/thread_pool/thread_pool_instance.h"
 #include "brave/components/brave_vpn/app/v2/helper/helper_app.h"
 #include "brave/components/brave_vpn/app/v2/shared/app_utils.h"
 #include "brave/components/brave_vpn/app/v2/shared/crash_reporter_client.h"
@@ -72,6 +75,15 @@ int main(int argc, char* argv[]) {
       brave_vpn::v2::app_utils::GetUserDataDir(kBraveVpnHelperAppProductName,
                                                /*is_privileged_process=*/true));
 
+  base::ThreadPoolInstance::CreateAndStartWithDefaultParams(
+      kBraveVpnHelperAppProductName);
+
   HelperApp helper_app;
-  return helper_app.Run();
+  const int exit_code = helper_app.Run();
+
+  // Blocks until running pool tasks have finished, so the IPC server's endpoint
+  // work is not still executing while the process unwinds.
+  base::ThreadPoolInstance::Get()->Shutdown();
+
+  return exit_code;
 }

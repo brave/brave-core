@@ -22,18 +22,4 @@ blink::KURL RewriteBraveToChrome(const blink::KURL& brave_url) {
 
 }  // namespace
 
-#define ProcessJavaScriptUrl ProcessJavaScriptUrl_ChromiumImpl
 #include <third_party/blink/renderer/core/dom/document.cc>
-#undef ProcessJavaScriptUrl
-
-namespace blink {
-
-void Document::ProcessJavaScriptUrl(const KURL& url,
-                                    const DOMWrapperWorld* world) {
-#if BUILDFLAG(ENABLE_BRAVE_PAGE_GRAPH)
-  probe::RegisterPageGraphJavaScriptUrl(this, url);
-#endif
-  ProcessJavaScriptUrl_ChromiumImpl(url, world);
-}
-
-}  // namespace blink

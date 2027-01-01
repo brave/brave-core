@@ -13,8 +13,8 @@
 #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/base/page_transition_types.h"
-#include "ui/base/window_open_disposition.h"
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
 #include "brave/browser/ai_chat/ai_chat_service_factory.h"
@@ -42,20 +42,20 @@
 #include "brave/components/local_ai/buildflags/buildflags.h"
 
 #if BUILDFLAG(ENABLE_LOCAL_AI)
-namespace brave_history_embeddings {
+namespace history_embeddings {
 class HistoryEmbeddingsSearch;
-}  // namespace brave_history_embeddings
+}  // namespace history_embeddings
 
 // Implemented in //brave/browser/history_embeddings:service. Returns the
 // profile's HistoryEmbeddingsService, or null when it was not built. Forward
 // declared to keep this override free of a compile-time dependency on //brave.
-brave_history_embeddings::HistoryEmbeddingsSearch*
-BraveGetHistoryEmbeddingsSearch(Profile* profile);
+history_embeddings::HistoryEmbeddingsSearch* BraveGetHistoryEmbeddingsSearch(
+    Profile* profile);
 #endif  // BUILDFLAG(ENABLE_LOCAL_AI)
 
 #include <chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc>
 
-brave_history_embeddings::HistoryEmbeddingsSearch*
+history_embeddings::HistoryEmbeddingsSearch*
 ChromeAutocompleteProviderClient::GetBraveHistoryEmbeddingsSearch() {
 #if BUILDFLAG(ENABLE_LOCAL_AI)
   return BraveGetHistoryEmbeddingsSearch(profile_);
@@ -100,11 +100,12 @@ void ChromeAutocompleteProviderClient::OpenLeo(const std::u16string& query) {
   if (ai_chat_service->IsAIChatHistoryEnabled() &&
       ai_chat::features::kOmniboxOpensFullPage.Get()) {
     conversation_handler = ai_chat_service->CreateConversation();
-    browser->OpenURL({ai_chat::ConversationUrl(
-                          conversation_handler->get_conversation_uuid()),
-                      content::Referrer(), WindowOpenDisposition::kCurrentTab,
-                      ui::PageTransition::PAGE_TRANSITION_GENERATED, false},
-                     {});
+    browser->OpenURL(
+        {ai_chat::ConversationUrl(
+             conversation_handler->get_conversation_uuid()),
+         content::Referrer(), ui::mojom::WindowOpenDisposition::kCurrentTab,
+         ui::PageTransition::PAGE_TRANSITION_GENERATED, false},
+        {});
   } else {
     auto* chat_tab_helper =
         ai_chat::AIChatTabHelper::From(tabs::TabInterface::MaybeGetFromContents(

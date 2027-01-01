@@ -20,7 +20,6 @@ const PANEL_TYPES: PanelTypes[] = [
   'assets',
   'buy',
   'connectHardwareWallet',
-  'connectWithSite',
   'createAccount',
   'expanded',
   'main',

@@ -26,6 +26,7 @@
 #include "brave/components/brave_origin/pref_names.h"
 #include "brave/components/brave_perf_predictor/browser/p3a_bandwidth_savings_tracker.h"
 #include "brave/components/brave_perf_predictor/browser/perf_predictor_tab_helper.h"
+#include "brave/components/brave_recap/common/pref_names.h"
 #include "brave/components/brave_rewards/core/pref_names.h"
 #include "brave/components/brave_rewards/core/pref_registry.h"
 #include "brave/components/brave_search/browser/brave_search_default_host.h"
@@ -114,6 +115,10 @@
 
 #if BUILDFLAG(ENABLE_BRAVE_WAYBACK_MACHINE)
 #include "brave/components/brave_wayback_machine/pref_names.h"
+#endif
+
+#if BUILDFLAG(ENABLE_BRAVE_VPN)
+#include "brave/components/brave_vpn/common/pref_names.h"
 #endif
 
 #if !BUILDFLAG(USE_GCM_FROM_PLATFORM)
@@ -418,6 +423,11 @@ void RegisterProfilePrefsForMigration(
 #if BUILDFLAG(ENABLE_TOR)
   tor::TorProfileService::RegisterProfilePrefsForMigration(registry);
 #endif
+
+#if !BUILDFLAG(IS_ANDROID)
+  // Added 2026-11
+  registry->RegisterBooleanPref(prefs::kBraveVerticalTabsEnabled, false);
+#endif
 }
 
 void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
@@ -499,6 +509,8 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
   registry->RegisterBooleanPref(kNewTabPageShowClock, false);
   registry->RegisterStringPref(kNewTabPageClockFormat, "");
   registry->RegisterBooleanPref(kNewTabPageShowStats, true);
+  registry->RegisterIntegerPref(
+      brave_recap::prefs::kNewTabPageRecapPromoDismissedVersion, 0);
   registry->RegisterBooleanPref(kNewTabPageShowRewards, true);
 
 #if BUILDFLAG(ENABLE_BRAVE_TALK)
@@ -508,7 +520,8 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
 #endif
 
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
-  registry->RegisterBooleanPref(kNewTabPageShowBraveVPN, true);
+  registry->RegisterBooleanPref(brave_vpn::prefs::kNewTabPageShowBraveVPN,
+                                true);
 #endif
 
 // Private New Tab Page

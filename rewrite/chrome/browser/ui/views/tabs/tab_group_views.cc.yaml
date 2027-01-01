@@ -30,7 +30,7 @@ substitutions:
       overloads of GetLeadingTrailingGroupViews, and only the one taking
       `children` can host this code.
     regex:
-      re_pattern: '(TabGroupViews::GetLeadingTrailingGroupViews\(\s*std::vector<[^)]*>\s*children\)\s*const\s*\{)'
+      re_pattern: '(TabGroupViews::GetLeadingTrailingGroupViews\([^)]*\bchildren\)\s*const\s*\{)'
       replace: |-
         \1
           if (auto vertical_tabs_views =

@@ -234,8 +234,10 @@ const PrefsUtil::TypedPrefMap& BravePrefsUtil::GetAllowlistedKeys() {
   (*s_brave_allowlist)[brave_talk::prefs::kNewTabPageShowBraveTalk] =
       settings_api::PrefType::kBoolean;
 #endif
-  (*s_brave_allowlist)[kNewTabPageShowBraveVPN] =
+#if BUILDFLAG(ENABLE_BRAVE_VPN)
+  (*s_brave_allowlist)[brave_vpn::prefs::kNewTabPageShowBraveVPN] =
       settings_api::PrefType::kBoolean;
+#endif
   (*s_brave_allowlist)[kNewTabPageShowsOptions] =
       settings_api::PrefType::kNumber;
 #if BUILDFLAG(ENABLE_WEB_DISCOVERY)
@@ -269,6 +271,8 @@ const PrefsUtil::TypedPrefMap& BravePrefsUtil::GetAllowlistedKeys() {
   (*s_brave_allowlist)[kBraveWaybackMachineAutoCheckEnabled] =
       settings_api::PrefType::kBoolean;
 #endif
+  (*s_brave_allowlist)[prefs::kWebKitForceDarkModeEnabled] =
+      settings_api::PrefType::kBoolean;
   (*s_brave_allowlist)[kEnableWindowClosingConfirm] =
       settings_api::PrefType::kBoolean;
   (*s_brave_allowlist)[brave_tabs::kEnableClosingLastTab] =
@@ -333,13 +337,15 @@ const PrefsUtil::TypedPrefMap& BravePrefsUtil::GetAllowlistedKeys() {
       settings_api::PrefType::kBoolean;
   (*s_brave_allowlist)[ai_chat::prefs::kBraveAIChatOllamaFetchEnabled] =
       settings_api::PrefType::kBoolean;
+  (*s_brave_allowlist)[ai_chat::prefs::kBraveAIChatWorkspaceCreationEnabled] =
+      settings_api::PrefType::kBoolean;
 
 #if BUILDFLAG(ENABLE_LOCAL_AI)
   // On-device AI pref
   (*s_brave_allowlist)[local_ai::prefs::kBraveHistoryEmbeddingsEnabled] =
       settings_api::PrefType::kBoolean;
-  (*s_brave_allowlist)[local_ai::prefs::kOnDeviceSpeechEnglishModelEnabled] =
-      settings_api::PrefType::kBoolean;
+  (*s_brave_allowlist)[local_ai::prefs::kOnDeviceSpeechModel] =
+      settings_api::PrefType::kNumber;
 #endif
 
 #if !BUILDFLAG(USE_GCM_FROM_PLATFORM)
@@ -377,23 +383,23 @@ const PrefsUtil::TypedPrefMap& BravePrefsUtil::GetAllowlistedKeys() {
 
 #if defined(TOOLKIT_VIEWS)
   // Vertical tab strip prefs
-  (*s_brave_allowlist)[brave_tabs::kVerticalTabsEnabled] =
+  (*s_brave_allowlist)[prefs::kBraveVerticalTabsEnabled] =
       settings_api::PrefType::kBoolean;
-  (*s_brave_allowlist)[brave_tabs::kVerticalTabsFloatingEnabled] =
+  (*s_brave_allowlist)[prefs::kVerticalTabsFloatingEnabled] =
       settings_api::PrefType::kBoolean;
-  (*s_brave_allowlist)[brave_tabs::kVerticalTabsShowTitleOnWindow] =
+  (*s_brave_allowlist)[prefs::kVerticalTabsShowTitleOnWindow] =
       settings_api::PrefType::kBoolean;
-  (*s_brave_allowlist)[brave_tabs::kVerticalTabsOnRight] =
+  (*s_brave_allowlist)[prefs::kVerticalTabsOnRight] =
       settings_api::PrefType::kBoolean;
-  (*s_brave_allowlist)[brave_tabs::kVerticalTabsShowScrollbar] =
+  (*s_brave_allowlist)[prefs::kVerticalTabsShowScrollbar] =
       settings_api::PrefType::kBoolean;
   (*s_brave_allowlist)[brave_tabs::kShowHorizontalTabScrollButtons] =
       settings_api::PrefType::kBoolean;
-  (*s_brave_allowlist)[brave_tabs::kVerticalTabsExpandedStatePerWindow] =
+  (*s_brave_allowlist)[prefs::kVerticalTabsExpandedStatePerWindow] =
       settings_api::PrefType::kBoolean;
-  (*s_brave_allowlist)[brave_tabs::kVerticalTabsHideCompletelyWhenCollapsed] =
+  (*s_brave_allowlist)[prefs::kVerticalTabsHideCompletelyWhenCollapsed] =
       settings_api::PrefType::kBoolean;
-  (*s_brave_allowlist)[brave_tabs::kVerticalTabsShowToggleButton] =
+  (*s_brave_allowlist)[prefs::kVerticalTabsShowToggleButton] =
       settings_api::PrefType::kBoolean;
 
   // Horizontal tabs settings

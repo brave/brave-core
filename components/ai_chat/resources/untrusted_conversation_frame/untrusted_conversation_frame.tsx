@@ -42,7 +42,7 @@ function App(props: AppProps) {
   // </if>
 
   const onDrag = React.useCallback(() => {
-    api.parentUIFrame.dragStart()
+    api.parentUIFrame.dragStart(null)
   }, [api])
 
   useUntrustedFrameDragHandling(onDrag)

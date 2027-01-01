@@ -31,13 +31,10 @@ OBJC_EXPORT
                     origin:(URLOriginIOS*)origin
                 completion:(RequestPermissionsCallback)completion;
 - (bool)isAccountAllowed:(BraveWalletCoinType)type account:(NSString*)account;
-- (nullable NSArray<NSString*>*)getAllowedAccounts:(BraveWalletCoinType)type
-                                          accounts:
-                                              (NSArray<NSString*>*)accounts;
+// Returns permission identifiers of all accounts allowed for the current
+// origin, across all coin types.
+- (NSArray<NSString*>*)getAllAllowedAccounts;
 - (bool)isPermissionDenied:(BraveWalletCoinType)type;
-- (void)addSolanaConnectedAccount:(NSString*)account;
-- (void)removeSolanaConnectedAccount:(NSString*)account;
-- (bool)isSolanaAccountConnected:(NSString*)account;
 @end
 
 NS_ASSUME_NONNULL_END

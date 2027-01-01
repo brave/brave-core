@@ -1,0 +1,20 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+assert(!is_android)
+
+source_set("reading_list") {
+  sources = [
+    "brave_reading_list_page_handler.cc",
+    "brave_reading_list_page_handler.h",
+  ]
+
+  public_deps = [
+    "//chrome/browser/ui/webui/side_panel/reading_list:impl",
+    "//chrome/browser/ui/webui/side_panel/reading_list:mojo_bindings",
+    "//content/public/browser",
+    "//mojo/public/cpp/bindings",
+  ]
+}

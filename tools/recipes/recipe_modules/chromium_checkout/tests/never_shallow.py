@@ -10,10 +10,8 @@ from dataclasses import dataclass
 
 import post_process
 from recipe_api import RecipeScriptApi
-from recipe_modules import (
-    chromium_checkout,
-    env,
-)
+from recipe_modules.base import env
+from recipe_modules.browser import chromium_checkout
 from recipe_test_api import RecipeTestApi
 
 

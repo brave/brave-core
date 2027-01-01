@@ -6,18 +6,8 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_ACCOUNT_FLOWS_CANCEL_VERIFICATION_H_
 #define BRAVE_COMPONENTS_BRAVE_ACCOUNT_FLOWS_CANCEL_VERIFICATION_H_
 
-#include "base/memory/scoped_refptr.h"
-#include "brave/components/brave_account/brave_account_state_prefs.h"
 #include "brave/components/brave_account/flows/flow_base.h"
 #include "brave/components/brave_account/mojom/brave_account.mojom.h"
-
-namespace network {
-class SharedURLLoaderFactory;
-}  // namespace network
-
-namespace os_crypt_async {
-class Encryptor;
-}  // namespace os_crypt_async
 
 namespace brave_account {
 
@@ -38,15 +28,7 @@ namespace brave_account {
 // response callback is a no-op that touches no state.
 class CancelVerification : public FlowBase {
  public:
-  CancelVerification(
-      AccountStatePrefs& account_state_prefs,
-      scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
-      const os_crypt_async::Encryptor& encryptor);
-
-  CancelVerification(const CancelVerification&) = delete;
-  CancelVerification& operator=(const CancelVerification&) = delete;
-
-  ~CancelVerification();
+  using FlowBase::FlowBase;
 
   void operator()(mojom::VerificationIntentPtr intent);
 };

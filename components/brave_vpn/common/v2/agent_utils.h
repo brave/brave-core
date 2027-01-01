@@ -11,8 +11,11 @@
 #include <optional>
 
 #include "base/files/file_path.h"
+#include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "build/build_config.h"
 #include "mojo/public/cpp/platform/named_platform_channel.h"
+
+static_assert(BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS));
 
 namespace brave_vpn::v2 {
 
@@ -32,14 +35,14 @@ std::optional<mojo::NamedPlatformChannel::ServerName> GetAgentServerName();
 
 #if BUILDFLAG(IS_LINUX)
 
-// Longest socket path mojo::NamedPlatformChannel can bind. |sun_path| is 108
-// bytes on Linux (including a terminator), and Linux is the only platform
-// reaching the socket code.
-inline constexpr size_t kMaxAgentSocketPathLength = 107;
+// Longest socket path mojo::NamedPlatformChannel can bind. Mojo's
+// kMaxSocketNameLength is 104 bytes, including the terminator, and Linux is the
+// only platform reaching the socket code.
+inline constexpr size_t kMaxAgentSocketPathLength = 103;
 
 // Builds the server name for a socket living in |socket_dir|, or nullopt if the
 // directory is empty or the resulting path is relative, or it would exceed the
-// sockaddr_un limit.
+// socket path length limit.
 std::optional<mojo::NamedPlatformChannel::ServerName>
 GetAgentServerNameForDirectory(const base::FilePath& socket_dir);
 

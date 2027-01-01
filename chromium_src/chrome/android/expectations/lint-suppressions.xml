@@ -6,6 +6,27 @@
 -->
 <lint>
     <issue id="ExportedService" severity="ignore" />
+
+    <!-- Upstream's MediaCaptureNotificationService keeps "camera" in its
+         android:foregroundServiceType list, but Brave asks for
+         FOREGROUND_SERVICE_CAMERA on desktop Android only (see
+         rewrite/chrome/android/java/AndroidManifest.xml.yaml). Since Android 14
+         every foreground service type needs its own permission, so lint reports
+         the pair as incomplete.
+
+         Nothing is broken on the builds we ship. That service only runs as a
+         foreground service when media::kAndroidEnableBackgroundMediaCapturing is
+         enabled, and that feature is off by default. With the feature off the
+         service only posts the "camera in use" notification, and the type is
+         never read.
+
+         The permission is not free to add: Google asks for a written
+         declaration and a demo video from any app that requests it. So if
+         upstream turns the feature on, remove this entry and decide then
+         whether Brave wants to run that foreground service at all. -->
+    <issue id="ForegroundServicePermission">
+        <ignore regexp="foregroundServiceType:camera" />
+    </issue>
     <issue id="DuplicateDefinition">
         <ignore regexp="chrome/android/java/res/values/colors.xml" />
     </issue>
@@ -24,6 +45,7 @@
         <ignore regexp="The resource `R.string.new_tab_otr.*` appears to be unused" />
         <ignore regexp="The resource `R.dimen.md_incognito_ntp.*` appears to be unused" />
         <ignore regexp="The resource `R.layout.incognito.*` appears to be unused" />
+        <ignore regexp="The resource `R.color.ntp_incognito_icon_color` appears to be unused" />
         <ignore regexp="The resource `R.layout.logo_view_layout` appears to be unused" />
         <ignore regexp="The resource `R.style.*_BrowserUI_Switch_Incognito` appears to be unused" />
         <ignore regexp="The resource `R.style.CardTransparentForDark` appears to be unused" />
@@ -63,13 +85,14 @@
              drops the resource. -->
         <ignore regexp="The resource `R.dimen.ntp_section_bottom_margin` appears to be unused" />
 
-        <!-- Ignore these because we had replaced chrome/android/java/res/drawable/incognito_history_placeholder_image.xml -->
+        <!-- Ignore these because we had replaced chrome/browser/history/java/res/drawable/incognito_history_placeholder_image.xml -->
         <ignore regexp="The resource `R.color.incognito_history_placeholder_bottom_circle_color` appears to be unused" />
         <ignore regexp="The resource `R.color.incognito_history_placeholder_stroke_color` appears to be unused" />
 
         <!-- These are used at brave/android/java/AndroidManifest.xml -->
         <ignore regexp="The resource `R.style.BottomSheetActivityTheme` appears to be unused" />
         <ignore regexp="The resource `R.style.BraveAccountTheme` appears to be unused" />
+        <ignore regexp="The resource `R.style.EmailAliasesTheme` appears to be unused" />
         <ignore regexp="The resource `R.style.BottomSheetAnimation` appears to be unused" />
         <ignore regexp="The resource `R.style.FadeEnterAnimation` appears to be unused" />
         <ignore regexp="The resource `R.style.Theme_Brave_WelcomeOnboarding` appears to be unused" />

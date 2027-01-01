@@ -5,9 +5,7 @@
 
 import * as React from 'react'
 import ProgressRing from '@brave/nala/react/progressRing'
-
-// Utils
-import { usesUniqueKeyPermissions } from '../utils/account-utils'
+import { skipToken } from '@reduxjs/toolkit/query/react'
 
 // Components
 import {
@@ -24,6 +22,9 @@ import {
 import {
   AddSuggestedTokenPanel, //
 } from '../components/extension/add_suggested_token_panel/add_suggested_token_panel'
+import {
+  OcclusionGate, //
+} from '../components/extension/occlusion_confirmation/occlusion_confirmation'
 import { ConnectWithSiteWrapper } from '../stories/style'
 import { PanelWrapper } from './panel_wrapper/panel_wrapper'
 import { FullScreenWrapper } from '../page/screens/page-screen.styles'
@@ -33,21 +34,21 @@ import {
   useSafePanelSelector,
   useSafeUISelector,
   useSafeWalletSelector,
-  useUnsafePanelSelector,
   useUnsafeUISelector,
 } from '../common/hooks/use-safe-selector'
 import { UISelectors, WalletSelectors } from '../common/selectors'
 import { PanelSelectors } from './selectors'
 import {
   useGetPendingAddChainRequestQuery,
+  useGetPendingPermissionRequestQuery,
   useGetPendingSignMessageErrorsQuery,
   useGetPendingSignMessageRequestsQuery,
   useGetPendingSwitchChainRequestQuery,
   useGetPendingSignSolTransactionsRequestsQuery,
   useGetPendingSignCardanoTransactionRequestsQuery,
+  useGetPendingSignPolkadotTransactionRequestsQuery,
   useGetPendingTokenSuggestionRequestsQuery,
 } from '../common/slices/api.slice'
-import { useAccountsQuery } from '../common/slices/api.slice.extra'
 import {
   useSelectedPendingTransaction, //
 } from '../common/hooks/use-pending-transaction'
@@ -67,13 +68,16 @@ import {
 import {
   PendingSignCardanoTransactionRequestsPanel, //
 } from '../components/extension/pending_sign_cardano_tx_requests_panel/pending_sign_cardano_tx_requests_panel'
+import {
+  PendingSignPolkadotTransactionRequestsPanel, //
+} from '$wallet/components/extension/pending_sign_polkadot_tx_requests_panel/pending_sign_polkadot_tx_requests_panel'
 
 // Allow BigInts to be stringified
 ;(BigInt.prototype as any).toJSON = function () {
   return this.toString()
 }
 
-function Container() {
+function ContainerContent() {
   // wallet selectors (safe)
   const hasInitialized = useSafeWalletSelector(WalletSelectors.hasInitialized)
   const isWalletCreated = useSafeWalletSelector(WalletSelectors.isWalletCreated)
@@ -86,14 +90,6 @@ function Container() {
     PanelSelectors.hardwareWalletCode,
   )
 
-  // panel selectors (unsafe)
-  const connectToSiteOrigin = useUnsafePanelSelector(
-    PanelSelectors.connectToSiteOrigin,
-  )
-  const connectingAccounts = useUnsafePanelSelector(
-    PanelSelectors.connectingAccounts,
-  )
-
   // ui selectors (unsafe) — shared confirm/status state with Desktop page
   const selectedTransactionId = useUnsafeUISelector(
     UISelectors.selectedTransactionId,
@@ -103,7 +99,10 @@ function Container() {
   )
 
   // queries
-  const { accounts } = useAccountsQuery()
+  const {
+    data: pendingPermissionRequest,
+    isLoading: isLoadingPendingPermissionRequest,
+  } = useGetPendingPermissionRequestQuery(isSidePanel ? skipToken : undefined)
   const { data: addChainRequest } = useGetPendingAddChainRequestQuery()
   const { data: switchChainRequest } = useGetPendingSwitchChainRequestQuery()
   const {
@@ -114,6 +113,10 @@ function Container() {
     data: signCardanoTransactionRequests,
     isLoading: isLoadingSignCardanoTransactionRequests,
   } = useGetPendingSignCardanoTransactionRequestsQuery()
+  const {
+    data: signPolkadotTransactionRequests,
+    isLoading: isLoadingSignPolkadotTransactionRequests,
+  } = useGetPendingSignPolkadotTransactionRequestsQuery()
   const { data: signMessageData, isLoading: isLoadingSignMessageData } =
     useGetPendingSignMessageRequestsQuery()
   const {
@@ -130,8 +133,10 @@ function Container() {
   // computed
   const isLoadingPendingActions =
     isLoadingPendingTransactions
+    || isLoadingPendingPermissionRequest
     || isLoadingSignSolTransactionsRequests
     || isLoadingSignCardanoTransactionRequests
+    || isLoadingSignPolkadotTransactionRequests
     || isLoadingSignMessageData
     || isLoadingSignMessageErrorData
     || isLoadingAddTokenRequests
@@ -168,20 +173,13 @@ function Container() {
 
   // Sidebar does not support DApp interaction UI yet.
   if (!isSidePanel) {
-    if (selectedPanel === 'connectWithSite') {
-      const accountsToConnect = accounts.filter((account) => {
-        if (usesUniqueKeyPermissions(account.accountId.coin)) {
-          return connectingAccounts.includes(account.accountId.uniqueKey)
-        } else {
-          return connectingAccounts.includes(account.address.toLowerCase())
-        }
-      })
+    if (pendingPermissionRequest) {
       return (
         <PanelWrapper>
           <ConnectWithSiteWrapper>
             <ConnectWithSite
-              originInfo={connectToSiteOrigin}
-              accountsToConnect={accountsToConnect}
+              originInfo={pendingPermissionRequest.originInfo}
+              accountIdsToConnect={pendingPermissionRequest.accounts}
             />
           </ConnectWithSiteWrapper>
         </PanelWrapper>
@@ -293,12 +291,29 @@ function Container() {
         </PanelWrapper>
       )
     }
+
+    if (signPolkadotTransactionRequests?.length) {
+      return (
+        <PanelWrapper>
+          <PendingSignPolkadotTransactionRequestsPanel />
+        </PanelWrapper>
+      )
+    }
   }
 
   return (
     <PanelWrapper>
       <PageContainer />
     </PanelWrapper>
+  )
+}
+
+// Every screen goes through the gate, not only the ones that approve something.
+function Container() {
+  return (
+    <OcclusionGate>
+      <ContainerContent />
+    </OcclusionGate>
   )
 }
 

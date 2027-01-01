@@ -9,15 +9,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import post_process
-from PB.recipes.brave.gerrit.refresh_mirrors import InputProperties
+from PB.recipes.browser.gerrit.refresh_mirrors import InputProperties
 from recipe_api import RecipeScriptApi
-from recipe_modules import (
-    chromium_checkout,
-    depot_tools,
-    git_cache,
-    raw_io,
-    step,
-)
+from recipe_modules.base import depot_tools, git_cache, raw_io, step
+from recipe_modules.browser import chromium_checkout
 from recipe_test_api import RecipeTestApi
 
 

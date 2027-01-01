@@ -171,6 +171,11 @@ extension Preferences {
       key: "general.crash-reporting-opt-in-shown",
       default: false
     )
+
+    public static let toolbarGesturesEnabled: Option<Bool> = .init(
+      key: "general.toolbar-gestures-enabled",
+      default: true
+    )
   }
 
   final public class Search {
@@ -242,6 +247,12 @@ extension Preferences {
     static let quickSearchOrder = Option<[String]?>(key: "quick-search.order", default: nil)
     /// Quick search item IDs the user has turned off.
     static let quickSearchDisabled = Option<[String]?>(key: "quick-search.disabled", default: nil)
+    /// Whether `orderedEngines` and `disabledEngines` have been imported into `quickSearchOrder`
+    /// and `quickSearchDisabled`.
+    static let quickSearchLegacyMigrationCompleted = Option<Bool>(
+      key: "quick-search.legacy-migration-completed",
+      default: false
+    )
   }
 
   final public class BraveSearch {
@@ -256,6 +267,12 @@ extension Preferences {
     public static let braveSearchPromotionCompletionState = Option<Int>(
       key: "brave-search.promo-completion-state",
       default: BraveSearchPromotionState.undetermined.rawValue
+    )
+    /// Whether this install is eligible for the Brave Search verticals. Captured once at first
+    /// launch; the feature ships to new installs only.
+    public static let braveSearchVerticalsEligible = Option<Bool>(
+      key: "brave-search.brave-search-verticals-eligible",
+      default: false
     )
   }
 

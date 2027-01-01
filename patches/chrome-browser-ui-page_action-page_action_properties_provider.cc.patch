@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/page_action/page_action_properties_provider.cc b/chrome/browser/ui/page_action/page_action_properties_provider.cc
-index 127fbb81e61100fd95ce5423c92b4512dadb10d3..4494285f6e0a8c21f9234dca2c7ef85d5dbd6b87 100644
+index 5ab90288cb306482f030d06ba5cb88895c905243..af41df705f2924d6470401148054b17b2b76a892 100644
 --- a/chrome/browser/ui/page_action/page_action_properties_provider.cc
 +++ b/chrome/browser/ui/page_action/page_action_properties_provider.cc
-@@ -230,6 +230,55 @@ constexpr auto kPageActionProperties = base::MakeFixedFlatMap<
+@@ -226,6 +226,76 @@ constexpr auto kPageActionProperties = base::MakeFixedFlatMap<
              .element_identifier = kAutofillAddressPageActionElementId,
          },
      },
@@ -11,6 +11,10 @@ index 127fbb81e61100fd95ce5423c92b4512dadb10d3..4494285f6e0a8c21f9234dca2c7ef85d
 +        {
 +            .histogram_name = "PartitionedStorage",
 +            .type = PageActionIconType::kBravePartitionedStorage,
++            .element_identifier =
++                kBravePartitionedStoragePageActionElementId,
++            .priority = page_actions::PageActionPriorityCategory::
++                kSecurityTrustAndPermissions,
 +        },
 +    },
 +    {
@@ -18,6 +22,9 @@ index 127fbb81e61100fd95ce5423c92b4512dadb10d3..4494285f6e0a8c21f9234dca2c7ef85d
 +        {
 +           .histogram_name = "PsstIcon",
 +           .type = PageActionIconType::kBravePsst,
++           .element_identifier = kBravePsstPageActionElementId,
++           .priority = page_actions::PageActionPriorityCategory::
++               kProactiveSuggestion,
 +        },
 +    },
 +    {
@@ -25,6 +32,8 @@ index 127fbb81e61100fd95ce5423c92b4512dadb10d3..4494285f6e0a8c21f9234dca2c7ef85d
 +        {
 +            .histogram_name = "Speedreader",
 +            .type = PageActionIconType::kBraveSpeedreader,
++            .element_identifier = kBraveSpeedreaderPageActionElementId,
++            .priority = page_actions::PageActionPriorityCategory::kQuietUtility,
 +        },
 +    },
 +    {
@@ -32,6 +41,10 @@ index 127fbb81e61100fd95ce5423c92b4512dadb10d3..4494285f6e0a8c21f9234dca2c7ef85d
 +        {
 +            .histogram_name = "WaybackMachine",
 +            .type = PageActionIconType::kBraveWaybackMachine,
++            .element_identifier =
++                kBraveWaybackMachinePageActionElementId,
++            .priority = page_actions::PageActionPriorityCategory::
++                kProactiveSuggestion,
 +        },
 +    },
 +    {
@@ -39,6 +52,8 @@ index 127fbb81e61100fd95ce5423c92b4512dadb10d3..4494285f6e0a8c21f9234dca2c7ef85d
 +        {
 +            .histogram_name = "Playlist",
 +            .type = PageActionIconType::kBravePlaylist,
++            .element_identifier = kBravePlaylistPageActionElementId,
++            .priority = page_actions::PageActionPriorityCategory::kQuietUtility,
 +        },
 +    },
 +    {
@@ -46,6 +61,10 @@ index 127fbb81e61100fd95ce5423c92b4512dadb10d3..4494285f6e0a8c21f9234dca2c7ef85d
 +        {
 +            .histogram_name = "OnionLocation",
 +            .type = PageActionIconType::kBraveOnionLocation,
++            .element_identifier =
++                kBraveOnionLocationPageActionElementId,
++            .priority = page_actions::PageActionPriorityCategory::
++                kSecurityTrustAndPermissions,
 +        },
 +    },
 +    {
@@ -53,6 +72,8 @@ index 127fbb81e61100fd95ce5423c92b4512dadb10d3..4494285f6e0a8c21f9234dca2c7ef85d
 +        {
 +            .histogram_name = "BraveNews",
 +            .type = PageActionIconType::kBraveNews,
++            .element_identifier = kBraveNewsPageActionElementId,
++            .priority = page_actions::PageActionPriorityCategory::kQuietUtility,
 +        },
 +    },
      {

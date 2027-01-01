@@ -23,6 +23,19 @@ export const layoutTopPosition = 68
 // navSpace and navWidth need to be defined here to prevent circular imports.
 export const navWidth = 250
 
+// Side panel keeps this radius at every width. The viewport query below only
+// covers widths up to layoutPanelWidth, and the panel can be resized wider.
+const getPanelBorderRadius = (p: {
+  noBorderRadius?: boolean
+  hideCardHeader?: boolean
+  usePanelCard?: boolean
+}) =>
+  p.noBorderRadius
+    ? '0px'
+    : p.hideCardHeader || p.usePanelCard
+      ? '24px 24px 0px 0px'
+      : '0px'
+
 export const Wrapper = styled.div<{
   noPadding?: boolean
   noTopPosition?: boolean
@@ -81,17 +94,20 @@ export const LayoutCardWrapper = styled.div<{
   width: 100%;
   overflow-x: hidden;
   overflow-y: auto;
-  padding: ${(p) => p.padding ?? '0px 0px 32px 0px'};
+  padding: ${(p) =>
+    p.isSidePanel ? '0px' : (p.padding ?? '0px 0px 32px 0px')};
   &::-webkit-scrollbar {
     display: none;
   }
   padding-left: ${(p) =>
-    p.hideNav
-      ? 'var(--left-padding-without-nav)'
-      : 'var(--left-padding-with-nav)'};
+    p.isSidePanel
+      ? '0px'
+      : p.hideNav
+        ? 'var(--left-padding-without-nav)'
+        : 'var(--left-padding-with-nav)'};
   @media screen and (max-width: ${layoutSmallWidth}px) {
     bottom: var(--bottom-position);
-    padding: 0px 32px 32px 32px;
+    padding: ${(p) => (p.isSidePanel ? '0px' : '0px 32px 32px 32px')};
     align-items: center;
   }
   @media screen and (max-width: ${layoutPanelWidth}px) {
@@ -108,6 +124,7 @@ export const ContainerCard = styled.div<{
   useFullHeight?: boolean
   noBackground?: boolean
   usePanelCard?: boolean
+  isSidePanel?: boolean
 }>`
   display: flex;
   flex: none;
@@ -118,17 +135,27 @@ export const ContainerCard = styled.div<{
       : p.useDarkBackground
         ? leo.color.page.background
         : leo.color.container.background};
-  border-radius: ${(p) => (p.hideCardHeader ? '24px' : '0px 0px 24px 24px')};
+  border-radius: ${(p) =>
+    p.isSidePanel
+      ? getPanelBorderRadius(p)
+      : p.hideCardHeader
+        ? '24px'
+        : '0px 0px 24px 24px'};
   box-shadow: 0px 1px 4px rgba(0, 0, 0, 0.07);
   box-sizing: border-box;
   justify-content: flex-start;
   align-items: center;
   padding: ${(p) => (p.noPadding ? 0 : 20)}px;
   width: 100%;
-  min-height: ${(p) => (p.noMinCardHeight ? 'unset' : `${minCardHeight}px`)};
+  min-height: ${(p) =>
+    p.isSidePanel
+      ? 'calc(100svh - var(--bottom-position) - var(--top-position))'
+      : p.noMinCardHeight
+        ? 'unset'
+        : `${minCardHeight}px`};
   height: ${(p) =>
     p.useFullHeight ? 'calc(100svh - var(--top-position))' : 'unset'};
-  max-width: ${maxCardWidth}px;
+  max-width: ${(p) => (p.isSidePanel ? 'unset' : `${maxCardWidth}px`)};
   position: relative;
   @media screen and (max-width: ${layoutSmallWidth}px) {
     max-width: unset;
@@ -141,17 +168,13 @@ export const ContainerCard = styled.div<{
   @media screen and (max-width: ${layoutPanelWidth}px) {
     min-height: calc(100svh - var(--bottom-position) - var(--top-position));
     padding: ${(p) => (p.noPadding ? 0 : 16)}px;
-    border-radius: ${(p) =>
-      p.noBorderRadius
-        ? '0px'
-        : p.hideCardHeader || p.usePanelCard
-          ? '24px 24px 0px 0px'
-          : '0px'};
+    border-radius: ${(p) => getPanelBorderRadius(p)};
   }
 `
 
 export const CardHeaderWrapper = styled.div<{
   isMobileOrPanel?: boolean
+  isSidePanel?: boolean
 }>`
   display: flex;
   flex-direction: column;
@@ -164,7 +187,7 @@ export const CardHeaderWrapper = styled.div<{
     left: unset;
     right: unset;
     align-items: center;
-    padding: 0px 32px;
+    padding: ${(p) => (p.isSidePanel ? '0px' : '0px 32px')};
   }
   @media screen and (max-width: ${layoutPanelWidth}px) {
     padding: 0px;
@@ -177,6 +200,7 @@ export const CardHeader = styled.div<{
   backgroundOpacity?: number
   isMobileOrPanel?: boolean
   useDarkBackground?: boolean
+  isSidePanel?: boolean
 }>`
   --shadow-opacity: ${(p) =>
     p.shadowOpacity !== undefined ? p.shadowOpacity : 0};
@@ -202,7 +226,7 @@ export const CardHeader = styled.div<{
   width: 100%;
   padding: ${(p) => (p.isMobileOrPanel ? '0px' : '0px 32px')};
   position: relative;
-  max-width: ${maxCardWidth}px;
+  max-width: ${(p) => (p.isSidePanel ? 'unset' : `${maxCardWidth}px`)};
   box-shadow: 0px 4px 13px -2px rgba(0, 0, 0, var(--shadow-opacity));
   @media screen and (max-width: ${layoutSmallWidth}px) {
     max-width: unset;
@@ -245,18 +269,54 @@ export const FeatureRequestButtonWrapper = styled.div`
   }
 `
 
+// Intrinsic size of the portfolio line art. Covering a wider panel upscales
+// this bitmap and the dots turn blocky, so it is never drawn larger than this.
+const portfolioBackgroundWidth = 393
+const portfolioBackgroundHeight = 655
+
 export const PortfolioBackgroundWatermark = styled.div`
-  width: 100%;
-  height: 100%;
-  background-image: url(${LinesLight});
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-position: center;
   position: absolute;
   top: 0px;
   left: 0px;
-  @media (prefers-color-scheme: dark) {
-    background-image: url(${LinesDark});
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0px;
+    left: 50%;
+    width: min(100%, ${portfolioBackgroundWidth}px);
+    aspect-ratio: ${portfolioBackgroundWidth} / ${portfolioBackgroundHeight};
+    transform: translateX(-50%);
+    background-image: url(${LinesLight});
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100% 100%;
+    @media (prefers-color-scheme: dark) {
+      background-image: url(${LinesDark});
+    }
+  }
+
+  @media screen and (min-width: ${portfolioBackgroundWidth + 1}px) {
+    &::before {
+      -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        #000 16%,
+        #000 84%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        #000 16%,
+        #000 84%,
+        transparent 100%
+      );
+    }
   }
 `
 

@@ -22,8 +22,6 @@
 #include "chrome/browser/ui/exclusive_access/exclusive_access_manager.h"
 #include "chrome/browser/ui/exclusive_access/fullscreen_controller.h"
 #include "chrome/browser/ui/layout_constants.h"
-#include "chrome/browser/ui/tabs/features.h"
-#include "chrome/browser/ui/tabs/tab_style.h"
 #include "chrome/browser/ui/views/bookmarks/bookmark_bar_view.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/custom_corners_background.h"
@@ -38,7 +36,6 @@
 #include "ui/views/controls/separator.h"
 #include "ui/views/layout/layout_provider.h"
 #include "ui/views/layout/proposed_layout.h"
-#include "ui/views/view_class_properties.h"
 #include "ui/views/view_utils.h"
 
 BraveBrowserViewTabbedLayoutImpl::BraveBrowserViewTabbedLayoutImpl(
@@ -431,6 +428,7 @@ void BraveBrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
   }
 
   UpdateVerticalTabStripCorners(params);
+  UpdateSidePanelBorder();
 
   if (delegate().GetTabStripType() == TabStripType::kVertical) {
     return;
@@ -440,19 +438,21 @@ void BraveBrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
       static_cast<CustomCornersBackground*>(views().toolbar->background());
   CustomCornersBackground::Corners toolbar_corners;
 
-#if BUILDFLAG(IS_LINUX)
+  // Without a horizontal tab strip or window title bar above it, the toolbar
+  // should not round its top corners with frame-colored cutouts.
   if (delegate().ShouldShowVerticalTabs() &&
       !delegate().ShouldShowWindowTitleForVerticalTabs()) {
-    // Curve toolbar corners like window corner as toolbar it's top-most UI in
-    // vertical tabs.
+#if BUILDFLAG(IS_LINUX)
+    // Curve the toolbar corners to match the window corners, since the toolbar
+    // is the topmost UI.
     toolbar_corners[CornerOrientation::kTopTrailing] =
         toolbar_background->GetWindowCorner(/*upper=*/true);
     toolbar_corners[CornerOrientation::kTopLeading] =
         toolbar_background->GetWindowCorner(/*upper=*/true);
+#endif  // BUILDFLAG(IS_LINUX)
     toolbar_background->SetCorners(toolbar_corners);
     return;
   }
-#endif  // BUILDFLAG(IS_LINUX)
 
   toolbar_corners[CornerOrientation::kTopTrailing].type =
       CustomCornersBackground::CornerType::kRoundedWithBackground;
@@ -483,35 +483,29 @@ void BraveBrowserViewTabbedLayoutImpl::UpdateVerticalTabStripCorners(
         leading ? CornerOrientation::kBottomLeading
                 : CornerOrientation::kBottomTrailing);
   }
+  // When the window title bar is shown, the strip sits below it rather than at
+  // the window's top edge, so its top corner shouldn't follow the window's
+  // rounded corner. Otherwise, the frame shows through the cut-out.
+  const bool show_title = delegate().ShouldShowWindowTitleForVerticalTabs();
+  auto* const vertical_tabs_background =
+      views()
+          .vertical_tab_strip_region_view->background()
+          ->AsA<CustomCornersBackground>();
   if (!leading) {
-    auto* const vertical_tabs_background =
-        views()
-            .vertical_tab_strip_region_view->background()
-            ->AsA<CustomCornersBackground>();
     CustomCornersBackground::Corners corners;
-    if (params.trailing_exclusion.IsEmpty()) {
+    if (!show_title && params.trailing_exclusion.IsEmpty()) {
       corners[CornerOrientation::kTopTrailing] =
           vertical_tabs_background->GetWindowCorner(/*upper=*/true);
     }
     corners[CornerOrientation::kBottomTrailing] =
         vertical_tabs_background->GetWindowCorner(/*upper=*/false);
     vertical_tabs_background->SetCorners(corners);
+  } else if (show_title) {
+    CustomCornersBackground::Corners corners =
+        vertical_tabs_background->GetCorners();
+    corners[CornerOrientation::kTopLeading] = {};
+    vertical_tabs_background->SetCorners(corners);
   }
-}
-
-int BraveBrowserViewTabbedLayoutImpl::GetHorizontalTabStripLeadingMargin(
-    const BrowserLayoutParams& params) const {
-  // Compact, with no leading exclusion padding (i.e. not an alternate
-  // tab-strip layout like split-view): tuck the first tab pill against the
-  // caption-button cluster by halving the corner radius. All other cases
-  // (non-compact, split-view, etc.) get the upstream margin.
-  if (tabs::UseCompactHorizontalTabs() &&
-      !views().horizontal_tab_strip_region_view->GetProperty(
-          views::kInternalPaddingKey)) {
-    return TabStyle::Get()->GetBottomCornerRadius() / 2;
-  }
-  return BrowserViewTabbedLayoutImpl::GetHorizontalTabStripLeadingMargin(
-      params);
 }
 
 void BraveBrowserViewTabbedLayoutImpl::CalculateBraveVerticalTabStripLayout(
@@ -724,7 +718,8 @@ void BraveBrowserViewTabbedLayoutImpl::InsetContentsContainerBounds(
 
   // Likewise on the alignment side: whichever of the sidebar or the side panel
   // abuts the contents there owns the gap. The panel reserves it as border
-  // insets so its resize strip has room (see SidePanel::UpdateBorder()).
+  // insets so its resize strip has room (see
+  // CalculateSidePanelInsets()).
   if (views().sidebar_container &&
       (views().sidebar_container->IsSidebarVisible() ||
        delegate().IsContentTypeSidePanelVisible())) {
@@ -774,7 +769,7 @@ gfx::Insets BraveBrowserViewTabbedLayoutImpl::GetContentsMargins() const {
     return {};
   }
 
-  if (delegate().IsFullscreenForTab()) {
+  if (delegate().IsFullscreenForTab() || IsContentsAloneInBrowserFullscreen()) {
     return {};
   }
 
@@ -806,6 +801,51 @@ gfx::Insets BraveBrowserViewTabbedLayoutImpl::GetInfobarMargins() const {
   }
 
   return margins;
+}
+
+gfx::Insets BraveBrowserViewTabbedLayoutImpl::CalculateSidePanelInsets() const {
+  // Include the outline thickness so the gap matches the main content's margin.
+  constexpr int kEdgeMargin = kRoundedCornersContentsViewMargin +
+                              kRoundedCornersContentsOutlineThickness;
+
+  // The panel's outer rect shares the contents container's top edge (see
+  // CalculateSideBarLayout()), so it has to reserve whatever top margin the
+  // contents reserve, plus the outline it paints inside itself, for the two to
+  // line up.
+  gfx::Insets insets;
+  insets.set_top(GetContentsMargins().top() +
+                 kRoundedCornersContentsOutlineThickness);
+  insets.set_bottom(kEdgeMargin);
+
+  // When the sidebar control view is visible it stands between the panel and
+  // the window edge and already supplies that gap through its buttons'
+  // horizontal padding; otherwise the panel faces the window chrome directly
+  // and reserves the full margin. The content-facing edge always takes the full
+  // margin so that, like upstream, the resize strip has a border gap to lay
+  // itself out in; the main content drops its own margin on that side in
+  // exchange (see InsetContentsContainerBounds()).
+  const int outer_margin = delegate().IsSidebarControlVisible()
+                               ? kRoundedCornersContentsOutlineThickness
+                               : kEdgeMargin;
+  // See IsSidebarLeading() for the polarity rationale. That helper reads the
+  // sidebar container view, which need not exist here.
+  if (delegate().IsSidebarOnLeft() != base::i18n::IsRTL()) {
+    insets.set_left(outer_margin);
+    insets.set_right(kEdgeMargin);
+  } else {
+    insets.set_right(outer_margin);
+    insets.set_left(kEdgeMargin);
+  }
+
+  return insets;
+}
+
+void BraveBrowserViewTabbedLayoutImpl::UpdateSidePanelBorder() {
+  if (!views().side_panel) {
+    return;
+  }
+
+  views().side_panel->UpdateBorderInsets(CalculateSidePanelInsets());
 }
 
 bool BraveBrowserViewTabbedLayoutImpl::IsContentsAtTopEdge() const {
@@ -920,10 +960,35 @@ BraveBrowserViewTabbedLayoutImpl::GetUiAtContentsEdges() const {
   return adjacent_ui;
 }
 
+// There is no window frame to round against in real browser fullscreen - main
+// contents fill the physical screen - so when nothing else is on screen either,
+// they get the same flat, edge-to-edge treatment as tab fullscreen.
+bool BraveBrowserViewTabbedLayoutImpl::IsContentsAloneInBrowserFullscreen()
+    const {
+  if (!delegate().IsFullscreenForBrowser()) {
+    return false;
+  }
+
+  // When contents view shows split tabs or web panel, we should have
+  // roundings around contents view.
+  if (delegate().IsActiveTabSplit() || delegate().IsWebPanelVisible()) {
+    return false;
+  }
+
+  // Check vertical tabs, side panel or sidebar UI.
+  const AdjacentUi adjacent_ui = GetUiAtContentsEdges();
+  if (adjacent_ui.left || adjacent_ui.right) {
+    return false;
+  }
+
+  // `kFullscreen` is the browser-fullscreen state that keeps no top chrome.
+  return delegate().GetBrowserWindowState() == WindowState::kFullscreen;
+}
+
 gfx::RoundedCornersF
 BraveBrowserViewTabbedLayoutImpl::CalculateContentsCornerRadii() const {
   if (!delegate().ShouldUseBraveWebViewRoundedCornersForContents() ||
-      delegate().IsFullscreenForTab()) {
+      delegate().IsFullscreenForTab() || IsContentsAloneInBrowserFullscreen()) {
     return {};
   }
 
@@ -974,6 +1039,11 @@ gfx::Insets BraveBrowserViewTabbedLayoutImpl::GetContentsMarginsForTesting()
 gfx::Insets BraveBrowserViewTabbedLayoutImpl::GetInfobarMarginsForTesting()
     const {
   return GetInfobarMargins();
+}
+
+gfx::Insets
+BraveBrowserViewTabbedLayoutImpl::CalculateSidePanelInsetsForTesting() const {
+  return CalculateSidePanelInsets();
 }
 
 int BraveBrowserViewTabbedLayoutImpl::

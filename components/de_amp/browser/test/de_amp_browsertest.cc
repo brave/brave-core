@@ -25,6 +25,7 @@
 #include "components/keep_alive_registry/keep_alive_types.h"
 #include "components/keep_alive_registry/scoped_keep_alive.h"
 #include "components/prefs/pref_service.h"
+#include "content/public/browser/back_forward_cache.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/reload_type.h"
@@ -44,6 +45,7 @@
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 
 #if BUILDFLAG(IS_MAC)
 #include "content/public/common/content_features.h"
@@ -58,6 +60,7 @@ constexpr char kTestRedirectingAmpPage2[] = "/redirecting_amp_page_2";
 constexpr char kTestSimpleNonAmpPage[] = "/simple_page";
 constexpr char kTestCanonicalPage[] = "/simple_canonical_page";
 constexpr char kTestHungCanonicalPage[] = "/hung_canonical_page";
+constexpr char kTestAmpOnRefetchPage[] = "/amp_on_refetch_page";
 constexpr char kTestAmpBodyScaffolding[] =
     R"(
     <html amp>
@@ -207,6 +210,29 @@ class DeAmpBrowserTest : public InProcessBrowserTest {
         page_path));
   }
 
+  // Serves a non-AMP page on the first request and, on every later request
+  // (e.g. the refetch for a history traversal), an AMP page whose canonical
+  // link points at `canonical_path`.
+  void SetAmpOnRefetchHandler(const std::string& page_path,
+                              const std::string& canonical_path) {
+    https_server_->RegisterRequestHandler(base::BindLambdaForTesting(
+        [this, page_path,
+         canonical_path](const net::test_server::HttpRequest& request)
+            -> std::unique_ptr<net::test_server::HttpResponse> {
+          if (request.relative_url != page_path) {
+            return nullptr;
+          }
+          auto response =
+              std::make_unique<net::test_server::BasicHttpResponse>();
+          response->set_content_type("text/html");
+          response->AddCustomHeader("Cache-Control", "no-store");
+          response->set_content(first_refetch_request_ ? Canonical()
+                                                       : Amp(canonical_path));
+          first_refetch_request_ = false;
+          return response;
+        }));
+  }
+
   void TogglePref(const bool on) {
     prefs_->SetBoolean(de_amp::kDeAmpPrefEnabled, on);
     web_contents()->GetController().Reload(content::ReloadType::NORMAL, false);
@@ -225,13 +251,13 @@ class DeAmpBrowserTest : public InProcessBrowserTest {
 
   void GoBack(BrowserWindowInterface* browser) {
     content::TestNavigationObserver observer(web_contents());
-    chrome::GoBack(browser, WindowOpenDisposition::kCurrentTab);
+    chrome::GoBack(browser, ui::mojom::WindowOpenDisposition::kCurrentTab);
     observer.Wait();
   }
 
   void GoForward(BrowserWindowInterface* browser) {
     content::TestNavigationObserver observer(web_contents());
-    chrome::GoForward(browser, WindowOpenDisposition::kCurrentTab);
+    chrome::GoForward(browser, ui::mojom::WindowOpenDisposition::kCurrentTab);
     observer.Wait();
   }
 
@@ -242,6 +268,8 @@ class DeAmpBrowserTest : public InProcessBrowserTest {
  private:
   content::ContentMockCertVerifier mock_cert_verifier_;
   raw_ptr<PrefService, DanglingUntriaged> prefs_;
+
+  bool first_refetch_request_ = true;
 };
 
 IN_PROC_BROWSER_TEST_F(DeAmpBrowserTest, SimpleDeAmp) {
@@ -293,6 +321,57 @@ IN_PROC_BROWSER_TEST_F(DeAmpBrowserTest, PendingCanonicalDoesNotSpoofOmnibox) {
             hung_canonical_url);
 }
 
+// Regression test: history.back() to an entry first opened from browser UI
+// carries no initiator. The canonical navigation it triggers must still not
+// reach the omnibox while the current page stays committed.
+IN_PROC_BROWSER_TEST_F(DeAmpBrowserTest,
+                       HistoryBackCanonicalDoesNotSpoofOmnibox) {
+  TogglePref(true);
+  web_contents()->GetController().GetBackForwardCache().DisableForTesting(
+      content::BackForwardCache::TEST_REQUIRES_NO_CACHING);
+  SetAmpOnRefetchHandler(kTestAmpOnRefetchPage, kTestHungCanonicalPage);
+  SetRequestHandler(kTestSimpleNonAmpPage, Canonical());
+  SetHungRequestHandler(kTestHungCanonicalPage);
+  StartServer();
+
+  // Browser-initiated load, like a typed URL or a link opened from another app.
+  const GURL first = https_server_->GetURL(kTestHost, kTestAmpOnRefetchPage);
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), first));
+  const GURL second = https_server_->GetURL(kTestHost, kTestSimpleNonAmpPage);
+  ASSERT_TRUE(content::NavigateToURLFromRendererWithoutUserGesture(
+      web_contents(), second));
+
+  const GURL hung_canonical_url(Location(kTestHungCanonicalPage));
+  content::TestNavigationManager canonical_manager(web_contents(),
+                                                   hung_canonical_url);
+  ASSERT_TRUE(content::ExecJs(web_contents(), "history.back()",
+                              content::EXECUTE_SCRIPT_NO_USER_GESTURE));
+  ASSERT_TRUE(canonical_manager.WaitForRequestStart());
+
+  EXPECT_EQ(web_contents()->GetLastCommittedURL(), second);
+  EXPECT_EQ(web_contents()->GetController().GetVisibleEntry()->GetURL(),
+            second);
+}
+
+IN_PROC_BROWSER_TEST_F(DeAmpBrowserTest, ReloadCanonicalDoesNotSpoofOmnibox) {
+  TogglePref(true);
+  SetAmpOnRefetchHandler(kTestAmpOnRefetchPage, kTestHungCanonicalPage);
+  SetHungRequestHandler(kTestHungCanonicalPage);
+  StartServer();
+
+  const GURL first = https_server_->GetURL(kTestHost, kTestAmpOnRefetchPage);
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), first));
+
+  const GURL hung_canonical_url(Location(kTestHungCanonicalPage));
+  content::TestNavigationManager canonical_manager(web_contents(),
+                                                   hung_canonical_url);
+  web_contents()->GetController().Reload(content::ReloadType::NORMAL, false);
+  ASSERT_TRUE(canonical_manager.WaitForRequestStart());
+
+  EXPECT_EQ(web_contents()->GetLastCommittedURL(), first);
+  EXPECT_EQ(web_contents()->GetController().GetVisibleEntry()->GetURL(), first);
+}
+
 IN_PROC_BROWSER_TEST_F(DeAmpBrowserTest, ContentDispositionAttachment) {
   TogglePref(true);
   // AMP page served with Content-Disposition: attachment should not be
@@ -324,7 +403,7 @@ IN_PROC_BROWSER_TEST_F(DeAmpBrowserTest, ContentDispositionAttachment) {
       browser()->GetProfile()->GetDownloadManager(), 1,
       content::DownloadTestObserver::ON_DANGEROUS_DOWNLOAD_ACCEPT);
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), amp_url, WindowOpenDisposition::kCurrentTab,
+      browser(), amp_url, ui::mojom::WindowOpenDisposition::kCurrentTab,
       ui_test_utils::BROWSER_TEST_NO_WAIT);
   download_observer.WaitForFinished();
   EXPECT_EQ(1u, download_observer.NumDownloadsSeenInState(

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/opaque_browser_frame_view_layout.h b/chrome/browser/ui/views/frame/opaque_browser_frame_view_layout.h
-index 4a92fd22a44b2af4a38935da5dbf93d54e958842..6ddd4a6a145ab3a64087e1d570abba968eb4e238 100644
+index 05c3d3e4be48f6003fe7652adb89c07cc8a0271b..f5b9d3a10a26a288536d5e04e54eaf918775122c 100644
 --- a/chrome/browser/ui/views/frame/opaque_browser_frame_view_layout.h
 +++ b/chrome/browser/ui/views/frame/opaque_browser_frame_view_layout.h
-@@ -178,6 +178,7 @@ class OpaqueBrowserFrameViewLayout : public views::LayoutManager {
+@@ -191,6 +191,7 @@ class OpaqueBrowserFrameViewLayout : public views::LayoutManager {
    int minimum_size_for_buttons_ = 0;
  
   private:
@@ -10,8 +10,8 @@ index 4a92fd22a44b2af4a38935da5dbf93d54e958842..6ddd4a6a145ab3a64087e1d570abba96
    friend class OpaqueBrowserFrameViewLayoutTest;
  
    // Layout various sub-components of this view.
-@@ -190,7 +191,7 @@ class OpaqueBrowserFrameViewLayout : public views::LayoutManager {
-   void HideButton(views::FrameButton button_id);
+@@ -206,7 +207,7 @@ class OpaqueBrowserFrameViewLayout : public views::LayoutManager {
+   int GetCaptionButtonRowHeight() const;
  
    // Adds a window caption button to either the leading or trailing side.
 -  void SetBoundsForButton(views::FrameButton button_id,

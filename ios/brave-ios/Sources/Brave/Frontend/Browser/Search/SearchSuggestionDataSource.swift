@@ -62,7 +62,8 @@ class SearchSuggestionDataSource {
       excludingDefault: defaultEngine
     )
     .filteringQuickSearchDisabled()
-    return [QuickSearchItem(source: .engine(defaultEngine))] + others
+    let defaultItem = QuickSearchItem(source: .engine(defaultEngine))
+    return (defaultItem.id.isQuickSearchEnabled ? [defaultItem] : []) + others
   }
 
   // If the user only has a single quick search engine, it is also their default one.

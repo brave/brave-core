@@ -1,0 +1,38 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+# Drop-in replacement for upstream's widevine_sign_file. It runs
+# signature_generator.py via vpython3 so that its Python dependencies get
+# resolved.
+template("brave_widevine_sign_file") {
+  action(target_name) {
+    forward_variables_from(invoker,
+                           [
+                             "file",
+                             "signature_file",
+                             "flags",
+                             "deps",
+                           ])
+    assert(defined(file), "File to be signed must be specified.")
+    if (!defined(signature_file)) {
+      signature_file = "$file.sig"
+    }
+    if (!defined(flags)) {
+      flags = 0
+    }
+
+    script = "//brave/tools/widevine/signature_generator.py"
+    sources = [ "$file" ]
+    outputs = [ "$signature_file" ]
+    args = [
+      "--input_file",
+      rebase_path("$file", root_build_dir),
+      "--output_file",
+      rebase_path("$signature_file", root_build_dir),
+      "--flags",
+      "$flags",
+    ]
+  }
+}

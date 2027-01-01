@@ -18,34 +18,34 @@ import {
   useGetTokenSpotPricesQuery,
   useRetryTransactionMutation,
   useSpeedupTransactionMutation,
-} from '../../../../common/slices/api.slice'
+} from '$wallet/common/slices/api.slice'
 import {
   useGetCombinedTokensListQuery,
   useAccountQuery,
-} from '../../../../common/slices/api.slice.extra'
+} from '$wallet/common/slices/api.slice.extra'
 import {
   accountInfoEntityAdaptorInitialState, //
-} from '../../../../common/slices/entities/account-info.entity'
+} from '$wallet/common/slices/entities/account-info.entity'
 
 // Hooks
-import { useExplorer } from '../../../../common/hooks/explorer'
-import { useSwapTransactionParser } from '../../../../common/hooks/use-swap-tx-parser'
+import { useExplorer } from '$wallet/common/hooks/explorer'
+import { useSwapTransactionParser } from '$wallet/common/hooks/use-swap-tx-parser'
 import {
   usePolkadotTransactionAddresses, //
-} from '../../../../common/hooks/use_polkadot_transaction_addresses'
-import { useOnClickOutside } from '../../../../common/hooks/useOnClickOutside'
+} from '$wallet/common/hooks/use_polkadot_transaction_addresses'
+import { useOnClickOutside } from '$wallet/common/hooks/useOnClickOutside'
 import {
   useGate3SwapStatus, //
-} from '../../../../page/screens/swap/hooks/useGate3SwapStatus'
+} from '$wallet/page/screens/swap/hooks/useGate3SwapStatus'
 
 // Types
 import {
   BraveWallet,
   SerializableTransactionInfo,
-} from '../../../../constants/types'
+} from '$wallet/constants/types'
 
 // Utils
-import { getLocale } from '../../../../../common/locale'
+import { getLocale } from '$web-common/locale'
 import {
   getTransactionGasFee,
   getTransactionStatusString,
@@ -60,31 +60,28 @@ import {
   findTransactionToken,
   isBridgeTransaction,
   getTransactionMemo,
-} from '../../../../utils/tx-utils'
-import { getCoinFromTxDataUnion } from '../../../../utils/network-utils'
-import { copyToClipboard } from '../../../../utils/copy-to-clipboard'
+} from '$wallet/utils/tx-utils'
+import { getCoinFromTxDataUnion } from '$wallet/utils/network-utils'
+import { copyToClipboard } from '$wallet/utils/copy-to-clipboard'
 import {
   computeFiatAmount,
   getPriceRequestsForTokens,
-} from '../../../../utils/pricing-utils'
-import Amount from '../../../../utils/amount'
-import {
-  getAddressLabel,
-  getAccountLabel,
-} from '../../../../utils/account-utils'
-import { makeNetworkAsset } from '../../../../options/asset-options'
-import { openTab } from '../../../../utils/routes-utils'
+} from '$wallet/utils/pricing-utils'
+import Amount from '$wallet/utils/amount'
+import { getAddressLabel, getAccountLabel } from '$wallet/utils/account-utils'
+import { makeNetworkAsset } from '$wallet/options/asset-options'
+import { openCrossSiteUrl } from '$wallet/utils/block-explorer-utils'
 import {
   errorTxTypes,
   getGate3EffectiveStatus,
-} from '../../../../utils/gate3-status-utils'
+} from '$wallet/utils/gate3-status-utils'
 
 // Components
-import { PopupModal } from '../../popup-modals/index'
-import { withPlaceholderIcon } from '../../../shared/create-placeholder-icon'
-import { NftIcon } from '../../../shared/nft-icon/nft-icon'
-import { CreateNetworkIcon } from '../../../shared/create-network-icon'
-import { LoadingSkeleton } from '../../../shared/loading-skeleton'
+import { PopupModal } from '$wallet/components/desktop/popup-modals/index'
+import { withPlaceholderIcon } from '$wallet/components/shared/create-placeholder-icon'
+import { NftIcon } from '$wallet/components/shared/nft-icon/nft-icon'
+import { CreateNetworkIcon } from '$wallet/components/shared/create-network-icon'
+import { LoadingSkeleton } from '$wallet/components/shared/loading-skeleton'
 
 // Styled Components
 import {
@@ -132,7 +129,7 @@ import {
   Row,
   VerticalDivider,
   VerticalSpace,
-} from '../../../shared/style'
+} from '$wallet/components/shared/style'
 
 const ICON_ASSET_CONFIG = {
   size: 'big',
@@ -676,7 +673,7 @@ export const TransactionDetailsModal = ({ onClose, transaction }: Props) => {
                   <Button
                     onClick={
                       swapStatus?.explorerUrl
-                        ? () => openTab(swapStatus.explorerUrl)
+                        ? () => openCrossSiteUrl(swapStatus.explorerUrl)
                         : onClickViewOnBlockExplorer(
                             transaction.swapInfo?.provider
                               === BraveWallet.SwapProvider.kLiFi

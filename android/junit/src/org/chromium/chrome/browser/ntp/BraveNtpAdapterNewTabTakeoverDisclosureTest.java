@@ -13,6 +13,7 @@ import static org.mockito.Mockito.when;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
+import android.graphics.Bitmap;
 import android.os.Looper;
 import android.view.View;
 import android.view.View.MeasureSpec;
@@ -34,11 +35,7 @@ import org.chromium.base.test.BaseRobolectricTestRunner;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.brave_news.models.FeedItemsCard;
 import org.chromium.chrome.browser.preferences.BravePref;
-import org.chromium.chrome.browser.profiles.Profile;
-import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.components.prefs.PrefService;
-import org.chromium.components.user_prefs.UserPrefs;
-import org.chromium.components.user_prefs.UserPrefsJni;
 
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -50,9 +47,7 @@ public class BraveNtpAdapterNewTabTakeoverDisclosureTest {
 
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
 
-    @Mock private Profile mProfile;
     @Mock private PrefService mPrefService;
-    @Mock private UserPrefs.Natives mUserPrefsNatives;
     @Mock private OnBraveNtpListener mOnBraveNtpListener;
 
     private Activity mActivity;
@@ -60,19 +55,22 @@ public class BraveNtpAdapterNewTabTakeoverDisclosureTest {
 
     @Before
     public void setUp() {
-        UserPrefsJni.setInstanceForTesting(mUserPrefsNatives);
-        when(mUserPrefsNatives.get(mProfile)).thenReturn(mPrefService);
         when(mPrefService.getBoolean(BravePref.NEW_TAB_PAGE_SHOW_BACKGROUND_IMAGE))
                 .thenReturn(false);
-        ProfileManager.setLastUsedProfileForTesting(mProfile);
 
         mActivity = Robolectric.buildActivity(Activity.class).setup().get();
     }
 
     private BraveNtpAdapter createAdapter(int recyclerViewHeight) {
+        return createAdapter(recyclerViewHeight, /* sponsoredLogo= */ null);
+    }
+
+    private BraveNtpAdapter createAdapter(int recyclerViewHeight, Bitmap sponsoredLogo) {
         BraveNtpAdapter adapter =
                 new BraveNtpAdapter(
                         mActivity,
+                        /* profile= */ null,
+                        mPrefService,
                         mOnBraveNtpListener,
                         /* glide= */ null,
                         new CopyOnWriteArrayList<FeedItemsCard>(),
@@ -81,7 +79,7 @@ public class BraveNtpAdapterNewTabTakeoverDisclosureTest {
                         /* ntpImage= */ null,
                         /* sponsoredTab= */ null,
                         /* wallpaper= */ null,
-                        /* sponsoredLogo= */ null,
+                        sponsoredLogo,
                         /* nTPBackgroundImagesBridge= */ null,
                         /* isNewsLoading= */ false,
                         recyclerViewHeight,
@@ -111,6 +109,14 @@ public class BraveNtpAdapterNewTabTakeoverDisclosureTest {
 
     private View getDisclosureLabel() {
         return mRecyclerView.findViewById(R.id.sponsored_label);
+    }
+
+    private View getSponsoredLogoBottomSpace() {
+        return mRecyclerView.findViewById(R.id.sponsored_logo_bottom_space);
+    }
+
+    private static Bitmap createSponsoredLogo() {
+        return Bitmap.createBitmap(/* width= */ 1, /* height= */ 1, Bitmap.Config.ARGB_8888);
     }
 
     @Test
@@ -207,5 +213,30 @@ public class BraveNtpAdapterNewTabTakeoverDisclosureTest {
         getDisclosureLabel().performClick();
 
         verifyNoInteractions(mOnBraveNtpListener);
+    }
+
+    @Test
+    public void testHideSponsoredLogoBottomSpaceWhenSponsoredLogoIsNotVisible() {
+        createAdapter(HEIGHT);
+
+        assertEquals(View.GONE, getSponsoredLogoBottomSpace().getVisibility());
+    }
+
+    @Test
+    public void
+            testShowSponsoredLogoBottomSpaceWhenSponsoredLogoIsVisibleAndDisclosureIsNotVisible() {
+        createAdapter(HEIGHT, createSponsoredLogo());
+
+        assertEquals(View.VISIBLE, getSponsoredLogoBottomSpace().getVisibility());
+    }
+
+    @Test
+    public void testHideSponsoredLogoBottomSpaceWhenDisclosureIsVisible() {
+        BraveNtpAdapter adapter = createAdapter(HEIGHT, createSponsoredLogo());
+
+        adapter.setNewTabTakeoverDisclosureVisible(true);
+        layout();
+
+        assertEquals(View.GONE, getSponsoredLogoBottomSpace().getVisibility());
     }
 }

@@ -1,0 +1,45 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+module brave_vpn.mojom;
+
+import "brave/components/brave_vpn/common/mojom/handshake.mojom";
+
+// Agent's subordinate surface, passed to the helper's AgentHost, so the
+// helper can call back into the agent once it accepts.
+interface AgentEndpoint {};
+
+// The agent's connection to the helper, and the only interface reachable on
+// a fresh connection. The agent MUST keep this remote alive for as long as
+// it uses the AgentHost obtained from it. The underlying transport is bound
+// to this receiver, so dropping it tears down the whole connection, AgentHost
+// included.
+interface AgentHostProvider {
+  // First call on a connection, and the one that authenticates the agent.
+  // Verifies the calling agent, which may take a while: the reply arrives once
+  // that verdict is in. Also hands over the optional channel the helper
+  // identifies itself on where the platform requires the helper to speak before
+  // it can be identified at all; the helper answers that channel only once it
+  // has accepted the agent, so it never self-identifies to a peer it has not
+  // verified. May succeed only once. Any further call, once one has gone to
+  // verification, is answered with kInvalidRequest.
+  Initialize(handle<platform>? identity_channel) => (InitializeResult result);
+
+  // Asks for the authenticated API surface. The agent was already verified
+  // during Initialize(), so this only binds. An agent that drops its host may
+  // ask again on the same connection without being re-verified; a request
+  // while one is already bound is answered with kAlreadyBound.
+  BindAgentHost(pending_remote<AgentEndpoint> agent_endpoint,
+                pending_receiver<AgentHost> host)
+        => (BindHostResult result);
+};
+
+// Helper's agent-facing API surface, owning the privileged VPN functionality
+// handed to authenticated agents. Treat every call as coming from any process
+// of the agent's user: verification does not stop same-user code injected
+// into an agent. Methods take typed values only, never paths, command lines,
+// or configuration text the helper would act on, and validate their meaning,
+// not just their shape.
+interface AgentHost {};

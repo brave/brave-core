@@ -280,4 +280,8 @@ public struct WalletConstants {
 
   /// Solana Transacation Instruction Type Name
   static let solanaTxInstructionTypeNameAssignWithSeed: String = "AssignWithSeed"
+
+  /// How long a confirmation control ignores taps after it appears, or after a
+  /// new request replaces the current one. Reject/cancel are not delayed.
+  static let confirmationDisabledDelay: Duration = .milliseconds(500)
 }

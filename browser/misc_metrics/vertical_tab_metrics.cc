@@ -74,7 +74,7 @@ VerticalTabBrowserMetrics::VerticalTabBrowserMetrics(
   }
   pref_change_registrar_.Init(profile_prefs);
   pref_change_registrar_.Add(
-      brave_tabs::kVerticalTabsEnabled,
+      prefs::kBraveVerticalTabsEnabled,
       base::BindRepeating(&VerticalTabBrowserMetrics::UpdateEnabledStatus,
                           base::Unretained(this)));
   UpdateEnabledStatus();
@@ -111,7 +111,7 @@ size_t VerticalTabBrowserMetrics::GetTabCount(TabCountType count_type) const {
 
 void VerticalTabBrowserMetrics::UpdateEnabledStatus() {
   vertical_tabs_enabled_ =
-      profile_prefs_->GetBoolean(brave_tabs::kVerticalTabsEnabled);
+      profile_prefs_->GetBoolean(prefs::kBraveVerticalTabsEnabled);
 }
 
 VerticalTabMetrics::VerticalTabMetrics(PrefService* local_state) {

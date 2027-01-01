@@ -72,7 +72,7 @@ tools/chromium_src/lit_mangler/ @brave/chromium-src-web-reviewers
 
 # Licensing of third-party components
 common/licenses/ @brave/license-reviewer
-script/brave_license_helper.py @brave/license-reviewer
+**/tools/licenses/ @brave/license-reviewer
 script/check_npm_licenses.py @brave/license-reviewer
 script/generate_licenses.py @brave/license-reviewer
 
@@ -121,9 +121,6 @@ browser/net/brave_network_audit_search_ad_browsertest.cc @brave/sec-team
 tools/cr/ @brave/chromium-rebase-team
 tools/recipes/ @brave/chromium-rebase-team
 infra/ @brave/chromium-rebase-team
-
-# Android tests
-android/android_browser_tests.gni @brave/android-tests-reviewers
 
 # Android res
 android/java/res @brave/Android

@@ -11,13 +11,13 @@ import {
   WalletRoutes,
   BraveWallet,
   DAppConnectedPermissionsOption,
-} from '../../../constants/types'
+} from '$wallet/constants/types'
 
 // Options
 import {
   DAppPermittedOptions,
   DAppNotPermittedOptions,
-} from '../../../options/dapp-connected-permissions'
+} from '$wallet/options/dapp-connected-permissions'
 
 // Components
 import { ConnectWithSiteHeader } from './connect-with-site-header/connect-with-site-header'
@@ -38,7 +38,7 @@ import {
   BulletContainer,
   BulletIcon,
   AddAccountText,
-  AddAcountIcon,
+  AddAccountIcon,
   IconCircle,
   WhiteSpace,
   NavButton,
@@ -51,20 +51,23 @@ import {
   VerticalSpace,
   VerticalDivider,
   Text,
-} from '../../shared/style'
+} from '$wallet/components/shared/style'
 
 // Utils
-import { getLocale } from '../../../../common/locale'
-import { usesUniqueKeyPermissions } from '../../../utils/account-utils'
+import { getLocale } from '$web-common/locale'
+
+// Queries
+import { useAccountsQuery } from '$wallet/common/slices/api.slice.extra'
 
 // Hooks
-import { useBalancesFetcher } from '../../../common/hooks/use-balances-fetcher'
+import { useBalancesFetcher } from '$wallet/common/hooks/use-balances-fetcher'
+import { useDisabledDelay } from '$wallet/common/hooks/use_disabled_delay'
 import {
   useCancelConnectToSiteMutation,
   useConnectToSiteMutation,
   useGetIsPrivateWindowQuery,
   useGetVisibleNetworksQuery,
-} from '../../../common/slices/api.slice'
+} from '$wallet/common/slices/api.slice'
 
 const onClickAddAccount = () => {
   chrome.tabs.create(
@@ -79,14 +82,15 @@ const onClickAddAccount = () => {
 
 interface Props {
   originInfo: BraveWallet.OriginInfo
-  accountsToConnect: BraveWallet.AccountInfo[]
+  accountIdsToConnect: BraveWallet.AccountId[]
 }
 
 export const ConnectWithSite = (props: Props) => {
-  const { originInfo, accountsToConnect } = props
+  const { originInfo, accountIdsToConnect } = props
 
   // State
-  const [addressToConnect, setAddressToConnect] = React.useState<string>()
+  const [accountToConnect, setAccountToConnect] =
+    React.useState<BraveWallet.AccountInfo>()
   const [selectedDuration, setSelectedDuration] =
     React.useState<BraveWallet.PermissionLifetimeOption>(
       BraveWallet.PermissionLifetimeOption.kPageClosed,
@@ -99,21 +103,46 @@ export const ConnectWithSite = (props: Props) => {
 
   // Queries
   const { data: isPrivateWindow } = useGetIsPrivateWindowQuery()
+  const { accounts } = useAccountsQuery()
+
+  // Memos
+  const accountsToConnect = React.useMemo(
+    () =>
+      accounts.filter((account) =>
+        accountIdsToConnect.some(
+          (accountId) => accountId.uniqueKey === account.accountId.uniqueKey,
+        ),
+      ),
+    [accounts, accountIdsToConnect],
+  )
 
   // Mutations
   const [connectToSite] = useConnectToSiteMutation()
   const [cancelConnectToSite] = useCancelConnectToSiteMutation()
+  const isConfirmDelayed = useDisabledDelay(originInfo.originSpec)
 
   // Methods
   const onNext = React.useCallback(async () => {
+    if (isConfirmDelayed) {
+      return
+    }
     if (!isReadyToConnect) {
       setIsReadyToConnect(true)
       return
     }
-    if (addressToConnect) {
-      await connectToSite({ addressToConnect, duration: selectedDuration })
+    if (accountToConnect) {
+      await connectToSite({
+        accountIdToConnect: accountToConnect.accountId,
+        duration: selectedDuration,
+      })
     }
-  }, [connectToSite, isReadyToConnect, addressToConnect, selectedDuration])
+  }, [
+    isConfirmDelayed,
+    connectToSite,
+    isReadyToConnect,
+    accountToConnect,
+    selectedDuration,
+  ])
 
   const onCancel = React.useCallback(async () => {
     await cancelConnectToSite()
@@ -121,20 +150,13 @@ export const ConnectWithSite = (props: Props) => {
 
   const onSelectAccount = React.useCallback(
     (account: BraveWallet.AccountInfo) => () => {
-      if (
-        addressToConnect === account.address
-        || addressToConnect === account.accountId.uniqueKey
-      ) {
-        setAddressToConnect(undefined)
-        return
-      }
-      if (usesUniqueKeyPermissions(account.accountId.coin)) {
-        setAddressToConnect(account.accountId.uniqueKey)
-      } else {
-        setAddressToConnect(account.address)
-      }
+      setAccountToConnect(
+        accountToConnect?.accountId.uniqueKey === account.accountId.uniqueKey
+          ? undefined
+          : account,
+      )
     },
-    [addressToConnect],
+    [accountToConnect],
   )
 
   const onScroll = () => {
@@ -171,7 +193,9 @@ export const ConnectWithSite = (props: Props) => {
       <ConnectWithSiteHeader
         isScrolled={isScrolled}
         isReadyToConnect={isReadyToConnect}
-        address={addressToConnect}
+        address={
+          accountToConnect?.address || accountToConnect?.accountId.uniqueKey
+        }
         onBack={() => setIsReadyToConnect(false)}
         originInfo={originInfo}
       />
@@ -193,13 +217,13 @@ export const ConnectWithSite = (props: Props) => {
                 >
                   <Row justifyContent='flex-start'>
                     <IconCircle>
-                      <AddAcountIcon name='plus-add' />
+                      <AddAccountIcon name='plus-add' />
                     </IconCircle>
                     <AddAccountText variant='default.semibold'>
                       {getLocale(S.BRAVE_WALLET_ADD_ACCOUNT)}
                     </AddAccountText>
                   </Row>
-                  <AddAcountIcon name='arrow-right' />
+                  <AddAccountIcon name='arrow-right' />
                 </Row>
               </ConnectPanelButton>
               <Row
@@ -219,8 +243,8 @@ export const ConnectWithSite = (props: Props) => {
                   onSelectAccount={onSelectAccount(account)}
                   account={account}
                   isSelected={
-                    addressToConnect === account.address
-                    || addressToConnect === account.accountId.uniqueKey
+                    accountToConnect?.accountId.uniqueKey
+                    === account.accountId.uniqueKey
                   }
                   tokenBalancesRegistry={tokenBalancesRegistry}
                 />
@@ -353,7 +377,7 @@ export const ConnectWithSite = (props: Props) => {
         <NavButton
           size='large'
           kind='filled'
-          isDisabled={!addressToConnect}
+          isDisabled={!accountToConnect || isConfirmDelayed}
           onClick={onNext}
         >
           {isReadyToConnect

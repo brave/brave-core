@@ -3,6 +3,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
+# #asan-com-uninitialized
 # These tests intentionally call CoCreateInstance with COM uninitialized.
 # On Brave's Windows ASan bots, that error path grows the CRT exit-handler
 # table through _register_onexit_function -> _recalloc_base -> _msize_base.

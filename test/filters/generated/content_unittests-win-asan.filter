@@ -7,15 +7,11 @@
 
 # 1.1% flake rate over 30 days per LUCI Analysis (280 passed, 0 failed, 3 flaky).
 -NavigationURLLoaderImplTest.ForceAsyncInterceptor
-
-# 1.1% flake rate over 30 days per LUCI Analysis (280 passed, 0 failed, 3 flaky).
 -NavigationURLLoaderImplTest.NavigationTimeoutRedirectTest
+-VideoCaptureTest.StartAndCaptureAndStop
 
 # 2.1% flake rate over 30 days per LUCI Analysis (277 passed, 0 failed, 6 flaky).
 -NavigationURLLoaderImplTest.RedirectDuringParseHeaders
 
 # 1.8% flake rate over 30 days per LUCI Analysis (278 passed, 0 failed, 5 flaky).
 -VideoCaptureTest.StartAndCaptureAndError
-
-# 1.1% flake rate over 30 days per LUCI Analysis (280 passed, 0 failed, 3 flaky).
--VideoCaptureTest.StartAndCaptureAndStop

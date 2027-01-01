@@ -8,23 +8,12 @@
 
 #include <string>
 
-#include "base/memory/scoped_refptr.h"
-#include "base/memory/weak_ptr.h"
-#include "brave/components/brave_account/brave_account_state_prefs.h"
 #include "brave/components/brave_account/endpoints/password_finalize.h"
 #include "brave/components/brave_account/endpoints/password_init.h"
 #include "brave/components/brave_account/endpoints/verify_complete.h"
 #include "brave/components/brave_account/endpoints/verify_init.h"
 #include "brave/components/brave_account/flows/flow_base.h"
 #include "brave/components/brave_account/mojom/brave_account.mojom.h"
-
-namespace network {
-class SharedURLLoaderFactory;
-}  // namespace network
-
-namespace os_crypt_async {
-class Encryptor;
-}  // namespace os_crypt_async
 
 namespace brave_account {
 
@@ -42,15 +31,7 @@ namespace brave_account {
 // lifetime is tied to this flow (see `FlowBase::SendFlowOwnedRequest`).
 class ChangePassword : public FlowBase {
  public:
-  ChangePassword(
-      AccountStatePrefs& account_state_prefs,
-      scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
-      const os_crypt_async::Encryptor& encryptor);
-
-  ChangePassword(const ChangePassword&) = delete;
-  ChangePassword& operator=(const ChangePassword&) = delete;
-
-  ~ChangePassword();
+  using FlowBase::FlowBase;
 
   void Step1(const std::string& email,
              mojom::Authentication::ChangePasswordStep1Callback callback);
@@ -65,19 +46,28 @@ class ChangePassword : public FlowBase {
              mojom::Authentication::ChangePasswordStep4Callback callback);
 
  private:
+  friend class FlowBase;
+
+  using Step1SuccessBody = endpoints::VerifyInit::Response::SuccessBody;
+  using Step2SuccessBody = endpoints::VerifyComplete::Response::SuccessBody;
+  using Step3SuccessBody = endpoints::PasswordInit::Response::SuccessBody;
+  using Step4SuccessBody = endpoints::PasswordFinalize::Response::SuccessBody;
+
+  static bool IsValidSuccessBody(const Step1SuccessBody& success_body);
   void OnStep1(mojom::Authentication::ChangePasswordStep1Callback callback,
-               endpoints::VerifyInit::Response response);
+               Step1SuccessBody success_body);
 
+  static bool IsValidSuccessBody(const Step2SuccessBody& success_body);
   void OnStep2(mojom::Authentication::ChangePasswordStep2Callback callback,
-               endpoints::VerifyComplete::Response response);
+               Step2SuccessBody success_body);
 
+  static bool IsValidSuccessBody(const Step3SuccessBody& success_body);
   void OnStep3(mojom::Authentication::ChangePasswordStep3Callback callback,
-               endpoints::PasswordInit::Response response);
+               Step3SuccessBody success_body);
 
+  static bool IsValidSuccessBody(const Step4SuccessBody& success_body);
   void OnStep4(mojom::Authentication::ChangePasswordStep4Callback callback,
-               endpoints::PasswordFinalize::Response response);
-
-  base::WeakPtrFactory<ChangePassword> weak_factory_{this};
+               Step4SuccessBody success_body);
 };
 
 }  // namespace brave_account

@@ -22,6 +22,7 @@ class QuickSearchItemTests: XCTestCase {
     Preferences.Search.orderedEngines.reset()
     Preferences.Search.quickSearchOrder.reset()
     Preferences.Search.quickSearchDisabled.reset()
+    Preferences.Search.quickSearchLegacyMigrationCompleted.reset()
   }
 
   // MARK: - Helpers
@@ -88,12 +89,12 @@ class QuickSearchItemTests: XCTestCase {
 
     XCTAssertEqual(QuickSearchItem(source: .aiChat).id, .aiChat)
 
-    let vertical = BraveSearchVertical(
-      id: "images",
-      accessibilityTitle: "Images",
-      icon: Image(systemName: "photo")
+    let vertical = BraveSearchVertical(kind: .images)
+
+    XCTAssertEqual(
+      QuickSearchItem(source: .braveVertical(vertical)).id,
+      .braveVertical("brave-search-images")
     )
-    XCTAssertEqual(QuickSearchItem(source: .braveVertical(vertical)).id, .braveVertical("images"))
   }
 
   func testEngineAccessibilityTitleUsesDisplayNameNotShortName() {
@@ -152,8 +153,8 @@ class QuickSearchItemTests: XCTestCase {
     )
   }
 
-  /// The default engine is pinned first and is never subject to the disabled list.
-  func testQuickSearchItemsPrependsDefaultEngineWhenDisabled() {
+  /// The default engine is pinned first, but the user can still toggle it off.
+  func testQuickSearchItemsExcludesDisabledDefaultEngine() {
     let dataSource = makeDataSource(
       engines: [
         makeEngine(engineID: "google.com", shortName: "Google"),
@@ -163,10 +164,18 @@ class QuickSearchItemTests: XCTestCase {
       disabledIDs: [.engine("google.com")]
     )
 
-    XCTAssertEqual(
-      dataSource.quickSearchItems.map(\.id),
-      [.engine("google.com"), .engine("bing.com")]
+    XCTAssertEqual(dataSource.quickSearchItems.map(\.id), [.engine("bing.com")])
+  }
+
+  func testQuickSearchItemsIsEmptyWhenDisabledDefaultEngineIsTheOnlyEngine() {
+    let dataSource = makeDataSource(
+      engines: [makeEngine(engineID: "google.com", shortName: "Google")],
+      defaultEngineName: "google.com",
+      disabledIDs: [.engine("google.com")]
     )
+
+    XCTAssertTrue(dataSource.quickSearchItems.isEmpty)
+    XCTAssertFalse(dataSource.hasQuickSearchEngines)
   }
 
   func testQuickSearchItemsAppliesStoredOrderAfterDefaultEngine() {

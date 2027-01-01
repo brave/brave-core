@@ -52,17 +52,16 @@ import WebKit
       mainFrameURL = responseURL
       return true
     } else if !allSubframeURLs.contains(responseURL) {
-      // first try to remove the old unwanted `http` frame URL
-      if var components = URLComponents(url: responseURL, resolvingAgainstBaseURL: false),
+      // Only the https upgrade of a subframe requested for this page changes it. Any other
+      // subframe response, such as one for the previous page's frames, isn't for this page.
+      guard var components = URLComponents(url: responseURL, resolvingAgainstBaseURL: false),
         components.scheme == "https"
-      {
-        components.scheme = "http"
-        if let downgradedURL = components.url {
-          allSubframeURLs.remove(downgradedURL)
-        }
-      }
+      else { return false }
+      components.scheme = "http"
+      guard let downgradedURL = components.url,
+        allSubframeURLs.remove(downgradedURL) != nil
+      else { return false }
 
-      // Now add the new subframe url
       allSubframeURLs.insert(responseURL)
       return true
     } else {

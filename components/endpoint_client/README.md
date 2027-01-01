@@ -49,43 +49,48 @@ message types in place of the IDL ones.
 
 First, define IDL schemas for your request and response bodies.
 
-`login_init_bodies.idl`:
+`login_init_bodies.webidl`:
 
 ```cpp
-// Schema for the /v2/auth/login/init request and response.
-namespace endpoints {
-  // JSON sent:
-  // {
-  //   "email": "user@example.com",
-  //   "serializedKE1": "0e85b8e68bd22965e15e..."
-  // }
-  dictionary LoginInitRequestBody {
-    DOMString email;
-    DOMString serializedKE1;
-  };
+// Schema for the POST /v2/auth/login/init request and response.
 
-  // JSON received (2xx):
-  // {
-  //   "loginToken": "eyJhbGciOiJFUzI1NiIs...",
-  //   "serializedKE2": "b4fb94e4f9d3d87c368d..."
-  // }
-  dictionary LoginInitSuccessBody {
-    DOMString loginToken;
-    DOMString serializedKE2;
-  };
+// JSON sent:
+// {
+//   "email": "user@example.com",
+//   "serializedKE1": "0e85b8e68bd22965e15e..."
+// }
+dictionary LoginInitRequestBody {
+  required DOMString email;
+  required DOMString serializedKE1;
+};
 
-  // JSON received (non-2xx):
-  // {
-  //   "code": 14005,
-  //   "error": "incorrect email",
-  //   "status": 401
-  // }
-  dictionary LoginInitErrorBody {
-    // Can be null or a number (long).
-    any code;
-    DOMString error;
-    long status;
-  };
+// JSON received (2xx):
+// {
+//   "loginToken": "eyJhbGciOiJFUzI1NiIs...",
+//   "serializedKE2": "b4fb94e4f9d3d87c368d..."
+// }
+dictionary LoginInitSuccessBody {
+  required DOMString loginToken;
+  required DOMString serializedKE2;
+};
+
+// JSON received (non-2xx):
+// {
+//   "code": 14005,
+//   "error": "incorrect email",
+//   "status": 401
+// }
+dictionary LoginInitErrorBody {
+  // Can be null or a number (long).
+  required any code;
+  required DOMString error;
+  required long status;
+};
+
+interface Endpoints {};
+
+partial interface Browser {
+  static attribute Endpoints endpoints;
 };
 ```
 
@@ -96,13 +101,20 @@ request/response classes from the IDL.
 
 ```python
 generated_types("generated_api_types") {
-  sources = [ "login_init_bodies.idl" ]
+  sources = [ "login_init_bodies.webidl" ]
 
   deps = [ "//base" ]
 
   root_namespace = "brave_account::%(namespace)s"
 }
 ```
+
+The trailing `interface` and `partial interface Browser` are required by
+`json_schema_compiler`, which doesn't support types-only WebIDL schemas yet (see
+the "shared types" TODO in `IDLSchema.process()` in
+`tools/json_schema_compiler/web_idl_schema.py`). The attribute name sets the
+namespace (`endpoints` here), and with `root_namespace` the C++ namespace
+becomes `brave_account::endpoints`.
 
 Then define the endpoint in a header file using `BraveEndpoint<>`.
 
@@ -121,16 +133,21 @@ using LoginInit = BraveEndpoint<
 ```
 
 The `BraveEndpoint<>` `template` simplifies defining endpoints for Brave
-services. It uses `brave_domains::GetServicesDomain()` under the hood to
+services. It uses `brave_domains::GetServicesOrigin()` under the hood to
 automatically resolve the service domain to the correct environment. It lives in
 its own `//brave/components/endpoint_client:brave_endpoint` target, so only
-endpoints that use it depend on `//brave/brave_domains`.
+endpoints that use it depend on `//brave/components/brave_domains`.
 
 Non-official builds resolve to staging, so that local testing never writes to
 production. Official builds always resolve to production. Either way, the
 environment can be overridden per service domain prefix with
 `--env-<prefix>={dev,staging,prod}`, or globally with
 `--brave-services-env={dev,staging,prod}`.
+
+To point a service at an arbitrary host (e.g. a local server), use
+`--brave-services-override-<prefix>=http://localhost:8080`. Only `https` URLs,
+or `http` URLs pointing at localhost, are accepted, any path in the override is
+dropped, and it takes precedence over the environment switches.
 
 For non-Brave services, you can define an endpoint manually:
 
@@ -234,7 +251,7 @@ Requests also have:
   to no retries.
 - `timeout_duration`: forwarded to `SimpleURLLoader::SetTimeoutDuration()`;
   defaults to zero, i.e. no timeout.
-- `url_replacements`: overrides the host, path, and/or query of
+- `url_replacements`: overrides the scheme, host, port, path, and/or query of
   `Endpoint::URL()` for this request.
 
 ```cpp

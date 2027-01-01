@@ -73,7 +73,7 @@ class TopSitesViewController: UIViewController {
     sectionProvider: { [weak self] sectionIndex, environment in
       guard let self else { return nil }
       let traitCollection = environment.traitCollection
-      let section = self.availableSections[sectionIndex]
+      guard let section = self.availableSections[safe: sectionIndex] else { return nil }
       switch section {
       case .topSites:
         return self.favoritesLayoutSection(
@@ -119,6 +119,9 @@ class TopSitesViewController: UIViewController {
   }
 
   private var preferenceBeingObserved = false
+  /// Guards against the fetched results controller delegate reentering while a snapshot is being
+  /// built, which would have it read a `dataSource` snapshot that no longer matches live state.
+  private var isApplyingSnapshot = false
 
   var availableSections: [TopSitesSection] {
     var sections = [TopSitesSection]()
@@ -533,37 +536,34 @@ extension TopSitesViewController: PreferencesObserver {
 // MARK: -  NSFetchedResultsControllerDelegate + Diffable DataSource
 
 extension TopSitesViewController: NSFetchedResultsControllerDelegate {
-  private var favoritesSectionExists: Bool {
-    availableSections.contains(.topSites)
-  }
-
-  private var recentSearchesSectionExists: Bool {
-    availableSections.contains(.recentSearches)
-  }
-
-  private var recentSearchesOptInSectionExists: Bool {
-    availableSections.contains(.recentSearchesOptIn)
-  }
-
   func updateUIWithSnapshot(animated: Bool = false) {
+    // `performFetch` notifies the FRC delegate synchronously, which must not apply its own
+    // snapshot while this one is half-built.
+    isApplyingSnapshot = true
+    defer { isApplyingSnapshot = false }
+
     fetchRecentSearches()
 
-    var snapshot = Snapshot()
-    snapshot.appendSections(availableSections)
+    // Read once: `availableSections` is recomputed on every access, so separate reads can
+    // disagree and leave items targeting a section the snapshot doesn't have.
+    let sections = availableSections
 
-    if favoritesSectionExists {
+    var snapshot = Snapshot()
+    snapshot.appendSections(sections)
+
+    if sections.contains(.topSites) {
       snapshot.appendItems(
         tiles.map { .topSites(TopSitesTileDiffable($0)) },
         toSection: .topSites
       )
     }
 
-    if recentSearchesSectionExists, let objects = recentSearchesFRC.fetchedObjects {
+    if sections.contains(.recentSearches), let objects = recentSearchesFRC.fetchedObjects {
       snapshot.appendItems(
         objects.compactMap({ .recentSearch($0.objectID) }),
         toSection: .recentSearches
       )
-    } else if recentSearchesOptInSectionExists {
+    } else if sections.contains(.recentSearchesOptIn) {
       snapshot.appendItems([.recentSearchOptIn], toSection: .recentSearchesOptIn)
     }
 
@@ -580,6 +580,9 @@ extension TopSitesViewController: NSFetchedResultsControllerDelegate {
       return
     }
 
+    // `updateUIWithSnapshot` is already building a snapshot from the same data.
+    guard !isApplyingSnapshot else { return }
+
     let currentSnapshot = dataSource.snapshot()
 
     // Skip applying snapshots before first `initialSnapshotSetup` is made.
@@ -587,13 +590,16 @@ extension TopSitesViewController: NSFetchedResultsControllerDelegate {
       return
     }
 
+    let sections = availableSections
+
     var newSnapshot = Snapshot()
-    newSnapshot.appendSections(availableSections)
+    newSnapshot.appendSections(sections)
 
     guard let ids = snapshot.itemIdentifiers as? [NSManagedObjectID] else { return }
 
     if controller === recentSearchesFRC {
-      if favoritesSectionExists {
+      // Reading from `currentSnapshot` requires that it actually has the section.
+      if sections.contains(.topSites), currentSnapshot.indexOfSection(.topSites) != nil {
         // New snapshot is created, items from the other frc must be added to it.
         newSnapshot.appendItems(
           currentSnapshot.itemIdentifiers(inSection: .topSites),
@@ -601,7 +607,7 @@ extension TopSitesViewController: NSFetchedResultsControllerDelegate {
         )
       }
 
-      if recentSearchesSectionExists {
+      if sections.contains(.recentSearches) {
         var items = [TopSitesDataWrapper]()
 
         ids.forEach {

@@ -4,7 +4,7 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import { getLocale } from '$web-common/locale'
-import { radius, spacing } from '@brave/nala/tokens/css/variables'
+import { color, radius, spacing } from '@brave/nala/tokens/css/variables'
 import * as React from 'react'
 import Card from './styles/Card'
 import SecureLink from '$web-common/SecureLink'
@@ -19,6 +19,10 @@ const SectionTitle = styled(Card)`
   row-gap: ${spacing.m};
 `
 
+const StyledLink = styled(SecureLink)`
+  color: ${color.text.interactive};
+`
+
 export const Introduction = () => (
   <SectionTitle>
     <div>
@@ -26,12 +30,13 @@ export const Introduction = () => (
     </div>
     <div>
       {getLocale(S.SETTINGS_EMAIL_ALIASES_DESCRIPTION)}{' '}
-      <SecureLink
+      <StyledLink
         href='https://support.brave.app/hc/en-us/articles/45530506862349'
         target='_blank'
+        rel='noopener noreferrer'
       >
         {getLocale(S.SETTINGS_EMAIL_ALIASES_LEARN_MORE)}
-      </SecureLink>
+      </StyledLink>
     </div>
   </SectionTitle>
 )

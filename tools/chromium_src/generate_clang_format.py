@@ -5,9 +5,14 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import argparse
-import brave_chromium_utils
 import os.path
+import pathlib
+import sys
 import yaml
+
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[2] / 'script'))
+
+import brave_chromium_utils
 
 
 def main(input_clang_format_path, output_clang_format_path):

@@ -1,5 +1,5 @@
 diff --git a/components/permissions/BUILD.gn b/components/permissions/BUILD.gn
-index f4086e03f00d9bcdb276edfac9cc893fe417a38f..fe69c7baf341995d5401fa68ab346b0c6ff2e40e 100644
+index 0ac3930260e708514d3e788cb4cf60de999d8ef7..f6de7fd800be1f607e39819270a0432ef71ba9de 100644
 --- a/components/permissions/BUILD.gn
 +++ b/components/permissions/BUILD.gn
 @@ -2,11 +2,12 @@
@@ -16,7 +16,7 @@ index f4086e03f00d9bcdb276edfac9cc893fe417a38f..fe69c7baf341995d5401fa68ab346b0c
    sources = [
      "constants.cc",
      "constants.h",
-@@ -132,6 +133,7 @@ source_set("permissions") {
+@@ -135,6 +136,7 @@ source_set("permissions") {
      "switches.cc",
      "switches.h",
    ]
@@ -24,7 +24,7 @@ index f4086e03f00d9bcdb276edfac9cc893fe417a38f..fe69c7baf341995d5401fa68ab346b0c
    deps = [
      "//base",
      "//components/back_forward_cache",
-@@ -170,6 +172,7 @@ source_set("permissions") {
+@@ -173,6 +175,7 @@ source_set("permissions") {
      "//ui/strings:ui_strings_grit",
      "//url",
    ]
@@ -32,3 +32,11 @@ index f4086e03f00d9bcdb276edfac9cc893fe417a38f..fe69c7baf341995d5401fa68ab346b0c
    if (enable_vr) {
      deps += [ "//device/vr/public/cpp" ]
    }
+@@ -277,6 +280,7 @@ source_set("permissions") {
+     "//components/permissions/prediction_service",
+     "//ui/base/unowned_user_data",
+   ]
++  public_deps += brave_components_permissions_public_deps
+ }
+ 
+ source_set("test_support") {

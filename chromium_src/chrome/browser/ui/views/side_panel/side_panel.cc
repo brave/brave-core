@@ -5,7 +5,6 @@
 
 #include "chrome/browser/ui/views/side_panel/side_panel.h"
 
-#include "base/i18n/rtl.h"
 #include "brave/browser/ui/color/brave_color_id.h"
 #include "brave/browser/ui/views/side_panel/side_panel_utils.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
@@ -129,50 +128,23 @@ class SidePanelOutlineBorder : public views::Border {
 
 }  // namespace
 
-void SidePanel::UpdateBorder() {
-  // To make sure |horizontal_alignemnt_| refreshed before using
-  // IsRightAligned().
-  UpdateHorizontalAlignment();
-
+void SidePanel::UpdateBorderInsets(const gfx::Insets& insets) {
   // Re-apply corners to existing content: the pref or header state changed.
   UpdateContentWrapperChildCorners(GetContentParentView(), browser_view_);
 
-  // Include outline thickness so the gap matches the main content's margin.
-  constexpr int kEdgeMargin = kRoundedCornersContentsViewMargin +
-                              kRoundedCornersContentsOutlineThickness;
+  // The header has no layout slot of its own: it positions itself directly
+  // above GetContentsBounds() (see BraveSidePanelHeader::Layout()), so the
+  // layout insets reserve its height on top of the outline insets for it to
+  // back-fill. The outline wraps the header and the content as one shape, so
+  // it only needs the gap.
+  auto* header_view = GetHeaderView<views::View>();
+  const int header_height =
+      header_view ? header_view->GetPreferredSize().height() : 0;
+  gfx::Insets layout_insets = insets;
+  layout_insets.set_top(insets.top() + header_height);
 
-  // The top edge only needs room for the outline (plus the header, which
-  // back-fills the space reserved for it). The content-facing edge takes the
-  // full margin so that, like upstream, the resize strip has a border gap to
-  // lay itself out in; the main content drops its own margin on that side in
-  // exchange (see
-  // BraveBrowserViewTabbedLayoutImpl::InsetContentsContainerBounds()).
-  const int header_top_inset =
-      header_view_ ? header_view_->GetPreferredSize().height() : 0;
-  gfx::Insets insets;
-  insets.set_top(header_top_inset + kRoundedCornersContentsOutlineThickness);
-  insets.set_bottom(kEdgeMargin);
-
-  const int outer_margin = brave::GetPanelOuterEdgeMargin(browser_view_);
-  const bool is_sidebar_leading = (IsRightAligned() == base::i18n::IsRTL());
-  if (is_sidebar_leading) {
-    insets.set_left(outer_margin);
-    insets.set_right(kEdgeMargin);
-  } else {
-    insets.set_right(outer_margin);
-    insets.set_left(kEdgeMargin);
-  }
-
-  // Unlike |insets| (used for content layout), the outline itself should wrap
-  // the header and content together as one shape, so its top inset never
-  // includes the header's height -- only the slim outline gap. The other three
-  // sides are copied unchanged from |insets|: only the top edge has a header
-  // "borrowing" part of the reserved space (see the SidePanelOutlineBorder
-  // class comment for why).
-  gfx::Insets outline_insets = insets;
-  outline_insets.set_top(kRoundedCornersContentsOutlineThickness);
   SetBorder(std::make_unique<SidePanelOutlineBorder>(
-      insets, outline_insets,
+      layout_insets, insets,
       brave::GetPanelContentsRoundedCorners(browser_view_,
                                             /*flatten_top_for_header=*/false),
       GetColorProvider()));

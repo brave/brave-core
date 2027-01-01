@@ -18,6 +18,8 @@
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback_forward.h"
+#include "base/memory/self_deleting.h"
+#include "base/strings/string_view_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/thread_pool.h"
 #include "brave/browser/ai_chat/ai_chat_service_factory.h"
@@ -56,18 +58,22 @@
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "content/public/common/url_constants.h"
+#include "net/base/mime_sniffer.h"
 #include "printing/printing_utils.h"
 #include "services/data_decoder/public/cpp/decode_image.h"
 #include "services/data_decoder/public/mojom/image_decoder.mojom.h"
 #include "third_party/skia/include/core/SkBitmap.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/base/page_transition_types.h"
 #include "ui/base/webui/web_ui_util.h"
 #include "ui/gfx/codec/png_codec.h"
 #include "ui/gfx/geometry/size.h"
+#include "url/gurl.h"
 
 #if BUILDFLAG(IS_ANDROID)
 #include "base/notimplemented.h"
+#include "brave/browser/ai_chat/android/pdf_text_extractor_android.h"
 #include "brave/browser/ui/android/ai_chat/brave_leo_settings_launcher_helper.h"
 #include "chrome/browser/android/tab_android.h"
 #include "chrome/browser/ui/android/tab_model/tab_model.h"
@@ -99,13 +105,16 @@ namespace {
 // The lifetime of this class is tied to the WebContents it is observing - it
 // will be destroyed when |WebContentsDestroyed| is called, or when the
 // Navigation finishes, whichever happens first.
-class WaitForCommit : public content::WebContentsObserver {
+class WaitForCommit : public content::WebContentsObserver,
+                      public base::SelfDeleting {
  public:
   WaitForCommit(
       content::WebContents* contents,
-      base::OnceCallback<void(content::WebContents* contents)> on_loaded)
-      : WebContentsObserver(contents), on_loaded_(std::move(on_loaded)) {}
-  ~WaitForCommit() override = default;
+      base::OnceCallback<void(content::WebContents* contents)> on_loaded,
+      base::SelfDeletingPassKey key)
+      : WebContentsObserver(contents),
+        SelfDeleting(key),
+        on_loaded_(std::move(on_loaded)) {}
 
   void DidFinishNavigation(content::NavigationHandle* handle) override {
     if (handle->IsInMainFrame() && handle->HasCommitted()) {
@@ -117,6 +126,8 @@ class WaitForCommit : public content::WebContentsObserver {
   void WebContentsDestroyed() override { delete this; }
 
  private:
+  ~WaitForCommit() override = default;
+
   base::OnceCallback<void(content::WebContents* contents)> on_loaded_;
 };
 
@@ -131,23 +142,24 @@ void EnsureWebContentsLoaded(
   }
 
   // Deletes when the load completes or the WebContents is destroyed
-  new WaitForCommit(contents, std::move(on_loaded));
+  base::MakeSelfDeleting<WaitForCommit>(contents, std::move(on_loaded));
   contents->GetController().LoadIfNecessary();
 }
 
 content::WebContents* GetWebContentsFromTabId(int32_t tab_id) {
 #if BUILDFLAG(IS_ANDROID)
   TabAndroid* tab = nullptr;
-  for (TabModel* model : TabModelList::models()) {
+  TabModelList::ForEachAll([&](TabModel* model) {
     const size_t tab_count = model->GetTabCount();
     for (size_t index = 0; index < tab_count; index++) {
       auto* current_tab = model->GetTabAt(index);
       if (tab_id == current_tab->GetAndroidId()) {
         tab = current_tab;
-        break;
+        return false;
       }
     }
-  }
+    return true;
+  });
   if (!tab) {
     return nullptr;
   }
@@ -161,6 +173,19 @@ content::WebContents* GetWebContentsFromTabId(int32_t tab_id) {
   auto* contents = tab->GetContents();
 #endif
   return contents;
+}
+
+// Returns true if |file_data| looks like binary rather than text. Uses the same
+// heuristic Chromium applies when sniffing text/plain responses: a BOM means
+// text, while control bytes (other than common whitespace) mean binary.
+bool LooksLikeBinaryFile(base::span<const uint8_t> file_data) {
+  const auto sniff_data = file_data.first(
+      std::min(file_data.size(), static_cast<size_t>(net::kMaxBytesToSniff)));
+  std::string sniffed_mime_type;
+  net::SniffMimeType(base::as_string_view(sniff_data), GURL(), "text/plain",
+                     net::ForceSniffFileUrlsForHtml::kDisabled,
+                     &sniffed_mime_type);
+  return sniffed_mime_type != "text/plain";
 }
 
 void OnImageDecoded(
@@ -301,28 +326,35 @@ void AIChatUIPageHandler::ProcessImageFile(
 void AIChatUIPageHandler::ProcessTextFile(const std::vector<uint8_t>& file_data,
                                           const std::string& filename,
                                           ProcessTextFileCallback callback) {
-#if !BUILDFLAG(IS_ANDROID)
-  const auto extension = base::FilePath::FromUTF8Unsafe(filename).Extension();
-  ExtractAndProcessFile(
-      std::make_unique<TextFileExtractor>(), file_data,
-      extension.size() > 1 ? extension.substr(1) : FILE_PATH_LITERAL("txt"),
-      filename, mojom::UploadedFileType::kText, std::move(callback));
-#else
-  // Android does not support background text extraction via view-source:.
-  std::move(callback).Run(nullptr);
-#endif
+  // Decide whether the file is text by its content, not its extension.
+  if (file_data.size() > mojom::MAX_TEXT_FILE_SIZE_BYTES ||
+      LooksLikeBinaryFile(file_data)) {
+    std::move(callback).Run(nullptr);
+    return;
+  }
+  // Always load the file as .txt. With the original extension, the MIME type
+  // comes from it, and many text formats (e.g. .csv, .bat, .ps1, .ics) map to
+  // MIME types Chromium downloads instead of rendering, so extraction fails.
+  ExtractAndProcessFile(std::make_unique<TextFileExtractor>(), file_data,
+                        FILE_PATH_LITERAL("txt"), filename,
+                        mojom::UploadedFileType::kText, std::move(callback));
 }
 
 void AIChatUIPageHandler::ProcessPdfFile(const std::vector<uint8_t>& file_data,
                                          const std::string& filename,
                                          ProcessPdfFileCallback callback) {
-#if BUILDFLAG(ENABLE_PDF)
+#if BUILDFLAG(ENABLE_PDF) || BUILDFLAG(IS_ANDROID)
   if (!printing::LooksLikePdf(file_data)) {
     std::move(callback).Run(nullptr);
     return;
   }
 
-  ExtractAndProcessFile(std::make_unique<PdfTextExtractor>(), file_data,
+#if BUILDFLAG(ENABLE_PDF)
+  auto extractor = std::make_unique<PdfTextExtractor>();
+#else
+  auto extractor = std::make_unique<PdfTextExtractorAndroid>();
+#endif  // BUILDFLAG(ENABLE_PDF)
+  ExtractAndProcessFile(std::move(extractor), file_data,
                         FILE_PATH_LITERAL("pdf"), filename,
                         mojom::UploadedFileType::kPdf, std::move(callback));
 #else
@@ -330,11 +362,11 @@ void AIChatUIPageHandler::ProcessPdfFile(const std::vector<uint8_t>& file_data,
       filename, file_data.size(), file_data,
       ai_chat::mojom::UploadedFileType::kPdf, std::nullopt);
   std::move(callback).Run(std::move(uploaded_file));
-#endif  // BUILDFLAG(ENABLE_PDF)
+#endif  // BUILDFLAG(ENABLE_PDF) || BUILDFLAG(IS_ANDROID)
 }
 
 void AIChatUIPageHandler::ExtractAndProcessFile(
-    std::unique_ptr<FileTextExtractorBase> extractor,
+    std::unique_ptr<FileTextExtractor> extractor,
     const std::vector<uint8_t>& file_data,
     const base::FilePath::StringType& extension,
     const std::string& filename,
@@ -351,7 +383,7 @@ void AIChatUIPageHandler::ExtractAndProcessFile(
 }
 
 void AIChatUIPageHandler::OnFileExtracted(
-    FileTextExtractorBase* extractor_ptr,
+    FileTextExtractor* extractor_ptr,
     std::string filename,
     std::vector<uint8_t> file_data,
     mojom::UploadedFileType file_type,
@@ -459,7 +491,8 @@ void AIChatUIPageHandler::OpenWorkspaceFile(const GURL& workspace_url,
   // From the side panel, the current tab is the one the panel is alongside.
   if (active_chat_tab_helper_) {
     active_chat_tab_helper_->GetWebContents().OpenURL(
-        {*file_url, content::Referrer(), WindowOpenDisposition::kCurrentTab,
+        {*file_url, content::Referrer(),
+         ui::mojom::WindowOpenDisposition::kCurrentTab,
          ui::PAGE_TRANSITION_LINK, false},
         /*navigation_handle_callback=*/{});
     return;
@@ -509,7 +542,7 @@ void AIChatUIPageHandler::OpenConversationFullPage(
 
   NavigateParams params(profile_, ConversationUrl(conversation_uuid),
                         ui::PAGE_TRANSITION_TYPED);
-  params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params.referrer = content::Referrer();
   Navigate(&params);
 
@@ -547,12 +580,13 @@ void AIChatUIPageHandler::OpenURL(const GURL& url) {
 void AIChatUIPageHandler::OpenURLInNewTab(const GURL& url) {
 #if BUILDFLAG(IS_ANDROID)
   owner_web_contents_->OpenURL(
-      {url, content::Referrer(), WindowOpenDisposition::kNewForegroundTab,
+      {url, content::Referrer(),
+       ui::mojom::WindowOpenDisposition::kNewForegroundTab,
        ui::PAGE_TRANSITION_LINK, false},
       /*navigation_handle_callback=*/{});
 #else
   NavigateParams params(profile_, url, ui::PAGE_TRANSITION_LINK);
-  params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params.referrer = content::Referrer();
   Navigate(&params);
 #endif  // !BUILDFLAG(IS_ANDROID)

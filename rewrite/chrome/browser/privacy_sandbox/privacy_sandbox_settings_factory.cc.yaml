@@ -1,0 +1,15 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Replace the privacy sandbox settings service with Brave's.
+
+      `BravePrivacySandboxSettings`, in the chromium_src override, attests
+      nothing, whatever the preferences and content settings say.
+    preempt_function_impl:
+      function_name: PrivacySandboxSettingsFactory::BuildServiceInstanceForBrowserContext
+      code: |-
+        return std::make_unique<BravePrivacySandboxSettings>();

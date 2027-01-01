@@ -58,6 +58,7 @@ static_library("browser") {
     "//brave/components/brave_ads/core",
     "//brave/components/brave_ads/core/mojom",
     "//brave/components/services/bat_ads/public/interfaces",
+    "//brave/components/sponsored_content",
     "//components/keyed_service/core",
     "//mojo/public/cpp/bindings",
   ]
@@ -127,15 +128,7 @@ source_set("test_support") {
   ]
 
   if (enable_brave_rewards) {
-    sources += [
-      "test/fake_rewards_service.cc",
-      "test/fake_rewards_service.h",
-    ]
-
-    deps += [
-      "//brave/components/brave_rewards/content",
-      "//brave/components/brave_rewards/core/buildflags",
-    ]
+    public_deps = [ "test:fake_rewards_service" ]
   }
 }
 
@@ -169,6 +162,7 @@ source_set("unit_tests") {
     "//brave/components/brave_rewards/core:features",
     "//brave/components/brave_rewards/core/buildflags",
     "//brave/components/ntp_background_images/common",
+    "//brave/components/sponsored_content:test_support",
     "//components/content_settings/core/browser",
     "//components/metrics:metrics_pref_names",
     "//components/prefs",

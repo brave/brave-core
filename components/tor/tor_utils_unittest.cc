@@ -14,6 +14,9 @@
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/values.h"
+#include "brave/components/tor/pref_names.h"
+#include "brave/components/tor/tor_profile_service.h"
+#include "components/prefs/testing_pref_service.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
 namespace tor {
@@ -330,6 +333,107 @@ TEST(TorUtilsTest, AllFieldsSurviveRoundTrip) {
             reparsed->provided_bridges);
   EXPECT_EQ(std::vector<std::string>({kAnotherValidBridge}),
             reparsed->requested_bridges);
+}
+
+// -- Custom proxy ------------------------------------------------------------
+
+TEST(TorUtilsTest, CustomProxyOnLocalNetworkIsAccepted) {
+  struct {
+    const char* address;
+    const char* endpoint;
+  } constexpr kCases[] = {
+      {"127.0.0.1", "127.0.0.1:9050"},
+      {"10.0.0.1", "10.0.0.1:9050"},
+      {"172.16.0.1", "172.16.0.1:9050"},
+      {"172.31.255.254", "172.31.255.254:9050"},
+      {"192.168.1.2", "192.168.1.2:9050"},
+      {"169.254.1.1", "169.254.1.1:9050"},
+      {"::1", "[::1]:9050"},
+      {"fd00::1", "[fd00::1]:9050"},
+      {"::ffff:192.168.1.2", "192.168.1.2:9050"},
+      // Carrier-grade NAT, which network::IPAddressToIPAddressSpace() counts
+      // as local. Tailscale addresses come from this range.
+      {"100.64.0.1", "100.64.0.1:9050"},
+  };
+  for (const auto& test_case : kCases) {
+    SCOPED_TRACE(test_case.address);
+    const auto endpoint = ParseCustomProxy(test_case.address, 9050);
+    ASSERT_TRUE(endpoint);
+    EXPECT_EQ(test_case.endpoint, endpoint->ToString());
+  }
+}
+
+TEST(TorUtilsTest, CustomProxyOutsideLocalNetworkIsRejected) {
+  constexpr const char* kAddresses[] = {
+      "8.8.8.8",
+      "172.32.0.1",
+      "100.128.0.1",
+      "192.0.2.1",
+      "2001:4860::8888",
+      "::ffff:8.8.8.8",
+      // Local, but reachable only with a zone ID.
+      "fe80::1",
+  };
+  for (const char* address : kAddresses) {
+    EXPECT_FALSE(ParseCustomProxy(address, 9050))
+        << "wrongly accepted: " << address;
+  }
+}
+
+TEST(TorUtilsTest, CustomProxyMustBeAnIPAddress) {
+  constexpr const char* kAddresses[] = {
+      "",
+      "localhost",
+      "router.local",
+      "[::1]",
+      "192.168.1.2:9050",
+      "user@192.168.1.2",
+      "socks5://192.168.1.2",
+      " 192.168.1.2",
+  };
+  for (const char* address : kAddresses) {
+    EXPECT_FALSE(ParseCustomProxy(address, 9050))
+        << "wrongly accepted: " << address;
+  }
+}
+
+TEST(TorUtilsTest, CustomProxyPortZeroIsRejected) {
+  EXPECT_FALSE(ParseCustomProxy("192.168.1.2", 0));
+}
+
+class TorUtilsCustomProxyPrefsTest : public testing::Test {
+ protected:
+  void SetUp() override {
+    TorProfileService::RegisterLocalStatePrefs(prefs_.registry());
+  }
+
+  TestingPrefServiceSimple prefs_;
+};
+
+TEST_F(TorUtilsCustomProxyPrefsTest, ReadsStoredProxy) {
+  prefs_.SetString(prefs::kCustomProxyAddress, "192.168.1.2");
+  prefs_.SetInteger(prefs::kCustomProxyPort, 9050);
+  const auto endpoint = GetCustomProxy(prefs_);
+  ASSERT_TRUE(endpoint);
+  EXPECT_EQ("192.168.1.2:9050", endpoint->ToString());
+  EXPECT_EQ(9050, GetCustomProxyPort(prefs_));
+}
+
+TEST_F(TorUtilsCustomProxyPrefsTest, NoProxyWithoutAddress) {
+  prefs_.SetInteger(prefs::kCustomProxyPort, 9050);
+  EXPECT_FALSE(GetCustomProxy(prefs_));
+}
+
+// Brave only writes ports a uint16_t holds; a larger one comes from a
+// hand-edited Local State file.
+TEST_F(TorUtilsCustomProxyPrefsTest, OutOfRangePortIsNoProxy) {
+  prefs_.SetString(prefs::kCustomProxyAddress, "192.168.1.2");
+  for (const int port : {-1, 65536}) {
+    SCOPED_TRACE(port);
+    prefs_.SetInteger(prefs::kCustomProxyPort, port);
+    EXPECT_EQ(0, GetCustomProxyPort(prefs_));
+    EXPECT_FALSE(GetCustomProxy(prefs_));
+  }
 }
 
 }  // namespace tor

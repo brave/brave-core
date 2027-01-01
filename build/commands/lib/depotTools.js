@@ -68,6 +68,64 @@ function removeDepotTools() {
   }
 }
 
+function defaultDepotToolsDir() {
+  return path.resolve(config.braveCoreDir, 'vendor', 'depot_tools')
+}
+
+function isDepotToolsRelocated() {
+  return (
+    path.relative(defaultDepotToolsDir(), path.resolve(config.depotToolsDir))
+    !== ''
+  )
+}
+
+// Creates a symlink (or junction on Windows) at brave/vendor/depot_tools
+// pointing to config.depotToolsDir when the depot_tools path is overridden.
+function ensureDepotToolsSymlink() {
+  if (!isDepotToolsRelocated()) {
+    return
+  }
+
+  const defaultDir = defaultDepotToolsDir()
+  const depotToolsDir = path.resolve(config.depotToolsDir)
+
+  const stat = fs.lstatSync(defaultDir, { throwIfNoEntry: false })
+  if (stat) {
+    if (stat.isSymbolicLink()) {
+      const existingTarget = path.resolve(
+        path.dirname(defaultDir),
+        fs.readlinkSync(defaultDir),
+      )
+      if (path.relative(existingTarget, depotToolsDir) === '') {
+        return
+      }
+      fs.unlinkSync(defaultDir)
+    } else {
+      const rel = path.relative(defaultDir, depotToolsDir)
+      if (
+        rel !== '..'
+        && !rel.startsWith(`..${path.sep}`)
+        && !path.isAbsolute(rel)
+      ) {
+        Log.error(
+          `Overridden depot_tools path (${depotToolsDir}) cannot be inside `
+            + `${defaultDir}.`,
+        )
+        process.exit(1)
+      }
+      Log.status(
+        `Removing existing ${defaultDir} to link overridden `
+          + `depot_tools (${depotToolsDir}).`,
+      )
+      fs.rmSync(defaultDir, { recursive: true, force: true })
+    }
+  }
+
+  fs.mkdirSync(path.dirname(defaultDir), { recursive: true })
+  Log.status(`Linking ${defaultDir} -> ${depotToolsDir}`)
+  fs.symlinkSync(depotToolsDir, defaultDir, 'junction')
+}
+
 function installDepotTools(options = config.defaultOptions) {
   options.cwd = config.braveCoreDir
 
@@ -92,6 +150,19 @@ function installDepotTools(options = config.defaultOptions) {
   )
 
   depotToolsGuard.run((wasInterrupted) => {
+    if (
+      !isDepotToolsRelocated()
+      && fs
+        .lstatSync(config.depotToolsDir, { throwIfNoEntry: false })
+        ?.isSymbolicLink()
+    ) {
+      Log.status(
+        `Removing symlink at ${config.depotToolsDir} because depot_tools path `
+          + 'is no longer overridden.',
+      )
+      fs.unlinkSync(config.depotToolsDir)
+    }
+
     // If we're modifying depot_tools reference, it's important to ensure a
     // clean checkout to re-bootstrap CIPD, Python and other dependencies.
     if (
@@ -144,6 +215,8 @@ function installDepotTools(options = config.defaultOptions) {
       })
     }
   })
+
+  ensureDepotToolsSymlink()
 }
 
 // Opt-out of chromium build telemetry. See for details:

@@ -49,7 +49,6 @@
 #include "ui/views/controls/highlight_path_generator.h"
 
 #if BUILDFLAG(ENABLE_PLAYLIST_WEBUI)
-#include "brave/browser/ui/tabs/public/brave_tab_features.h"
 #include "brave/browser/ui/views/page_action/playlist_page_action_controller.h"
 #include "components/tabs/public/tab_interface.h"
 #endif
@@ -153,8 +152,7 @@ void BraveLocationBarView::ShowPlaylistBubble(
     return;
   }
   page_actions::PlaylistPageActionController* const controller =
-      tabs::BraveTabFeatures::FromTabFeatures(tab->GetTabFeatures())
-          ->playlist_page_action_controller();
+      page_actions::PlaylistPageActionController::From(tab);
   if (!controller) {
     return;
   }
@@ -194,6 +192,10 @@ void BraveLocationBarView::Layout(PassKey) {
     return;
   }
 
+  if (brave_actions_) {
+    brave_actions_->SetShouldHide(ShouldHideBraveActions());
+  }
+
   LayoutSuperclass<LocationBarView>(this);
 }
 
@@ -205,10 +207,9 @@ void BraveLocationBarView::OnVisibleBoundsChanged() {
   LocationBarView::OnVisibleBoundsChanged();
 }
 
-void BraveLocationBarView::OnChanged() {
-  auto hide_page_actions = ShouldHidePageActionIcons();
+void BraveLocationBarView::OnChangedImpl(bool suppress_animations) {
   if (brave_actions_) {
-    brave_actions_->SetShouldHide(hide_page_actions);
+    brave_actions_->SetShouldHide(ShouldHideBraveActions());
   }
 
   if (promotion_controller_) {
@@ -218,13 +219,13 @@ void BraveLocationBarView::OnChanged() {
     promotion_controller_->Show(show_button);
   }
 
-  // OnChanged calls Layout
-  LocationBarView::OnChanged();
+  // Invalidates the layout, so it picks up the visibility changes above.
+  LocationBarView::OnChangedImpl(suppress_animations);
 }
 
 std::vector<views::View*> BraveLocationBarView::GetRightMostTrailingViews() {
   std::vector<views::View*> views;
-  if (brave_actions_) {
+  if (brave_actions_ && brave_actions_->GetVisible()) {
     views.push_back(brave_actions_);
   }
 
@@ -315,8 +316,7 @@ void BraveLocationBarView::ChildVisibilityChanged(views::View* child) {
   // and re-caculate trailing decorator positions when a child changes.
   if (std::ranges::contains(GetLeftMostTrailingViews(), child) ||
       std::ranges::contains(GetRightMostTrailingViews(), child)) {
-    DeprecatedLayoutImmediately();
-    SchedulePaint();
+    PreferredSizeChanged();
   }
 }
 
@@ -335,6 +335,14 @@ void BraveLocationBarView::SetupShadow() {
 
   shadow_ =
       std::make_unique<ViewShadow>(this, gfx::RoundedCornersF(radius), shadow);
+}
+
+bool BraveLocationBarView::ShouldHideBraveActions() const {
+  if (ShouldHidePageActionIcons()) {
+    return true;
+  }
+  constexpr int kMinPopupWidthForShowingBraveActions = 250;
+  return is_popup_mode_ && width() < kMinPopupWidthForShowingBraveActions;
 }
 
 int BraveLocationBarView::GetBorderRadius() const {

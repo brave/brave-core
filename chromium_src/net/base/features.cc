@@ -9,6 +9,11 @@
 
 namespace net::features {
 
+// Kill switch for the CookieJar shared-memory fast path. When disabled,
+// RestrictedCookieManager does not hand the renderer a version region, so
+// document.cookie always takes the sync IPC path.
+BASE_FEATURE(kBraveCookieJarSharedVersion, base::FEATURE_ENABLED_BY_DEFAULT);
+
 BASE_FEATURE(kBraveEphemeralStorageKeepAlive,
              base::FEATURE_ENABLED_BY_DEFAULT);
 
@@ -17,6 +22,14 @@ const base::FeatureParam<int> kBraveEphemeralStorageKeepAliveTimeInSeconds = {
     "BraveEphemeralStorageKeepAliveTimeInSeconds", 30};
 
 BASE_FEATURE(kBraveFirstPartyEphemeralStorage,
+             base::FEATURE_ENABLED_BY_DEFAULT);
+
+// When enabled, Device Bound Sessions (DBSC) are disabled for requests served
+// from third-party ephemeral storage. This prevents a device-bound session
+// id/key (whose store is keyed only by the embedded site, not the top-level
+// site) from being shared across every top-level site a resource is embedded
+// in.
+BASE_FEATURE(kBlockDeviceBoundSessionInThirdParty,
              base::FEATURE_ENABLED_BY_DEFAULT);
 
 // Partition HSTS state storage by top frame site.

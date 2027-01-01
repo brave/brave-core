@@ -1,0 +1,52 @@
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #css_wrapper_metadata_end */
+
+/* <if expr="not is_android and not is_ios"> */
+:host {
+  grid-column: 1 / -1;
+}
+/* </if> */
+
+.title {
+  color: var(--leo-color-text-primary);
+
+  /* <if expr="not is_android and not is_ios"> */
+  font: var(--leo-font-heading-h4);
+  padding: var(--leo-spacing-2xl) var(--leo-spacing-2xl) var(--leo-spacing-m);
+  /* </if> */
+
+  /* <if expr="is_android or is_ios"> */
+  font: var(--leo-font-heading-h3);
+  padding: var(--leo-spacing-xl) 0 var(--leo-spacing-2xl);
+  /* </if> */
+}
+
+/* <if expr="not is_android and not is_ios"> */
+.rows {
+  brave-account-link-row {
+    --brave-account-row-title-font: var(--leo-font-default-regular);
+    --cr-section-padding: var(--leo-spacing-2xl);
+
+    border-bottom: 1px solid var(--leo-color-divider-subtle);
+  }
+}
+/* </if> */
+
+/* <if expr="is_android or is_ios"> */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--leo-spacing-m);
+
+  brave-account-link-row {
+    margin: 0;
+    padding: 0;
+  }
+}
+/* </if> */

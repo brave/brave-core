@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/profiles/profile.cc b/chrome/browser/profiles/profile.cc
-index 82b9a6f4010bcffe31e2c30c680761dee80c88e9..dd477e6aa2f6d62400a35a7d5fd51814b3b9a1da 100644
+index fdef6f0faa0048951da19f833d493ef7bb10c5a8..1b98649fb41ffc308adb3dba5da1b53a598fa900 100644
 --- a/chrome/browser/profiles/profile.cc
 +++ b/chrome/browser/profiles/profile.cc
-@@ -124,7 +124,7 @@ bool Profile::OTRProfileID::AllowsBrowserWindows() const {
+@@ -133,7 +133,7 @@ bool Profile::OTRProfileID::AllowsBrowserWindows() const {
    // Non-Primary OTR profiles are not supposed to create Browser windows.
    // DevTools::BrowserContext, MediaRouter::Presentation, and
    // CaptivePortal::Signin are exceptions to this ban.
@@ -11,7 +11,7 @@ index 82b9a6f4010bcffe31e2c30c680761dee80c88e9..dd477e6aa2f6d62400a35a7d5fd51814
        base::StartsWith(profile_id_, kMediaRouterOTRProfileIDPrefix,
                         base::CompareCase::SENSITIVE)) {
      return true;
-@@ -420,6 +420,9 @@ bool Profile::IsRegularProfile() const {
+@@ -449,6 +449,9 @@ bool Profile::IsRegularProfile() const {
  }
  
  bool Profile::IsIncognitoProfile() const {
@@ -21,7 +21,7 @@ index 82b9a6f4010bcffe31e2c30c680761dee80c88e9..dd477e6aa2f6d62400a35a7d5fd51814
    return profile_metrics::GetBrowserProfileType(this) ==
           profile_metrics::BrowserProfileType::kIncognito;
  }
-@@ -460,6 +463,9 @@ bool Profile::IsTopChromeWebUIProfile() const {
+@@ -498,6 +501,9 @@ bool Profile::IsTopChromeWebUIProfile() const {
  }
  
  bool Profile::IsPrimaryOTRProfile() const {

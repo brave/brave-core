@@ -181,7 +181,15 @@ void FilTxManager::OnGetNextNonce(std::unique_ptr<FilTxMeta> meta,
   // have uint256_t overload.
   DCHECK(nonce <= static_cast<uint256_t>(UINT64_MAX));
   meta->tx()->set_nonce(static_cast<uint64_t>(nonce));
-  meta->set_status(mojom::TransactionStatus::Approved);
+  if (!MarkTransactionApproved(*meta)) {
+    std::move(callback).Run(
+        false,
+        mojom::ProviderErrorUnion::NewFilecoinProviderError(
+            mojom::FilecoinProviderError::kInternalError),
+        l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
+    return;
+  }
+
   if (!tx_state_manager().AddOrUpdateTx(*meta)) {
     std::move(callback).Run(
         false,
@@ -296,6 +304,11 @@ void FilTxManager::OnGetNextNonceForHardware(
     GetFilTransactionMessageToSignCallback callback,
     bool success,
     uint256_t nonce) {
+  if (!RevalidateTransactionForApproval(meta->id())) {
+    std::move(callback).Run(std::nullopt);
+    return;
+  }
+
   if (!success) {
     meta->set_status(mojom::TransactionStatus::Error);
     tx_state_manager().AddOrUpdateTx(*meta);
@@ -306,7 +319,6 @@ void FilTxManager::OnGetNextNonceForHardware(
   // have uint256_t overload.
   DCHECK(nonce <= static_cast<uint256_t>(UINT64_MAX));
   meta->tx()->set_nonce(static_cast<uint64_t>(nonce));
-  meta->set_status(mojom::TransactionStatus::Approved);
   if (!tx_state_manager().AddOrUpdateTx(*meta)) {
     std::move(callback).Run(std::nullopt);
     return;
@@ -405,7 +417,15 @@ void FilTxManager::ProcessFilHardwareSignature(
     return;
   }
 
-  meta->set_status(mojom::TransactionStatus::Approved);
+  if (!MarkTransactionApproved(*meta)) {
+    std::move(callback).Run(
+        false,
+        mojom::ProviderErrorUnion::NewFilecoinProviderError(
+            mojom::FilecoinProviderError::kInternalError),
+        l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
+    return;
+  }
+
   if (!tx_state_manager().AddOrUpdateTx(*meta)) {
     std::move(callback).Run(
         false,

@@ -1,11 +1,11 @@
 diff --git a/chrome/browser/ui/side_panel/side_panel_ui.h b/chrome/browser/ui/side_panel/side_panel_ui.h
-index 8c261b6120103a0aa6bc5e59527df498275d0d97..149feaac5c440d93aceb1b025689983d68c9f142 100644
+index 4b5f88972a7bbec968a8bca12211ddef562ba7a6..a1efdfd7e2f1e4b2c4569e612ad3dc9a630502c1 100644
 --- a/chrome/browser/ui/side_panel/side_panel_ui.h
 +++ b/chrome/browser/ui/side_panel/side_panel_ui.h
-@@ -114,6 +114,7 @@ class SidePanelUI {
-   // Prevent content swapping delays from happening for testing.
-   // This should be called before the side panel is first shown.
+@@ -137,6 +137,7 @@ class SidePanelUI {
    virtual void SetNoDelaysForTesting(bool no_delays_for_testing) = 0;
+ 
+   virtual SidePanelEntry* GetLoadingEntryForTesting() const;
 +  virtual void Toggle() {}
  };
  

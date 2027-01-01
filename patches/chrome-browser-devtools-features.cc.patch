@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/devtools/features.cc b/chrome/browser/devtools/features.cc
-index 884d42337a836a13185223d020e4a46204c2b6df..5ec75c66e725bbee05796721901b2e5d940be3f1 100644
+index 87ab70a112098e941142f9d19a79ea181c65dc97..5f001ecc70885dc525b5153a41cd24e422f6957c 100644
 --- a/chrome/browser/devtools/features.cc
 +++ b/chrome/browser/devtools/features.cc
 @@ -12,7 +12,13 @@ namespace features {
@@ -61,6 +61,6 @@ index 884d42337a836a13185223d020e4a46204c2b6df..5ec75c66e725bbee05796721901b2e5d
  
 -BASE_FEATURE(kDevToolsUseGcaApi, base::FEATURE_DISABLED_BY_DEFAULT);
 +BASE_OVERRIDDEN_FEATURE(kDevToolsUseGcaApi, base::FEATURE_DISABLED_BY_DEFAULT);
- 
- // Whether the Plus Button is shown in main DevTools panel/drawer tabbed
- // locations, replacing the "More tools" overflow menu.
+ // Routes GCA API requests to the staging endpoint instead of production for
+ // pre-release testing when kDevToolsUseGcaApi is enabled. Applies only on
+ // non-Beta/Stable channels (UNKNOWN, CANARY, DEV).

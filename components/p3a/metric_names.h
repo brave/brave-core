@@ -250,7 +250,6 @@ inline constexpr auto kCollectedTypicalHistograms =
     {"Brave.VerticalTabs.OpenTabs", MetricConfig{.ephemeral = true}},
     {"Brave.VerticalTabs.PinnedTabs", MetricConfig{.ephemeral = true}},
     {"Brave.Wallet.UsageWeekly", MetricConfig{.ephemeral = true}},
-    {"Brave.Web3.DappVisited", MetricConfig{.ephemeral = true}},
 });
 
 inline constexpr auto kCollectedSlowHistograms =

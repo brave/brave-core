@@ -1,0 +1,21 @@
+diff --git a/chrome/browser/ui/views/omnibox/omnibox_popup_view_views.h b/chrome/browser/ui/views/omnibox/omnibox_popup_view_views.h
+index 06f36f02fb8bb90d05d85a5bba21c52b9cfa90db..79a30b43251a6945e9b29245d28a207165dd2f5c 100644
+--- a/chrome/browser/ui/views/omnibox/omnibox_popup_view_views.h
++++ b/chrome/browser/ui/views/omnibox/omnibox_popup_view_views.h
+@@ -113,7 +113,7 @@ class OmniboxPopupViewViews : public views::View,
+ 
+   // Returns the target popup bounds in screen coordinates based on the bounds
+   // of |location_bar_view_|.
+-  gfx::Rect GetTargetBounds() const;
++  virtual gfx::Rect GetTargetBounds() const;
+ 
+   // Gets the OmniboxHeaderView for match |i|.
+   OmniboxHeaderView* header_view_at(size_t i);
+@@ -134,6 +134,7 @@ class OmniboxPopupViewViews : public views::View,
+   size_t GetIndexForPoint(const gfx::Point& point) const;
+ 
+  private:
++  friend class BraveOmniboxPopupViewViews;
+   // Classes shouldn't observe multiple objects (to avoid inheriting
+   // `base::CheckedObserver` twice). Since `OmniboxPopupViewViews` already
+   // observes `OmniboxEditModel`, it needs `WidgetObserverHelper` to observe

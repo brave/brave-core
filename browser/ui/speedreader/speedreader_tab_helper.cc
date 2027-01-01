@@ -33,10 +33,10 @@
 #include "brave/components/speedreader/speedreader_util.h"
 #include "brave/components/speedreader/tts_player.h"
 #include "chrome/common/chrome_isolated_world_ids.h"
-#include "components/dom_distiller/content/browser/distillable_page_utils.h"
 #include "components/grit/brave_components_resources.h"
 #include "components/grit/brave_components_strings.h"
 #include "components/tabs/public/tab_interface.h"
+#include "components/web_distiller/content/browser/distillable_page_utils.h"
 #include "content/public/browser/browser_context.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_entry.h"
@@ -84,7 +84,7 @@ SpeedreaderTabHelper::SpeedreaderTabHelper(
       speedreader_service_(speedreader_service),
       rewriter_service_(rewriter_service),
       scoped_unowned_user_data_(tab.GetUnownedUserDataHost(), *this) {
-  dom_distiller::AddObserver(tab.GetContents(), this);
+  web_distiller::AddObserver(tab.GetContents(), this);
   speedreader_service_observation_.Observe(&speedreader_service_.get());
   tts_player_observation_.Observe(speedreader::TtsPlayer::GetInstance());
   is_visible_ =
@@ -279,6 +279,8 @@ void SpeedreaderTabHelper::ClearPersistedData() {
 }
 
 void SpeedreaderTabHelper::ReloadContents() {
+  single_show_content_reload_pending_ = !single_show_content_.empty();
+  single_show_content_navigation_id_.reset();
   web_contents()->GetController().Reload(content::ReloadType::NORMAL, false);
 }
 
@@ -380,18 +382,31 @@ void SpeedreaderTabHelper::ReadyToCommitNavigation(
   }
 }
 
+void SpeedreaderTabHelper::DropSingleShowContent() {
+  single_show_content_.clear();
+  single_show_content_reload_pending_ = false;
+  single_show_content_navigation_id_.reset();
+}
+
 void SpeedreaderTabHelper::DidStartNavigation(
     content::NavigationHandle* navigation_handle) {
-  // The stored content belongs only to the reload of the page it was distilled
-  // from. Any other navigation which replaces the reload must not receive it.
-  if (!single_show_content_.empty() && navigation_handle->IsInMainFrame() &&
-      !navigation_handle->IsSameDocument() &&
-      (navigation_handle->GetReloadType() == content::ReloadType::NONE ||
-       navigation_handle->GetURL().GetWithoutRef() !=
-           single_show_content_url_.GetWithoutRef())) {
-    single_show_content_.clear();
-    if (IsDistilling(distill_state_)) {
-      TransitStateTo(ViewOriginal(), true);
+  // The stored content belongs only to Speedreader's own reload of the page it
+  // was distilled from, i.e. the first reload started after it was requested.
+  // Any other navigation, including one started before, must not receive it.
+  if (!single_show_content_.empty() &&
+      navigation_handle->IsInPrimaryMainFrame() &&
+      !navigation_handle->IsSameDocument()) {
+    if (single_show_content_reload_pending_ &&
+        navigation_handle->GetReloadType() != content::ReloadType::NONE &&
+        navigation_handle->GetURL().GetWithoutRef() ==
+            single_show_content_url_.GetWithoutRef()) {
+      single_show_content_reload_pending_ = false;
+      single_show_content_navigation_id_ = navigation_handle->GetNavigationId();
+    } else {
+      DropSingleShowContent();
+      if (IsDistilling(distill_state_)) {
+        TransitStateTo(ViewOriginal(), true);
+      }
     }
   }
   ProcessNavigation(navigation_handle);
@@ -399,6 +414,14 @@ void SpeedreaderTabHelper::DidStartNavigation(
 
 void SpeedreaderTabHelper::DidRedirectNavigation(
     content::NavigationHandle* navigation_handle) {
+  // A redirected reload (e.g. by a service worker) leads to another document.
+  if (single_show_content_navigation_id_ ==
+      navigation_handle->GetNavigationId()) {
+    DropSingleShowContent();
+    if (IsDistilling(distill_state_)) {
+      TransitStateTo(ViewOriginal(), true);
+    }
+  }
   ProcessNavigation(navigation_handle);
 }
 
@@ -452,7 +475,7 @@ void SpeedreaderTabHelper::StopObserving() {
   speedreader_service_observation_.Reset();
   tts_player_observation_.Reset();
   if (web_contents()) {
-    dom_distiller::RemoveObserver(web_contents(), this);
+    web_distiller::RemoveObserver(web_contents(), this);
   }
   SetWebContents(nullptr);
   HideSpeedreaderBubble();
@@ -464,14 +487,14 @@ void SpeedreaderTabHelper::OnDiscardContents(
     content::WebContents* new_contents) {
   // The distillation and its bubble belong to the old contents' page.
   HideSpeedreaderBubble();
-  dom_distiller::RemoveObserver(old_contents, this);
+  web_distiller::RemoveObserver(old_contents, this);
   receiver_.reset();
-  single_show_content_.clear();
+  DropSingleShowContent();
   distill_state_ = ViewOriginal();
   tabs::ContentsObservingTabFeature::OnDiscardContents(tab, old_contents,
                                                        new_contents);
   SetWebContents(new_contents);
-  dom_distiller::AddObserver(new_contents, this);
+  web_distiller::AddObserver(new_contents, this);
   is_visible_ = new_contents->GetVisibility() != content::Visibility::HIDDEN;
   UpdateUI();
 }
@@ -480,8 +503,11 @@ bool SpeedreaderTabHelper::IsPageDistillationAllowed() {
   return IsDistilling(distill_state_) || IsDistilled(distill_state_);
 }
 
-bool SpeedreaderTabHelper::IsPageContentPresent() {
-  return !single_show_content_.empty();
+bool SpeedreaderTabHelper::IsPageContentFor(int64_t navigation_id,
+                                            const GURL& url) {
+  return !single_show_content_.empty() &&
+         single_show_content_navigation_id_ == navigation_id &&
+         url.GetWithoutRef() == single_show_content_url_.GetWithoutRef();
 }
 
 std::string SpeedreaderTabHelper::TakePageContent() {
@@ -595,7 +621,7 @@ void SpeedreaderTabHelper::OnAppearanceSettingsChanged(
 }
 
 void SpeedreaderTabHelper::OnResult(
-    const dom_distiller::DistillabilityResult& result) {
+    const web_distiller::DistillabilityResult& result) {
   if (IsNotDistillable(distill_state_) && result.is_distillable) {
     TransitStateTo(DistillReverting(DistillReverting::Reason::kNone, false));
     TransitStateTo(ViewOriginal());
@@ -629,6 +655,10 @@ void SpeedreaderTabHelper::OnGetDocumentSource(bool success, std::string html) {
   if (!success || html.empty()) {
     TransitStateTo(DistillReverting(DistillReverting::Reason::kError, false));
     TransitStateTo(ViewOriginal());
+    return;
+  }
+
+  if (!IsViewOriginal(distill_state_)) {
     return;
   }
 

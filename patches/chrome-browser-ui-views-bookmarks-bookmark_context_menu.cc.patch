@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/bookmarks/bookmark_context_menu.cc b/chrome/browser/ui/views/bookmarks/bookmark_context_menu.cc
-index a4fb9c53f1dbb416c9977223b8009f1e80ec0dcf..3f0dd84507765fce3a25144ce091e2c7c4748daf 100644
+index dfcb10ce399440b53bccab9a16165ca8f8b99ae1..b8eb1e2a74187916d3102675906f00f70fb7ca6a 100644
 --- a/chrome/browser/ui/views/bookmarks/bookmark_context_menu.cc
 +++ b/chrome/browser/ui/views/bookmarks/bookmark_context_menu.cc
 @@ -51,7 +51,7 @@ BookmarkContextMenu::BookmarkContextMenu(

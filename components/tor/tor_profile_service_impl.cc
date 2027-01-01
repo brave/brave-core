@@ -16,6 +16,7 @@
 #include "base/functional/bind.h"
 #include "base/json/json_reader.h"
 #include "base/logging.h"
+#include "base/memory/self_deleting.h"
 #include "base/task/thread_pool.h"
 #include "brave/components/tor/brave_tor_pluggable_transport_updater.h"
 #include "brave/components/tor/pref_names.h"
@@ -76,21 +77,24 @@ class NewTorCircuitTracker : public WebContentsObserver {
   }
 };
 
-class TorProxyLookupClient : public network::mojom::ProxyLookupClient {
+class TorProxyLookupClient : public network::mojom::ProxyLookupClient,
+                             public base::SelfDeleting {
  public:
+  TorProxyLookupClient(NewTorCircuitCallback callback,
+                       base::SelfDeletingPassKey key)
+      : SelfDeleting(key), callback_(std::move(callback)) {}
+
   TorProxyLookupClient(const TorProxyLookupClient&) = delete;
   TorProxyLookupClient& operator=(const TorProxyLookupClient&) = delete;
 
   static mojo::PendingRemote<network::mojom::ProxyLookupClient>
   CreateTorProxyLookupClient(NewTorCircuitCallback callback) {
-    auto* lookup_client = new TorProxyLookupClient(std::move(callback));
+    auto* lookup_client =
+        base::MakeSelfDeleting<TorProxyLookupClient>(std::move(callback));
     return lookup_client->GetProxyLookupClient();
   }
 
  private:
-  explicit TorProxyLookupClient(NewTorCircuitCallback callback)
-      : callback_(std::move(callback)) {}
-
   ~TorProxyLookupClient() override { receiver_.reset(); }
 
   mojo::PendingRemote<network::mojom::ProxyLookupClient>
@@ -239,6 +243,10 @@ TorProfileServiceImpl::TorProfileServiceImpl(
 
   pref_change_registrar_.Init(local_state_.get());
 
+  // Bridges only configure the bundled Tor.
+  if (GetCustomProxy(*local_state_)) {
+    return;
+  }
   builtin_bridges_request_ = BuiltinBridgesRequest::MaybeUpdateBuiltinBridges(
       direct_url_loader_factory_, local_state,
       base::BindOnce(&TorProfileServiceImpl::OnBuiltinBridgesResponse,
@@ -260,7 +268,7 @@ TorProfileServiceImpl::~TorProfileServiceImpl() {
 }
 
 void TorProfileServiceImpl::OnExecutableReady(const base::FilePath& path) {
-  if (path.empty()) {
+  if (path.empty() || GetCustomProxy(*local_state_)) {
     return;
   }
 
@@ -358,7 +366,13 @@ void TorProfileServiceImpl::LaunchTor() {
       std::move(install_dir).value(), std::move(executable).value()));
 }
 
-void TorProfileServiceImpl::RegisterTorClientUpdater() {
+void TorProfileServiceImpl::StartTor() {
+  if (const auto custom_proxy = GetCustomProxy(*local_state_)) {
+    if (tor_launcher_factory_) {
+      tor_launcher_factory_->ConnectCustomProxy(*custom_proxy);
+    }
+    return;
+  }
   if (tor_client_updater_) {
     tor_client_updater_->Register();
   }
@@ -420,7 +434,11 @@ void TorProfileServiceImpl::OnTorControlReady() {
 
 void TorProfileServiceImpl::OnTorNewProxyURI(const std::string& uri) {
   DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
-  DCHECK(proxy_config_service_);
+  // CreateProxyConfigService() reads the URI from the launcher if it arrives
+  // before the network context is created.
+  if (!proxy_config_service_) {
+    return;
+  }
   proxy_config_service_->UpdateProxyURI(uri);
 }
 

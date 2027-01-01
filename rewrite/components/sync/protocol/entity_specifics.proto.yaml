@@ -4,20 +4,23 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
-  - description: 'Import the Brave AI Chat specifics proto.'
+  - description: 'Import the Brave AI Chat and Brave News specifics protos.'
     regex:
       re_pattern: 'import "components/sync/protocol/ai_thread_specifics.proto";'
       replace: |-
         import "brave/components/sync/protocol/ai_chat_specifics.proto";
+        import "brave/components/sync/protocol/brave_news_specifics.proto";
         import "components/sync/protocol/ai_thread_specifics.proto";
 
   - description: |-
-      Add the AI Chat conversation field to EntitySpecifics, before the trailing
-      "keep this comment as the last entry" marker so it does not depend on any
-      sibling field.
+      Add the AI Chat conversation and Brave News subscription fields to
+      EntitySpecifics, before the trailing "keep this comment as the last
+      entry" marker so it does not depend on any sibling field. Brave reserves
+      field numbers in the 10000000+ range for its own types.
     regex:
       re_pattern:
         '(\n([ \t]*))(// When adding a new type, follow the docs below and keep
         this comment)'
       replace:
-        '\1AIChatConversationSpecifics ai_chat_conversation = 10000001;\1\3'
+        '\1AIChatConversationSpecifics ai_chat_conversation =
+        10000001;\1BraveNewsSpecifics brave_news = 10000002;\1\3'

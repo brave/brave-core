@@ -31,6 +31,7 @@
 <translation id="1321110954513621549">Kuvunyelwe • Ukulinganisela</translation>
 <translation id="1323433172918577554">Bonisa okuningi</translation>
 <translation id="1333965224356556482">Ungavumeli amasayithi abone indawo yakho</translation>
+<translation id="1352358548984352201">Faka amathebhu, izithombe, nokuningi njengomongo ukuze ugqamise usesho lwakho</translation>
 <translation id="1369915414381695676">Isayithi le-<ph name="SITE_NAME"/> lingeziwe</translation>
 <translation id="1371239764779356792">Vumela isayithi ukuthi lilondoloze idatha kudivayisi yakho</translation>
 <translation id="1383876407941801731">Sesha</translation>
@@ -62,7 +63,6 @@
 <translation id="1615755956145364867">Amasayithi angacela ukudlala okuqukethwe okuvikelwe</translation>
 <translation id="1620510694547887537">Ikhamela</translation>
 <translation id="1621729191093924223">Izici ezidinga imakrofoni ngeke zisebenze</translation>
-<translation id="1633720957382884102">Amasayithi ahambisanayo</translation>
 <translation id="1644574205037202324">Umlando</translation>
 <translation id="1652197001188145583">Lapho ivuliwe, amasayithi angacela ukusebenzisa amadivayisi e-NFC. Lapho ivaliwe, amasayithi awakwazi ukusebenzisa amadivayisi e-NFC.</translation>
 <translation id="1660204651932907780">Vumela amasayithi ukuthi adlale umsindo (kunconyiwe)</translation>
@@ -76,6 +76,7 @@
 <translation id="1717996979683942279">Uma ivuliwe, amasayithi angacela ukuphatha amawindi kuzo zonke izibonisi zakho. Uma ivaliwe, amasayithi awakwazi ukuphatha amawindi kuzo zonke izibonisi zakho.</translation>
 <translation id="1738912554587725807">Ikhasi elisha lethebhu yokubukeka kwamaqoqo etimu kweshidi eliphansi</translation>
 <translation id="1743802530341753419">Buza ngaphambi kokuthi uvumele amasayithi ukuthi axhumeke kudivayisi (kunconyiwe)</translation>
+<translation id="2534291364429593865">Thola izaziso zamathiphu eBrave</translation>
 <translation id="1777815584158991902">Thola ishidi eliphansi lokuphakelayo</translation>
 <translation id="1779089405699405702">Isihumushi sokufihlakele sesithombe</translation>
 <translation id="1781533683087883868">Vala amalinki Emodi Yokufunda</translation>
@@ -87,6 +88,7 @@
 <translation id="1848033246551405023">Ifonti yeSans Serif</translation>
 <translation id="1861244985839668297">Uma ivuliwe, amasayithi angacela ukusebenzisa amadivayisi e-HID. Uma ivaliwe, amasayithi awakwazi ukusebenzisa amadivayisi e-HID.</translation>
 <translation id="1861262398884155592">Le folda ayinalutho</translation>
+<translation id="1871213582159462941">Buza mayelana nekhasi noma isithombe</translation>
 <translation id="1881806992065048905">Ukubonakala kweshidi eliphansi ekhasini lethebhu entsha</translation>
 <translation id="1887786770086287077">Ukufinyelela kwendawo kuvalelwe le divayisi. Kuvule <ph name="BEGIN_LINK"/>kuzilungiselelo ze-Android<ph name="END_LINK"/>.</translation>
 <translation id="1906181697255754968">Amasayithi avamise ukufinyelela kumafayela namafolda kudivayisi yakho kuzici ezifana nokulondoloza ngokuzenzakalela umsebenzi wakho</translation>
@@ -184,6 +186,7 @@
 <translation id="2750481671343847896">Amasayithi angabonisa imiyalo yokungena ngemvume kusukela kumasevisi kamazisi.</translation>
 <translation id="2789132527330338807">Isayithi lingacela ukusungula imephu ye-3D yezindawo zakho eziseduze noma ilandelele ukuma kwekhamera</translation>
 <translation id="2790501146643349491">Lapho ivuliwe, amasayithi asanda kuvalwa angaqedela ukuthumela nokwamukela idatha. Lapho ivaliwe, amasayithi asanda kuvalwa awakwazi ukuqedela ukuthumela noma ukwamukela idatha.</translation>
+<translation id="1708222144403389505">Vula izaziso zamathiphu awusizo ukuze akusize uthole okungcono kakhulu kuBrave</translation>
 <translation id="2795716239552913152">Amasayithi avamise ukusebenzisa indawo yakho ngezici ezihambisanayo noma ulwazi, njengezindaba zasendaweni noma izitolo eziseduze</translation>
 <translation id="2800760947029405028">Layisha isithombe</translation>
 <translation id="2802908157808345702">Ungavumeli amasayithi ukuthi athumele okwesikhashana aphinde asebenzise ukuqondiswa kabusha</translation>
@@ -211,7 +214,6 @@
 <translation id="3069226013421428034">Vumela ukungena ngemvume kwenkampani yangaphandle kusayithi elithile.</translation>
 <translation id="3084983642903364837">Hlela ikhasi lakho lasekhaya kamuva ngemenyu yamachashazi ama-3.</translation>
 <translation id="310297983047869047">Islayidi sangaphambilini</translation>
-<translation id="3108122610701115301">Hlela okuzenzakalelayo</translation>
 <translation id="310979712355504754">Susa konke</translation>
 <translation id="311394601889664316">Ungavumeli amasayithi ahlele amafayela noma amafolda kudivayisi yakho</translation>
 <translation id="3114012059975132928">Isidlali sevidiyo</translation>
@@ -232,7 +234,6 @@
 <translation id="3232293466644486101">Sula idatha yopheqululo…</translation>
 <translation id="3242646949159196181">Lapho ivuliwe, amasayithi angadlala umsindo. Lapho ivaliwe, amasayithi awakwazi ukudlala umsindo.</translation>
 <translation id="3273479183583863618">Ukwehla kwentengo kumathebhu</translation>
-<translation id="3285500645985761267">Vumela amasayithi ahlobene ukuthi abone umsebenzi wakho eqenjini</translation>
 <translation id="3295019059349372795">Isahluko 11: Idolobha Eliyi-Emerald Elimangalisayo lase-Oz</translation>
 <translation id="3295602654194328831">Fihla ulwazi</translation>
 <translation id="3333961966071413176">Bonke oxhumana nabo</translation>
@@ -250,7 +251,6 @@
 <translation id="3523447078673133727">Ungawavumeli amasayithi ukuthi alandelele izandla zakho</translation>
 <translation id="3536227077203206203">Kuvunyelwe ngalesi sikhathi</translation>
 <translation id="3538390592868664640">Vimbela amasayithi ekudaleni imephu ye-3D yendawo ekuzungezile noma ukulandelela indawo yekhamera</translation>
-<translation id="1593610935874634135">Inkampani ingachaza iqembu lamasayithi angasebenzisa amakhukhi ukwabelana ngomsebenzi wakho eqenjini. Lokhu kuvaliwe ku-Incognito.</translation>
 <translation id="8157212814767579028">Shiya imodi ye-incognito?</translation>
 <translation id="3586500876634962664">Ukusetshenziswa kwekhamera nemakrofoni</translation>
 <translation id="358794129225322306">Vumela isayithi lilande amafayela amaningi ngokuzenzakalela.</translation>
@@ -263,7 +263,6 @@
 <translation id="363748948745453283">Isebenzisa indawo elinganiselwe</translation>
 <translation id="3641456520301071208">Amasayithi angacela indawo yakho</translation>
 <translation id="3658847490588580244">Ishidi eliphansi lebhrawuza evuleka ngokuzenzekela</translation>
-<translation id="3669841141196828854">{COUNT,plural, =1{Isayithi elingu-<ph name="RWS_MEMBERS_COUNT"/> eqenjini lamasayithi ka-<ph name="RWS_OWNER"/> lingabona umsebenzi wakho eqenjini}one{Amasayithi angu-<ph name="RWS_MEMBERS_COUNT"/> eqenjini lamasayithi ka-<ph name="RWS_OWNER"/> angabona umsebenzi wakho eqenjini}other{Amasayithi angu-<ph name="RWS_MEMBERS_COUNT"/> eqenjini lamasayithi ka-<ph name="RWS_OWNER"/> angabona umsebenzi wakho eqenjini}}</translation>
 <translation id="3676777756440746804">Amasayithi avinjiwe ekukuceleni ukuba usebenzise ulwazi alulondolozile ngawe</translation>
 <translation id="3677897809642449131">Amasayithi angacela ukusebenzisa izinzwa zokunyakaza</translation>
 <translation id="3678318839615834650">Ishidi eliphansi lamakhadi ekhasi lethebhu entsha livulwe ngobude obugcwele</translation>
@@ -345,6 +344,7 @@
 <translation id="443552056913301231">Lesi senzo sizosula yonke idatha yendawo, okuhlanganisa amakhukhi, futhi sisethe kabusha zonke izimvume ze-<ph name="ORIGIN"/></translation>
 <translation id="43076815069546662">Ishidi eliphansi lemibala yeBrave livulwe ngobude obugcwele</translation>
 <translation id="4468959413250150279">Thulisa umsindo kusayithi elithile.</translation>
+<translation id="4472575034687746823">Qalisa</translation>
 <translation id="4475912480633855319">{COOKIES,plural, =1{Ikhukhi eli-#}one{Amakhukhi angu-#}other{Amakhukhi angu-#}}</translation>
 <translation id="4478158430052450698">Kwenze kube lula ukwenza ngokwezifiso ukusondeza kumasayithi ahlukene</translation>
 <translation id="4479647676395637221">Buza kuqala ngaphambi kokuvumela amasayithi ukuthi asebenzise ikhamera yakho (kunconyiwe)</translation>
@@ -539,16 +539,15 @@
 <translation id="656065428026159829">Bona okwengeziwe</translation>
 <translation id="6561560012278703671">Sebenzisa umlayezo wokushiya (ivimbela isaziso esiyalela kusuka ekukuphazamiseni)</translation>
 <translation id="6593061639179217415">Isayithi ledeskithophu</translation>
-<translation id="659938948789980540">{COUNT,plural, =1{Amakhukhi avunyelwe angu-<ph name="RWS_MEMBERS_COUNT"/> kusayithi ka-<ph name="RWS_OWNER"/>}one{Amakhukhi avunyelwe angu-<ph name="RWS_MEMBERS_COUNT"/> kumasayithi ka-<ph name="RWS_OWNER"/>}other{Amakhukhi avunyelwe angu-<ph name="RWS_MEMBERS_COUNT"/> kumasayithi ka-<ph name="RWS_OWNER"/>}}</translation>
 <translation id="6608650720463149374"><ph name="GIGABYTES"/> GB</translation>
 <translation id="6612358246767739896">Okuqukethwe okuvikelekile</translation>
 <translation id="6619015782482868078">Itimu ye-Aqua</translation>
 <translation id="662080504995468778">Hlala</translation>
 <translation id="6630443592285535486">Thayipha i-hex lapha</translation>
 <translation id="6635327442719709864">Lapho evuliwe, amasayithi angacela ukusebenzisa izibulo lochunge lokuxhumana. Lapho evaliwe, amasayithi ngeke akwazi ukusebenzisa izibulo lochunge lokuxhumana.</translation>
+<translation id="6669390930482049506">Ngazise</translation>
 <translation id="6678072580827808850">Buyekeza Ukuhlola Ukuphepha</translation>
 <translation id="6682057173375416470">Thola izindaba eziphakanyisiwe ekhasini elithi Ithebhu Entsha</translation>
-<translation id="6683865262523156564">Le sayithi iseqenjini elikwazi ukubona izinto ozenzayo. Iqembu lichazwa ngu-<ph name="RWS_OWNER"/></translation>
 <translation id="6689172468748959065">Izithombe zephrofayela</translation>
 <translation id="6697925417670533197">Ukulanda okusebenzayo</translation>
 <translation id="6709432001666529933">Buza ngaphambi kokuvumela amasayithi ukuthi alandelele izandla zakho (okunconywayo)</translation>

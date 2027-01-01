@@ -5,13 +5,40 @@
 
 #include "brave/components/brave_shields/core/test/ad_block_unit_test_helper.h"
 
+#include <string>
+#include <utility>
+
+#include "base/check.h"
 #include "base/functional/bind.h"
+#include "base/functional/callback.h"
 #include "base/location.h"
 #include "base/task/sequenced_task_runner.h"
+#include "base/test/test_future.h"
 #include "brave/components/brave_shields/core/browser/ad_block_component_service_manager.h"
+#include "brave/components/brave_shields/core/browser/ad_block_engine.h"
+#include "brave/components/brave_shields/core/browser/ad_block_engine_wrapper.h"
 #include "brave/components/brave_shields/core/browser/ad_block_service.h"
 
 namespace brave_shields {
+
+namespace {
+
+void RunOnDefaultEngineAndWait(AdBlockService* ad_block_service,
+                               base::OnceCallback<void(AdBlockEngine&)> task) {
+  base::test::TestFuture<bool> future;
+  ad_block_service->AsyncCallAndReplyWithResult<bool>(
+      base::BindOnce(
+          [](base::OnceCallback<void(AdBlockEngine&)> task,
+             AdBlockEngineWrapper* wrapper) {
+            std::move(task).Run(wrapper->default_engine_for_testing());
+            return true;
+          },
+          std::move(task)),
+      future.GetCallback());
+  CHECK(future.Wait());
+}
+
+}  // namespace
 
 void SetupAdBlockServiceForTesting(AdBlockService* ad_block_service) {
   // Post the empty-catalog load instead of running it synchronously. If the
@@ -31,4 +58,24 @@ void SetupAdBlockServiceForTesting(AdBlockService* ad_block_service) {
           base::Unretained(ad_block_service->component_service_manager())));
 }
 
+void AddReplaceRuleForTesting(AdBlockService* ad_block_service,
+                              std::string url_substring,
+                              adblock::ReplaceRule rule) {
+  RunOnDefaultEngineAndWait(
+      ad_block_service,
+      base::BindOnce(
+          [](std::string url_substring, adblock::ReplaceRule rule,
+             AdBlockEngine& engine) {
+            engine.AddReplaceRuleForTesting(std::move(url_substring),
+                                            std::move(rule));
+          },
+          std::move(url_substring), std::move(rule)));
+}
+
+void ClearReplaceRulesForTesting(AdBlockService* ad_block_service) {
+  RunOnDefaultEngineAndWait(ad_block_service,
+                            base::BindOnce([](AdBlockEngine& engine) {
+                              engine.ClearReplaceRulesForTesting();
+                            }));
+}
 }  // namespace brave_shields

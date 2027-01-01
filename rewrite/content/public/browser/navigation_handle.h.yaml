@@ -9,19 +9,19 @@ blank_macros_for_ast_parsing: true
 
 substitutions:
   - description: |
-      Declare `NavigationHandle::HasBypassRedirectChecksForNextRedirect()`.
+      Declare `NavigationHandle::BrowsingInstanceSwappedForPageTransition()`.
 
-      `BraveProxyingURLLoaderFactory` is chained in front of Chromium's
-      WebRequest proxy, so it sees the redirects that proxy synthesizes for
-      extension/DNR rules before `NavigationURLLoaderImpl` does. It has to tell
-      those authorized redirects apart from unsafe ones, without consuming the
-      authorization, which belongs to `NavigationURLLoaderImpl`.
+      Brave drops a tab's inherited Shields settings origin when Chromium moves
+      the tab to a new browsing context group because of a typed, bookmark or
+      search navigation. Chromium makes that decision after the navigation
+      starts and can change it on redirects, so Brave reads it at
+      ReadyToCommit.
     add_to_public:
       class_name: NavigationHandle
       code: |-
 
-        // Returns true if the next redirect should bypass redirect checks,
-        // leaving the flag set for `ConsumeBypassRedirectChecksForNextRedirect`.
-        static bool HasBypassRedirectChecksForNextRedirect(
-            FrameTreeNodeId frame_tree_node_id,
-            int64_t navigation_id);
+        // Whether the navigation moves to a new browsing context group because of
+        // its page transition (typed, bookmark or search), as opposed to COOP, a
+        // back-forward cache swap or another security swap. Final from
+        // ReadyToCommitNavigation onward.
+        virtual bool BrowsingInstanceSwappedForPageTransition() const;

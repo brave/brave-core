@@ -5,24 +5,33 @@
 
 #include "brave/components/ai_chat/content/browser/workspace_associated_content.h"
 
+#include <array>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
 
+#include "base/barrier_closure.h"
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
+#include "base/functional/callback_helpers.h"
 #include "base/logging.h"
 #include "base/memory/ptr_util.h"
 #include "base/strings/escape.h"
 #include "base/strings/strcat.h"
+#include "base/strings/string_util.h"
+#include "base/task/bind_post_task.h"
 #include "base/time/time.h"
 #include "base/uuid.h"
 #include "brave/components/ai_chat/content/browser/content_tool.h"
 #include "brave/components/ai_chat/core/common/constants.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
+#include "components/content_settings/core/browser/website_settings_info.h"
+#include "components/content_settings/core/browser/website_settings_registry.h"
 #include "components/content_settings/core/common/content_settings.h"
+#include "components/content_settings/core/common/content_settings_pattern.h"
 #include "components/content_settings/core/common/content_settings_types.h"
 #include "components/permissions/permissions_client.h"
 #include "content/public/browser/browser_context.h"
@@ -37,11 +46,16 @@
 #include "mojo/public/cpp/bindings/associated_remote.h"
 #include "mojo/public/cpp/bindings/callback_helpers.h"
 #include "services/service_manager/public/cpp/interface_provider.h"
+#include "storage/browser/quota/quota_callbacks.h"
+#include "storage/browser/quota/quota_manager_impl.h"
+#include "storage/browser/quota/quota_manager_proxy.h"
 #include "third_party/blink/public/common/associated_interfaces/associated_interface_provider.h"
 #include "third_party/blink/public/common/features.h"
+#include "third_party/blink/public/common/storage_key/storage_key.h"
 #include "third_party/blink/public/mojom/file_system_access/file_system_access_directory_handle.mojom.h"
 #include "third_party/blink/public/mojom/web_launch/web_launch.mojom.h"
 #include "ui/base/page_transition_types.h"
+#include "ui/webui/webui_allowlist.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 #include "url/url_constants.h"
@@ -81,6 +95,63 @@ std::optional<std::string> ParseWorkspaceUrl(const GURL& url) {
     return std::nullopt;
   }
   return uuid.AsLowercaseString();
+}
+
+// The URL of the origin that serves the workspace's files:
+// chrome-untrusted://view.<uuid>.leo-workspace/
+GURL BuildViewerUrl(std::string_view uuid) {
+  return GURL(base::StrCat({content::kChromeUIUntrustedScheme,
+                            url::kStandardSchemeSeparator,
+                            kAIChatLeoWorkspaceViewUIHostPrefix, uuid,
+                            kAIChatLeoWorkspaceUIHostSuffix, "/"}));
+}
+
+// Auto-grants |origin| File System Access read/write for this session.
+void AllowFileSystemAccess(content::BrowserContext* browser_context,
+                           const url::Origin& origin) {
+  WebUIAllowlist::GetOrCreate(browser_context)
+      ->RegisterAutoGrantedPermissions(
+          origin, {ContentSettingsType::FILE_SYSTEM_READ_GUARD,
+                   ContentSettingsType::FILE_SYSTEM_WRITE_GUARD});
+}
+
+// Returns the URL (workspace://<uuid>) of the workspace whose page or file
+// viewer is served from |origin|, or std::nullopt if neither is.
+std::optional<GURL> GetWorkspaceUrlForOrigin(const url::Origin& origin) {
+  if (origin.scheme() != content::kChromeUIUntrustedScheme) {
+    return std::nullopt;
+  }
+  std::optional<std::string_view> subdomain =
+      base::RemoveSuffix(origin.host(), kAIChatLeoWorkspaceUIHostSuffix);
+  if (!subdomain) {
+    return std::nullopt;
+  }
+  const base::Uuid uuid = base::Uuid::ParseLowercase(
+      base::RemovePrefix(*subdomain, kAIChatLeoWorkspaceViewUIHostPrefix)
+          .value_or(*subdomain));
+  if (!uuid.is_valid()) {
+    return std::nullopt;
+  }
+  const std::string uuid_string = uuid.AsLowercaseString();
+  if (!origin.IsSameOriginWith(BuildPageUrl(uuid_string)) &&
+      !origin.IsSameOriginWith(BuildViewerUrl(uuid_string))) {
+    return std::nullopt;
+  }
+  return BuildWorkspaceUrl(uuid_string);
+}
+
+// Adds to |workspace_urls| the workspaces with quota-managed storage in
+// |storage_keys|, and runs |callback| with them.
+void OnGotStorageKeys(base::flat_set<GURL> workspace_urls,
+                      base::OnceCallback<void(base::flat_set<GURL>)> callback,
+                      const std::set<blink::StorageKey>& storage_keys) {
+  for (const blink::StorageKey& storage_key : storage_keys) {
+    if (std::optional<GURL> url =
+            GetWorkspaceUrlForOrigin(storage_key.origin())) {
+      workspace_urls.insert(std::move(*url));
+    }
+  }
+  std::move(callback).Run(std::move(workspace_urls));
 }
 
 }  // namespace
@@ -212,6 +283,12 @@ void WorkspaceAssociatedContent::AttachWebContents(
   std::move(attach_tab_helpers).Run(web_contents_.get());
   content::WebContentsObserver::Observe(web_contents_.get());
 
+  // A restored workspace's page reopens its folder handle from IndexedDB as it
+  // loads, so its grant must be in place before the navigation.
+  if (HasFolderAccess()) {
+    AllowFileSystemAccess(browser_context, GetOrigin());
+  }
+
   // Load eagerly so the page can receive its handle and register tools before
   // the user sends a message.
   content::NavigationController::LoadURLParams load_params(page_url_);
@@ -274,11 +351,14 @@ void WorkspaceAssociatedContent::DeliverDirectoryHandle(
   const GURL origin_url = rfh->GetLastCommittedOrigin().GetURL();
   const GURL committed_url = rfh->GetLastCommittedURL();
 
-  // Auto-grant File System Access read/write for the workspace origin so the
-  // page can use the delivered handle without a permission prompt. The origin
-  // is our own system-owned chrome-untrusted://<uuid>.leo-workspace page, and
-  // access is scoped by the handle to the user-picked folder. Because the uuid
-  // is part of the origin, this grants nothing to any other workspace.
+  // Grant File System Access read/write for the workspace origin so the page
+  // can use the delivered handle without a permission prompt. The origin is our
+  // own system-owned chrome-untrusted://<uuid>.leo-workspace page, and access
+  // is scoped by the handle to the user-picked folder. Because the uuid is part
+  // of the origin, this grants nothing to any other workspace. The content
+  // settings persist the grant for HasFolderAccess() and restored workspaces;
+  // File System Access reads them as ASK, being user-set, so the page gets its
+  // access from the allowlist.
   auto* map = permissions::PermissionsClient::Get()->GetSettingsMap(
       web_contents_->GetBrowserContext());
   map->SetContentSettingDefaultScope(
@@ -287,6 +367,8 @@ void WorkspaceAssociatedContent::DeliverDirectoryHandle(
   map->SetContentSettingDefaultScope(
       origin_url, origin_url, ContentSettingsType::FILE_SYSTEM_WRITE_GUARD,
       CONTENT_SETTING_ALLOW);
+  AllowFileSystemAccess(web_contents_->GetBrowserContext(),
+                        rfh->GetLastCommittedOrigin());
 
   // Mint a directory handle for the picked folder, bound to the workspace
   // frame.
@@ -349,6 +431,103 @@ void WorkspaceAssociatedContent::OnContentToolsFetched(
     }
   }
   std::move(callback).Run(std::move(tools));
+}
+
+WorkspaceDataDeleterDelegate::WorkspaceDataDeleterDelegate(
+    content::BrowserContext& browser_context)
+    : browser_context_(browser_context) {}
+
+WorkspaceDataDeleterDelegate::~WorkspaceDataDeleterDelegate() = default;
+
+void WorkspaceDataDeleterDelegate::DeleteWorkspaceData(
+    const GURL& workspace_url,
+    base::OnceClosure callback) {
+  std::optional<std::string> uuid = ParseWorkspaceUrl(workspace_url);
+  if (!uuid) {
+    std::move(callback).Run();
+    return;
+  }
+  DVLOG(2) << __func__ << " deleting workspace " << workspace_url.spec();
+
+  const std::array<GURL, 2> origin_urls = {BuildPageUrl(*uuid),
+                                           BuildViewerUrl(*uuid)};
+  base::RepeatingClosure barrier =
+      base::BarrierClosure(origin_urls.size(), std::move(callback));
+  auto* map = permissions::PermissionsClient::Get()->GetSettingsMap(
+      &browser_context_.get());
+  for (const GURL& origin_url : origin_urls) {
+    browser_context_->GetStoragePartitionForUrl(origin_url)
+        ->ClearDataForOrigin(content::StoragePartition::REMOVE_DATA_MASK_ALL,
+                             origin_url, barrier);
+
+    // Remove every site setting scoped to the origin, e.g. the File System
+    // Access grants made by DeliverDirectoryHandle(), which are scoped to a
+    // single workspace's origin. Patterns with a domain wildcard could match
+    // several workspaces, so they are left alone.
+    if (!map) {
+      continue;
+    }
+    for (const content_settings::WebsiteSettingsInfo* info :
+         *content_settings::WebsiteSettingsRegistry::GetInstance()) {
+      map->ClearSettingsForOneTypeWithPredicate(
+          info->type(), [&origin_url](const ContentSettingPatternSource& s) {
+            return s.primary_pattern != ContentSettingsPattern::Wildcard() &&
+                   !s.primary_pattern.HasDomainWildcard() &&
+                   s.primary_pattern.Matches(origin_url);
+          });
+    }
+  }
+}
+
+void WorkspaceDataDeleterDelegate::DeleteWorkspaceData(
+    const GURL& workspace_url) {
+  DeleteWorkspaceData(workspace_url, base::DoNothing());
+}
+
+void WorkspaceDataDeleterDelegate::GetStoredWorkspaceUrls(
+    base::OnceCallback<void(base::flat_set<GURL>)> callback) {
+  // The File System Access grants DeliverDirectoryHandle() makes are the only
+  // site settings a workspace sets. They outlive the session, and are scoped
+  // to the workspace's origin.
+  base::flat_set<GURL> workspace_urls;
+  if (auto* map = permissions::PermissionsClient::Get()->GetSettingsMap(
+          &browser_context_.get())) {
+    for (ContentSettingsType type :
+         {ContentSettingsType::FILE_SYSTEM_READ_GUARD,
+          ContentSettingsType::FILE_SYSTEM_WRITE_GUARD}) {
+      for (const ContentSettingPatternSource& setting :
+           map->GetSettingsForOneType(type)) {
+        if (setting.primary_pattern == ContentSettingsPattern::Wildcard() ||
+            setting.primary_pattern.HasDomainWildcard()) {
+          continue;
+        }
+        if (std::optional<GURL> url =
+                GetWorkspaceUrlForOrigin(url::Origin::Create(
+                    setting.primary_pattern.ToRepresentativeUrl()))) {
+          workspace_urls.insert(std::move(*url));
+        }
+      }
+    }
+  }
+
+  // The workspace origins are in the default partition, as no partition is
+  // configured for them.
+  browser_context_->GetDefaultStoragePartition()
+      ->GetQuotaManagerProxy()
+      ->PostTaskWithQuotaManager(base::BindOnce(
+          [](storage::GetStorageKeysCallback callback,
+             base::WeakPtr<storage::QuotaManagerImpl> quota_manager) {
+            if (!quota_manager) {
+              // |callback| runs with no storage keys when destroyed.
+              return;
+            }
+            quota_manager->GetAllStorageKeys(std::move(callback));
+          },
+          mojo::WrapCallbackWithDefaultInvokeIfNotRun(
+              base::BindPostTaskToCurrentDefault(
+                  base::BindOnce(&OnGotStorageKeys, std::move(workspace_urls),
+                                 std::move(callback))),
+              std::set<blink::StorageKey>())));
 }
 
 }  // namespace ai_chat

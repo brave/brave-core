@@ -34,6 +34,9 @@ export default function createAIChatApi(
   bookmarksService: Closable<Mojom.BookmarksPageHandlerInterface>,
   historyService: Closable<Mojom.HistoryUIHandlerInterface>,
   metrics: Closable<Mojom.MetricsInterface>,
+  // <if expr="is_desktop">
+  dictationHandler: Closable<Mojom.DictationHandlerInterface>,
+  // </if>
 ) {
   // Hang on to some receiver references as in some cases we're passed
   // the remote from an event on another receiver.
@@ -124,6 +127,19 @@ export default function createAIChatApi(
         },
       }),
 
+      // <if expr="is_desktop">
+      ...endpointsFor(dictationHandler, {
+        getDictationLocales: {
+          response: (result) => result,
+          placeholderData: {
+            locales: [] as string[],
+            selectedLocale: '',
+            canDownloadMoreLocales: false,
+          },
+        },
+      }),
+      // </if>
+
       ...endpointsFor(bookmarksService, {
         getBookmarks: {
           response: (result) => result.bookmarks,
@@ -181,6 +197,12 @@ export default function createAIChatApi(
         Mojom.MetricsInterface,
         VoidMethodKeys<Mojom.MetricsInterface>
       >,
+      // <if expr="is_desktop">
+      dictationHandler: dictationHandler as Pick<
+        Mojom.DictationHandlerInterface,
+        VoidMethodKeys<Mojom.DictationHandlerInterface>
+      >,
+      // </if>
     },
 
     // Events are subscribable data and offer an easy hook to wrap the subscription
@@ -234,8 +256,8 @@ export default function createAIChatApi(
           // TODO(https://github.com/brave/brave-browser/issues/52540): rename
           // in mojom to `OnConversationEntriesFrameHeightChanged`, etc.
           childHeightChanged(height) {},
-          rateMessage(turnUuid, isLiked) {},
-          dragStart() {},
+          rateMessage(turnUuid, isLiked, threadUuid) {},
+          dragStart(threadUuid) {},
           // <if expr="is_ios">
           dismissMenus() {},
           // </if>
@@ -243,7 +265,8 @@ export default function createAIChatApi(
           showImageLightbox(file) {},
           showWorkspaceFileLightbox(filePath: string) {},
           requestNewConversation() {},
-          handleResetError() {},
+          handleResetError(threadUuid) {},
+          openThread(threadUuid) {},
         },
         (observer) => {
           conversationEntriesFrameObserver = observer
@@ -264,13 +287,6 @@ export default function createAIChatApi(
     },
   })
 
-  // The conversation list reads the generation states only while it's open,
-  // and the query cache drops data that nothing has read for a few minutes.
-  // They're only sent again when they change, so keep them subscribed for as
-  // long as the API lives.
-  const unsubscribeGenerationStates =
-    api.subscribeToOnConversationGenerationStateChanged(() => {})
-
   return {
     api,
 
@@ -280,7 +296,6 @@ export default function createAIChatApi(
     tabDataObserver: tabDataObserver!,
 
     close: () => {
-      unsubscribeGenerationStates()
       api.close()
     },
   }

@@ -12,6 +12,7 @@
 #include <atomic>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "base/containers/flat_set.h"
@@ -19,7 +20,6 @@
 #include "base/sequence_checker.h"
 #include "base/thread_annotations.h"
 #include "brave/components/brave_vpn/browser/v2/agent/agent_client.h"
-#include "brave/components/brave_vpn/browser/v2/agent/agent_identity.h"
 #include "brave/components/brave_vpn/common/mojom/browser_agent.mojom.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
@@ -43,18 +43,31 @@ class FakeBrowserHost : public mojom::BrowserHost {
 
   const std::vector<std::string>& calls() const { return calls_; }
 
+  void set_all_regions(
+      std::optional<std::vector<mojom::VpnRegionPtr>> regions) {
+    all_regions_ = std::move(regions);
+  }
+  bool has_held_get_all_regions_request() const {
+    return !held_get_all_regions_replies_.empty();
+  }
+  void DropHeldGetAllRegionsReplies() { held_get_all_regions_replies_.clear(); }
+
   // mojom::BrowserHost:
   void Connect() override;
   void Disconnect() override;
   void ResetConnectionState() override;
   void GetAllRegions(GetAllRegionsCallback callback) override;
-  void SetSelectedRegion(mojom::VpnRegionPtr region) override;
+  void SelectRegion(const std::string& name) override;
+  void SelectRegionAutomatically() override;
   void SetAutoReconnectState(bool enable) override;
   void SetSmartProxyRoutingState(bool enable) override;
   void SetAllowLanTrafficState(bool enable) override;
 
  private:
   std::vector<std::string> calls_;
+  std::optional<std::vector<mojom::VpnRegionPtr>> all_regions_ =
+      std::vector<mojom::VpnRegionPtr>();
+  std::vector<GetAllRegionsCallback> held_get_all_regions_replies_;
 };
 
 // FakeAgent simulates agent's IPC server, in-process. It substitutes for the
@@ -64,7 +77,7 @@ class FakeBrowserHost : public mojom::BrowserHost {
 // pipe - the handshake, refusals, retries, teardown - runs the real code on
 // real mojo pipes; the transport itself is the part this does not cover. The
 // caller should construct this on the sequence the client will live on and call
-// everything from there, except the three knobs marked as read off-sequence.
+// everything from there, except the knob marked as read off-sequence.
 class FakeAgent : public brave_vpn::mojom::BrowserHostProvider {
  public:
   FakeAgent();
@@ -77,24 +90,9 @@ class FakeAgent : public brave_vpn::mojom::BrowserHostProvider {
   AgentClient::ServerNameProvider GetServerNameProvider();
   AgentClient::Connector GetConnector();
 
-  // Whether a server name can be resolved at all; "false" models a session the
-  // agent cannot be reached in on any attempt which the client treats as
-  // terminal rather than retryable. Read off-sequence.
-  void set_server_name_available(bool available) {
-    server_name_available_.store(available);
-  }
-
   // Whether the transport can be established; "false" models an agent that is
   // not running, which the client retries. Read off-sequence.
   void set_transport_fails(bool fails) { transport_fails_.store(fails); }
-
-  // What the client's verification of this agent answers, or null to model a
-  // transport that comes up with no identity to verify against. Read
-  // off-sequence.
-  void set_identity_result(
-      std::optional<AgentIdentity::VerificationResult> result) {
-    identity_result_.store(result);
-  }
 
   // The reply to Initialize(), or nullopt to withhold it: an agent that takes
   // the connection and goes quiet before the handshake gets anywhere. Defaults
@@ -104,18 +102,23 @@ class FakeAgent : public brave_vpn::mojom::BrowserHostProvider {
   // The reply to BindBrowserHost(), or nullopt to withhold it: an agent that
   // takes the request and then goes quiet. Defaults to kSuccess.
   void set_bind_browser_host_result(
-      std::optional<mojom::BindBrowserHostResult> result);
+      std::optional<mojom::BindHostResult> result);
 
   // Sends a reply withheld by set_bind_browser_host_result(std::nullopt). Lets
   // a test order the reply against other events instead of racing two pipes:
   // dropping the session handles first and answering kSuccess after is what
   // reproduces a bind landing on a session that is already gone.
-  void AnswerHeldBindBrowserHostRequest(mojom::BindBrowserHostResult result);
+  void AnswerHeldBindBrowserHostRequest(mojom::BindHostResult result);
 
   // Closes the BrowserEndpoint remotes and BrowserHost receivers handed over so
   // far, leaving the connections themselves up. Models the agent dropping a
   // session without exiting.
   void DropSessionHandles();
+
+  // The reply for BrowserHost::GetAllRegions(), or nullopt to withhold the
+  // reply. A withheld reply is dropped with the session, which is what the
+  // browser sees when the agent exits. Defaults to an empty list.
+  void set_all_regions(std::optional<std::vector<mojom::VpnRegionPtr>> regions);
 
   // The BrowserEndpoint of the newest session, for calling into the browser the
   // way the agent does. Usable as soon as BindBrowserHost() has arrived, even
@@ -127,8 +130,8 @@ class FakeAgent : public brave_vpn::mojom::BrowserHostProvider {
   // the agent process exiting.
   void CloseAllConnections();
 
-  // Attempts to establish the transport, including ones failed by the knobs
-  // above. Updated off-sequence.
+  // Attempts to establish the transport, including ones failed by the knob
+  // set_transport_fails(). Updated off-sequence.
   int connect_attempts() const { return connect_attempts_.load(); }
 
   // Calls to Initialize() across all connections.
@@ -155,6 +158,7 @@ class FakeAgent : public brave_vpn::mojom::BrowserHostProvider {
 
   bool has_held_initialize_request() const;
   bool has_held_bind_browser_host_request() const;
+  bool has_held_get_all_regions_request() const;
 
   // What the browser has sent through BrowserHost, across all sessions. Call
   // FlushBrowserHostForTesting() first so everything sent has arrived.
@@ -189,10 +193,7 @@ class FakeAgent : public brave_vpn::mojom::BrowserHostProvider {
   void KeepSession(mojo::PendingRemote<mojom::BrowserEndpoint> browser_endpoint,
                    mojo::PendingReceiver<mojom::BrowserHost> host);
 
-  std::atomic<bool> server_name_available_{true};
   std::atomic<bool> transport_fails_{false};
-  std::atomic<std::optional<AgentIdentity::VerificationResult>>
-      identity_result_{AgentIdentity::VerificationResult::kAccepted};
   std::atomic<int> connect_attempts_{0};
 
   // Receiver ids that completed a successful Initialize(). The real agent
@@ -204,9 +205,8 @@ class FakeAgent : public brave_vpn::mojom::BrowserHostProvider {
 
   std::optional<mojom::InitializeResult> initialize_result_
       GUARDED_BY_CONTEXT(sequence_checker_) = mojom::InitializeResult::kSuccess;
-  std::optional<mojom::BindBrowserHostResult> bind_browser_host_result_
-      GUARDED_BY_CONTEXT(sequence_checker_) =
-          mojom::BindBrowserHostResult::kSuccess;
+  std::optional<mojom::BindHostResult> bind_browser_host_result_
+      GUARDED_BY_CONTEXT(sequence_checker_) = mojom::BindHostResult::kSuccess;
   std::optional<uint32_t> last_protocol_version_
       GUARDED_BY_CONTEXT(sequence_checker_);
   // Counts of how many times the corresponding methods have been called.

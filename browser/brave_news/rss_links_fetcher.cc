@@ -15,6 +15,7 @@
 #include "base/check.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback.h"
+#include "base/memory/self_deleting.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "services/service_manager/public/cpp/interface_provider.h"
@@ -33,8 +34,10 @@ mojo::Remote<mojom::RssLinkReader> GetRssLinkReaderRemote(
   return result;
 }
 
-class RssLinksFetcher {
+class RssLinksFetcher : public base::SelfDeleting {
  public:
+  explicit RssLinksFetcher(base::SelfDeletingPassKey key) : SelfDeleting(key) {}
+
   void Start(const GURL& page_url,
              mojo::Remote<mojom::RssLinkReader> link_reader,
              base::OnceCallback<void(std::vector<GURL>)> callback) {
@@ -54,6 +57,8 @@ class RssLinksFetcher {
   }
 
  private:
+  ~RssLinksFetcher() = default;
+
   void GetRssLinksComplete(mojom::RssLinksPtr rss_links) {
     if (rss_links && rss_links->page_url == page_url_) {
       for (GURL& link : rss_links->links) {
@@ -79,8 +84,7 @@ class RssLinksFetcher {
 void FetchRssLinksHelper(const GURL& url,
                          mojo::Remote<mojom::RssLinkReader> link_reader,
                          base::OnceCallback<void(std::vector<GURL>)> callback) {
-  // RssLinksFetcher is self-deleting.
-  auto* fetcher = new RssLinksFetcher();
+  auto* fetcher = base::MakeSelfDeleting<RssLinksFetcher>();
   fetcher->Start(url, std::move(link_reader), std::move(callback));
 }
 

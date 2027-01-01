@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/download/chrome_download_manager_delegate.h b/chrome/browser/download/chrome_download_manager_delegate.h
-index 40633b1f14ca36b9380834a0fdd606b10eb2e1b1..1e831dbaec245052998d3e92cadfc76f6da5157a 100644
+index 99d78c875a8a9adfd1e780f226d4b16babe7f5ca..7117655ec92ac85057f8901034d5dcd29ede4ba2 100644
 --- a/chrome/browser/download/chrome_download_manager_delegate.h
 +++ b/chrome/browser/download/chrome_download_manager_delegate.h
 @@ -306,6 +306,7 @@ class ChromeDownloadManagerDelegate

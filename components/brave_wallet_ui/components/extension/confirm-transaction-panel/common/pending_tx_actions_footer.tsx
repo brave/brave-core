@@ -7,6 +7,7 @@ import * as React from 'react'
 import Button from '@brave/nala/react/button'
 
 // Hooks
+import { useDisabledDelay } from '../../../../common/hooks/use_disabled_delay'
 import {
   useUnsafeUISelector, //
 } from '../../../../common/hooks/use-safe-selector'
@@ -71,6 +72,7 @@ export function PendingTransactionActionsFooter({
   const submittingTransaction = useUnsafeUISelector(
     UISelectors.submittingTransaction,
   )
+  const isConfirmDelayed = useDisabledDelay(transactionDetails?.id)
 
   // state
   const [isWarningDismissed, setIsWarningDismissed] = React.useState(false)
@@ -81,6 +83,9 @@ export function PendingTransactionActionsFooter({
 
   // methods
   const onClickConfirmTransaction = React.useCallback(async () => {
+    if (isConfirmDelayed) {
+      return
+    }
     // Checks to see if there are multiple transactions in the queue, if there
     // is we keep track of the length of the last confirmed transaction.
     if (transactionsQueueLength > 1) {
@@ -90,7 +95,7 @@ export function PendingTransactionActionsFooter({
     // being clicked again and submitting the same transaction.
     setTranactionConfirmed(true)
     await onConfirm()
-  }, [transactionsQueueLength, onConfirm])
+  }, [isConfirmDelayed, transactionsQueueLength, onConfirm])
 
   // memos
   const warnings: Warning[] = React.useMemo(() => {
@@ -119,7 +124,7 @@ export function PendingTransactionActionsFooter({
   const isTransactionConfirmedOrSubmitting =
     transactionConfirmed || !!submittingTransaction
   const isConfirmButtonDisabledOrSubmitting =
-    isConfirmButtonDisabled || !!submittingTransaction
+    isConfirmButtonDisabled || !!submittingTransaction || isConfirmDelayed
 
   const confirmButtonText = React.useMemo((): string => {
     if (isAccountSyncing) {

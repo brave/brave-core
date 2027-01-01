@@ -33,6 +33,10 @@ ContentBrowserClient::WorkerGetBraveShieldSettings(
   return brave_shields::mojom::ShieldsSettingsPtr();
 }
 
+void ContentBrowserClient::OnNavigationCreated(
+    NavigationHandle& navigation,
+    RenderFrameHost& current_frame_host) {}
+
 void ContentBrowserClient::CreateWebSocketWithFrameId(
     RenderFrameHost* frame,
     WebSocketFactory factory,

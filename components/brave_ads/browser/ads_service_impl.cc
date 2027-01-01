@@ -148,6 +148,7 @@ AdsServiceImpl::AdsServiceImpl(
     std::unique_ptr<ApplicationStateMonitor> application_state_monitor,
     std::unique_ptr<ShutdownMonitor> shutdown_monitor,
     ResourceComponent& resource_component,
+    sponsored_content::SponsoredContentService& sponsored_content_service,
     history::HistoryService* history_service,
 #if BUILDFLAG(ENABLE_BRAVE_REWARDS)
     brave_rewards::RewardsService* rewards_service,
@@ -163,6 +164,7 @@ AdsServiceImpl::AdsServiceImpl(
       http_client_(std::move(http_client)),
       channel_name_(channel_name),
       resource_component_(resource_component),
+      sponsored_content_service_(sponsored_content_service),
       history_service_(history_service),
       host_content_settings_map_(host_content_settings_map),
       ads_tooltips_delegate_(std::move(ads_tooltips_delegate)),
@@ -485,6 +487,8 @@ void AdsServiceImpl::InitializeBatAdsCallback(bool success) {
 
   resource_component_observation_.Observe(
       base::to_address(resource_component_));
+
+  RegisterOrUnregisterSponsoredContentServiceObservation();
 
   if (host_content_settings_map_) {
     host_content_settings_map_observation_.Observe(
@@ -823,6 +827,12 @@ void AdsServiceImpl::OnAdsPrefChanged(const std::string& path) {
     return ShutdownAdsService();
   }
 
+  if (bat_ads_service_remote_.is_bound()) {
+    // Re-evaluated on every relevant pref change, not just this `path`, since
+    // `kEnabled` (leaving Rewards) can flip the gate too.
+    RegisterOrUnregisterSponsoredContentServiceObservation();
+  }
+
   if (path == prefs::kNotificationsEnabled &&
       bat_ads_service_remote_.is_bound()) {
     RegisterOrUnregisterLanguageResourceComponent();
@@ -999,6 +1009,19 @@ void AdsServiceImpl::RegisterOrUnregisterLanguageResourceComponent() {
   }
 }
 
+void AdsServiceImpl::RegisterOrUnregisterSponsoredContentServiceObservation() {
+  if (IsNotificationAdsEnabled() || IsSponsoredAdsEnabled()) {
+    if (!sponsored_content_service_observation_.IsObserving()) {
+      sponsored_content_service_observation_.Observe(
+          base::to_address(sponsored_content_service_));
+    }
+  } else if (sponsored_content_service_observation_.IsObserving()) {
+    // Neither ad unit that could use the patterns is enabled, so do not keep
+    // the sponsored content component downloaded for nothing.
+    sponsored_content_service_observation_.Reset();
+  }
+}
+
 void AdsServiceImpl::MaybeOpenNewTabWithAd() {
   if (!retry_opening_new_tab_for_ad_with_placement_id_) {
     return;
@@ -1115,6 +1138,8 @@ void AdsServiceImpl::ShutdownAdsService() {
   reminder_manager_.Shutdown();
 
   resource_component_observation_.Reset();
+
+  sponsored_content_service_observation_.Reset();
 
   host_content_settings_map_observation_.Reset();
 
@@ -1344,6 +1369,21 @@ void AdsServiceImpl::TriggerSearchResultAdEvent(
                                                   /*success=*/false));
 }
 
+void AdsServiceImpl::MaybeGetOrderPatterns(
+    int32_t tab_id,
+    const GURL& url,
+    std::optional<std::string> detected_language,
+    MaybeGetOrderPatternsCallback callback) {
+  if (!bat_ads_associated_remote_.is_bound()) {
+    return std::move(callback).Run(/*mojom_order_patterns=*/{});
+  }
+
+  bat_ads_associated_remote_->MaybeGetOrderPatterns(
+      tab_id, url, std::move(detected_language),
+      mojo::WrapCallbackWithDefaultInvokeIfNotRun(std::move(callback),
+                                                  nullptr));
+}
+
 void AdsServiceImpl::PurgeOrphanedAdEventsForType(mojom::AdType mojom_ad_type,
                                                   ResultCallback callback) {
   CHECK(mojom::IsKnownEnumValue(mojom_ad_type));
@@ -1491,6 +1531,31 @@ void AdsServiceImpl::NotifyTabDidFailToLoad(int32_t tab_id) {
 void AdsServiceImpl::NotifyDidCloseTab(int32_t tab_id) {
   if (bat_ads_client_notifier_remote_.is_bound()) {
     bat_ads_client_notifier_remote_->NotifyDidCloseTab(tab_id);
+  }
+}
+
+void AdsServiceImpl::NotifyOrderExtractionHasResolved(
+    int32_t tab_id,
+    const GURL& extracted_for_url,
+    std::vector<std::string> id_extraction_campaign_ids,
+    std::vector<std::string> value_extraction_campaign_ids,
+    bool id_requested,
+    std::optional<std::string> id,
+    bool value_requested,
+    std::optional<std::string> value,
+    std::optional<std::string> currency) {
+  if (bat_ads_client_notifier_remote_.is_bound()) {
+    bat_ads_client_notifier_remote_->NotifyOrderExtractionHasResolved(
+        tab_id, extracted_for_url, id_extraction_campaign_ids,
+        value_extraction_campaign_ids, id_requested, id, value_requested, value,
+        currency);
+  }
+}
+
+void AdsServiceImpl::NotifyOrderExtractionWillNotResolve(int32_t tab_id) {
+  if (bat_ads_client_notifier_remote_.is_bound()) {
+    bat_ads_client_notifier_remote_->NotifyOrderExtractionWillNotResolve(
+        tab_id);
   }
 }
 
@@ -1693,7 +1758,7 @@ void AdsServiceImpl::GetProfilePref(const std::string& path,
 
 void AdsServiceImpl::SetProfilePref(const std::string& path,
                                     base::Value value) {
-  prefs_->Set(path, value);
+  prefs_->Set(path, std::move(value));
   NotifyPrefChanged(path);
 }
 
@@ -1719,7 +1784,7 @@ void AdsServiceImpl::GetLocalStatePref(const std::string& path,
 
 void AdsServiceImpl::SetLocalStatePref(const std::string& path,
                                        base::Value value) {
-  local_state_->Set(path, value);
+  local_state_->Set(path, std::move(value));
   NotifyPrefChanged(path);
 }
 
@@ -1800,6 +1865,24 @@ void AdsServiceImpl::OnResourceComponentDidChange(
 void AdsServiceImpl::OnDidUnregisterResourceComponent(const std::string& id) {
   if (bat_ads_client_notifier_remote_.is_bound()) {
     bat_ads_client_notifier_remote_->NotifyDidUnregisterResourceComponent(id);
+  }
+}
+
+void AdsServiceImpl::OnSponsoredConversionConfigContentDidUpdate(
+    const base::FilePath& /*installed_dir*/,
+    base::optional_ref<const base::DictValue> dict) {
+  if (!bat_ads_client_notifier_remote_.is_bound()) {
+    return;
+  }
+
+  bat_ads_client_notifier_remote_->NotifySponsoredContentComponentDidChange(
+      dict ? std::make_optional(dict->Clone()) : std::nullopt);
+}
+
+void AdsServiceImpl::OnSponsoredContentComponentDidUnregister() {
+  if (bat_ads_client_notifier_remote_.is_bound()) {
+    bat_ads_client_notifier_remote_
+        ->NotifyDidUnregisterSponsoredContentComponent();
   }
 }
 

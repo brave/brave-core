@@ -6,20 +6,14 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
 import {
-  BraveWallet,
   HardwareWalletOperation,
   HardwareWalletResponseCodeType,
   PanelState,
   PanelTypes,
 } from '../../constants/types'
-import { ShowConnectToSitePayload } from '../constants/action_types'
 import { LOCAL_STORAGE_KEYS } from '../../common/constants/local-storage-keys'
+import { OCCLUSION_GRACE_PERIOD_MS } from '../../common/constants/magics'
 import { isValidPanelNavigationOption } from '../../options/nav-options'
-
-const defaultOriginInfo: BraveWallet.OriginInfo = {
-  originSpec: '',
-  eTldPlusOne: '',
-}
 
 const persistedSelectedPanelType = window.localStorage.getItem(
   LOCAL_STORAGE_KEYS.CURRENT_PANEL,
@@ -30,9 +24,7 @@ const selectedPanel = isValidPanelNavigationOption(persistedSelectedPanelType)
 
 const defaultState: PanelState = {
   hasInitialized: false,
-  connectToSiteOrigin: defaultOriginInfo,
   selectedPanel,
-  connectingAccounts: [],
   hardwareWalletCode: undefined,
   hardwareWalletOperation: undefined,
 }
@@ -63,18 +55,54 @@ export const createPanelSlice = (initialState: PanelState = defaultState) => {
         }
         state.hardwareWalletOperation = action.payload
       },
-      showConnectToSite(
-        state,
-        action: PayloadAction<ShowConnectToSitePayload>,
-      ) {
-        state.connectToSiteOrigin = action.payload.originInfo
-        state.connectingAccounts = action.payload.accounts
-      },
       setHardwareWalletInteractionError(
         state,
         action: PayloadAction<HardwareWalletResponseCodeType | undefined>,
       ) {
         state.hardwareWalletCode = action.payload
+      },
+      // What the browser says about another window covering the panel: first
+      // how things stand when the panel starts listening, then every change.
+      occlusionChanged: {
+        reducer(
+          state,
+          action: PayloadAction<{ occluded: boolean; timestamp: number }>,
+        ) {
+          const { occluded, timestamp } = action.payload
+          const wasOccluded = state.occluded === true
+          state.occluded = occluded
+          if (occluded) {
+            state.occlusionDetected = true
+            state.occlusionUncoveredAt = undefined
+            return
+          }
+          state.occlusionDetected = state.occlusionDetected ?? false
+          if (wasOccluded) {
+            state.occlusionUncoveredAt = timestamp
+          }
+        },
+        prepare: (occluded: boolean) => ({
+          payload: { occluded, timestamp: performance.now() },
+        }),
+      },
+      // The user asked to continue. Only counts if the panel is not covered
+      // now, and has not been for `OCCLUSION_GRACE_PERIOD_MS`: a press made
+      // while it was covered, or just after, may not have been meant for it.
+      acknowledgeOcclusion: {
+        reducer(state, action: PayloadAction<{ timestamp: number }>) {
+          if (!state.occlusionDetected || state.occluded !== false) {
+            return
+          }
+          if (
+            state.occlusionUncoveredAt !== undefined
+            && action.payload.timestamp - state.occlusionUncoveredAt
+              < OCCLUSION_GRACE_PERIOD_MS
+          ) {
+            return
+          }
+          state.occlusionDetected = false
+        },
+        prepare: () => ({ payload: { timestamp: performance.now() } }),
       },
     },
   })

@@ -32,10 +32,11 @@ TEST(OnDeviceSpeechLocalesUnitTest, EachLocaleResolvesToItself) {
 }
 
 // en-US is the one English locale. It serves the language alone and each
-// other region.
+// other region. The case of the tag does not change the locale.
 TEST(OnDeviceSpeechLocalesUnitTest, ResolvesEachEnglishTagToEnUS) {
   EXPECT_EQ("en-US", Resolve("en"));
   EXPECT_EQ("en-US", Resolve("en-GB"));
+  EXPECT_EQ("en-US", Resolve("EN-GB"));
 }
 
 // A region can select a locale that is not the first of its language. See
@@ -52,6 +53,19 @@ TEST(OnDeviceSpeechLocalesUnitTest, ResolvesSpanishAndPortugueseByRegion) {
 TEST(OnDeviceSpeechLocalesUnitTest, ResolvesFrenchToFrFR) {
   EXPECT_EQ("fr-FR", Resolve("fr"));
   EXPECT_EQ("fr-FR", Resolve("fr-BE"));
+}
+
+// The multilingual model serves every locale, en-US too. The English model
+// serves only en-US.
+TEST(OnDeviceSpeechLocalesUnitTest, EachModelServesItsLocales) {
+  for (const OnDeviceSpeechLocale& locale : GetOnDeviceSpeechLocales()) {
+    SCOPED_TRACE(locale.tag);
+    EXPECT_TRUE(OnDeviceSpeechModelServesLocale(
+        OnDeviceSpeechModel::kMultilingual, locale));
+    EXPECT_EQ(
+        locale.tag == "en-US",
+        OnDeviceSpeechModelServesLocale(OnDeviceSpeechModel::kEnglish, locale));
+  }
 }
 
 TEST(OnDeviceSpeechLocalesUnitTest, RefusesTagsThatNoModelServes) {

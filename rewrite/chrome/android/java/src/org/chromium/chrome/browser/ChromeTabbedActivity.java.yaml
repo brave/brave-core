@@ -45,3 +45,14 @@ substitutions:
                     if (mIsRecreating) {
                         CipherLazyHolder.sCipherInstance.getCipher(javax.crypto.Cipher.ENCRYPT_MODE);
                     }
+  - description: |-
+      Treat Brave's launcher aliases as tabbed mode components.
+
+      Android reports a task's base activity by the alias it was launched
+      through. Without this, tasks opened from a Brave launcher icon are not
+      recognized as tabbed browser tasks.
+    regex:
+      re_pattern: |-
+        (TABBED_MODE_COMPONENT_NAMES =\s+)Set\.of\(
+      replace: |-
+        \1org.chromium.chrome.browser.app_icon.BraveAppIconManager.setOfWithBraveLauncherAliases(

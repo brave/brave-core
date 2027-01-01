@@ -14,16 +14,20 @@
 #include "base/check_deref.h"
 #include "base/functional/bind.h"
 #include "base/logging.h"
-#include "base/notimplemented.h"
 #include "base/sequence_checker.h"
 #include "base/types/to_address.h"
 #include "brave/components/brave_vpn/browser/v2/api/brave_vpn_api_client.h"
+#include "brave/components/brave_vpn/browser/v2/metrics_reporter.h"
 #include "brave/components/brave_vpn/browser/v2/purchased_state_manager.h"
 #include "brave/components/brave_vpn/browser/v2/skus_service_client.h"
 #include "brave/components/brave_vpn/common/brave_vpn_utils.h"
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "build/build_config.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
+
+#if BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
+#include "brave/components/brave_vpn/browser/v2/region_conversions.h"
+#endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
 
 // The agent apps build only on desktop, so the related code assumes desktop
 // only APIs are available; asserted once rather than guarded at call sites.
@@ -66,13 +70,18 @@ mojom::ConnectionState ToConnectionState(mojom::VpnConnectionState state) {
 BraveVpnServiceImpl::BraveVpnServiceImpl(
     PrefService* local_prefs,
     PrefService* profile_prefs,
+    base::WeakPtr<misc_metrics::UptimeMonitor> uptime_monitor,
     scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
     GetSkusServiceCallback skus_service_getter)
     : profile_prefs_(CHECK_DEREF(profile_prefs)),
       api_client_(
           std::make_unique<BraveVpnApiClient>(std::move(url_loader_factory))),
       skus_client_(
-          std::make_unique<SkusServiceClient>(std::move(skus_service_getter))) {
+          std::make_unique<SkusServiceClient>(std::move(skus_service_getter))),
+      metrics_reporter_(
+          std::make_unique<MetricsReporter>(local_prefs,
+                                            profile_prefs,
+                                            std::move(uptime_monitor))) {
   DCHECK(IsBraveVPNFeatureEnabled());
 #if BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
   agent_client_ = std::make_unique<AgentClient>(this);
@@ -127,11 +136,6 @@ void BraveVpnServiceImpl::LoadPurchasedState(const std::string& domain) {
   }
 }
 
-void BraveVpnServiceImpl::GetAllRegions(GetAllRegionsCallback callback) {
-  NOTIMPLEMENTED();
-  std::move(callback).Run({});
-}
-
 void BraveVpnServiceImpl::Shutdown() {
   weak_factory_.InvalidateWeakPtrs();
 #if BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
@@ -139,6 +143,7 @@ void BraveVpnServiceImpl::Shutdown() {
   agent_client_.reset();
   agent_state_.reset();
 #endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
+  metrics_reporter_.reset();
   purchased_state_manager_.reset();
   api_client_.reset();
   skus_client_->Reset();
@@ -154,6 +159,9 @@ void BraveVpnServiceImpl::OnPurchasedStateChanged(
   UpdateAgentConnection(state);
 #endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
 
+  if (metrics_reporter_) {
+    metrics_reporter_->OnPurchasedStateChanged(IsPurchased());
+  }
   NotifyPurchasedStateChanged(state, description);
 
   // TODO: If purchased state changed to PURCHASED on desktop, we can attempt to
@@ -318,38 +326,42 @@ void BraveVpnServiceImpl::OnConnectionStateChanged(
   }
 }
 
-void BraveVpnServiceImpl::OnSelectedRegionChanged(mojom::VpnRegionPtr region) {
+void BraveVpnServiceImpl::OnRegionSelectionChanged(
+    mojom::VpnRegionSelectionPtr selection) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   CHECK(agent_state_);
-  agent_state_->selected_region = std::move(region);
-  // TODO(https://github.com/brave/brave-browser/issues/54624)
-  // Notify the UI and plumb the value to GetSelectedRegion(), once the agent's
-  // region can be resolved to the one the UI knows.
+  mojom::RegionPtr region =
+      selection->region ? BrowserRegionFromAgent(std::move(selection->region))
+                        : mojom::Region::New();
+  region->is_automatic = selection->is_automatic;
+  if (!agent_state_->selected_region.Equals(region)) {
+    agent_state_->selected_region = std::move(region);
+    NotifySelectedRegionChanged(agent_state_->selected_region.Clone());
+  }
 }
 
 void BraveVpnServiceImpl::OnAutoReconnectStateChanged(bool enabled) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   CHECK(agent_state_);
-  agent_state_->auto_reconnect_enabled = enabled;
-  // TODO(https://github.com/brave/brave-browser/issues/54604)
-  // Propagate the change to the UI.
+  if (agent_state_->auto_reconnect.OnReported(enabled)) {
+    NotifyAutoReconnectStateChanged(enabled);
+  }
 }
 
 void BraveVpnServiceImpl::OnSmartProxyRoutingStateChanged(bool enabled) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   CHECK(agent_state_);
-  if (agent_state_->smart_proxy_routing_enabled != enabled) {
-    agent_state_->smart_proxy_routing_enabled = enabled;
+  if (agent_state_->smart_proxy_routing.OnReported(enabled)) {
     NotifySmartProxyRoutingStateChanged(enabled);
   }
 }
 
-void BraveVpnServiceImpl::OnAllowLanTrafficStateChanged(bool available,
-                                                        bool enabled) {
+void BraveVpnServiceImpl::OnAllowLanTrafficStateChanged(bool enabled) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   CHECK(agent_state_);
-  agent_state_->allow_lan_traffic_available = available;
-  agent_state_->allow_lan_traffic_enabled = enabled;
+  if (agent_state_->allow_lan_traffic.OnReported(enabled)) {
+    NotifyAllowLanTrafficStateChanged(enabled);
+  }
 }
 
 void BraveVpnServiceImpl::OnLastHostnameChanged(const std::string& hostname) {

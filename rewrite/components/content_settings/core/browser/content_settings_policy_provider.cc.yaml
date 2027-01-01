@@ -48,3 +48,12 @@ substitutions:
                  prefs::kManagedDefaultBraveRemember1PStorageSetting},
                 {ContentSettingsType::BRAVE_ADS,
                  prefs::kManagedDefaultBraveAdblockSetting},
+
+  - description: |-
+      Include what the substitutions above use
+
+      It declares the Brave managed pref names the entries added above refer
+      to.
+    add_include:
+      header:
+        - brave/components/constants/pref_names.h

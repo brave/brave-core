@@ -9,14 +9,24 @@
 #include <string>
 
 #include "base/time/time.h"
+#include "base/uuid.h"
 
 // Lightweight summary returned by ListWorkspaces(), used to populate UI.
 // The full session state is stored as Chromium session commands on disk.
+//
+// |id| is the stable identity: it keys both the metadata preference and the
+// on-disk directory, so renaming a workspace moves no storage. A workspace
+// holds the tabs of a single window.
 struct WorkspaceMetadata {
+  base::Uuid id;
   std::string name;
   base::Time modified_at;
-  int number_of_windows = 0;
-  int number_of_tabs = 0;
+
+  // Describes the session stored beside it, not whatever a window is holding
+  // now: it only moves when the workspace is saved.  Read it through
+  // WorkspaceService::GetTabCountForWorkspace(), which prefers an open
+  // window's tab strip and falls back to this.
+  int saved_tab_count = 0;
 };
 
 #endif  // BRAVE_BROWSER_WORKSPACES_WORKSPACE_METADATA_H_

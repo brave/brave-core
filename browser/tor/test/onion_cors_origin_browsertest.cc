@@ -12,6 +12,7 @@
 #include "base/functional/bind.h"
 #include "base/strings/strcat.h"
 #include "base/synchronization/lock.h"
+#include "base/test/run_until.h"
 #include "base/thread_annotations.h"
 #include "base/values.h"
 #include "brave/browser/tor/tor_profile_manager.h"
@@ -41,9 +42,25 @@ constexpr char kSameSiteCredentialsPath[] = "/same-site-credentials";
 constexpr char kSameSiteCorpPath[] = "/same-site-corp";
 constexpr char kRedirectPath[] = "/redirect";
 constexpr char kSharedWorkerPath[] = "/shared-worker.js";
+constexpr char kPingPath[] = "/ping";
+constexpr char kAfterPingPath[] = "/after-ping";
 
 constexpr char kFetchScript[] =
     "fetch($1, $2).then(() => 'allowed', () => 'blocked')";
+
+// Clicks a link that pings $1, then waits for a later request to $2. The link
+// is a same-document navigation, so the page stays alive.
+constexpr char kClickLinkWithPingScript[] = R"(
+  (async () => {
+    const link = document.createElement('a');
+    link.href = '#target';
+    link.ping = $1;
+    document.body.appendChild(link);
+    link.click();
+    await fetch($2, {method: 'POST', mode: 'no-cors', keepalive: true});
+    return location.hash;
+  })();
+)";
 
 // Opens a WebSocket to the URL posted on the port and relays the first message
 // received from the server back to the page.
@@ -112,6 +129,12 @@ class OnionCorsOriginBrowserTest : public InProcessBrowserTest {
 
     net::ProxyConfigServiceTor::SetBypassTorProxyConfigForTesting(true);
     tor::TorNavigationThrottle::SetSkipWaitForTorConnectedForTesting(true);
+  }
+
+  void TearDownOnMainThread() override {
+    tor::TorNavigationThrottle::SetSkipWaitForTorConnectedForTesting(false);
+    net::ProxyConfigServiceTor::SetBypassTorProxyConfigForTesting(false);
+    InProcessBrowserTest::TearDownOnMainThread();
   }
 
   void SetUpCommandLine(base::CommandLine* command_line) override {
@@ -226,7 +249,8 @@ class OnionCorsOriginBrowserTest : public InProcessBrowserTest {
       response->set_code(net::HTTP_TEMPORARY_REDIRECT);
       response->AddCustomHeader("Location",
                                 std::string(request.GetURL().query()));
-    } else if (path != kDenyCorsPath) {
+    } else if (path != kDenyCorsPath && path != kPingPath &&
+               path != kAfterPingPath) {
       return nullptr;
     }
     return response;
@@ -392,4 +416,30 @@ IN_PROC_BROWSER_TEST_F(OnionCorsOriginBrowserTest,
                         content::JsReplace(
                             script, EchoRequestHeadersWebSocketURL("a.com"))));
   }
+}
+
+IN_PROC_BROWSER_TEST_F(OnionCorsOriginBrowserTest, LinkPingDisabledInTor) {
+  content::WebContents* web_contents = OpenOnionPage();
+
+  ASSERT_EQ("#target",
+            content::EvalJs(web_contents, content::JsReplace(
+                                              kClickLinkWithPingScript,
+                                              CrossOriginURL(kPingPath),
+                                              CrossOriginURL(kAfterPingPath))));
+  EXPECT_EQ(RequestCount("POST", kAfterPingPath), 1);
+  EXPECT_EQ(RequestCount("POST", kPingPath), 0);
+}
+
+// Makes sure the script above does send a ping when pings are enabled.
+IN_PROC_BROWSER_TEST_F(OnionCorsOriginBrowserTest,
+                       LinkPingEnabledInRegularWindow) {
+  content::WebContents* web_contents = OpenNonOnionPage();
+
+  ASSERT_EQ("#target",
+            content::EvalJs(web_contents, content::JsReplace(
+                                              kClickLinkWithPingScript,
+                                              CrossOriginURL(kPingPath),
+                                              CrossOriginURL(kAfterPingPath))));
+  EXPECT_TRUE(base::test::RunUntil(
+      [&]() { return RequestCount("POST", kPingPath) == 1; }));
 }

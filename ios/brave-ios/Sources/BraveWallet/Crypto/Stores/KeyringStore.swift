@@ -125,7 +125,7 @@ public class KeyringStore: ObservableObject, WalletObserverStore {
   @Published private(set) var lockedManually: Bool = false
   /// Whether or not the biometrics prompt is currently visible in the unlock view
   ///
-  /// Needed as a workaround that we show the prompt _after_ the restore completes, which unlocks the wallet
+  /// Needed as a workaround that we show the prompt _after_ recovery completes, which unlocks the wallet
   /// and dismisses the `UnlockWalletView`. We need to keep the unlock view/biometrics prompt up until
   /// the user dismisess it or enables it.
   @Published var isRestoreFromUnlockBiometricsPromptVisible: Bool = false
@@ -166,6 +166,12 @@ public class KeyringStore: ObservableObject, WalletObserverStore {
   /// If this KeyringStore instance is restoring a wallet.
   /// Note: Flag is reset prior to onboarding completion step.
   @Published var isRestoringWallet = false
+  /// If this KeyringStore instance is recovering access to an existing locked wallet.
+  /// Kept separate from `isRestoringWallet` so `tearDown()` does not mark the wallet backed up.
+  @Published var isRecoveringWallet = false
+  /// Whether an in-flight `recoverWallet` may keep its password for biometric setup.
+  /// Cleared by `discardRecoveryBiometricPassword()` when the recovery UI goes away.
+  private var isRecoveryBiometricPasswordSaveAllowed = false
   /// If this KeyringStore instance is creating a wallet or restoring a wallet.
   /// This flag is used to know when to dismiss onboarding when multiple windows are visible.
   private var isOnboarding: Bool = false
@@ -568,7 +574,7 @@ public class KeyringStore: ObservableObject, WalletObserverStore {
     isLegacyEthSeedFormat: Bool,
     networks: [Selectable<BraveWallet.NetworkInfo>]
   ) async -> Bool {
-    guard !isRestoringWallet else {  // wallet is already being restored.
+    guard !isRestoringWallet, !isRecoveringWallet else {  // wallet is already being restored.
       return false
     }
     isOnboarding = true
@@ -592,6 +598,79 @@ public class KeyringStore: ObservableObject, WalletObserverStore {
       await Domain.clearAllWalletPermissions(for: coin)
     }
     return isMnemonicValid
+  }
+
+  /// Verifies that a mnemonic matches the existing locked wallet without
+  /// changing wallet state.
+  @MainActor func verifyMnemonicForRecovery(
+    words: [String],
+    isLegacyEthSeedFormat: Bool
+  ) async -> BraveWallet.RecoverWalletResult {
+    await keyringService.verifyMnemonicForRecovery(
+      mnemonic: words.joined(separator: " "),
+      isLegacyEthSeedFormat: isLegacyEthSeedFormat
+    )
+  }
+
+  /// Recovers access to an existing locked wallet using its mnemonic and a new
+  /// password. Unlike `restoreWallet`, this never recreates the wallet from a
+  /// different seed.
+  @MainActor func recoverWallet(
+    words: [String],
+    password: String,
+    isLegacyEthSeedFormat: Bool,
+    allowImportedAccountRemoval: Bool,
+    savePasswordForBiometrics: Bool
+  ) async -> BraveWallet.RecoverWalletResult {
+    await recoverWallet(
+      phrase: words.joined(separator: " "),
+      password: password,
+      isLegacyEthSeedFormat: isLegacyEthSeedFormat,
+      allowImportedAccountRemoval: allowImportedAccountRemoval,
+      savePasswordForBiometrics: savePasswordForBiometrics
+    )
+  }
+
+  @MainActor func recoverWallet(
+    phrase: String,
+    password: String,
+    isLegacyEthSeedFormat: Bool,
+    allowImportedAccountRemoval: Bool,
+    savePasswordForBiometrics: Bool
+  ) async -> BraveWallet.RecoverWalletResult {
+    guard !isRestoringWallet, !isRecoveringWallet else {
+      return .internalError
+    }
+    isRecoveringWallet = true
+    isRecoveryBiometricPasswordSaveAllowed = savePasswordForBiometrics
+    let result = await keyringService.recoverWallet(
+      mnemonic: phrase,
+      newPassword: password,
+      isLegacyEthSeedFormat: isLegacyEthSeedFormat,
+      allowImportedAccountRemoval: allowImportedAccountRemoval
+    )
+    isRecoveringWallet = false
+    let shouldSavePassword = isRecoveryBiometricPasswordSaveAllowed
+    isRecoveryBiometricPasswordSaveAllowed = false
+    if result == .success {
+      // Only keep the password if the biometric setup will consume it and neither
+      // the recovery UI nor Wallet went away while recovery was in flight.
+      if shouldSavePassword && isObserving {
+        passwordToSaveInBiometric = password
+      }
+      // Unlike restore, the backup state is owned by the browser side, which marks the wallet
+      // backed up when recovery re-encrypts it.
+      await updateInfo()
+      resetKeychainStoredPassword()
+    }
+    return result
+  }
+
+  /// Drops the recovery password kept for biometric setup, including one an
+  /// in-flight `recoverWallet` would keep on completion.
+  @MainActor func discardRecoveryBiometricPassword() {
+    isRecoveryBiometricPasswordSaveAllowed = false
+    passwordToSaveInBiometric = nil
   }
 
   @MainActor func addPrimaryAccount(

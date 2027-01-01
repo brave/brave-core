@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "base/check.h"
+#include "base/values.h"
 #include "ui/base/page_transition_types.h"
 
 namespace bat_ads {
@@ -60,6 +61,16 @@ void BatAdsClientNotifierImpl::NotifyDidUnregisterResourceComponent(
   ads_client_notifier_.NotifyDidUnregisterResourceComponent(id);
 }
 
+void BatAdsClientNotifierImpl::NotifySponsoredContentComponentDidChange(
+    std::optional<base::DictValue> value) {
+  ads_client_notifier_.NotifySponsoredContentComponentDidChange(
+      std::move(value));
+}
+
+void BatAdsClientNotifierImpl::NotifyDidUnregisterSponsoredContentComponent() {
+  ads_client_notifier_.NotifyDidUnregisterSponsoredContentComponent();
+}
+
 void BatAdsClientNotifierImpl::NotifyRewardsWalletDidUpdate(
     const std::string& payment_id,
     const std::string& recovery_seed_base64) {
@@ -104,6 +115,27 @@ void BatAdsClientNotifierImpl::NotifyTabDidFailToLoad(int32_t tab_id) {
 
 void BatAdsClientNotifierImpl::NotifyDidCloseTab(int32_t tab_id) {
   ads_client_notifier_.NotifyDidCloseTab(tab_id);
+}
+
+void BatAdsClientNotifierImpl::NotifyOrderExtractionHasResolved(
+    int32_t tab_id,
+    const GURL& extracted_for_url,
+    const std::vector<std::string>& id_extraction_campaign_ids,
+    const std::vector<std::string>& value_extraction_campaign_ids,
+    bool id_requested,
+    const std::optional<std::string>& id,
+    bool value_requested,
+    const std::optional<std::string>& value,
+    const std::optional<std::string>& currency) {
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
+      tab_id, extracted_for_url, id_extraction_campaign_ids,
+      value_extraction_campaign_ids, id_requested, id, value_requested, value,
+      currency);
+}
+
+void BatAdsClientNotifierImpl::NotifyOrderExtractionWillNotResolve(
+    int32_t tab_id) {
+  ads_client_notifier_.NotifyOrderExtractionWillNotResolve(tab_id);
 }
 
 void BatAdsClientNotifierImpl::NotifyUserGestureEventTriggered(

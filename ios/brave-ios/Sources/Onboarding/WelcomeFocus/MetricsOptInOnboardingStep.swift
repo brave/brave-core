@@ -27,12 +27,11 @@ struct MetricsOptInGraphicsView: View {
 
   var body: some View {
     VStack(spacing: 0) {
-      Spacer()
       Image("focus-product-insight", bundle: .module)
         .resizable()
         .aspectRatio(contentMode: .fit)
         .frame(maxHeight: 250)
-      Spacer()
+        .frame(maxHeight: .infinity)
       VStack(spacing: 16) {
         if !isMetricsReportingManaged {
           Toggle(isOn: $state.isCrashReportingEnabled) {
@@ -53,7 +52,7 @@ struct MetricsOptInGraphicsView: View {
           }
         }
       }
-      .padding(24)
+      .padding([.leading, .bottom, .trailing], 24)
       .fixedSize(horizontal: false, vertical: true)
       .foregroundStyle(Color(braveSystemName: .textPrimary))
       .tint(Color(braveSystemName: .primitivePrimary35))

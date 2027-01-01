@@ -34,6 +34,7 @@
 #include "brave/components/brave_rewards/core/pref_names.h"
 #include "brave/components/brave_rewards/core/pref_registry.h"
 #include "brave/components/ntp_background_images/common/pref_names.h"
+#include "brave/components/sponsored_content/test/fake_sponsored_content_service.h"
 #include "build/build_config.h"
 #include "components/prefs/pref_registry_simple.h"
 #include "components/prefs/testing_pref_service.h"
@@ -105,6 +106,7 @@ class BraveAdsAdsServiceImplTest : public testing::Test {
         std::move(bat_ads_service_factory),
         std::make_unique<ApplicationStateMonitor>(),
         std::move(shutdown_monitor), mock_resource_component_,
+        fake_sponsored_content_service_,
         /*history_service=*/nullptr,
 #if BUILDFLAG(ENABLE_BRAVE_REWARDS)
         &rewards_service_,
@@ -218,6 +220,8 @@ class BraveAdsAdsServiceImplTest : public testing::Test {
 #endif  // BUILDFLAG(ENABLE_BRAVE_REWARDS)
 
   testing::NiceMock<test::MockResourceComponent> mock_resource_component_;
+  sponsored_content::test::FakeSponsoredContentService
+      fake_sponsored_content_service_;
 
   std::unique_ptr<AdsServiceImpl> ads_service_;
 };
@@ -241,6 +245,7 @@ TEST_F(BraveAdsAdsServiceImplTest, ConstructorDoesNotRunStartupLogic) {
       std::make_unique<test::FakeBatAdsServiceFactory>(),
       std::make_unique<ApplicationStateMonitor>(),
       std::make_unique<test::FakeShutdownMonitor>(), mock_resource_component_,
+      fake_sponsored_content_service_,
       /*history_service=*/nullptr,
 #if BUILDFLAG(ENABLE_BRAVE_REWARDS)
       &rewards_service_,
@@ -556,6 +561,62 @@ TEST_F(BraveAdsAdsServiceImplTest, ServiceStartsWhenUserHasJoinedBraveRewards) {
 
   // Assert
   EXPECT_EQ(1U, bat_ads_service_factory_->launch_count());
+}
+
+TEST_F(BraveAdsAdsServiceImplTest,
+       DoesNotRegisterSponsoredContentComponentWhenNeitherAdUnitIsEnabled) {
+  // Arrange
+  prefs_.SetBoolean(prefs::kSponsoredEnabled, false);
+  prefs_.SetBoolean(prefs::kNotificationsEnabled, false);
+  prefs_.SetBoolean(brave_rewards::prefs::kEnabled, true);
+
+  // Act
+  Startup();
+
+  // Assert
+  // The service still starts for any Brave Rewards user, but downloading
+  // the component would be wasted with neither ad unit enabled to use it.
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return bat_ads_service_factory_->initialize_count() == 1U; }));
+  EXPECT_EQ(0U, fake_sponsored_content_service_.register_call_count());
+}
+
+TEST_F(
+    BraveAdsAdsServiceImplTest,
+    RegistersSponsoredContentComponentWhenSponsoredAdsBecomeEnabledWhileRunning) {
+  // Arrange
+  prefs_.SetBoolean(prefs::kSponsoredEnabled, false);
+  prefs_.SetBoolean(prefs::kNotificationsEnabled, false);
+  prefs_.SetBoolean(brave_rewards::prefs::kEnabled, true);
+  Startup();
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return bat_ads_service_factory_->initialize_count() == 1U; }));
+  ASSERT_EQ(0U, fake_sponsored_content_service_.register_call_count());
+
+  // Act
+  prefs_.SetBoolean(prefs::kSponsoredEnabled, true);
+
+  // Assert
+  EXPECT_EQ(1U, fake_sponsored_content_service_.register_call_count());
+}
+
+TEST_F(
+    BraveAdsAdsServiceImplTest,
+    UnregistersSponsoredContentComponentWhenBothAdUnitsBecomeDisabledWhileRunning) {
+  // Arrange
+  prefs_.SetBoolean(prefs::kSponsoredEnabled, true);
+  prefs_.SetBoolean(prefs::kNotificationsEnabled, false);
+  prefs_.SetBoolean(brave_rewards::prefs::kEnabled, true);
+  Startup();
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return bat_ads_service_factory_->initialize_count() == 1U; }));
+  ASSERT_EQ(1U, fake_sponsored_content_service_.register_call_count());
+
+  // Act
+  prefs_.SetBoolean(prefs::kSponsoredEnabled, false);
+
+  // Assert
+  EXPECT_EQ(1U, fake_sponsored_content_service_.unregister_call_count());
 }
 
 TEST_F(

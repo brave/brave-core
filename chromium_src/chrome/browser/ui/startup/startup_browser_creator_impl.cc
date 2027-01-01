@@ -13,24 +13,24 @@
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "chrome/browser/ui/startup/startup_browser_creator.h"
 #include "chrome/browser/ui/startup/startup_tab_provider.h"
-#include "url/gurl.h"
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
 #include "brave/browser/containers/container_specifier_utils.h"
 #endif  // BUILDFLAG(ENABLE_CONTAINERS)
 
-// Returns true if ephemeral storage for |url|'s domain is scheduled for
-// cleanup, in which case |url| is skipped when opening startup tabs.
-// Defined in
-// browser/ephemeral_storage/ephemeral_storage_session_restore_helpers.cc so the
-// startup target does not depend on Brave ephemeral storage.
-bool BraveIsScheduledForCleanup(const GURL& url, Profile* profile);
+namespace pinned_tab_reset {
+
+void MaybeRestorePinnedUrl(BrowserWindowInterface* browser,
+                           content::WebContents* contents,
+                           const GURL& url);
+
+}  // namespace pinned_tab_reset
 
 namespace {
 
-void BraveNavigateStartupTab(const StartupTab& tab,
-                             BrowserWindowInterface* browser,
-                             NavigateParams& params) {
+void BraveModifyStartupTabNavigationParams(const StartupTab& tab,
+                                           BrowserWindowInterface* browser,
+                                           NavigateParams& params) {
 #if BUILDFLAG(ENABLE_CONTAINERS)
   if (!params.storage_partition_config) {
     params.storage_partition_config =
@@ -39,12 +39,17 @@ void BraveNavigateStartupTab(const StartupTab& tab,
   }
 #endif
   Navigate(&params);
+
+  // PinnedTabCodec opens a pinned tab at the URL it was pinned with, so record
+  // that as its pinned URL here rather than leaving it to the first commit,
+  // which would instead record a redirect target, or nothing at all for a page
+  // that fails to load.
+  if (tab.type == StartupTab::Type::kPinned) {
+    pinned_tab_reset::MaybeRestorePinnedUrl(
+        browser, params.navigated_or_inserted_contents, tab.url);
+  }
 }
 
 }  // namespace
 
-#define StartupTabProviderImpl BraveStartupTabProviderImpl
-
 #include <chrome/browser/ui/startup/startup_browser_creator_impl.cc>
-
-#undef StartupTabProviderImpl

@@ -8,45 +8,41 @@
 #include <utility>
 
 #include "base/check.h"
-#include "base/check_deref.h"
 #include "base/functional/bind.h"
 #include "base/types/expected.h"
 #include "brave/components/brave_account/brave_account_utils.h"
+#include "brave/components/brave_account/flows/make_error.h"
 #include "brave/components/brave_account/flows/make_request.h"
 #include "brave/components/brave_account/mojom/change_password.mojom.h"
-#include "brave/components/brave_account/state_internal.h"
 #include "brave/components/endpoint_client/with_headers.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
 
 namespace brave_account {
 
+using Error = mojom::ChangePasswordError;
+using enum internal::ClientErrorCodeOf<Error>;
+
 using endpoint_client::SetBearerToken;
 using endpoint_client::WithHeaders;
+using endpoints::PasswordFinalize;
+using endpoints::PasswordInit;
+using endpoints::VerifyComplete;
+using endpoints::VerifyInit;
 using internal::MakeClientError;
 using internal::MakeRequest;
-using internal::MakeServerError;
-
-ChangePassword::ChangePassword(
-    AccountStatePrefs& account_state_prefs,
-    scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
-    const os_crypt_async::Encryptor& encryptor)
-    : FlowBase(account_state_prefs, std::move(url_loader_factory), encryptor) {}
-
-ChangePassword::~ChangePassword() = default;
 
 void ChangePassword::Step1(
     const std::string& email,
     mojom::Authentication::ChangePasswordStep1Callback callback) {
   CHECK(!email.empty());
 
-  auto authentication_token =
-      GetDecryptedAuthenticationToken<mojom::ChangePasswordError>();
+  auto authentication_token = GetDecryptedAuthenticationToken<Error>();
   if (!authentication_token.has_value()) {
     return std::move(callback).Run(
         base::unexpected(std::move(authentication_token).error()));
   }
 
-  auto request = MakeRequest<WithHeaders<endpoints::VerifyInit::Request>>();
+  auto request = MakeRequest<WithHeaders<VerifyInit::Request>>();
   SetBearerToken(request, *authentication_token);
   request.body.email = email;
   request.body.intent = "change_password";
@@ -55,10 +51,8 @@ void ChangePassword::Step1(
   request.body.locale = "";
   request.body.service = kServiceToString.at(mojom::Service::kAccounts);
 
-  SendFlowOwnedRequest<endpoints::VerifyInit>(
-      std::move(request),
-      base::BindOnce(&ChangePassword::OnStep1, weak_factory_.GetWeakPtr(),
-                     std::move(callback)));
+  SendFlowOwnedRequest<VerifyInit>(std::move(request), &ChangePassword::OnStep1,
+                                   std::move(callback));
 }
 
 void ChangePassword::Step2(
@@ -66,23 +60,20 @@ void ChangePassword::Step2(
     mojom::Authentication::ChangePasswordStep2Callback callback) {
   CHECK(!code.empty());
 
-  auto verification_token =
-      GetDecryptedVerificationToken<mojom::ChangePasswordError>(
-          mojom::VerificationIntent::NewLoggedInIntent(
-              mojom::LoggedInVerificationIntent::kChangePassword));
+  auto verification_token = GetDecryptedVerificationToken<Error>(
+      mojom::VerificationIntent::NewLoggedInIntent(
+          mojom::LoggedInVerificationIntent::kChangePassword));
   if (!verification_token.has_value()) {
     return std::move(callback).Run(
         base::unexpected(std::move(verification_token).error()));
   }
 
-  auto request = MakeRequest<WithHeaders<endpoints::VerifyComplete::Request>>();
+  auto request = MakeRequest<WithHeaders<VerifyComplete::Request>>();
   SetBearerToken(request, *verification_token);
   request.body.code = code;
 
-  SendFlowOwnedRequest<endpoints::VerifyComplete>(
-      std::move(request),
-      base::BindOnce(&ChangePassword::OnStep2, weak_factory_.GetWeakPtr(),
-                     std::move(callback)));
+  SendFlowOwnedRequest<VerifyComplete>(
+      std::move(request), &ChangePassword::OnStep2, std::move(callback));
 }
 
 void ChangePassword::Step3(
@@ -90,24 +81,21 @@ void ChangePassword::Step3(
     mojom::Authentication::ChangePasswordStep3Callback callback) {
   CHECK(!blinded_message.empty());
 
-  auto verification_token =
-      GetDecryptedVerificationToken<mojom::ChangePasswordError>(
-          mojom::VerificationIntent::NewLoggedInIntent(
-              mojom::LoggedInVerificationIntent::kChangePassword));
+  auto verification_token = GetDecryptedVerificationToken<Error>(
+      mojom::VerificationIntent::NewLoggedInIntent(
+          mojom::LoggedInVerificationIntent::kChangePassword));
   if (!verification_token.has_value()) {
     return std::move(callback).Run(
         base::unexpected(std::move(verification_token).error()));
   }
 
-  auto request = MakeRequest<WithHeaders<endpoints::PasswordInit::Request>>();
+  auto request = MakeRequest<WithHeaders<PasswordInit::Request>>();
   SetBearerToken(request, *verification_token);
   request.body.blinded_message = blinded_message;
   request.body.serialize_response = true;
 
-  SendFlowOwnedRequest<endpoints::PasswordInit>(
-      std::move(request),
-      base::BindOnce(&ChangePassword::OnStep3, weak_factory_.GetWeakPtr(),
-                     std::move(callback)));
+  SendFlowOwnedRequest<PasswordInit>(
+      std::move(request), &ChangePassword::OnStep3, std::move(callback));
 }
 
 void ChangePassword::Step4(
@@ -115,222 +103,87 @@ void ChangePassword::Step4(
     mojom::Authentication::ChangePasswordStep4Callback callback) {
   CHECK(!serialized_record.empty());
 
-  auto verification_token =
-      GetDecryptedVerificationToken<mojom::ChangePasswordError>(
-          mojom::VerificationIntent::NewLoggedInIntent(
-              mojom::LoggedInVerificationIntent::kChangePassword));
+  auto verification_token = GetDecryptedVerificationToken<Error>(
+      mojom::VerificationIntent::NewLoggedInIntent(
+          mojom::LoggedInVerificationIntent::kChangePassword));
   if (!verification_token.has_value()) {
     return std::move(callback).Run(
         base::unexpected(std::move(verification_token).error()));
   }
 
-  auto request =
-      MakeRequest<WithHeaders<endpoints::PasswordFinalize::Request>>();
+  auto request = MakeRequest<WithHeaders<PasswordFinalize::Request>>();
   SetBearerToken(request, *verification_token);
   request.body.serialized_record = serialized_record;
 
-  SendFlowOwnedRequest<endpoints::PasswordFinalize>(
-      std::move(request),
-      base::BindOnce(&ChangePassword::OnStep4, weak_factory_.GetWeakPtr(),
-                     std::move(callback)));
+  SendFlowOwnedRequest<PasswordFinalize>(
+      std::move(request), &ChangePassword::OnStep4, std::move(callback));
+}
+
+// static
+bool ChangePassword::IsValidSuccessBody(const Step1SuccessBody& success_body) {
+  return !success_body.verification_token.empty();
 }
 
 void ChangePassword::OnStep1(
     mojom::Authentication::ChangePasswordStep1Callback callback,
-    endpoints::VerifyInit::Response response) {
-  if (!response.body) {
+    Step1SuccessBody success_body) {
+  const std::string encrypted_verification_token =
+      Encrypt(success_body.verification_token);
+  if (encrypted_verification_token.empty()) {
     return std::move(callback).Run(
-        base::unexpected(MakeServerError<mojom::ChangePasswordError>(
-            response.status_code.value_or(response.net_error),
-            mojom::ChangePasswordServerErrorCode::kInvalidResponse)));
+        MakeClientError<Error>(kVerificationTokenEncryptionFailed));
   }
-
-  const auto status_code = CHECK_DEREF(response.status_code);
-
-  std::string encrypted_verification_token;
-
-  auto result =
-      std::move(*response.body)
-          // expected<SuccessBody, [ErrorBody             ]> ==>
-          // expected<SuccessBody, [ChangePasswordErrorPtr]>
-          .transform_error([&](auto error_body) {
-            return MakeServerError<mojom::ChangePasswordError>(
-                status_code, std::move(error_body));
-          })
-          // expected<[SuccessBody                 ],
-          //           ChangePasswordErrorPtr> ==>
-          // expected<[ChangePasswordStep1ResultPtr],
-          //           ChangePasswordErrorPtr>
-          .and_then([&](auto success_body)
-                        -> base::expected<mojom::ChangePasswordStep1ResultPtr,
-                                          mojom::ChangePasswordErrorPtr> {
-            if (success_body.verification_token.empty()) {
-              return base::unexpected(
-                  MakeServerError<mojom::ChangePasswordError>(
-                      status_code,
-                      mojom::ChangePasswordServerErrorCode::kInvalidResponse));
-            }
-
-            if (encrypted_verification_token =
-                    Encrypt(success_body.verification_token);
-                encrypted_verification_token.empty()) {
-              return base::unexpected(
-                  MakeClientError<mojom::ChangePasswordError>(
-                      mojom::ChangePasswordClientErrorCode::
-                          kVerificationTokenEncryptionFailed));
-            }
-
-            return mojom::ChangePasswordStep1Result::New();
-          });
 
   // See `FlowBase`'s class comment on ordering.
   // LoggedIn ==> LoggedInWithVerification (no state swap): attaches a
   // verification slot to the existing logged-in state.
-  const bool success = result.has_value();
-  std::move(callback).Run(std::move(result));
+  std::move(callback).Run(mojom::ChangePasswordStep1Result::New());
+  account_state_prefs_->AddVerification(
+      encrypted_verification_token,
+      mojom::VerificationIntent::NewLoggedInIntent(
+          mojom::LoggedInVerificationIntent::kChangePassword));
+}
 
-  if (success) {
-    CHECK(!encrypted_verification_token.empty());
-    account_state_prefs_->AddVerification(
-        encrypted_verification_token,
-        mojom::VerificationIntent::NewLoggedInIntent(
-            mojom::LoggedInVerificationIntent::kChangePassword));
-  }
+// static
+bool ChangePassword::IsValidSuccessBody(const Step2SuccessBody& success_body) {
+  return !success_body.email.empty();
 }
 
 void ChangePassword::OnStep2(
     mojom::Authentication::ChangePasswordStep2Callback callback,
-    endpoints::VerifyComplete::Response response) {
-  if (!response.body) {
-    return std::move(callback).Run(
-        base::unexpected(MakeServerError<mojom::ChangePasswordError>(
-            response.status_code.value_or(response.net_error),
-            mojom::ChangePasswordServerErrorCode::kInvalidResponse)));
-  }
-
-  const auto status_code = CHECK_DEREF(response.status_code);
-
-  std::string email;
-
-  auto result =
-      std::move(*response.body)
-          // expected<SuccessBody, [ErrorBody             ]> ==>
-          // expected<SuccessBody, [ChangePasswordError   ]>
-          .transform_error([&](auto error_body) {
-            return MakeServerError<mojom::ChangePasswordError>(
-                status_code, std::move(error_body));
-          })
-          // expected<[SuccessBody                 ],
-          //           ChangePasswordErrorPtr> ==>
-          // expected<[ChangePasswordStep2ResultPtr],
-          //           ChangePasswordErrorPtr>
-          .and_then([&](auto success_body)
-                        -> base::expected<mojom::ChangePasswordStep2ResultPtr,
-                                          mojom::ChangePasswordErrorPtr> {
-            if (success_body.email.empty()) {
-              return base::unexpected(
-                  MakeServerError<mojom::ChangePasswordError>(
-                      status_code,
-                      mojom::ChangePasswordServerErrorCode::kInvalidResponse));
-            }
-
-            email = std::move(success_body.email);
-
-            return mojom::ChangePasswordStep2Result::New();
-          });
-
+    Step2SuccessBody success_body) {
   // See `FlowBase`'s class comment on ordering.
   // LoggedInWithVerification ==> LoggedInWithVerification (no state swap):
   // records the verified email.
-  const bool success = result.has_value();
-  std::move(callback).Run(std::move(result));
+  std::move(callback).Run(mojom::ChangePasswordStep2Result::New());
+  account_state_prefs_->SetVerificationVerifiedEmail(success_body.email);
+}
 
-  if (success) {
-    CHECK(!email.empty());
-    account_state_prefs_->SetVerificationVerifiedEmail(email);
-  }
+// static
+bool ChangePassword::IsValidSuccessBody(const Step3SuccessBody& success_body) {
+  return !success_body.serialized_response.empty();
 }
 
 void ChangePassword::OnStep3(
     mojom::Authentication::ChangePasswordStep3Callback callback,
-    endpoints::PasswordInit::Response response) {
-  if (!response.body) {
-    return std::move(callback).Run(
-        base::unexpected(MakeServerError<mojom::ChangePasswordError>(
-            response.status_code.value_or(response.net_error),
-            mojom::ChangePasswordServerErrorCode::kInvalidResponse)));
-  }
+    Step3SuccessBody success_body) {
+  std::move(callback).Run(mojom::ChangePasswordStep3Result::New(
+      std::move(success_body.serialized_response)));
+}
 
-  const auto status_code = CHECK_DEREF(response.status_code);
-
-  auto result =
-      std::move(*response.body)
-          // expected<SuccessBody, [ErrorBody             ]> ==>
-          // expected<SuccessBody, [ChangePasswordErrorPtr]>
-          .transform_error([&](auto error_body) {
-            return MakeServerError<mojom::ChangePasswordError>(
-                status_code, std::move(error_body));
-          })
-          // expected<[SuccessBody                 ],
-          //           ChangePasswordErrorPtr> ==>
-          // expected<[ChangePasswordStep3ResultPtr],
-          //           ChangePasswordErrorPtr>
-          .and_then([&](auto success_body)
-                        -> base::expected<mojom::ChangePasswordStep3ResultPtr,
-                                          mojom::ChangePasswordErrorPtr> {
-            if (success_body.serialized_response.empty()) {
-              return base::unexpected(
-                  MakeServerError<mojom::ChangePasswordError>(
-                      status_code,
-                      mojom::ChangePasswordServerErrorCode::kInvalidResponse));
-            }
-
-            return mojom::ChangePasswordStep3Result::New(
-                std::move(success_body.serialized_response));
-          });
-
-  std::move(callback).Run(std::move(result));
+// static
+bool ChangePassword::IsValidSuccessBody(const Step4SuccessBody&) {
+  return true;
 }
 
 void ChangePassword::OnStep4(
     mojom::Authentication::ChangePasswordStep4Callback callback,
-    endpoints::PasswordFinalize::Response response) {
-  if (!response.body) {
-    return std::move(callback).Run(
-        base::unexpected(MakeServerError<mojom::ChangePasswordError>(
-            response.status_code.value_or(response.net_error),
-            mojom::ChangePasswordServerErrorCode::kInvalidResponse)));
-  }
-
-  const auto status_code = CHECK_DEREF(response.status_code);
-
-  auto result =
-      std::move(*response.body)
-          // expected<SuccessBody, [ErrorBody             ]> ==>
-          // expected<SuccessBody, [ChangePasswordErrorPtr]>
-          .transform_error([&](auto error_body) {
-            return MakeServerError<mojom::ChangePasswordError>(
-                status_code, std::move(error_body));
-          })
-          // expected<[SuccessBody                 ],
-          //           ChangePasswordErrorPtr> ==>
-          // expected<[ChangePasswordStep4ResultPtr],
-          //           ChangePasswordErrorPtr>
-          .and_then([](auto success_body)
-                        -> base::expected<mojom::ChangePasswordStep4ResultPtr,
-                                          mojom::ChangePasswordErrorPtr> {
-            return mojom::ChangePasswordStep4Result::New();
-          });
-
+    Step4SuccessBody) {
   // See `FlowBase`'s class comment on ordering.
   // LoggedInWithVerification ==> LoggedIn (no state swap): drops the
   // verification slot.
-  const bool success = result.has_value();
-  std::move(callback).Run(std::move(result));
-
-  if (success) {
-    account_state_prefs_->ClearVerification();
-  }
+  std::move(callback).Run(mojom::ChangePasswordStep4Result::New());
+  account_state_prefs_->ClearVerification();
 }
 
 }  // namespace brave_account

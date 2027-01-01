@@ -6,17 +6,7 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_ACCOUNT_FLOWS_LOG_OUT_H_
 #define BRAVE_COMPONENTS_BRAVE_ACCOUNT_FLOWS_LOG_OUT_H_
 
-#include "base/memory/scoped_refptr.h"
-#include "brave/components/brave_account/brave_account_state_prefs.h"
 #include "brave/components/brave_account/flows/flow_base.h"
-
-namespace network {
-class SharedURLLoaderFactory;
-}  // namespace network
-
-namespace os_crypt_async {
-class Encryptor;
-}  // namespace os_crypt_async
 
 namespace brave_account {
 
@@ -33,14 +23,7 @@ namespace brave_account {
 // response callback is a no-op that touches no state.
 class LogOut : public FlowBase {
  public:
-  LogOut(AccountStatePrefs& account_state_prefs,
-         scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
-         const os_crypt_async::Encryptor& encryptor);
-
-  LogOut(const LogOut&) = delete;
-  LogOut& operator=(const LogOut&) = delete;
-
-  ~LogOut();
+  using FlowBase::FlowBase;
 
   void operator()();
 };

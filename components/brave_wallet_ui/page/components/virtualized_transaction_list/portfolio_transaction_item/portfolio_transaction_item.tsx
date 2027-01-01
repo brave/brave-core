@@ -13,10 +13,7 @@ import {
 } from '$wallet/constants/types'
 
 // Constants
-import {
-  LiFiExchangeProxy,
-  SwapExchangeProxy,
-} from '$wallet/common/constants/registry'
+import { LiFiExchangeProxy } from '$wallet/common/constants/registry'
 
 // Utils
 import { formatDateAsRelative } from '$wallet/utils/datetime-utils'
@@ -326,9 +323,7 @@ export const PortfolioTransactionItem = React.forwardRef<HTMLDivElement, Props>(
     const intentAddress =
       transaction.txType === BraveWallet.TransactionType.ERC20Approve
         ? approvalTargetLabel
-        : (isSwapOrBridge
-              && (recipient.toLowerCase() === SwapExchangeProxy
-                || recipient.toLowerCase() === LiFiExchangeProxy))
+        : (isSwapOrBridge && recipient.toLowerCase() === LiFiExchangeProxy)
             || (isSwap && !isSolanaTx)
           ? recipientLabel
           : senderLabel

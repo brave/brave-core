@@ -7,8 +7,8 @@
 
 #include "base/containers/map_util.h"
 #include "brave/components/constants/network_constants.h"
-#include "chrome/test/base/in_process_browser_test.h"
-#include "chrome/test/base/ui_test_utils.h"
+#include "chrome/test/base/chrome_test_utils.h"
+#include "chrome/test/base/platform_browser_test.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/content_mock_cert_verifier.h"
@@ -17,13 +17,13 @@
 #include "net/test/embedded_test_server/http_request.h"
 #include "testing/gmock/include/gmock/gmock.h"
 
-class BraveServiceKeyNetworkDelegateBrowserTest : public InProcessBrowserTest {
+class BraveServiceKeyNetworkDelegateBrowserTest : public PlatformBrowserTest {
  public:
   BraveServiceKeyNetworkDelegateBrowserTest()
       : https_server_(net::EmbeddedTestServer::TYPE_HTTPS) {}
 
   void SetUpOnMainThread() override {
-    InProcessBrowserTest::SetUpOnMainThread();
+    PlatformBrowserTest::SetUpOnMainThread();
     mock_cert_verifier_.mock_cert_verifier()->set_default_result(net::OK);
     host_resolver()->AddRule("*", "127.0.0.1");
 
@@ -44,21 +44,26 @@ class BraveServiceKeyNetworkDelegateBrowserTest : public InProcessBrowserTest {
   }
 
   void SetUpCommandLine(base::CommandLine* command_line) override {
-    InProcessBrowserTest::SetUpCommandLine(command_line);
+    PlatformBrowserTest::SetUpCommandLine(command_line);
     mock_cert_verifier_.SetUpCommandLine(command_line);
   }
 
   void SetUpInProcessBrowserTestFixture() override {
-    InProcessBrowserTest::SetUpInProcessBrowserTestFixture();
+    PlatformBrowserTest::SetUpInProcessBrowserTestFixture();
     mock_cert_verifier_.SetUpInProcessBrowserTestFixture();
   }
 
   void TearDownInProcessBrowserTestFixture() override {
     mock_cert_verifier_.TearDownInProcessBrowserTestFixture();
-    InProcessBrowserTest::TearDownInProcessBrowserTestFixture();
+    PlatformBrowserTest::TearDownInProcessBrowserTestFixture();
   }
 
   const net::EmbeddedTestServer& https_server() { return https_server_; }
+
+  void NavigateTo(const GURL& url) {
+    content::NavigateToURLBlockUntilNavigationsComplete(
+        chrome_test_utils::GetActiveWebContents(this), url, 1);
+  }
 
   bool header_result() {
     base::AutoLock auto_lock(header_result_lock_);
@@ -81,66 +86,66 @@ class BraveServiceKeyNetworkDelegateBrowserTest : public InProcessBrowserTest {
 IN_PROC_BROWSER_TEST_F(BraveServiceKeyNetworkDelegateBrowserTest,
                        NotIncludesBraveServiceKey) {
   GURL target = https_server().GetURL("notbrave.com", "/index.html");
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), target));
+  NavigateTo(target);
   EXPECT_FALSE(header_result());
 
   target = https_server().GetURL("brave.com", "/index.html");
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), target));
+  NavigateTo(target);
   EXPECT_FALSE(header_result());
 
   target = https_server().GetURL("bravesoftware.com", "/index.html");
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), target));
+  NavigateTo(target);
   EXPECT_FALSE(header_result());
 
   target = https_server().GetURL("brave.demo.com", "/index.html");
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), target));
+  NavigateTo(target);
   EXPECT_FALSE(header_result());
 
   target = https_server().GetURL("demo.brave.com", "/index.html");
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), target));
+  NavigateTo(target);
   EXPECT_FALSE(header_result());
 
   target = https_server().GetURL("randomdomain.com", "/index.html");
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), target));
+  NavigateTo(target);
   EXPECT_FALSE(header_result());
 }
 
 IN_PROC_BROWSER_TEST_F(BraveServiceKeyNetworkDelegateBrowserTest,
                        IncludesBraveServiceKey) {
   GURL target = https_server().GetURL(kExtensionUpdaterDomain, "/index.html");
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), target));
+  NavigateTo(target);
   EXPECT_TRUE(header_result());
 
   target = https_server().GetURL("search.brave.com", "/index.html");
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), target));
+  NavigateTo(target);
   EXPECT_TRUE(header_result());
 
   target = https_server().GetURL("search.brave.software", "/index.html");
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), target));
+  NavigateTo(target);
   EXPECT_TRUE(header_result());
 }
 
 IN_PROC_BROWSER_TEST_F(BraveServiceKeyNetworkDelegateBrowserTest,
                        IncludesAuthorizationHeaderForSearchDomains) {
   GURL target = https_server().GetURL("search.brave.com", "/index.html");
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), target));
+  NavigateTo(target);
   EXPECT_THAT(authorization_header(),
               ::testing::StartsWith("Signature keyId="));
   EXPECT_THAT(authorization_header(),
               ::testing::HasSubstr("headers=\"(request-target)\""));
 
   target = https_server().GetURL("search.brave.software", "/index.html");
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), target));
+  NavigateTo(target);
   EXPECT_THAT(authorization_header(),
               ::testing::StartsWith("Signature keyId="));
   EXPECT_THAT(authorization_header(),
               ::testing::HasSubstr("headers=\"(request-target)\""));
 
   target = https_server().GetURL(kExtensionUpdaterDomain, "/index.html");
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), target));
+  NavigateTo(target);
   EXPECT_TRUE(authorization_header().empty());
 
   target = https_server().GetURL("brave.com", "/index.html");
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), target));
+  NavigateTo(target);
   EXPECT_TRUE(authorization_header().empty());
 }

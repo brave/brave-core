@@ -34,6 +34,10 @@ class BraveBrowserFrameViewWin : public BrowserFrameViewWin,
   void OnVerticalTabsPrefsChanged();
   void OnTopOverlayRevealFractionChanged(double reveal_fraction);
 
+  // Whether the content below the title bar area is moved below the top border
+  // outline of a restored window, instead of being covered by it.
+  bool ShouldReserveTopBorderOutline(bool restored) const;
+
   // BraveBrowserFrameViewWin overrides:
   void OnPaint(gfx::Canvas* canvas) override;
   int GetTopInset(bool restored) const override;
@@ -41,6 +45,7 @@ class BraveBrowserFrameViewWin : public BrowserFrameViewWin,
   bool ShouldShowWindowTitle(TitlebarType type) const override;
   void LayoutCaptionButtons() override;
   int FrameTopBorderThickness(bool restored) const override;
+  int GetFrameHeight() const override;
 
   // FocusModeController::Observer:
   void OnFocusModeToggled(bool enabled) override;
@@ -48,6 +53,7 @@ class BraveBrowserFrameViewWin : public BrowserFrameViewWin,
   std::unique_ptr<BraveWindowFrameGraphic> frame_graphic_;
 
   BooleanPrefMember using_vertical_tabs_;
+  BooleanPrefMember using_upstream_vertical_tabs_;
   BooleanPrefMember showing_window_title_for_vertical_tabs_;
 
   base::ScopedObservation<FocusModeController, FocusModeController::Observer>

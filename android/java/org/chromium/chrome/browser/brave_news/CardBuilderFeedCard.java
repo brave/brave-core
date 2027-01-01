@@ -43,15 +43,15 @@ import org.chromium.brave_news.mojom.FeedItem;
 import org.chromium.brave_news.mojom.FeedItemMetadata;
 import org.chromium.brave_news.mojom.Image;
 import org.chromium.chrome.R;
-import org.chromium.chrome.browser.app.BraveActivity;
 import org.chromium.chrome.browser.app.ChromeActivity;
 import org.chromium.chrome.browser.brave_news.models.FeedItemCard;
 import org.chromium.chrome.browser.brave_news.models.FeedItemsCard;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.rate.BraveRateDialogFragment;
+import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.util.BraveTouchUtils;
 import org.chromium.chrome.browser.util.ConfigurationUtils;
-import org.chromium.chrome.browser.util.TabUtils;
+import org.chromium.content_public.browser.LoadUrlParams;
 import org.chromium.url.mojom.Url;
 
 import java.util.List;
@@ -83,10 +83,15 @@ public class CardBuilderFeedCard {
 
     private static final String TAG = "BN";
     private static final int MARGIN_VERTICAL = 10;
-    private static final String BRAVE_OFFERS_URL = "offers.brave.com";
+    private static final String BRAVE_OFFERS_URL = "https://offers.brave.com/";
 
-    public CardBuilderFeedCard(BraveNewsController braveNewsController, RequestManager glide,
-            LinearLayout layout, Activity activity, int position, FeedItemsCard newsItem,
+    public CardBuilderFeedCard(
+            BraveNewsController braveNewsController,
+            RequestManager glide,
+            LinearLayout layout,
+            Activity activity,
+            int position,
+            FeedItemsCard newsItem,
             int type) {
         mLinearLayout = layout;
         mActivity = activity;
@@ -94,7 +99,14 @@ public class CardBuilderFeedCard {
         mType = type;
         mNewsItem = newsItem;
         mBraveNewsController = braveNewsController;
-        mDeviceWidth = ConfigurationUtils.getDisplayMetrics(activity).get("width");
+        // Clamp to the same cap BraveNewTabPageLayout applies to the RecyclerView on
+        // wide/tablet screens, so the percentages below stay proportional to the card's
+        // actual width instead of the (wider) raw device width.
+        mDeviceWidth =
+                Math.min(
+                        ConfigurationUtils.getDisplayMetrics(activity).get("width"),
+                        activity.getResources()
+                                .getDimensionPixelSize(R.dimen.ntp_recycler_view_max_width));
         mGlide = glide;
 
         mOffersCategory = "";
@@ -108,7 +120,7 @@ public class CardBuilderFeedCard {
         try {
             createCard(mType, mPosition);
         } catch (Exception e) {
-            Log.e(TAG, "Exception createCard:" + e.getMessage());
+            Log.e(TAG, "Exception createCard", e);
         }
     }
 
@@ -428,7 +440,7 @@ public class CardBuilderFeedCard {
                     break;
             }
         } catch (Exception e) {
-            Log.e(TAG, "cardfeedbuilder crashinvestigation exception:" + e.getMessage());
+            Log.e(TAG, "cardfeedbuilder crashinvestigation exception", e);
         }
 
         return mLinearLayout;
@@ -455,16 +467,14 @@ public class CardBuilderFeedCard {
     }
 
     private void openUrlInSameTabAndSavePosition(String myUrl) {
-        try {
-            ChromeSharedPreferences.getInstance()
-                    .writeInt(
-                            Integer.toString(
-                                    BraveActivity.getBraveActivity().getActivityTab().getId()),
-                            mPosition);
-            TabUtils.openUrlInSameTab(myUrl);
-        } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "openUrlInSameTabAndSavePosition " + e);
-        }
+        if (!(mActivity instanceof ChromeActivity chromeActivity)) return;
+        Tab tab = chromeActivity.getActivityTab();
+        if (tab == null) return;
+        LoadUrlParams params = BraveNewsLinkParams.create(myUrl);
+        if (params == null) return;
+
+        ChromeSharedPreferences.getInstance().writeInt(Integer.toString(tab.getId()), mPosition);
+        tab.loadUrl(params);
     }
 
     private void addElementsToSingleLayout(ViewGroup view, int index, int itemType, int position) {
@@ -915,7 +925,7 @@ public class CardBuilderFeedCard {
             });
 
         } catch (Exception e) {
-            Log.e(TAG, "Exception addElementsToSingleLayout: " + e.getMessage());
+            Log.e(TAG, "Exception addElementsToSingleLayout", e);
         }
     }
 
@@ -941,7 +951,7 @@ public class CardBuilderFeedCard {
             }
 
         } catch (Exception e) {
-            Log.e(TAG, " exceptionscaught e:" + e.getMessage());
+            Log.e(TAG, " exceptionscaught", e);
         }
     }
 
@@ -967,7 +977,7 @@ public class CardBuilderFeedCard {
                     break;
             }
         } catch (Exception e) {
-            Log.e(TAG, " exceptionscaught getItemData e:" + e.getMessage());
+            Log.e(TAG, " exceptionscaught getItemData", e);
         }
 
         final FeedItemMetadata itemDataFinal = itemData;

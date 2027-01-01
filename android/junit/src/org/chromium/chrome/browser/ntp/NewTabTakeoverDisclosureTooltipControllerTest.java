@@ -36,7 +36,6 @@ import org.chromium.chrome.R;
 import org.chromium.chrome.browser.preferences.BravePref;
 import org.chromium.components.prefs.PrefService;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -51,6 +50,9 @@ public class NewTabTakeoverDisclosureTooltipControllerTest {
 
     private int mRemainingDisplayCount = REMAINING_DISPLAY_COUNT;
     private boolean mIsRewardsEnabled;
+
+    private boolean mIsDisclosureLabelAnimating;
+    private final List<Runnable> mPendingDisclosureLabelSettledCallbacks = new ArrayList<>();
 
     private final List<NewTabTakeoverDisclosureTooltip> mTooltips = new ArrayList<>();
     private NewTabTakeoverDisclosureTooltip.Delegate mTooltipDelegate;
@@ -76,14 +78,46 @@ public class NewTabTakeoverDisclosureTooltipControllerTest {
         mRootView = new FrameLayout(activity);
         mDisclosureLabel = new TextView(activity);
         mDisclosureLabel.setId(R.id.sponsored_label);
+        mDisclosureLabel.setText(R.string.new_tab_takeover_disclosure_label);
         mRootView.addView(mDisclosureLabel, new FrameLayout.LayoutParams(100, 40));
         activity.setContentView(mRootView);
         runUiTasks();
     }
 
     private NewTabTakeoverDisclosureTooltipController createController() {
+        return createController(/* shouldAutoDisplay= */ true);
+    }
+
+    private NewTabTakeoverDisclosureTooltipController createController(boolean shouldAutoDisplay) {
         return new NewTabTakeoverDisclosureTooltipController(
-                mRootView, mPrefService, () -> mIsRewardsEnabled, this::createTooltip);
+                mRootView,
+                mPrefService,
+                () -> mIsRewardsEnabled,
+                this::createTooltip,
+                this::runWhenDisclosureLabelSettles,
+                shouldAutoDisplay);
+    }
+
+    private void runWhenDisclosureLabelSettles(Runnable onDisclosureLabelSettled) {
+        if (mIsDisclosureLabelAnimating) {
+            mPendingDisclosureLabelSettledCallbacks.add(onDisclosureLabelSettled);
+            return;
+        }
+        mRootView.post(onDisclosureLabelSettled);
+    }
+
+    private void startAnimatingDisclosureLabel() {
+        mIsDisclosureLabelAnimating = true;
+    }
+
+    private void settleDisclosureLabel() {
+        mIsDisclosureLabelAnimating = false;
+        List<Runnable> callbacks = new ArrayList<>(mPendingDisclosureLabelSettledCallbacks);
+        mPendingDisclosureLabelSettledCallbacks.clear();
+        for (Runnable callback : callbacks) {
+            callback.run();
+        }
+        runUiTasks();
     }
 
     private NewTabTakeoverDisclosureTooltip createTooltip(
@@ -100,17 +134,12 @@ public class NewTabTakeoverDisclosureTooltipControllerTest {
         shadowOf(Looper.getMainLooper()).runToEndOfTasks();
     }
 
-    private void layout() {
-        layoutWithoutRunningUiTasks();
+    private void renderNewTabTakeover() {
         runUiTasks();
     }
 
-    private void layoutWithoutRunningUiTasks() {
-        mRootView.getViewTreeObserver().dispatchOnGlobalLayout();
-    }
-
-    private void advanceTimeBy(long milliseconds) {
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(milliseconds));
+    private void clipDisclosureLabelBottomAt(int y) {
+        mDisclosureLabel.setTranslationY(mRootView.getHeight() - y);
     }
 
     private NewTabTakeoverDisclosureTooltip getLastTooltip() {
@@ -119,7 +148,7 @@ public class NewTabTakeoverDisclosureTooltipControllerTest {
 
     private NewTabTakeoverDisclosureTooltip autoDisplay() {
         mController = createController();
-        layout();
+        renderNewTabTakeover();
         return getLastTooltip();
     }
 
@@ -128,37 +157,41 @@ public class NewTabTakeoverDisclosureTooltipControllerTest {
         NewTabTakeoverDisclosureTooltip tooltip = autoDisplay();
 
         assertEquals(1, mTooltips.size());
-        verify(tooltip).show();
+        verify(tooltip).showWithFadeIn();
     }
 
     @Test
-    public void testDoNotAutoDisplayBeforeDelayElapses() {
-        mController = createController();
-        layoutWithoutRunningUiTasks();
+    public void testDoNotAutoDisplayWhileDisclosureLabelIsAnimating() {
+        startAnimatingDisclosureLabel();
 
-        advanceTimeBy(NewTabTakeoverDisclosureTooltipController.AUTO_DISPLAY_DELAY_MS - 1);
+        mController = createController();
+        renderNewTabTakeover();
 
         assertEquals(0, mTooltips.size());
+        assertEquals(REMAINING_DISPLAY_COUNT, mRemainingDisplayCount);
     }
 
     @Test
-    public void testAutoDisplayWhenDelayElapses() {
+    public void testAutoDisplayWhenDisclosureLabelSettles() {
+        startAnimatingDisclosureLabel();
         mController = createController();
-        layoutWithoutRunningUiTasks();
+        renderNewTabTakeover();
 
-        advanceTimeBy(NewTabTakeoverDisclosureTooltipController.AUTO_DISPLAY_DELAY_MS);
+        settleDisclosureLabel();
 
         assertEquals(1, mTooltips.size());
+        verify(getLastTooltip()).showWithFadeIn();
     }
 
     @Test
-    public void testKeepClickedTooltipWhenDelayElapsesAfterLabelIsClicked() {
+    public void testKeepClickedTooltipWhenDisclosureLabelSettlesAfterLabelIsClicked() {
+        startAnimatingDisclosureLabel();
         mController = createController();
-        layoutWithoutRunningUiTasks();
+        renderNewTabTakeover();
         mController.onDisclosureLabelClicked(mDisclosureLabel);
         NewTabTakeoverDisclosureTooltip clickedTooltip = getLastTooltip();
 
-        runUiTasks();
+        settleDisclosureLabel();
 
         verify(clickedTooltip, never()).dismiss();
         assertEquals(1, mTooltips.size());
@@ -166,24 +199,47 @@ public class NewTabTakeoverDisclosureTooltipControllerTest {
     }
 
     @Test
-    public void testDoNotAutoDisplayWhenDismissedBeforeDelayElapses() {
+    public void testDoNotAutoDisplayWhenDismissedBeforeDisclosureLabelSettles() {
+        startAnimatingDisclosureLabel();
         mController = createController();
-        layoutWithoutRunningUiTasks();
+        renderNewTabTakeover();
 
         mController.dismiss();
-        runUiTasks();
+        settleDisclosureLabel();
 
         assertEquals(0, mTooltips.size());
         assertEquals(REMAINING_DISPLAY_COUNT, mRemainingDisplayCount);
     }
 
     @Test
-    public void testDoNotAutoDisplayWhenDisclosureLabelIsHiddenBeforeDelayElapses() {
+    public void testDoNotAutoDisplayWhenCreatedWithoutAutoDisplay() {
+        mController = createController(/* shouldAutoDisplay= */ false);
+
+        renderNewTabTakeover();
+
+        assertEquals(0, mTooltips.size());
+        assertEquals(REMAINING_DISPLAY_COUNT, mRemainingDisplayCount);
+    }
+
+    @Test
+    public void testOpenTooltipWhenLabelIsClickedAfterControllerIsCreatedWithoutAutoDisplay() {
+        mController = createController(/* shouldAutoDisplay= */ false);
+
+        mController.onDisclosureLabelClicked(mDisclosureLabel);
+
+        assertEquals(1, mTooltips.size());
+        verify(getLastTooltip()).show();
+        verify(getLastTooltip(), never()).showWithFadeIn();
+    }
+
+    @Test
+    public void testDoNotAutoDisplayWhenDisclosureLabelIsHiddenBeforeSettling() {
+        startAnimatingDisclosureLabel();
         mController = createController();
-        layoutWithoutRunningUiTasks();
+        renderNewTabTakeover();
 
         mDisclosureLabel.setVisibility(View.GONE);
-        runUiTasks();
+        settleDisclosureLabel();
 
         assertEquals(0, mTooltips.size());
         assertEquals(REMAINING_DISPLAY_COUNT, mRemainingDisplayCount);
@@ -194,7 +250,7 @@ public class NewTabTakeoverDisclosureTooltipControllerTest {
         mRemainingDisplayCount = 0;
 
         mController = createController();
-        layout();
+        renderNewTabTakeover();
 
         assertEquals(0, mTooltips.size());
     }
@@ -204,7 +260,7 @@ public class NewTabTakeoverDisclosureTooltipControllerTest {
         mRemainingDisplayCount = -1;
 
         mController = createController();
-        layout();
+        renderNewTabTakeover();
 
         assertEquals(0, mTooltips.size());
     }
@@ -214,7 +270,7 @@ public class NewTabTakeoverDisclosureTooltipControllerTest {
         mIsRewardsEnabled = true;
 
         mController = createController();
-        layout();
+        renderNewTabTakeover();
 
         assertEquals(0, mTooltips.size());
     }
@@ -224,19 +280,57 @@ public class NewTabTakeoverDisclosureTooltipControllerTest {
         mDisclosureLabel.setVisibility(View.GONE);
 
         mController = createController();
-        layout();
+        renderNewTabTakeover();
 
         assertEquals(0, mTooltips.size());
     }
 
     @Test
-    public void testAutoDisplayWhenDisclosureLabelIsShown() {
-        mDisclosureLabel.setVisibility(View.GONE);
-        mController = createController();
-        layout();
+    public void testDoNotAutoDisplayWhenDisclosureLabelIsOffScreen() {
+        mDisclosureLabel.setTranslationY(mRootView.getHeight());
 
-        mDisclosureLabel.setVisibility(View.VISIBLE);
-        layout();
+        mController = createController();
+        renderNewTabTakeover();
+
+        assertEquals(0, mTooltips.size());
+    }
+
+    @Test
+    public void testAutoDisplayWhenDisclosureLabelIsClippedBelowBaseline() {
+        clipDisclosureLabelBottomAt(mDisclosureLabel.getBaseline());
+
+        mController = createController();
+        renderNewTabTakeover();
+
+        assertEquals(1, mTooltips.size());
+    }
+
+    @Test
+    public void testDoNotAutoDisplayWhenDisclosureLabelIsClippedAboveBaseline() {
+        clipDisclosureLabelBottomAt(mDisclosureLabel.getBaseline() - 1);
+
+        mController = createController();
+        renderNewTabTakeover();
+
+        assertEquals(0, mTooltips.size());
+    }
+
+    @Test
+    public void testDoNotAutoDisplayWhenDisclosureLabelIsClippedAtTop() {
+        mDisclosureLabel.setTranslationY(-1f);
+
+        mController = createController();
+        renderNewTabTakeover();
+
+        assertEquals(0, mTooltips.size());
+    }
+
+    @Test
+    public void testAutoDisplayWhenDisclosureLabelHasFractionalPosition() {
+        mDisclosureLabel.setTranslationY(0.6f);
+
+        mController = createController();
+        renderNewTabTakeover();
 
         assertEquals(1, mTooltips.size());
     }
@@ -246,34 +340,32 @@ public class NewTabTakeoverDisclosureTooltipControllerTest {
         mDisclosureLabel.setAlpha(0f);
 
         mController = createController();
-        layout();
+        renderNewTabTakeover();
 
         assertEquals(0, mTooltips.size());
     }
 
     @Test
-    public void testDoNotAutoDisplayWhenRewardsIsEnabledBeforeDisclosureLabelIsShown() {
-        mDisclosureLabel.setVisibility(View.GONE);
+    public void testDoNotAutoDisplayWhenRewardsIsEnabledBeforeDisclosureLabelSettles() {
+        startAnimatingDisclosureLabel();
         mController = createController();
-        layout();
+        renderNewTabTakeover();
 
         mIsRewardsEnabled = true;
-        mDisclosureLabel.setVisibility(View.VISIBLE);
-        layout();
+        settleDisclosureLabel();
 
         assertEquals(0, mTooltips.size());
         assertEquals(REMAINING_DISPLAY_COUNT, mRemainingDisplayCount);
     }
 
     @Test
-    public void testDoNotAutoDisplayWhenNoDisplaysRemainBeforeDisclosureLabelIsShown() {
-        mDisclosureLabel.setVisibility(View.GONE);
+    public void testDoNotAutoDisplayWhenNoDisplaysRemainBeforeDisclosureLabelSettles() {
+        startAnimatingDisclosureLabel();
         mController = createController();
-        layout();
+        renderNewTabTakeover();
 
         mRemainingDisplayCount = 0;
-        mDisclosureLabel.setVisibility(View.VISIBLE);
-        layout();
+        settleDisclosureLabel();
 
         assertEquals(0, mTooltips.size());
         assertEquals(0, mRemainingDisplayCount);
@@ -291,7 +383,7 @@ public class NewTabTakeoverDisclosureTooltipControllerTest {
         autoDisplay();
         mController.dismiss();
 
-        layout();
+        renderNewTabTakeover();
 
         assertEquals(1, mTooltips.size());
         assertEquals(REMAINING_DISPLAY_COUNT - 1, mRemainingDisplayCount);
@@ -304,7 +396,7 @@ public class NewTabTakeoverDisclosureTooltipControllerTest {
         mController.dismiss();
 
         mController = createController();
-        layout();
+        renderNewTabTakeover();
 
         assertEquals(1, mTooltips.size());
         assertEquals(0, mRemainingDisplayCount);
@@ -339,9 +431,41 @@ public class NewTabTakeoverDisclosureTooltipControllerTest {
         mTooltipDelegate.onLearnMoreClicked(getLastTooltip());
 
         mController = createController();
-        layout();
+        renderNewTabTakeover();
 
         assertEquals(1, mTooltips.size());
+    }
+
+    @Test
+    public void testSuppressAutoDisplayWhenCloseIsClicked() {
+        NewTabTakeoverDisclosureTooltip tooltip = autoDisplay();
+
+        mTooltipDelegate.onCloseClicked(tooltip);
+
+        verify(tooltip).dismiss();
+        assertEquals(0, mRemainingDisplayCount);
+    }
+
+    @Test
+    public void testDoNotAutoDisplayAfterCloseIsClicked() {
+        NewTabTakeoverDisclosureTooltip tooltip = autoDisplay();
+        mTooltipDelegate.onCloseClicked(tooltip);
+
+        mController = createController();
+        renderNewTabTakeover();
+
+        assertEquals(1, mTooltips.size());
+    }
+
+    @Test
+    public void testOpenTooltipWhenLabelIsClickedAfterCloseIsClicked() {
+        NewTabTakeoverDisclosureTooltip tooltip = autoDisplay();
+        mTooltipDelegate.onCloseClicked(tooltip);
+
+        mController.onDisclosureLabelClicked(mDisclosureLabel);
+
+        assertEquals(2, mTooltips.size());
+        verify(getLastTooltip()).show();
     }
 
     @Test
@@ -376,7 +500,7 @@ public class NewTabTakeoverDisclosureTooltipControllerTest {
 
         mController.dismiss();
         mDisclosureLabel.setVisibility(View.VISIBLE);
-        layout();
+        renderNewTabTakeover();
 
         assertEquals(0, mTooltips.size());
     }
@@ -412,7 +536,7 @@ public class NewTabTakeoverDisclosureTooltipControllerTest {
         NewTabTakeoverDisclosureTooltip clickedTooltip = getLastTooltip();
 
         mDisclosureLabel.setVisibility(View.VISIBLE);
-        layout();
+        renderNewTabTakeover();
 
         verify(clickedTooltip, never()).dismiss();
         assertEquals(1, mTooltips.size());

@@ -7,7 +7,7 @@
 <translation id="1046742265332833834">Modrý motiv</translation>
 <translation id="1070329623210597193">Soubory, které může tento web prohlížet nebo upravovat</translation>
 <translation id="1074758928858737435">Můžete požádat o zobrazení verze webů pro počítače</translation>
-<translation id="1760197532822135980">Zobrazovat návrhy Chromu v jiných aplikacích</translation>
+<translation id="1760197532822135980">Zobrazovat návrhy Brave v jiných aplikacích</translation>
 <translation id="1109482864356262001">Funkce vyžadující senzory pohybu nebo světla nebudou k dispozici</translation>
 <translation id="6670155282615872564">Pokud Brave chcete využít na maximum, proveďte níže uvedené navrhované akce</translation>
 <translation id="113098737392899175">Když je připojená klávesnice, procházet stránky pomocí textového kurzoru</translation>
@@ -18,7 +18,7 @@
 <translation id="1192844206376121885">Tímto vymažete všechna uložená data a soubory cookie webu <ph name="ORIGIN"/>.</translation>
 <translation id="1199963004393929848">Zelený motiv</translation>
 <translation id="1201402288615127009">Další</translation>
-<translation id="3251315496493761426">Tipy k Chromu</translation>
+<translation id="3251315496493761426">Tipy k Brave</translation>
 <translation id="1242008676835033345">Vloženo do <ph name="WEBSITE_URL"/></translation>
 <translation id="1263609676484797429">Klepněte na Aplikace &gt; Výchozí aplikace</translation>
 <translation id="1264694639515903274">Domovskou stránku si teď můžete přizpůsobit</translation>
@@ -31,6 +31,7 @@
 <translation id="1321110954513621549">Povoleno • Přibližná</translation>
 <translation id="1323433172918577554">Zobrazit více</translation>
 <translation id="1333965224356556482">Nepovolovat webům přístup k poloze</translation>
+<translation id="1352358548984352201">Přidejte karty, obrázky a další položky jako kontext k vylepšení vyhledávání</translation>
 <translation id="1369915414381695676">Byl přidán web <ph name="SITE_NAME"/></translation>
 <translation id="1371239764779356792">Povolit webu ukládat data do zařízení</translation>
 <translation id="1383876407941801731">Vyhledávání</translation>
@@ -39,7 +40,7 @@
 <translation id="1409338233051621926">Klepněte na Aplikace a potom na Výchozí aplikace</translation>
 <translation id="1414315029670184034">Nepovolovat webům používat kameru</translation>
 <translation id="1415402041810619267">Zkrácená adresa URL</translation>
-<translation id="1741136041592162279">Umožněte Chromu sdílet nedávno použité karty se zařízením, abyste je na něm viděli v seznamu aplikací a ve výsledcích vyhledávání. Tuto funkci můžete zapnout nebo vypnout v nastavení Chromu.</translation>
+<translation id="1741136041592162279">Umožněte Brave sdílet nedávno použité karty se zařízením, abyste je na něm viděli v seznamu aplikací a ve výsledcích vyhledávání. Tuto funkci můžete zapnout nebo vypnout v nastavení Brave.</translation>
 <translation id="1420688843103859429">Přecházet dopředu a zpět přejížděním dvěma prsty po touchpadu</translation>
 <translation id="1442081309487427303">Zapnout odkazy v režimu čtení</translation>
 <translation id="1448064542941920355">Snížit přiblížení</translation>
@@ -54,7 +55,7 @@
 <translation id="1538031354170655462">Weby obvykle technologii NFC (Near Field Communication) používají ke komunikaci s lokátory nebo zařízeními v okolí, například ke skenování čipů nebo k bezkontaktnímu placení</translation>
 <translation id="1547123415014299762">Soubory cookie třetích stran jsou povoleny</translation>
 <translation id="1565353932454306569"><ph name="ORIGIN"/> – Zobrazení na celou obrazovku ukončíte přetažením ze strany obrazovky.</translation>
-<translation id="3665719978526894928">Zrychlit weby v Chromu pomocí modulu V8, čímž se ale o trochu sníží odolnost Chromu vůči útokům</translation>
+<translation id="3665719978526894928">Zrychlit weby v Brave pomocí modulu V8, čímž se ale o trochu sníží odolnost Brave vůči útokům</translation>
 <translation id="1593426485665524382">V horní části obrazovky jsou k dispozici nové akce</translation>
 <translation id="1594521731409209842">Velikost fotky změníte stažením nebo roztažením prstů</translation>
 <translation id="1599268789440304082">Byl otevřen panel nastavení</translation>
@@ -62,7 +63,6 @@
 <translation id="1615755956145364867">Weby mohou žádat o přehrání chráněného obsahu</translation>
 <translation id="1620510694547887537">Kamera</translation>
 <translation id="1621729191093924223">Funkce vyžadující mikrofon nebudou k dispozici</translation>
-<translation id="1633720957382884102">Související weby</translation>
 <translation id="1644574205037202324">Historie</translation>
 <translation id="1652197001188145583">Když je tato možnost zapnutá, weby mohou žádat o použití zařízení NFC. Když je vypnutá, weby zařízení NFC používat nemohou.</translation>
 <translation id="1660204651932907780">Povolit webům přehrávat zvuky (doporučeno)</translation>
@@ -76,6 +76,7 @@
 <translation id="1717996979683942279">Když je tato možnost zapnutá, mohou weby žádat o správu oken na všech vašich displejích. Když je vypnutá, weby okna na všech vašich displejích spravovat nemohou.</translation>
 <translation id="1738912554587725807">Spodní panel se sbírkami motivů pro vzhled stránky Nová karta</translation>
 <translation id="1743802530341753419">Pokud se web bude chtít připojit k zařízení, zobrazit dotaz (doporučeno)</translation>
+<translation id="2534291364429593865">Nechte si posílat oznámení s tipy pro Brave</translation>
 <translation id="1777815584158991902">Spodní panel Feed Objevit</translation>
 <translation id="1779089405699405702">Dekodér obrázků</translation>
 <translation id="1781533683087883868">Vypnout odkazy v režimu čtení</translation>
@@ -87,6 +88,7 @@
 <translation id="1848033246551405023">Bezpatkové písmo</translation>
 <translation id="1861244985839668297">Když je tato možnost zapnutá, weby mohou žádat o použití zařízení HID. Když je vypnutá, weby zařízení HID používat nemohou.</translation>
 <translation id="1861262398884155592">Tato složka je prázdná</translation>
+<translation id="1871213582159462941">Zeptejte se na stránku nebo fotku</translation>
 <translation id="1881806992065048905">Spodní panelu vzhledu stránky Nová karta</translation>
 <translation id="1887786770086287077">Přístup k poloze je v tomto zařízení vypnut. Zapnete jej v <ph name="BEGIN_LINK"/>Nastavení Android<ph name="END_LINK"/>.</translation>
 <translation id="1906181697255754968">Weby obvykle využívají přístup k souborům a složkám v zařízení k funkcím, jako je automatické ukládání práce</translation>
@@ -151,7 +153,7 @@
 <translation id="2433507940547922241">Vzhled</translation>
 <translation id="2434158240863470628">Stažení bylo dokončeno <ph name="SEPARATOR"/> <ph name="BYTES_DOWNLOADED"/></translation>
 <translation id="2442870161001914531">Vždy požadovat zobrazení na počítači</translation>
-<translation id="1736696984974511795">Brave teď nedávno použité karty sdílí se zařízením. Uvidíte je v seznamu aplikací v zařízení a ve výsledcích vyhledávání. Tuto funkci můžete v nastavení Chromu kdykoli vypnout.</translation>
+<translation id="1736696984974511795">Brave teď nedávno použité karty sdílí se zařízením. Uvidíte je v seznamu aplikací v zařízení a ve výsledcích vyhledávání. Tuto funkci můžete v nastavení Brave kdykoli vypnout.</translation>
 <translation id="245322989586167203">Weby se k sériovým portům obvykle připojují kvůli přenosu dat, například při nastavování sítě</translation>
 <translation id="2469312991797799607">Touto akcí vymažete veškerá data a soubory cookie webu <ph name="ORIGIN"/> a všech jeho podřízených webů</translation>
 <translation id="2482878487686419369">Oznámení</translation>
@@ -162,7 +164,7 @@
 <translation id="2536779053640817375">Tentokrát povoleno • Přesná</translation>
 <translation id="2544997614631598250">Tmavý motiv</translation>
 <translation id="2546283357679194313">Soubory cookie a data webů</translation>
-<translation id="3127075554145176599">Získejte nejsilnější ochranu Chromu před online hrozbami</translation>
+<translation id="3127075554145176599">Získejte nejsilnější ochranu Brave před online hrozbami</translation>
 <translation id="2570922361219980984">Přístup k poloze je vypnut také v tomto zařízení. Zapnete jej v <ph name="BEGIN_LINK"/>Nastavení Android<ph name="END_LINK"/>.</translation>
 <translation id="2586657967955657006">Schránka</translation>
 <translation id="2588271083332682494">Udělejte si pořádek se skupinami karet</translation>
@@ -184,16 +186,17 @@
 <translation id="2750481671343847896">Weby mohou zobrazovat výzvy k přihlášení od služeb zjišťujících identitu</translation>
 <translation id="2789132527330338807">Weby můžou žádat o vytvoření 3D mapy okolí nebo sledování polohy kamery</translation>
 <translation id="2790501146643349491">Když je tato možnost zapnutá, nedávno zavřené weby mohou dokončit odesílání a přijímání dat. Když je vypnutá, nedávno zavřené weby nemohou dokončit odesílání nebo přijímání dat.</translation>
+<translation id="1708222144403389505">Zapněte si oznámení s užitečnými tipy, které vám pomůžou využít Brave na maximum</translation>
 <translation id="2795716239552913152">Weby obvykle používají polohu pro související funkce nebo informace, jako jsou místní zprávy nebo obchody v okolí</translation>
 <translation id="2800760947029405028">Nahrát obrázek</translation>
 <translation id="2802908157808345702">Nepovolovat webům zobrazovat vyskakovací okna ani používat přesměrování</translation>
-<translation id="5801312978029568377">Brave teď zobrazuje vaše nedávné karty v seznamu aplikací v zařízení a ve výsledcích vyhledávání. Tuto funkci můžete v nastavení Chromu kdykoli vypnout.</translation>
+<translation id="5801312978029568377">Brave teď zobrazuje vaše nedávné karty v seznamu aplikací v zařízení a ve výsledcích vyhledávání. Tuto funkci můžete v nastavení Brave kdykoli vypnout.</translation>
 <translation id="2822354292072154809">Opravdu chcete resetovat všechna oprávnění webů pro objekt <ph name="CHOSEN_OBJECT_NAME"/>?</translation>
 <translation id="7298052657381934345">Teď Brave na svém zařízení můžete využívat na maximum.</translation>
 <translation id="2850913818900871965">Požadovat mobilní zobrazení</translation>
 <translation id="2870560284913253234">Weby</translation>
 <translation id="2874939134665556319">Předchozí skladba</translation>
-<translation id="258271431472168668">Výchozí nastavení Chromu</translation>
+<translation id="258271431472168668">Výchozí nastavení Brave</translation>
 <translation id="2891975107962658722">Blokovat webu ukládání dat do zařízení</translation>
 <translation id="2903493209154104877">Adresy</translation>
 <translation id="2903764741244499151">Weby mohou automaticky aktivovat režim obrazu v obraze. To vám umožní pokračovat ve sledování videa a zároveň uvolnit obrazovku pro jiné úkoly.</translation>
@@ -211,7 +214,6 @@
 <translation id="3069226013421428034">Povolení přihlášení třetích stran na konkrétní web.</translation>
 <translation id="3084983642903364837">Domovskou stránku můžete později upravit pomocí nabídky se třemi tečkami.</translation>
 <translation id="310297983047869047">Předchozí snímek</translation>
-<translation id="3108122610701115301">Výchozí nastavení</translation>
 <translation id="310979712355504754">Smazat vše</translation>
 <translation id="311394601889664316">Nepovolovat webům upravovat soubory a složky v zařízení</translation>
 <translation id="3114012059975132928">Přehrávač videa</translation>
@@ -232,7 +234,6 @@
 <translation id="3232293466644486101">Vymazat údaje o prohlížení…</translation>
 <translation id="3242646949159196181">Když je tato možnost zapnutá, weby mohou přehrávat zvuk. Když je vypnutá, weby zvuk přehrávat nemohou.</translation>
 <translation id="3273479183583863618">Poklesy cen na kartách</translation>
-<translation id="3285500645985761267">Povolit souvisejícím webům sledovat vaši aktivitu ve skupině</translation>
 <translation id="3295019059349372795">Kapitola 11: Smaragdové město v zemi Oz</translation>
 <translation id="3295602654194328831">Skrýt informace</translation>
 <translation id="3333961966071413176">Všechny kontakty</translation>
@@ -261,13 +262,12 @@
 <translation id="363748948745453283">Používá se přibližná poloha</translation>
 <translation id="3641456520301071208">Weby se mohou dotázat na vaši polohu</translation>
 <translation id="3658847490588580244">Spodní panel výchozího prohlížeče</translation>
-<translation id="3669841141196828854">{COUNT,plural, =1{<ph name="RWS_MEMBERS_COUNT"/> web ve skupině webů vlastníka <ph name="RWS_OWNER"/>, které vidí vaši aktivitu ve skupině}few{<ph name="RWS_MEMBERS_COUNT"/> weby ve skupině webů vlastníka <ph name="RWS_OWNER"/>, které vidí vaši aktivitu ve skupině}many{<ph name="RWS_MEMBERS_COUNT"/> webu ve skupině webů vlastníka <ph name="RWS_OWNER"/>, které vidí vaši aktivitu ve skupině}other{<ph name="RWS_MEMBERS_COUNT"/> webů ve skupině webů vlastníka <ph name="RWS_OWNER"/>, které vidí vaši aktivitu ve skupině}}</translation>
 <translation id="3676777756440746804">Weby nemohou žádat o použití informací, které o vás uložily</translation>
 <translation id="3677897809642449131">Weby mohou žádat o použití senzorů pohybu</translation>
 <translation id="3678318839615834650">Spodní panel Karty na stránce Nová karta otevřený na celou výšku</translation>
 <translation id="3697164069658504920">Když je tato možnost zapnutá, weby mohou žádat o použití zařízení USB. Když je vypnutá, weby zařízení USB používat nemohou.</translation>
 <translation id="3703430731944883733">Spravovat feed</translation>
-<translation id="2697264242676904869">Navštívené weby mohou do Chromu uložit malé množství informací (zejména k ověření, že nejste robot)</translation>
+<translation id="2697264242676904869">Navštívené weby mohou do Brave uložit malé množství informací (zejména k ověření, že nejste robot)</translation>
 <translation id="3708684582558000260">Nepovolovat zavřeným webům dokončit odeslání a příjem dat</translation>
 <translation id="3709818294139939629">Odebrán přístup webu k souboru</translation>
 <translation id="3721953990244350188">Zavřít a zobrazit další dostupnou akci</translation>
@@ -308,7 +308,7 @@
 <translation id="4046123991198612571">Další skladba</translation>
 <translation id="4077310749977440510">Weby obvykle čtou obsah schránky kvůli funkcím, jako je zachování formátu zkopírovaného textu</translation>
 <translation id="4082080074595021446">Výjimky pro konkrétní webové stránky jsou zakázány, protože zařízení s Androidem nemá dostatek paměti RAM.</translation>
-<translation id="6601032802262472844">Některá nastavení Chromu se změnila</translation>
+<translation id="6601032802262472844">Některá nastavení Brave se změnila</translation>
 <translation id="4149890623864272035">Opravdu chcete vymazat všechna místní data, včetně souborů cookie, a resetovat všechna oprávnění tohoto webu?</translation>
 <translation id="4149994727733219643">Zjednodušené zobrazení webových stránek</translation>
 <translation id="4151930093518524179">Výchozí přiblížení</translation>
@@ -335,14 +335,15 @@
 <translation id="4340799661701629185">Nepovolovat webům odesílat oznámení</translation>
 <translation id="4341577178275615435">Procházení pomocí kurzoru zapnete nebo vypnete klávesou F7</translation>
 <translation id="4402755511846832236">Nedovolit webům zjistit, kdy aktivně používáte toto zařízení</translation>
-<translation id="8382883799082236806">Spodní panel barev Chromu otevřený na polovinu výšky</translation>
+<translation id="8382883799082236806">Spodní panel barev Brave otevřený na polovinu výšky</translation>
 <translation id="4412992751769744546">Povolit cookies třetích stran</translation>
 <translation id="4425416282877905577">Patkové písmo</translation>
 <translation id="443121186588148776">Sériový port</translation>
 <translation id="4434045419905280838">Vyskakovací okna a přesměrování</translation>
 <translation id="443552056913301231">Touto akcí vymažete všechna místní data, včetně souborů cookie, a resetujete všechna oprávnění pro <ph name="ORIGIN"/></translation>
-<translation id="43076815069546662">Spodní panel barev Chromu otevřený na celou výšku</translation>
+<translation id="43076815069546662">Spodní panel barev Brave otevřený na celou výšku</translation>
 <translation id="4468959413250150279">Vypne zvuk na konkrétním webu.</translation>
+<translation id="4472575034687746823">Začít</translation>
 <translation id="4475912480633855319">{COOKIES,plural, =1{# soubor cookie}few{# soubory cookie}many{# soubory cookie}other{# souborů cookie}}</translation>
 <translation id="4478158430052450698">Usnadnit přizpůsobení velikosti zobrazení pro různé weby</translation>
 <translation id="4479647676395637221">Pokud web bude chtít použít vaši kameru, zobrazit dotaz (doporučeno)</translation>
@@ -383,7 +384,7 @@
 <translation id="4945443401464700059"><ph name="SITE"/> má zablokováno používání vašich údajů na</translation>
 <translation id="4953688446973710931">Když je tato možnost zapnutá, weby mohou žádat o automatické stažení více souborů. Když je vypnutá, weby nemohou stahovat automaticky více souborů.</translation>
 <translation id="4972737347717125191">Weby mohou požádat o použití zařízení a dat pro virtuální realitu</translation>
-<translation id="1275242979020712923">Spodní panel barev Chromu</translation>
+<translation id="1275242979020712923">Spodní panel barev Brave</translation>
 <translation id="497421865427891073">Vpřed</translation>
 <translation id="4976702386844183910">Naposledy navštíveno <ph name="DATE"/></translation>
 <translation id="4978178243417029856">Další informace o feedu Objevit</translation>
@@ -431,7 +432,7 @@
 <translation id="5515432237048785579">Spodní panel Feed Objevit otevřený na celou výšku</translation>
 <translation id="5516455585884385570">Otevřít nastavení oznámení</translation>
 <translation id="5527111080432883924">Zeptat se, než bude webům povolen přístup k textu a obrázkům zkopírovaným do schránky (doporučeno)</translation>
-<translation id="674221630984410403">Nezrychlovat v Chromu weby pomocí modulu V8, a trochu tak zvýšit odolnost Chromu vůči útokům</translation>
+<translation id="674221630984410403">Nezrychlovat v Brave weby pomocí modulu V8, a trochu tak zvýšit odolnost Brave vůči útokům</translation>
 <translation id="5556459405103347317">Načíst znovu</translation>
 <translation id="5591840828808741583"><ph name="SITE_NAME"/> – blokováno</translation>
 <translation id="5617702678271228680">Spodní panel Karty na stránce Nová karta</translation>
@@ -441,7 +442,7 @@
 <translation id="5668404140385795438">Přepsat požadavek webu na zákaz přiblížení</translation>
 <translation id="5668843533782548925">Weby jsou pomalejší, ale bezpečnější</translation>
 <translation id="5677928146339483299">Zablokováno</translation>
-<translation id="98560749650104566">Brave vám teď může v jiných aplikacích zobrazovat návrhy na základě vašich údajů o prohlížení, jako je nedávná historie prohlížení. Tato data se bezpečně zpracovávají ve vašem zařízení. Tuto funkci můžete v nastavení Chromu kdykoli vypnout.</translation>
+<translation id="98560749650104566">Brave vám teď může v jiných aplikacích zobrazovat návrhy na základě vašich údajů o prohlížení, jako je nedávná historie prohlížení. Tato data se bezpečně zpracovávají ve vašem zařízení. Tuto funkci můžete v nastavení Brave kdykoli vypnout.</translation>
 <translation id="5689516760719285838">Poloha</translation>
 <translation id="5690795753582697420">Fotoaparát je vypnutý v nastavení zařízení Android</translation>
 <translation id="5700761515355162635">Soubory cookie třetích stran jsou povoleny</translation>
@@ -495,7 +496,7 @@
 <translation id="6085954183010297841">Smazat udělené oprávnění k úpravám souboru? <ph name="FILE"/></translation>
 <translation id="6104860901391833523">Když je tato možnost zapnutá, mohou weby automaticky přepínat do režimu obrazu v obraze. Pokud je vypnutá, weby do režimu obrazu v obraze automaticky přepínat nemohou.</translation>
 <translation id="6120483543004435978">Když je tato možnost zapnutá, weby mohou žádat o informace o tom, zda své zařízení aktivně používáte. Když je vypnutá, weby se nemohou dozvědět, zda zařízení aktivně používáte.</translation>
-<translation id="5773142757282836623">Skrýt možnost Zobrazovat návrhy Chromu v jiných aplikacích</translation>
+<translation id="5773142757282836623">Skrýt možnost Zobrazovat návrhy Brave v jiných aplikacích</translation>
 <translation id="615886654739818377">Nepovolovat webům spravovat okna na všech obrazovkách</translation>
 <translation id="6165508094623778733">Další informace</translation>
 <translation id="6171020522141473435">Když je tato možnost zapnutá, weby mohou žádat o použití zařízení Bluetooth. Když je vypnutá, weby nemohou používat zařízení Bluetooth.</translation>
@@ -535,16 +536,15 @@
 <translation id="656065428026159829">Zobrazit další</translation>
 <translation id="6561560012278703671">Použít méně rušivou zprávu (blokuje žádosti o zobrazení oznámení)</translation>
 <translation id="6593061639179217415">Stránky pro počítač</translation>
-<translation id="659938948789980540">{COUNT,plural, =1{Soubory cookie jsou povoleny pro <ph name="RWS_MEMBERS_COUNT"/> web <ph name="RWS_OWNER"/>}few{Soubory cookie jsou povoleny pro <ph name="RWS_MEMBERS_COUNT"/> weby <ph name="RWS_OWNER"/>}many{Soubory cookie jsou povoleny pro <ph name="RWS_MEMBERS_COUNT"/> webu <ph name="RWS_OWNER"/>}other{Soubory cookie jsou povoleny pro <ph name="RWS_MEMBERS_COUNT"/> webů <ph name="RWS_OWNER"/>}}</translation>
 <translation id="6608650720463149374"><ph name="GIGABYTES"/> GB</translation>
 <translation id="6612358246767739896">Chráněný obsah</translation>
 <translation id="6619015782482868078">Akvamarínový motiv</translation>
 <translation id="662080504995468778">Zůstat</translation>
 <translation id="6630443592285535486">Sem zadejte hexadecimální kód</translation>
 <translation id="6635327442719709864">Když je tato možnost zapnutá, mohou weby žádat o použití sériových portů. Když je vypnutá, weby sériové porty používat nemohou.</translation>
+<translation id="6669390930482049506">Chci dostávat oznámení</translation>
 <translation id="6678072580827808850">Provést bezpečnostní kontrolu</translation>
 <translation id="6682057173375416470">Nechte si na stránce Nová karta zobrazovat doporučené články</translation>
-<translation id="6683865262523156564">Tento web je ve skupině, která může sledovat vaši aktivitu. Skupinu definoval vlastník <ph name="RWS_OWNER"/></translation>
 <translation id="6689172468748959065">Profilové fotky</translation>
 <translation id="6697925417670533197">Aktivní stahování</translation>
 <translation id="6709432001666529933">Pokud weby budou chtít sledovat vaše ruce, zobrazit dotaz (doporučeno)</translation>
@@ -599,7 +599,7 @@
 <translation id="728412880473384942">Weby jsou rychlejší, ale méně bezpečné</translation>
 <translation id="5843014938239239453">Spravujte v <ph name="BEGIN_LINK1"/>nastavení systému Android<ph name="END_LINK1"/>
 
-Pokročilá ochrana spravuje tato nastavení Chromu:</translation>
+Pokročilá ochrana spravuje tato nastavení Brave:</translation>
 <translation id="7366415735885268578">Přidání webu</translation>
 <translation id="7368695150573390554">Všechna offline data budou smazána</translation>
 <translation id="7369678931043226462">Spodní panel Přizpůsobení stránky Nová karta otevřený na polovinu výšky</translation>
@@ -612,7 +612,7 @@ Pokročilá ochrana spravuje tato nastavení Chromu:</translation>
 <translation id="7423098979219808738">Nejprve se dotázat</translation>
 <translation id="7423538860840206698">Čtení schránky je blokováno</translation>
 <translation id="7425915948813553151">Tmavý motiv pro weby</translation>
-<translation id="2044383478723007273">Barvy Chromu</translation>
+<translation id="2044383478723007273">Barvy Brave</translation>
 <translation id="746412105358554870">Optimalizace a zabezpečení JavaScriptu</translation>
 <translation id="7478658909253570368">Nepovolovat webům připojení k sériovým portům</translation>
 <translation id="7488573225650545859">Skrýt kartu Zobrazení karet v seznamu aplikací</translation>
@@ -733,7 +733,7 @@ Pokročilá ochrana spravuje tato nastavení Chromu:</translation>
 <translation id="8719283222052720129">Zapněte v <ph name="BEGIN_LINK"/>Nastavení Android<ph name="END_LINK"/> oprávnění pro aplikaci <ph name="APP_NAME"/>.</translation>
 <translation id="8721719390026067591">Když je tato možnost zapnutá, weby mohou žádat o vyhledání zařízení Bluetooth. Když je vypnutá, weby zařízení Bluetooth vyhledávat nemohou.</translation>
 <translation id="8725066075913043281">Zkusit znovu</translation>
-<translation id="6614332522102257453">Využití všech funkcí Chromu</translation>
+<translation id="6614332522102257453">Využití všech funkcí Brave</translation>
 <translation id="8730621377337864115">Hotovo</translation>
 <translation id="8737426583868847403">Tady se zobrazí weby, pro které uložíte vlastní úroveň přiblížení</translation>
 <translation id="8748714929822124637">Nepovolovat webům přístup k dalším zařízením v místní síti</translation>
@@ -769,7 +769,7 @@ Pokročilá ochrana spravuje tato nastavení Chromu:</translation>
 <translation id="913657688200966289">Zapněte v <ph name="BEGIN_LINK"/>Nastavení Android<ph name="END_LINK"/> oprávnění pro aplikaci <ph name="APP_NAME"/>.</translation>
 <translation id="9138037198177304356">Oznámení jsou povolena</translation>
 <translation id="9138217887606523162">Aktuální přiblížení je <ph name="ZOOM_LEVEL"/> %%</translation>
-<translation id="7359422048569205930">Umožněte Chromu zobrazovat nedávno použité karty v seznamu aplikací a ve výsledcích vyhledávání v zařízení. Tuto funkci můžete v nastavení Chromu kdykoli vypnout.</translation>
+<translation id="7359422048569205930">Umožněte Brave zobrazovat nedávno použité karty v seznamu aplikací a ve výsledcích vyhledávání v zařízení. Tuto funkci můžete v nastavení Brave kdykoli vypnout.</translation>
 <translation id="9162462602695099906">Tato stránka je nebezpečná</translation>
 <translation id="9172068157980844189">Lištu záložek můžete zapnout v Nastavení &gt; Vzhled</translation>
 <translation id="9182556968660520230">Nepovolovat webům přehrávání chráněného obsahu</translation>

@@ -5,19 +5,22 @@
 
 #include "chrome/browser/privacy_sandbox/privacy_sandbox_settings_factory.h"
 
-#include "brave/components/privacy_sandbox/brave_privacy_sandbox_settings.h"
+#include <memory>
 
-#define BuildServiceInstanceForBrowserContext \
-  BuildServiceInstanceForBrowserContext_ChromiumImpl
+#include "components/privacy_sandbox/privacy_sandbox_settings.h"
+
+namespace {
+
+// Replaces `PrivacySandboxSettingsImpl`, so that nothing is attested.
+class BravePrivacySandboxSettings
+    : public privacy_sandbox::PrivacySandboxSettings {
+ public:
+  bool IsEventReportingDestinationAttested(
+      const url::Origin& destination_origin) const override {
+    return false;
+  }
+};
+
+}  // namespace
+
 #include <chrome/browser/privacy_sandbox/privacy_sandbox_settings_factory.cc>
-#undef BuildServiceInstanceForBrowserContext
-
-std::unique_ptr<KeyedService>
-PrivacySandboxSettingsFactory::BuildServiceInstanceForBrowserContext(
-    content::BrowserContext* context) const {
-  Profile* profile = Profile::FromBrowserContext(context);
-
-  return std::make_unique<BravePrivacySandboxSettings>(
-      nullptr /*host_content_settings_map*/, nullptr /*cookie_settings*/,
-      profile->GetPrefs());
-}

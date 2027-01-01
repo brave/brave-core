@@ -45,17 +45,12 @@ class BraveWalletServiceDelegate {
   virtual void GetImportInfoFromExternalWallet(mojom::ExternalWalletType type,
                                                const std::string& password,
                                                GetImportInfoCallback callback);
-  virtual bool AddPermission(mojom::CoinType coin,
-                             const url::Origin& origin,
-                             const std::string& account);
-  virtual bool HasPermission(mojom::CoinType coin,
-                             const url::Origin& origin,
-                             const std::string& account);
-  virtual bool ResetPermission(mojom::CoinType coin,
-                               const url::Origin& origin,
-                               const std::string& account);
-  virtual void ResetPermissionsForAccount(mojom::CoinType coin,
-                                          const std::string& account);
+  virtual bool HasPermission(const url::Origin& origin,
+                             const mojom::AccountIdPtr& account_id);
+  virtual bool ResetPermission(const url::Origin& origin,
+                               const mojom::AccountIdPtr& account_id);
+  virtual void ResetPermissionsForAccount(
+      const mojom::AccountIdPtr& account_id);
   virtual bool IsPermissionDenied(mojom::CoinType coin,
                                   const url::Origin& origin);
   virtual void ResetAllPermissions() {}

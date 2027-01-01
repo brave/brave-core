@@ -37,6 +37,18 @@ class SidebarWebPanelController : public TabStripModelObserver {
   // a single frame rather than one animating over the other.
   void ToggleWebPanel(const SidebarItem& item, bool suppress_animations);
 
+  // Reloads the open panel's existing WebContents in place under `item`'s
+  // user-agent choice, preserving whatever page the panel is currently
+  // showing (which may not be `item.url` anymore, if the user navigated
+  // within the panel).
+  void ReapplyUserAgent(const SidebarItem& item);
+
+  // Toggles whether the open panel's WebContents is playing audio muted.
+  void ToggleWebPanelAudioMute();
+
+  // True while the open panel's WebContents is muted.
+  bool IsWebPanelMuted() const;
+
   // True only while a panel is open and not animating closed. Callers asking
   // "is a panel on offer to the user" want this.
   bool HasOpenPanel() const;
@@ -49,7 +61,10 @@ class SidebarWebPanelController : public TabStripModelObserver {
   // Animates the panel closed, then lets the page run its unload handlers, so
   // the tab outlives this call. |suppress_animations| skips the animation, for
   // the case where the side panel is taking this panel's place - see
-  // ToggleWebPanel() for the other direction of the same swap.
+  // ToggleWebPanel() for the other direction of the same swap. That case takes
+  // the panel off screen before returning but closes its tab from a posted
+  // task, because the side panel can open from inside a TabStripModel
+  // notification.
   void CloseWebPanel(bool suppress_animations = false);
 
   // Skips unload handlers, so the tab is gone by the time this returns.
@@ -78,7 +93,7 @@ class SidebarWebPanelController : public TabStripModelObserver {
   void ClearPanelState();
 
   // TabStripModelObesrver:
-  void OnTabWillBeRemoved(tabs::TabInterface* tab, int index) override;
+  void OnTabWillBeRemoved(tabs::TabHandle tab) override;
 
   raw_ref<BrowserView> browser_view_;
   base::RepeatingClosure web_panel_state_changed_;

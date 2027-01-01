@@ -12,6 +12,7 @@
 #include "base/containers/fixed_flat_set.h"
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
+#include "base/functional/callback_helpers.h"
 #include "base/logging.h"
 #include "base/metrics/user_metrics.h"
 #include "base/notreached.h"
@@ -22,6 +23,7 @@
 #include "brave/browser/ui/brave_pages.h"
 #include "brave/browser/ui/browser_commands.h"
 #include "brave/browser/ui/focus_mode/focus_mode_utils.h"
+#include "brave/browser/ui/screenshot/screenshot_controller.h"
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/brave_tab_strip_model.h"
@@ -66,6 +68,7 @@
 #include "content/public/browser/render_view_host.h"
 #include "content/public/browser/web_contents.h"
 #include "ui/actions/actions.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
 #include "brave/browser/ai_chat/ai_chat_utils.h"
@@ -198,10 +201,14 @@ void BraveBrowserCommandController::OnTabChangedAt(tabs::TabInterface* tab,
 }
 
 void BraveBrowserCommandController::OnTabPinnedStateChanged(
-    tabs::TabInterface* tab,
-    int index) {
-  BrowserCommandController::OnTabPinnedStateChanged(tab, index);
+    tabs::TabHandle tab) {
+  BrowserCommandController::OnTabPinnedStateChanged(tab);
   UpdateCommandsForPin();
+}
+
+void BraveBrowserCommandController::OnTabAudioChanged(tabs::TabInterface* tab) {
+  BrowserCommandController::OnTabAudioChanged(tab);
+  UpdateCommandsForAudio();
 }
 
 void BraveBrowserCommandController::OnTabStripModelChanged(
@@ -218,6 +225,7 @@ void BraveBrowserCommandController::OnTabStripModelChanged(
   UpdateCommandEnabled(IDC_CLOSE_ALL_DUPLICATE_TABS,
                        brave::HasAnyDuplicateTabs(&*browser_));
   UpdateCommandsForTabs();
+  UpdateCommandsForAudio();
   UpdateCommandsForSend();
   UpdateCommandsForPin();
   UpdateCommandForBlockElements();
@@ -265,7 +273,7 @@ bool BraveBrowserCommandController::IsCommandEnabled(int id) const {
 
 bool BraveBrowserCommandController::ExecuteCommandWithDispositionAndContext(
     int id,
-    WindowOpenDisposition disposition,
+    ui::mojom::WindowOpenDisposition disposition,
     std::optional<actions::ActionInvocationContext> context,
     base::TimeTicks time_stamp) {
   // IDC_NEW_SPLIT_TAB splits the active tab, and the web panel's tab must never
@@ -279,7 +287,8 @@ bool BraveBrowserCommandController::ExecuteCommandWithDispositionAndContext(
 
   return IsBraveCommands(id) || IsBraveOverrideCommands(
                                     id, *browser_->GetProfile()->GetPrefs())
-             ? ExecuteBraveCommandWithDisposition(id, disposition, time_stamp)
+             ? ExecuteBraveCommandWithDisposition(
+                   id, disposition, std::move(context), time_stamp)
              : BrowserCommandController::
                    ExecuteCommandWithDispositionAndContext(
                        id, disposition, std::move(context), time_stamp);
@@ -428,6 +437,10 @@ void BraveBrowserCommandController::InitBraveCommandState() {
   UpdateCommandEnabled(IDC_TOGGLE_SHIELDS, true);
   UpdateCommandEnabled(IDC_TOGGLE_JAVASCRIPT, true);
   UpdateCommandForBlockElements();
+  for (const int id : {IDC_SCREENSHOT_SELECTED_AREA,
+                       IDC_SCREENSHOT_VISIBLE_AREA, IDC_SCREENSHOT_FULL_PAGE}) {
+    UpdateCommandEnabled(id, IsCommandEnabled(IDC_SHARING_HUB_SCREENSHOT));
+  }
 
   UpdateCommandEnabled(IDC_CLOSE_DUPLICATE_TABS,
                        brave::HasDuplicatesOfActiveTab(&*browser_));
@@ -441,6 +454,7 @@ void BraveBrowserCommandController::InitBraveCommandState() {
   UpdateCommandEnabled(IDC_BRAVE_SEND_TAB_TO_SELF, true);
 
   UpdateCommandsForTabs();
+  UpdateCommandsForAudio();
   UpdateCommandsForSend();
   UpdateCommandsForPin();
 
@@ -517,7 +531,7 @@ void BraveBrowserCommandController::ToggleVerticalTabsWhileFullscreen() {
   // repeats the request instead of cancelling it.
   const bool target =
       !browser_->GetProfile()->GetOriginalProfile()->GetPrefs()->GetBoolean(
-          brave_tabs::kVerticalTabsEnabled);
+          prefs::kBraveVerticalTabsEnabled);
   pending_vertical_tabs_enabled_ = target;
   if (auto* toast_controller = ToastController::From(&*browser_)) {
     toast_controller->MaybeShowToast(
@@ -535,7 +549,7 @@ void BraveBrowserCommandController::ApplyPendingVerticalTabsToggle() {
   const bool target = *pending_vertical_tabs_enabled_;
   pending_vertical_tabs_enabled_.reset();
   if (browser_->GetProfile()->GetOriginalProfile()->GetPrefs()->GetBoolean(
-          brave_tabs::kVerticalTabsEnabled) != target) {
+          prefs::kBraveVerticalTabsEnabled) != target) {
     ToggleVerticalTabStrip();
   }
 }
@@ -659,14 +673,40 @@ void BraveBrowserCommandController::UpdateCommandForWaybackMachine() {
 #endif
 }
 
-void BraveBrowserCommandController::UpdateCommandsForTabs() {
+void BraveBrowserCommandController::ExecuteScreenshotCapture(int id) {
+  auto* controller = screenshot::ScreenshotController::From(&*browser_);
+  auto* web_contents = browser_->tab_strip_model()->GetActiveWebContents();
+  // Nothing to capture, or a capture is already in progress.
+  if (!controller || !web_contents ||
+      !controller->CanCapture(web_contents).has_value()) {
+    return;
+  }
+
+  switch (id) {
+    case IDC_SCREENSHOT_SELECTED_AREA:
+      controller->CaptureSelectedArea(web_contents, base::DoNothing());
+      break;
+    case IDC_SCREENSHOT_VISIBLE_AREA:
+      controller->CaptureVisibleArea(web_contents, base::DoNothing());
+      break;
+    case IDC_SCREENSHOT_FULL_PAGE:
+      controller->CaptureFullPage(web_contents, base::DoNothing());
+      break;
+    default:
+      NOTREACHED();
+  }
+}
+
+void BraveBrowserCommandController::UpdateCommandsForAudio() {
   UpdateCommandEnabled(IDC_WINDOW_MUTE_ALL_TABS,
                        brave::CanMuteAllTabs(&*browser_, false));
   UpdateCommandEnabled(IDC_WINDOW_MUTE_OTHER_TABS,
                        brave::CanMuteAllTabs(&*browser_, true));
   UpdateCommandEnabled(IDC_WINDOW_UNMUTE_ALL_TABS,
                        brave::CanUnmuteAllTabs(&*browser_));
+}
 
+void BraveBrowserCommandController::UpdateCommandsForTabs() {
   UpdateCommandEnabled(IDC_GROUP_TABS_ON_CURRENT_ORIGIN, true);
   UpdateCommandEnabled(IDC_MOVE_GROUP_TO_NEW_WINDOW, true);
 
@@ -744,7 +784,8 @@ void BraveBrowserCommandController::UpdateCommandForBraveWallet() {
 
 bool BraveBrowserCommandController::ExecuteBraveCommandWithDisposition(
     int id,
-    WindowOpenDisposition disposition,
+    ui::mojom::WindowOpenDisposition disposition,
+    std::optional<actions::ActionInvocationContext> context,
     base::TimeTicks time_stamp) {
   if (!SupportsCommand(id) || !IsCommandEnabled(id)) {
     return false;
@@ -761,8 +802,8 @@ bool BraveBrowserCommandController::ExecuteBraveCommandWithDisposition(
       // Use chromium's action for non-Tor profiles.
       if (!browser_->GetProfile()->IsTor()) {
         return BrowserCommandController::
-            ExecuteCommandWithDispositionAndContext(id, disposition,
-                                                    std::nullopt, time_stamp);
+            ExecuteCommandWithDispositionAndContext(
+                id, disposition, std::move(context), time_stamp);
       }
       NewEmptyWindow(browser_->GetProfile()->GetOriginalProfile());
       break;
@@ -770,8 +811,8 @@ bool BraveBrowserCommandController::ExecuteBraveCommandWithDisposition(
       // Use chromium's action for non-Tor profiles.
       if (!browser_->GetProfile()->IsTor()) {
         return BrowserCommandController::
-            ExecuteCommandWithDispositionAndContext(id, disposition,
-                                                    std::nullopt, time_stamp);
+            ExecuteCommandWithDispositionAndContext(
+                id, disposition, std::move(context), time_stamp);
       }
       NewIncognitoWindow(browser_->GetProfile()->GetOriginalProfile());
       break;
@@ -907,6 +948,11 @@ bool BraveBrowserCommandController::ExecuteBraveCommandWithDisposition(
       break;
     case IDC_BLOCK_ELEMENTS:
       brave::LaunchContentPicker(&*browser_);
+      break;
+    case IDC_SCREENSHOT_SELECTED_AREA:
+    case IDC_SCREENSHOT_VISIBLE_AREA:
+    case IDC_SCREENSHOT_FULL_PAGE:
+      ExecuteScreenshotCapture(id);
       break;
     case IDC_SHOW_PLAYLIST_BUBBLE:
 #if BUILDFLAG(ENABLE_PLAYLIST_WEBUI)

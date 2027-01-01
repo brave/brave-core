@@ -5,7 +5,7 @@
 
 substitutions:
   - description:
-      'Insert kActionShowPartitionedStorage and kActionShowPsstIcon before
+      'Insert Brave page actions, with chip priorities, before
       kActionVirtualCardEnroll'
     regex:
       pattern: 'kActionVirtualCardEnroll,'
@@ -14,6 +14,10 @@ substitutions:
                 {
                     .histogram_name = "PartitionedStorage",
                     .type = PageActionIconType::kBravePartitionedStorage,
+                    .element_identifier =
+                        kBravePartitionedStoragePageActionElementId,
+                    .priority = page_actions::PageActionPriorityCategory::
+                        kSecurityTrustAndPermissions,
                 },
             },
             {
@@ -21,6 +25,9 @@ substitutions:
                 {
                    .histogram_name = "PsstIcon",
                    .type = PageActionIconType::kBravePsst,
+                   .element_identifier = kBravePsstPageActionElementId,
+                   .priority = page_actions::PageActionPriorityCategory::
+                       kProactiveSuggestion,
                 },
             },
             {
@@ -28,6 +35,8 @@ substitutions:
                 {
                     .histogram_name = "Speedreader",
                     .type = PageActionIconType::kBraveSpeedreader,
+                    .element_identifier = kBraveSpeedreaderPageActionElementId,
+                    .priority = page_actions::PageActionPriorityCategory::kQuietUtility,
                 },
             },
             {
@@ -35,6 +44,10 @@ substitutions:
                 {
                     .histogram_name = "WaybackMachine",
                     .type = PageActionIconType::kBraveWaybackMachine,
+                    .element_identifier =
+                        kBraveWaybackMachinePageActionElementId,
+                    .priority = page_actions::PageActionPriorityCategory::
+                        kProactiveSuggestion,
                 },
             },
             {
@@ -42,6 +55,8 @@ substitutions:
                 {
                     .histogram_name = "Playlist",
                     .type = PageActionIconType::kBravePlaylist,
+                    .element_identifier = kBravePlaylistPageActionElementId,
+                    .priority = page_actions::PageActionPriorityCategory::kQuietUtility,
                 },
             },
             {
@@ -49,6 +64,10 @@ substitutions:
                 {
                     .histogram_name = "OnionLocation",
                     .type = PageActionIconType::kBraveOnionLocation,
+                    .element_identifier =
+                        kBraveOnionLocationPageActionElementId,
+                    .priority = page_actions::PageActionPriorityCategory::
+                        kSecurityTrustAndPermissions,
                 },
             },
             {
@@ -56,6 +75,8 @@ substitutions:
                 {
                     .histogram_name = "BraveNews",
                     .type = PageActionIconType::kBraveNews,
+                    .element_identifier = kBraveNewsPageActionElementId,
+                    .priority = page_actions::PageActionPriorityCategory::kQuietUtility,
                 },
             },
             {

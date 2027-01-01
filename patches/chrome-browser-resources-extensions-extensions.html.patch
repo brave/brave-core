@@ -1,12 +1,15 @@
 diff --git a/chrome/browser/resources/extensions/extensions.html b/chrome/browser/resources/extensions/extensions.html
-index ac398cfc332d7965ff19bc0a2353bfbaf1180ad9..647157682374b2752c6ca0e71d740c58ec9cde9e 100644
+index ac398cfc332d7965ff19bc0a2353bfbaf1180ad9..42cd0eab7b9050842c074f699f643dd9e801eff2 100644
 --- a/chrome/browser/resources/extensions/extensions.html
 +++ b/chrome/browser/resources/extensions/extensions.html
-@@ -42,6 +42,7 @@
+@@ -42,6 +42,10 @@
        background: var(--color-webui-page-background);
      }
    </style>
 +  <link rel="stylesheet" href="chrome://resources/brave/page_specific/extensions/extensions_loading_shim.css">
++<if expr="is_android">
++  <meta name="viewport" content="width=device-width, initial-scale=1">
++</if>
    <script type="module" src="extensions.js"></script>
  </head>
  <body>

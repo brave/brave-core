@@ -38,6 +38,9 @@ inline constexpr char kTrezorConnectURL[] = "https://connect.trezor.io/";
 inline constexpr char kUntrustedPolkadotHost[] = "polkadot-bridge";
 inline constexpr char kUntrustedPolkadotURL[] =
     "chrome-untrusted://polkadot-bridge/";
+inline constexpr char kUntrustedZCashCoreHost[] = "zcash-core";
+inline constexpr char kUntrustedZCashCoreURL[] =
+    "chrome-untrusted://zcash-core/";
 inline constexpr char kUntrustedSnapHost[] = "snap-host";
 inline constexpr char kUntrustedSnapURL[] = "chrome-untrusted://snap-host/";
 inline constexpr char kSnapsContainerHost[] = "snaps-container";

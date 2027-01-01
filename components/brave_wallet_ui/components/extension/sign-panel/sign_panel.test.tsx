@@ -4,7 +4,7 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import * as React from 'react'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { Provider } from 'react-redux'
 
 // Types
@@ -23,6 +23,7 @@ import {
   createMockStore,
   WalletTestThemeProvider,
 } from '../../../utils/test-utils'
+import { CONFIRMATION_DISABLED_DELAY_MS } from '../../../common/hooks/use_disabled_delay'
 
 // Components
 import { SignPanel } from './index'
@@ -346,6 +347,11 @@ describe('SignTypedDataPanel', () => {
       ),
     ).not.toBeInTheDocument()
 
+    await act(async () => {
+      await new Promise((resolve) => {
+        setTimeout(resolve, CONFIRMATION_DISABLED_DELAY_MS)
+      })
+    })
     fireEvent.click(screen.getByText(S.BRAVE_WALLET_BUTTON_CONTINUE))
 
     expect(

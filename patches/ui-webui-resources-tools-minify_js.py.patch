@@ -1,11 +1,12 @@
 diff --git a/ui/webui/resources/tools/minify_js.py b/ui/webui/resources/tools/minify_js.py
-index 52df2228c0b1644d157c7bbcd7a01317daabf435..8af3522790166a15a3fc84511e27fbe41791f12d 100755
+index 52df2228c0b1644d157c7bbcd7a01317daabf435..9b2f397be3978eee3a8b10ab3ee103fff9b6ca14 100755
 --- a/ui/webui/resources/tools/minify_js.py
 +++ b/ui/webui/resources/tools/minify_js.py
-@@ -57,5 +57,6 @@ def main(argv):
+@@ -57,5 +57,7 @@ def main(argv):
      json.dump(manifest_data, manifest_file)
  
  
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
 +from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
  if __name__ == '__main__':
    main(sys.argv[1:])

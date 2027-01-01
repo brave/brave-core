@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.ts b/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.ts
-index a553bd28e01a3fc25269511c1b8f6d4dae07cfa0..1abeb83b2383931cfd80e35b4d4f61e53b7e6dca 100644
+index 83419164cff3fe123b6c405e52028bfb25908201..9a197413f3f7d9921eec23ef34e16bd1b65a4540 100644
 --- a/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.ts
 +++ b/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.ts
-@@ -146,6 +146,7 @@ export class ProfilePickerMainViewElement extends
+@@ -153,6 +153,7 @@ export class ProfilePickerMainViewElement extends
    }
  
    override firstUpdated() {

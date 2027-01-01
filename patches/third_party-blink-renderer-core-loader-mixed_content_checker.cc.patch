@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/core/loader/mixed_content_checker.cc b/third_party/blink/renderer/core/loader/mixed_content_checker.cc
-index ef95cdc0df307b8a586a5b3bb66d54dda45b2c82..118d7091538c18dbcbb9badced9a56d477eff28b 100644
+index ae3beb3bc9ce6b171890da59bba4555582f0a345..ec5c8083d2598b8f5a3423b83d28dd4416fc6002 100644
 --- a/third_party/blink/renderer/core/loader/mixed_content_checker.cc
 +++ b/third_party/blink/renderer/core/loader/mixed_content_checker.cc
-@@ -322,6 +322,7 @@ bool RequestIsSubframeSubresource(Frame* frame) {
+@@ -324,6 +324,7 @@ bool RequestIsSubframeSubresource(Frame* frame) {
  // static
  bool MixedContentChecker::IsMixedContent(const SecurityOrigin* security_origin,
                                           const KURL& url) {
@@ -10,7 +10,7 @@ index ef95cdc0df307b8a586a5b3bb66d54dda45b2c82..118d7091538c18dbcbb9badced9a56d4
    return IsMixedContent(
        security_origin->GetOriginOrPrecursorOriginIfOpaque()->Protocol(), url);
  }
-@@ -371,6 +372,7 @@ bool MixedContentChecker::IsMixedContentRestrictedInFrameContext(
+@@ -386,6 +387,7 @@ bool MixedContentChecker::IsMixedContentRestrictedInFrameContext(
                ->Protocol())) {
      return true;
    }

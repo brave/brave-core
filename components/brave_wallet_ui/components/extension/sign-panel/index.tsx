@@ -7,6 +7,7 @@ import { skipToken } from '@reduxjs/toolkit/query/react'
 
 // Hooks
 import { useAccountOrb } from '../../../common/hooks/use-orb'
+import { useDisabledDelay } from '../../../common/hooks/use_disabled_delay'
 
 // Queries
 import { useAccountQuery } from '../../../common/slices/api.slice.extra'
@@ -141,6 +142,9 @@ export const SignPanel = (props: Props) => {
       !== 0,
     [signMessageData, selectedQueueData],
   )
+  // onSign approves the head of the queue, so a new head restarts the delay
+  // even when another queued message is on screen.
+  const isConfirmDelayed = useDisabledDelay(signMessageData[0]?.id)
 
   // methods
   const onContinueSigning = () => {
@@ -158,7 +162,7 @@ export const SignPanel = (props: Props) => {
   }
 
   const onSign = async () => {
-    if (!account) {
+    if (isConfirmDelayed || !account) {
       return
     }
 
@@ -201,6 +205,7 @@ export const SignPanel = (props: Props) => {
         onCancel={onCancel}
         onSignIn={onSign}
         isDisabled={isDisabled}
+        isSignDelayed={isConfirmDelayed}
       />
     )
   }
@@ -362,10 +367,17 @@ export const SignPanel = (props: Props) => {
               ? getLocale(S.BRAVE_WALLET_SIGN_TRANSACTION_BUTTON)
               : getLocale(S.BRAVE_WALLET_BUTTON_CONTINUE)
           }
-          onSubmit={
-            signStep === SignDataSteps.SignRisk ? onContinueSigning : onSign
-          }
-          disabled={isDisabled}
+          onSubmit={() => {
+            if (isConfirmDelayed) {
+              return
+            }
+            if (signStep === SignDataSteps.SignRisk) {
+              onContinueSigning()
+              return
+            }
+            void onSign()
+          }}
+          disabled={isDisabled || isConfirmDelayed}
         />
       </SignPanelButtonRow>
     </StyledWrapper>

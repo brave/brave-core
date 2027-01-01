@@ -60,8 +60,8 @@
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/base/page_transition_types.h"
-#include "ui/base/window_open_disposition.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
@@ -194,7 +194,8 @@ class TabSearchPageHandlerBrowserTest : public InProcessBrowserTest {
                           ui_test_utils::BrowserTestWaitFlags wait_flags =
                               ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP) {
     ui_test_utils::NavigateToURLWithDisposition(
-        browser, url, WindowOpenDisposition::kNewForegroundTab, wait_flags);
+        browser, url, ui::mojom::WindowOpenDisposition::kNewForegroundTab,
+        wait_flags);
     content::WebContents* web_contents =
         browser->tab_strip_model()->GetActiveWebContents();
     web_contents->UpdateTitleForEntry(
@@ -452,7 +453,7 @@ class TabSearchPageHandlerHistoryEmbeddingsBrowserTest
  public:
   TabSearchPageHandlerHistoryEmbeddingsBrowserTest() {
     scoped_features_.InitAndEnableFeature(
-        brave_history_embeddings::kHistoryEmbeddings);
+        history_embeddings::kHistoryEmbeddings);
   }
 
  private:
@@ -581,7 +582,7 @@ IN_PROC_BROWSER_TEST_F(TabSearchPageHandlerTabPassagesBrowserTest,
   // hold anything.
   handler()->SetTabPassagesFetcherForTesting(base::BindLambdaForTesting(
       [](const std::vector<GURL>& urls,
-         brave_history_embeddings::TabPassagesCallback callback) {
+         history_embeddings::TabPassagesCallback callback) {
         std::move(callback).Run(
             std::vector<std::vector<std::string>>(urls.size(), {kPassage}));
       }));
@@ -617,7 +618,7 @@ IN_PROC_BROWSER_TEST_F(TabSearchPageHandlerTabPassagesBrowserTest,
   bool fetched = false;
   handler()->SetTabPassagesFetcherForTesting(base::BindLambdaForTesting(
       [&fetched](const std::vector<GURL>& urls,
-                 brave_history_embeddings::TabPassagesCallback callback) {
+                 history_embeddings::TabPassagesCallback callback) {
         fetched = true;
         std::move(callback).Run(
             std::vector<std::vector<std::string>>(urls.size(), {kPassage}));
@@ -653,7 +654,7 @@ IN_PROC_BROWSER_TEST_F(TabSearchPageHandlerTabPassagesBrowserTest,
   bool fetched = false;
   handler()->SetTabPassagesFetcherForTesting(base::BindLambdaForTesting(
       [this, &fetched](const std::vector<GURL>& urls,
-                       brave_history_embeddings::TabPassagesCallback callback) {
+                       history_embeddings::TabPassagesCallback callback) {
         fetched = true;
         // The user turns the opt-in off while the read is outstanding.
         profile1()->GetPrefs()->SetBoolean(
@@ -693,7 +694,7 @@ IN_PROC_BROWSER_TEST_F(TabSearchPageHandlerTabPassagesBrowserTest,
   bool fetched = false;
   handler()->SetTabPassagesFetcherForTesting(base::BindLambdaForTesting(
       [&fetched](const std::vector<GURL>& urls,
-                 brave_history_embeddings::TabPassagesCallback callback) {
+                 history_embeddings::TabPassagesCallback callback) {
         fetched = true;
         std::move(callback).Run(
             std::vector<std::vector<std::string>>(urls.size(), {kPassage}));

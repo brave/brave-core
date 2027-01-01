@@ -42,6 +42,10 @@ class VerticalTabController {
   // Returns true when users chose to use vertical tabs
   bool ShouldShowBraveVerticalTabs() const;
 
+  // Returns true if the current |browser| might ever show window title on
+  // window frame for vertical tabs, either Brave's or upstream's.
+  bool SupportsWindowTitleForVerticalTabs() const;
+
   // Returns true when we should show window title on window frame when vertical
   // tab strip is enabled.
   bool ShouldShowWindowTitleForVerticalTabs() const;

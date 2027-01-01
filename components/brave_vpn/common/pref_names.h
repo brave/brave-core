@@ -91,6 +91,10 @@ inline constexpr char kBraveVPNWidgetUsageWeeklyStorage[] =
 inline constexpr char kBraveVPNConnectedMinutesWeeklyStorage[] =
     "brave.brave_vpn.connected_minutes";
 
+// Controls visibility of the VPN widget on the New Tab Page.
+inline constexpr char kNewTabPageShowBraveVPN[] =
+    "brave.new_tab_page.show_brave_vpn";
+
 // Deprecated prefs. Should not be used in new code.
 inline constexpr char kBraveVPNRegionList[] =
     "brave.brave_vpn.region_list";  // DEPRECATED

@@ -1,34 +1,17 @@
 diff --git a/tools/licenses/licenses.py b/tools/licenses/licenses.py
-index 2abab0dc554360fc7c95f256ee74cb59b8851be5..24f46a0df6e284fcc40adf423856b096cfb5e64e 100755
+index b11fc8ef8f4d814c265159c2201fd053069bc819..3cdba8633b5a30afb6fc7944913611e343bacc49 100755
 --- a/tools/licenses/licenses.py
 +++ b/tools/licenses/licenses.py
-@@ -34,6 +34,7 @@ import find_depot_tools
- find_depot_tools.add_depot_tools_to_path()
- 
- import metadata.fields.custom.license_allowlist as depot_tools_allowlist
-+from brave_license_helper import AddBraveCredits, BRAVE_THIRD_PARTY_DIRS, CheckBraveMissingLicense, IsBraveRustCrate, ReportBraveIncompleteMetadataFile
- 
- METADATA_FILE_NAMES = frozenset(
-   {
-@@ -317,6 +318,7 @@ SPECIAL_CASES = {
-     "License File": ["//third_party/sample3/the_license"],
-   },
- }
-+(PRUNE_DIRS, ADDITIONAL_PATHS) = AddBraveCredits(_REPOSITORY_ROOT, PRUNE_PATHS, SPECIAL_CASES, PRUNE_DIRS, ADDITIONAL_PATHS)
- 
- # These buildtools/third_party directories only contain
- # chromium build files. The actual third_party source files and their
-@@ -822,7 +824,8 @@ def FindThirdPartyDirs(
+@@ -853,7 +853,7 @@ def FindThirdPartyDirs(
          if skip in dirs:
            dirs.remove(skip)
  
 -    if os.path.basename(path) == 'third_party':
-+    if (os.path.basename(path) == 'third_party' or
-+        os.path.basename(path) in BRAVE_THIRD_PARTY_DIRS or IsBraveRustCrate(path)):
++    if os.path.basename(path) == 'third_party' or IsBraveThirdPartyDir(path):
        # Add all subdirectories that are not marked for skipping.
        for d in dirs:
          dirpath = os.path.join(path, d)
-@@ -1026,6 +1029,7 @@ def _DiscoverMetadatas(args):
+@@ -1188,6 +1188,7 @@ def _DiscoverMetadatas(args):
          m['dir'] = d
          metadatas.append(m)
      except LicenseError as lic_exp:
@@ -36,3 +19,11 @@ index 2abab0dc554360fc7c95f256ee74cb59b8851be5..24f46a0df6e284fcc40adf423856b096
        had_errors = True
        # TODO(phajdan.jr): Convert to fatal error (https://crbug.com/39240).
        if args.enable_warnings:
+@@ -1808,5 +1809,7 @@ def main():
+   return 0
+ 
+ 
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
++from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
+ if __name__ == '__main__':
+   sys.exit(main())

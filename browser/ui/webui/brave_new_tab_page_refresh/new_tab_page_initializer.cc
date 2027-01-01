@@ -19,6 +19,7 @@
 #include "brave/browser/ui/webui/brave_webui_source.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/brave_news/common/buildflags/buildflags.h"
+#include "brave/components/brave_recap/common/features.h"
 #include "brave/components/brave_rewards/core/buildflags/buildflags.h"
 #include "brave/components/brave_search_conversion/pref_names.h"
 #include "brave/components/brave_talk/buildflags/buildflags.h"
@@ -69,6 +70,7 @@
 
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
 #include "brave/components/brave_vpn/common/brave_vpn_utils.h"
+#include "brave/components/brave_vpn/common/pref_names.h"
 #endif
 
 #if BUILDFLAG(ENABLE_BRAVE_TALK)
@@ -146,7 +148,7 @@ void NewTabPageInitializer::MigrateProfilePrefs(PrefService* prefs) {
     prefs->SetBoolean(brave_talk::prefs::kNewTabPageShowBraveTalk, false);
 #endif
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
-    prefs->SetBoolean(kNewTabPageShowBraveVPN, false);
+    prefs->SetBoolean(brave_vpn::prefs::kNewTabPageShowBraveVPN, false);
 #endif
   }
   prefs->ClearPref(kNewTabPageHideAllWidgets);
@@ -208,6 +210,10 @@ void NewTabPageInitializer::AddLoadTimeValues() {
       base::FeatureList::IsEnabled(
           ntp_background_images::features::kCenterNttCtaButton));
 
+  source_->AddBoolean(
+      "recapFeatureEnabled",
+      base::FeatureList::IsEnabled(brave_recap::features::kBraveRecap));
+
   source_->AddString(
       "ntpSearchDefaultHost",
       GetSearchDefaultHost(
@@ -262,6 +268,7 @@ void NewTabPageInitializer::AddLoadTimeValues() {
   // Required by Brave AI Chat UI.
   source_->AddBoolean("isMobile", false);
   source_->AddBoolean("isHistoryEnabled", false);
+  source_->AddBoolean("isThreadsEnabled", false);
   source_->AddBoolean("isAIChatAgentProfileFeatureEnabled",
                       ai_chat::features::IsAIChatAgentProfileEnabled());
   source_->AddBoolean("isAIChatAgentProfile", profile->IsAIChatAgent());

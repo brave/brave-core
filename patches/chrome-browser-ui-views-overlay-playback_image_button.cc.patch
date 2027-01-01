@@ -1,8 +1,16 @@
 diff --git a/chrome/browser/ui/views/overlay/playback_image_button.cc b/chrome/browser/ui/views/overlay/playback_image_button.cc
-index f18618340f55fd81d4897170cf00d4b470052b10..8e124f58c6a68eeacb53749a2ffe3441b0bb09b7 100644
+index f18618340f55fd81d4897170cf00d4b470052b10..1d78d113399f096c338ff626db78d2f73f952d7d 100644
 --- a/chrome/browser/ui/views/overlay/playback_image_button.cc
 +++ b/chrome/browser/ui/views/overlay/playback_image_button.cc
-@@ -34,15 +34,15 @@ PlaybackImageButton::PlaybackImageButton(PressedCallback callback)
+@@ -4,6 +4,7 @@
+ 
+ #include "chrome/browser/ui/views/overlay/playback_image_button.h"
+ 
++#include "brave/components/vector_icons/vector_icons.h"
+ #include "chrome/browser/ui/color/chrome_color_id.h"
+ #include "chrome/browser/ui/views/overlay/constants.h"
+ #include "chrome/grit/generated_resources.h"
+@@ -34,15 +35,15 @@ PlaybackImageButton::PlaybackImageButton(PressedCallback callback)
    play_image_ = ui::ImageModel::FromVectorIcon(
        features::IsRoundedIconsEnabled()
            ? vector_icons::kPlayArrowFilledFlippableIcon

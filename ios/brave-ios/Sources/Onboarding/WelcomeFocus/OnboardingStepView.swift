@@ -109,10 +109,15 @@ struct OnboardingStepView: View {
     HStack(spacing: 0) {
       ViewThatFits(in: .vertical) {
         content
-        ScrollView {
-          content
+        GeometryReader { proxy in
+          ScrollView {
+            content
+              // Give the content a min height so that resizable graphics have a finite proposed
+              // size given to them rather than the default infinite when embedded in a ScrollView
+              .frame(minHeight: proxy.size.height)
+          }
+          .scrollBounceBehavior(.basedOnSize)
         }
-        .scrollBounceBehavior(.basedOnSize)
       }
       .overlay(alignment: .bottom) {
         AnyView(step.makeActions(continueHandler: onContinue))

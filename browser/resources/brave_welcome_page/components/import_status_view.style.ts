@@ -14,6 +14,9 @@ import {
 import { scoped } from '$web-common/scoped_css'
 import { wideBreakpoint } from './breakpoints'
 
+// A slight overshoot, so that each check lands with a small pop.
+const successEasing = 'cubic-bezier(0.34, 1.36, 0.64, 1)'
+
 export const style = scoped.css`
   & {
     min-height: 0;
@@ -93,6 +96,25 @@ export const style = scoped.css`
   .success-icon {
     --leo-icon-size: 24px;
     color: ${color.systemfeedback.successIcon};
+    transition:
+      opacity 300ms ${successEasing},
+      transform 300ms ${successEasing};
+
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+
+  /* The header check leads, then the list checks follow one by one. */
+  .list .success-icon {
+    transition-delay: calc(80ms + min(var(--index, 0), 5) * 40ms);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .success-icon {
+      transition: opacity 150ms ${easing.out};
+    }
   }
 
   @media (min-width: ${wideBreakpoint}) {

@@ -1,23 +1,23 @@
 windows_link::link!("wsdapi.dll" "system" fn WSDAllocateLinkedMemory(pparent : *mut core::ffi::c_void, cbsize : usize) -> *mut core::ffi::c_void);
 windows_link::link!("wsdapi.dll" "system" fn WSDAttachLinkedMemory(pparent : *mut core::ffi::c_void, pchild : *mut core::ffi::c_void));
-windows_link::link!("wsdapi.dll" "system" fn WSDCreateDeviceHost(pszlocalid : windows_sys::core::PCWSTR, pcontext : * mut core::ffi::c_void, ppdevicehost : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("wsdapi.dll" "system" fn WSDCreateDeviceHost2(pszlocalid : windows_sys::core::PCWSTR, pcontext : * mut core::ffi::c_void, pconfigparams : *const WSD_CONFIG_PARAM, dwconfigparamcount : u32, ppdevicehost : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("wsdapi.dll" "system" fn WSDCreateDeviceHostAdvanced(pszlocalid : windows_sys::core::PCWSTR, pcontext : * mut core::ffi::c_void, pphostaddresses : *const * mut core::ffi::c_void, dwhostaddresscount : u32, ppdevicehost : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("wsdapi.dll" "system" fn WSDCreateDeviceProxy(pszdeviceid : windows_sys::core::PCWSTR, pszlocalid : windows_sys::core::PCWSTR, pcontext : * mut core::ffi::c_void, ppdeviceproxy : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("wsdapi.dll" "system" fn WSDCreateDeviceProxy2(pszdeviceid : windows_sys::core::PCWSTR, pszlocalid : windows_sys::core::PCWSTR, pcontext : * mut core::ffi::c_void, pconfigparams : *const WSD_CONFIG_PARAM, dwconfigparamcount : u32, ppdeviceproxy : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("wsdapi.dll" "system" fn WSDCreateDeviceProxyAdvanced(pszdeviceid : windows_sys::core::PCWSTR, pdeviceaddress : * mut core::ffi::c_void, pszlocalid : windows_sys::core::PCWSTR, pcontext : * mut core::ffi::c_void, ppdeviceproxy : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("wsdapi.dll" "system" fn WSDCreateDiscoveryProvider(pcontext : * mut core::ffi::c_void, ppprovider : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("wsdapi.dll" "system" fn WSDCreateDiscoveryProvider2(pcontext : * mut core::ffi::c_void, pconfigparams : *const WSD_CONFIG_PARAM, dwconfigparamcount : u32, ppprovider : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("wsdapi.dll" "system" fn WSDCreateDiscoveryPublisher(pcontext : * mut core::ffi::c_void, pppublisher : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("wsdapi.dll" "system" fn WSDCreateDiscoveryPublisher2(pcontext : * mut core::ffi::c_void, pconfigparams : *const WSD_CONFIG_PARAM, dwconfigparamcount : u32, pppublisher : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("wsdapi.dll" "system" fn WSDCreateHttpAddress(ppaddress : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("wsdapi.dll" "system" fn WSDCreateHttpMessageParameters(pptxparams : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("wsdapi.dll" "system" fn WSDCreateOutboundAttachment(ppattachment : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("wsdapi.dll" "system" fn WSDCreateUdpAddress(ppaddress : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("wsdapi.dll" "system" fn WSDCreateUdpMessageParameters(pptxparams : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("wsdapi.dll" "system" fn WSDCreateDeviceHost(pszlocalid : windows_sys::core::PCWSTR, pcontext : *mut core::ffi::c_void, ppdevicehost : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("wsdapi.dll" "system" fn WSDCreateDeviceHost2(pszlocalid : windows_sys::core::PCWSTR, pcontext : *mut core::ffi::c_void, pconfigparams : *const WSD_CONFIG_PARAM, dwconfigparamcount : u32, ppdevicehost : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("wsdapi.dll" "system" fn WSDCreateDeviceHostAdvanced(pszlocalid : windows_sys::core::PCWSTR, pcontext : *mut core::ffi::c_void, pphostaddresses : *const *mut core::ffi::c_void, dwhostaddresscount : u32, ppdevicehost : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("wsdapi.dll" "system" fn WSDCreateDeviceProxy(pszdeviceid : windows_sys::core::PCWSTR, pszlocalid : windows_sys::core::PCWSTR, pcontext : *mut core::ffi::c_void, ppdeviceproxy : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("wsdapi.dll" "system" fn WSDCreateDeviceProxy2(pszdeviceid : windows_sys::core::PCWSTR, pszlocalid : windows_sys::core::PCWSTR, pcontext : *mut core::ffi::c_void, pconfigparams : *const WSD_CONFIG_PARAM, dwconfigparamcount : u32, ppdeviceproxy : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("wsdapi.dll" "system" fn WSDCreateDeviceProxyAdvanced(pszdeviceid : windows_sys::core::PCWSTR, pdeviceaddress : *mut core::ffi::c_void, pszlocalid : windows_sys::core::PCWSTR, pcontext : *mut core::ffi::c_void, ppdeviceproxy : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("wsdapi.dll" "system" fn WSDCreateDiscoveryProvider(pcontext : *mut core::ffi::c_void, ppprovider : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("wsdapi.dll" "system" fn WSDCreateDiscoveryProvider2(pcontext : *mut core::ffi::c_void, pconfigparams : *const WSD_CONFIG_PARAM, dwconfigparamcount : u32, ppprovider : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("wsdapi.dll" "system" fn WSDCreateDiscoveryPublisher(pcontext : *mut core::ffi::c_void, pppublisher : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("wsdapi.dll" "system" fn WSDCreateDiscoveryPublisher2(pcontext : *mut core::ffi::c_void, pconfigparams : *const WSD_CONFIG_PARAM, dwconfigparamcount : u32, pppublisher : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("wsdapi.dll" "system" fn WSDCreateHttpAddress(ppaddress : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("wsdapi.dll" "system" fn WSDCreateHttpMessageParameters(pptxparams : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("wsdapi.dll" "system" fn WSDCreateOutboundAttachment(ppattachment : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("wsdapi.dll" "system" fn WSDCreateUdpAddress(ppaddress : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("wsdapi.dll" "system" fn WSDCreateUdpMessageParameters(pptxparams : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("wsdapi.dll" "system" fn WSDDetachLinkedMemory(pvoid : *mut core::ffi::c_void));
 windows_link::link!("wsdapi.dll" "system" fn WSDFreeLinkedMemory(pvoid : *mut core::ffi::c_void));
-windows_link::link!("wsdapi.dll" "system" fn WSDGenerateFault(pszcode : windows_sys::core::PCWSTR, pszsubcode : windows_sys::core::PCWSTR, pszreason : windows_sys::core::PCWSTR, pszdetail : windows_sys::core::PCWSTR, pcontext : * mut core::ffi::c_void, ppfault : *mut *mut WSD_SOAP_FAULT) -> windows_sys::core::HRESULT);
+windows_link::link!("wsdapi.dll" "system" fn WSDGenerateFault(pszcode : windows_sys::core::PCWSTR, pszsubcode : windows_sys::core::PCWSTR, pszreason : windows_sys::core::PCWSTR, pszdetail : windows_sys::core::PCWSTR, pcontext : *mut core::ffi::c_void, ppfault : *mut *mut WSD_SOAP_FAULT) -> windows_sys::core::HRESULT);
 windows_link::link!("wsdapi.dll" "system" fn WSDGenerateFaultEx(pcode : *const WSDXML_NAME, psubcode : *const WSDXML_NAME, preasons : *const WSD_LOCALIZED_STRING_LIST, pszdetail : windows_sys::core::PCWSTR, ppfault : *mut *mut WSD_SOAP_FAULT) -> windows_sys::core::HRESULT);
 windows_link::link!("wsdapi.dll" "system" fn WSDGetConfigurationOption(dwoption : u32, pvoid : *mut core::ffi::c_void, cboutbuffer : u32) -> windows_sys::core::HRESULT);
 windows_link::link!("wsdapi.dll" "system" fn WSDSetConfigurationOption(dwoption : u32, pvoid : *const core::ffi::c_void, cbinbuffer : u32) -> windows_sys::core::HRESULT);
@@ -27,60 +27,60 @@ windows_link::link!("wsdapi.dll" "system" fn WSDXMLAddChild(pparent : *mut WSDXM
 windows_link::link!("wsdapi.dll" "system" fn WSDXMLAddSibling(pfirst : *mut WSDXML_ELEMENT, psecond : *mut WSDXML_ELEMENT) -> windows_sys::core::HRESULT);
 windows_link::link!("wsdapi.dll" "system" fn WSDXMLBuildAnyForSingleElement(pelementname : *mut WSDXML_NAME, psztext : windows_sys::core::PCWSTR, ppany : *mut *mut WSDXML_ELEMENT) -> windows_sys::core::HRESULT);
 windows_link::link!("wsdapi.dll" "system" fn WSDXMLCleanupElement(pany : *mut WSDXML_ELEMENT) -> windows_sys::core::HRESULT);
-windows_link::link!("wsdapi.dll" "system" fn WSDXMLCreateContext(ppcontext : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("wsdapi.dll" "system" fn WSDXMLCreateContext(ppcontext : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("wsdapi.dll" "system" fn WSDXMLGetNameFromBuiltinNamespace(psznamespace : windows_sys::core::PCWSTR, pszname : windows_sys::core::PCWSTR, ppname : *mut *mut WSDXML_NAME) -> windows_sys::core::HRESULT);
 windows_link::link!("wsdapi.dll" "system" fn WSDXMLGetValueFromAny(psznamespace : windows_sys::core::PCWSTR, pszname : windows_sys::core::PCWSTR, pany : *mut WSDXML_ELEMENT, ppszvalue : *mut windows_sys::core::PCWSTR) -> windows_sys::core::HRESULT);
 pub type DeviceDiscoveryMechanism = i32;
-pub const DirectedDiscovery: DeviceDiscoveryMechanism = 1i32;
-pub const MulticastDiscovery: DeviceDiscoveryMechanism = 0i32;
-pub const ONE_WAY: WSDUdpMessageType = 0i32;
-pub const OpAnyElement: WSDXML_OP = 6i32;
-pub const OpAnyElements: WSDXML_OP = 7i32;
-pub const OpAnyNumber: WSDXML_OP = 17i32;
-pub const OpAnyText: WSDXML_OP = 8i32;
-pub const OpAnything: WSDXML_OP = 16i32;
-pub const OpAttribute_: WSDXML_OP = 9i32;
-pub const OpBeginAll: WSDXML_OP = 14i32;
-pub const OpBeginAnyElement: WSDXML_OP = 3i32;
-pub const OpBeginChoice: WSDXML_OP = 10i32;
-pub const OpBeginElement_: WSDXML_OP = 2i32;
-pub const OpBeginSequence: WSDXML_OP = 12i32;
-pub const OpElement_: WSDXML_OP = 5i32;
-pub const OpEndAll: WSDXML_OP = 15i32;
-pub const OpEndChoice: WSDXML_OP = 11i32;
-pub const OpEndElement: WSDXML_OP = 4i32;
-pub const OpEndOfTable: WSDXML_OP = 1i32;
-pub const OpEndSequence: WSDXML_OP = 13i32;
-pub const OpFormatBool_: WSDXML_OP = 20i32;
-pub const OpFormatDateTime_: WSDXML_OP = 40i32;
-pub const OpFormatDom_: WSDXML_OP = 30i32;
-pub const OpFormatDouble_: WSDXML_OP = 42i32;
-pub const OpFormatDuration_: WSDXML_OP = 39i32;
-pub const OpFormatDynamicType_: WSDXML_OP = 37i32;
-pub const OpFormatFloat_: WSDXML_OP = 41i32;
-pub const OpFormatInt16_: WSDXML_OP = 22i32;
-pub const OpFormatInt32_: WSDXML_OP = 23i32;
-pub const OpFormatInt64_: WSDXML_OP = 24i32;
-pub const OpFormatInt8_: WSDXML_OP = 21i32;
-pub const OpFormatListInsertTail_: WSDXML_OP = 35i32;
-pub const OpFormatLookupType_: WSDXML_OP = 38i32;
-pub const OpFormatMax: WSDXML_OP = 46i32;
-pub const OpFormatName_: WSDXML_OP = 34i32;
-pub const OpFormatStruct_: WSDXML_OP = 31i32;
-pub const OpFormatType_: WSDXML_OP = 36i32;
-pub const OpFormatUInt16_: WSDXML_OP = 26i32;
-pub const OpFormatUInt32_: WSDXML_OP = 27i32;
-pub const OpFormatUInt64_: WSDXML_OP = 28i32;
-pub const OpFormatUInt8_: WSDXML_OP = 25i32;
-pub const OpFormatUnicodeString_: WSDXML_OP = 29i32;
-pub const OpFormatUri_: WSDXML_OP = 32i32;
-pub const OpFormatUuidUri_: WSDXML_OP = 33i32;
-pub const OpFormatXMLDeclaration_: WSDXML_OP = 45i32;
-pub const OpNone: WSDXML_OP = 0i32;
-pub const OpOneOrMore: WSDXML_OP = 18i32;
-pub const OpOptional: WSDXML_OP = 19i32;
-pub const OpProcess_: WSDXML_OP = 43i32;
-pub const OpQualifiedAttribute_: WSDXML_OP = 44i32;
+pub const DirectedDiscovery: DeviceDiscoveryMechanism = 1;
+pub const MulticastDiscovery: DeviceDiscoveryMechanism = 0;
+pub const ONE_WAY: WSDUdpMessageType = 0;
+pub const OpAnyElement: WSDXML_OP = 6;
+pub const OpAnyElements: WSDXML_OP = 7;
+pub const OpAnyNumber: WSDXML_OP = 17;
+pub const OpAnyText: WSDXML_OP = 8;
+pub const OpAnything: WSDXML_OP = 16;
+pub const OpAttribute_: WSDXML_OP = 9;
+pub const OpBeginAll: WSDXML_OP = 14;
+pub const OpBeginAnyElement: WSDXML_OP = 3;
+pub const OpBeginChoice: WSDXML_OP = 10;
+pub const OpBeginElement_: WSDXML_OP = 2;
+pub const OpBeginSequence: WSDXML_OP = 12;
+pub const OpElement_: WSDXML_OP = 5;
+pub const OpEndAll: WSDXML_OP = 15;
+pub const OpEndChoice: WSDXML_OP = 11;
+pub const OpEndElement: WSDXML_OP = 4;
+pub const OpEndOfTable: WSDXML_OP = 1;
+pub const OpEndSequence: WSDXML_OP = 13;
+pub const OpFormatBool_: WSDXML_OP = 20;
+pub const OpFormatDateTime_: WSDXML_OP = 40;
+pub const OpFormatDom_: WSDXML_OP = 30;
+pub const OpFormatDouble_: WSDXML_OP = 42;
+pub const OpFormatDuration_: WSDXML_OP = 39;
+pub const OpFormatDynamicType_: WSDXML_OP = 37;
+pub const OpFormatFloat_: WSDXML_OP = 41;
+pub const OpFormatInt16_: WSDXML_OP = 22;
+pub const OpFormatInt32_: WSDXML_OP = 23;
+pub const OpFormatInt64_: WSDXML_OP = 24;
+pub const OpFormatInt8_: WSDXML_OP = 21;
+pub const OpFormatListInsertTail_: WSDXML_OP = 35;
+pub const OpFormatLookupType_: WSDXML_OP = 38;
+pub const OpFormatMax: WSDXML_OP = 46;
+pub const OpFormatName_: WSDXML_OP = 34;
+pub const OpFormatStruct_: WSDXML_OP = 31;
+pub const OpFormatType_: WSDXML_OP = 36;
+pub const OpFormatUInt16_: WSDXML_OP = 26;
+pub const OpFormatUInt32_: WSDXML_OP = 27;
+pub const OpFormatUInt64_: WSDXML_OP = 28;
+pub const OpFormatUInt8_: WSDXML_OP = 25;
+pub const OpFormatUnicodeString_: WSDXML_OP = 29;
+pub const OpFormatUri_: WSDXML_OP = 32;
+pub const OpFormatUuidUri_: WSDXML_OP = 33;
+pub const OpFormatXMLDeclaration_: WSDXML_OP = 45;
+pub const OpNone: WSDXML_OP = 0;
+pub const OpOneOrMore: WSDXML_OP = 18;
+pub const OpOptional: WSDXML_OP = 19;
+pub const OpProcess_: WSDXML_OP = 43;
+pub const OpQualifiedAttribute_: WSDXML_OP = 44;
 pub type PWSD_SOAP_MESSAGE_HANDLER = Option<unsafe extern "system" fn(thisunknown: *mut core::ffi::c_void, event: *mut WSD_EVENT) -> windows_sys::core::HRESULT>;
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -184,25 +184,25 @@ impl Default for RESPONSEBODY_SubscriptionEnd {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SecureDirectedDiscovery: DeviceDiscoveryMechanism = 2i32;
-pub const TWO_WAY: WSDUdpMessageType = 1i32;
-pub const WSDAPI_ADDRESSFAMILY_IPV4: u32 = 1u32;
-pub const WSDAPI_ADDRESSFAMILY_IPV6: u32 = 2u32;
-pub const WSDAPI_COMPACTSIG_ACCEPT_ALL_MESSAGES: u32 = 1u32;
-pub const WSDAPI_OPTION_MAX_INBOUND_MESSAGE_SIZE: u32 = 1u32;
-pub const WSDAPI_OPTION_TRACE_XML_TO_DEBUGGER: u32 = 2u32;
-pub const WSDAPI_OPTION_TRACE_XML_TO_FILE: u32 = 3u32;
-pub const WSDAPI_SSL_CERT_APPLY_DEFAULT_CHECKS: u32 = 0u32;
-pub const WSDAPI_SSL_CERT_IGNORE_EXPIRY: u32 = 2u32;
-pub const WSDAPI_SSL_CERT_IGNORE_INVALID_CN: u32 = 16u32;
-pub const WSDAPI_SSL_CERT_IGNORE_REVOCATION: u32 = 1u32;
-pub const WSDAPI_SSL_CERT_IGNORE_UNKNOWN_CA: u32 = 8u32;
-pub const WSDAPI_SSL_CERT_IGNORE_WRONG_USAGE: u32 = 4u32;
-pub const WSDET_INCOMING_FAULT: WSDEventType = 2i32;
-pub const WSDET_INCOMING_MESSAGE: WSDEventType = 1i32;
-pub const WSDET_NONE: WSDEventType = 0i32;
-pub const WSDET_RESPONSE_TIMEOUT: WSDEventType = 4i32;
-pub const WSDET_TRANSMISSION_FAILURE: WSDEventType = 3i32;
+pub const SecureDirectedDiscovery: DeviceDiscoveryMechanism = 2;
+pub const TWO_WAY: WSDUdpMessageType = 1;
+pub const WSDAPI_ADDRESSFAMILY_IPV4: u32 = 1;
+pub const WSDAPI_ADDRESSFAMILY_IPV6: u32 = 2;
+pub const WSDAPI_COMPACTSIG_ACCEPT_ALL_MESSAGES: u32 = 1;
+pub const WSDAPI_OPTION_MAX_INBOUND_MESSAGE_SIZE: u32 = 1;
+pub const WSDAPI_OPTION_TRACE_XML_TO_DEBUGGER: u32 = 2;
+pub const WSDAPI_OPTION_TRACE_XML_TO_FILE: u32 = 3;
+pub const WSDAPI_SSL_CERT_APPLY_DEFAULT_CHECKS: u32 = 0;
+pub const WSDAPI_SSL_CERT_IGNORE_EXPIRY: u32 = 2;
+pub const WSDAPI_SSL_CERT_IGNORE_INVALID_CN: u32 = 16;
+pub const WSDAPI_SSL_CERT_IGNORE_REVOCATION: u32 = 1;
+pub const WSDAPI_SSL_CERT_IGNORE_UNKNOWN_CA: u32 = 8;
+pub const WSDAPI_SSL_CERT_IGNORE_WRONG_USAGE: u32 = 4;
+pub const WSDET_INCOMING_FAULT: WSDEventType = 2;
+pub const WSDET_INCOMING_MESSAGE: WSDEventType = 1;
+pub const WSDET_NONE: WSDEventType = 0;
+pub const WSDET_RESPONSE_TIMEOUT: WSDEventType = 4;
+pub const WSDET_TRANSMISSION_FAILURE: WSDEventType = 3;
 pub type WSDEventType = i32;
 pub type WSDUdpMessageType = i32;
 #[repr(C)]
@@ -218,7 +218,7 @@ pub struct WSDUdpRetransmitParams {
 #[derive(Clone, Copy)]
 pub struct WSDXML_ATTRIBUTE {
     pub Element: *mut WSDXML_ELEMENT,
-    pub Next: *mut WSDXML_ATTRIBUTE,
+    pub Next: *mut Self,
     pub Name: *mut WSDXML_NAME,
     pub Value: windows_sys::core::PWSTR,
 }
@@ -244,7 +244,7 @@ impl Default for WSDXML_ELEMENT {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct WSDXML_ELEMENT_LIST {
-    pub Next: *mut WSDXML_ELEMENT_LIST,
+    pub Next: *mut Self,
     pub Element: *mut WSDXML_ELEMENT,
 }
 impl Default for WSDXML_ELEMENT_LIST {
@@ -282,11 +282,11 @@ impl Default for WSDXML_NAMESPACE {
 pub struct WSDXML_NODE {
     pub Type: i32,
     pub Parent: *mut WSDXML_ELEMENT,
-    pub Next: *mut WSDXML_NODE,
+    pub Next: *mut Self,
 }
 impl WSDXML_NODE {
-    pub const ElementType: i32 = 0i32;
-    pub const TextType: i32 = 1i32;
+    pub const ElementType: i32 = 0;
+    pub const TextType: i32 = 1;
 }
 impl Default for WSDXML_NODE {
     fn default() -> Self {
@@ -298,7 +298,7 @@ pub type WSDXML_OP = i32;
 #[derive(Clone, Copy)]
 pub struct WSDXML_PREFIX_MAPPING {
     pub Refs: u32,
-    pub Next: *mut WSDXML_PREFIX_MAPPING,
+    pub Next: *mut Self,
     pub Space: *mut WSDXML_NAMESPACE,
     pub Prefix: windows_sys::core::PWSTR,
 }
@@ -363,10 +363,10 @@ impl Default for WSD_CONFIG_ADDRESSES {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const WSD_CONFIG_DEVICE_ADDRESSES: WSD_CONFIG_PARAM_TYPE = 10i32;
-pub const WSD_CONFIG_HOSTING_ADDRESSES: WSD_CONFIG_PARAM_TYPE = 9i32;
-pub const WSD_CONFIG_MAX_INBOUND_MESSAGE_SIZE: WSD_CONFIG_PARAM_TYPE = 1i32;
-pub const WSD_CONFIG_MAX_OUTBOUND_MESSAGE_SIZE: WSD_CONFIG_PARAM_TYPE = 2i32;
+pub const WSD_CONFIG_DEVICE_ADDRESSES: WSD_CONFIG_PARAM_TYPE = 10;
+pub const WSD_CONFIG_HOSTING_ADDRESSES: WSD_CONFIG_PARAM_TYPE = 9;
+pub const WSD_CONFIG_MAX_INBOUND_MESSAGE_SIZE: WSD_CONFIG_PARAM_TYPE = 1;
+pub const WSD_CONFIG_MAX_OUTBOUND_MESSAGE_SIZE: WSD_CONFIG_PARAM_TYPE = 2;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct WSD_CONFIG_PARAM {
@@ -429,7 +429,7 @@ impl Default for WSD_ENDPOINT_REFERENCE {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct WSD_ENDPOINT_REFERENCE_LIST {
-    pub Next: *mut WSD_ENDPOINT_REFERENCE_LIST,
+    pub Next: *mut Self,
     pub Element: *mut WSD_ENDPOINT_REFERENCE,
 }
 impl Default for WSD_ENDPOINT_REFERENCE_LIST {
@@ -571,7 +571,7 @@ impl Default for WSD_LOCALIZED_STRING {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct WSD_LOCALIZED_STRING_LIST {
-    pub Next: *mut WSD_LOCALIZED_STRING_LIST,
+    pub Next: *mut Self,
     pub Element: *mut WSD_LOCALIZED_STRING,
 }
 impl Default for WSD_LOCALIZED_STRING_LIST {
@@ -597,7 +597,7 @@ impl Default for WSD_METADATA_SECTION {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct WSD_METADATA_SECTION_LIST {
-    pub Next: *mut WSD_METADATA_SECTION_LIST,
+    pub Next: *mut Self,
     pub Element: *mut WSD_METADATA_SECTION,
 }
 impl Default for WSD_METADATA_SECTION_LIST {
@@ -608,7 +608,7 @@ impl Default for WSD_METADATA_SECTION_LIST {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct WSD_NAME_LIST {
-    pub Next: *mut WSD_NAME_LIST,
+    pub Next: *mut Self,
     pub Element: *mut WSDXML_NAME,
 }
 impl Default for WSD_NAME_LIST {
@@ -682,7 +682,7 @@ impl Default for WSD_PROBE_MATCHES {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct WSD_PROBE_MATCH_LIST {
-    pub Next: *mut WSD_PROBE_MATCH_LIST,
+    pub Next: *mut Self,
     pub Element: *mut WSD_PROBE_MATCH,
 }
 impl Default for WSD_PROBE_MATCH_LIST {
@@ -691,11 +691,11 @@ impl Default for WSD_PROBE_MATCH_LIST {
     }
 }
 pub type WSD_PROTOCOL_TYPE = i32;
-pub const WSD_PT_ALL: WSD_PROTOCOL_TYPE = 255i32;
-pub const WSD_PT_HTTP: WSD_PROTOCOL_TYPE = 2i32;
-pub const WSD_PT_HTTPS: WSD_PROTOCOL_TYPE = 4i32;
-pub const WSD_PT_NONE: WSD_PROTOCOL_TYPE = 0i32;
-pub const WSD_PT_UDP: WSD_PROTOCOL_TYPE = 1i32;
+pub const WSD_PT_ALL: WSD_PROTOCOL_TYPE = 255;
+pub const WSD_PT_HTTP: WSD_PROTOCOL_TYPE = 2;
+pub const WSD_PT_HTTPS: WSD_PROTOCOL_TYPE = 4;
+pub const WSD_PT_NONE: WSD_PROTOCOL_TYPE = 0;
+pub const WSD_PT_UDP: WSD_PROTOCOL_TYPE = 1;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct WSD_REFERENCE_PARAMETERS {
@@ -777,7 +777,7 @@ impl Default for WSD_SCOPES {
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_Security_Cryptography")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Cryptography"))]
 #[derive(Clone, Copy)]
 pub struct WSD_SECURITY_CERT_VALIDATION {
     pub certMatchArray: *mut *mut super::super::Security::Cryptography::CERT_CONTEXT,
@@ -789,14 +789,14 @@ pub struct WSD_SECURITY_CERT_VALIDATION {
     pub pbCertHash: *mut u8,
     pub dwCertHashSize: u32,
 }
-#[cfg(feature = "Win32_Security_Cryptography")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Cryptography"))]
 impl Default for WSD_SECURITY_CERT_VALIDATION {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_Security_Cryptography")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Cryptography"))]
 #[derive(Clone, Copy)]
 pub struct WSD_SECURITY_CERT_VALIDATION_V1 {
     pub certMatchArray: *mut *mut super::super::Security::Cryptography::CERT_CONTEXT,
@@ -805,20 +805,20 @@ pub struct WSD_SECURITY_CERT_VALIDATION_V1 {
     pub hCertIssuerStore: super::super::Security::Cryptography::HCERTSTORE,
     pub dwCertCheckOptions: u32,
 }
-#[cfg(feature = "Win32_Security_Cryptography")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Cryptography"))]
 impl Default for WSD_SECURITY_CERT_VALIDATION_V1 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const WSD_SECURITY_COMPACTSIG_SIGNING_CERT: WSD_CONFIG_PARAM_TYPE = 7i32;
-pub const WSD_SECURITY_COMPACTSIG_VALIDATION: WSD_CONFIG_PARAM_TYPE = 8i32;
-pub const WSD_SECURITY_HTTP_AUTH_SCHEME_NEGOTIATE: u32 = 1u32;
-pub const WSD_SECURITY_HTTP_AUTH_SCHEME_NTLM: u32 = 2u32;
-pub const WSD_SECURITY_REQUIRE_CLIENT_CERT_OR_HTTP_CLIENT_AUTH: WSD_CONFIG_PARAM_TYPE = 12i32;
-pub const WSD_SECURITY_REQUIRE_HTTP_CLIENT_AUTH: WSD_CONFIG_PARAM_TYPE = 11i32;
+pub const WSD_SECURITY_COMPACTSIG_SIGNING_CERT: WSD_CONFIG_PARAM_TYPE = 7;
+pub const WSD_SECURITY_COMPACTSIG_VALIDATION: WSD_CONFIG_PARAM_TYPE = 8;
+pub const WSD_SECURITY_HTTP_AUTH_SCHEME_NEGOTIATE: u32 = 1;
+pub const WSD_SECURITY_HTTP_AUTH_SCHEME_NTLM: u32 = 2;
+pub const WSD_SECURITY_REQUIRE_CLIENT_CERT_OR_HTTP_CLIENT_AUTH: WSD_CONFIG_PARAM_TYPE = 12;
+pub const WSD_SECURITY_REQUIRE_HTTP_CLIENT_AUTH: WSD_CONFIG_PARAM_TYPE = 11;
 #[repr(C)]
-#[cfg(feature = "Win32_Security_Cryptography")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Cryptography"))]
 #[derive(Clone, Copy)]
 pub struct WSD_SECURITY_SIGNATURE_VALIDATION {
     pub signingCertArray: *mut *mut super::super::Security::Cryptography::CERT_CONTEXT,
@@ -826,17 +826,17 @@ pub struct WSD_SECURITY_SIGNATURE_VALIDATION {
     pub hSigningCertStore: super::super::Security::Cryptography::HCERTSTORE,
     pub dwFlags: u32,
 }
-#[cfg(feature = "Win32_Security_Cryptography")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Cryptography"))]
 impl Default for WSD_SECURITY_SIGNATURE_VALIDATION {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const WSD_SECURITY_SSL_CERT_FOR_CLIENT_AUTH: WSD_CONFIG_PARAM_TYPE = 3i32;
-pub const WSD_SECURITY_SSL_CLIENT_CERT_VALIDATION: WSD_CONFIG_PARAM_TYPE = 5i32;
-pub const WSD_SECURITY_SSL_NEGOTIATE_CLIENT_CERT: WSD_CONFIG_PARAM_TYPE = 6i32;
-pub const WSD_SECURITY_SSL_SERVER_CERT_VALIDATION: WSD_CONFIG_PARAM_TYPE = 4i32;
-pub const WSD_SECURITY_USE_HTTP_CLIENT_AUTH: WSD_CONFIG_PARAM_TYPE = 13i32;
+pub const WSD_SECURITY_SSL_CERT_FOR_CLIENT_AUTH: WSD_CONFIG_PARAM_TYPE = 3;
+pub const WSD_SECURITY_SSL_CLIENT_CERT_VALIDATION: WSD_CONFIG_PARAM_TYPE = 5;
+pub const WSD_SECURITY_SSL_NEGOTIATE_CLIENT_CERT: WSD_CONFIG_PARAM_TYPE = 6;
+pub const WSD_SECURITY_SSL_SERVER_CERT_VALIDATION: WSD_CONFIG_PARAM_TYPE = 4;
+pub const WSD_SECURITY_USE_HTTP_CLIENT_AUTH: WSD_CONFIG_PARAM_TYPE = 13;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct WSD_SERVICE_METADATA {
@@ -853,7 +853,7 @@ impl Default for WSD_SERVICE_METADATA {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct WSD_SERVICE_METADATA_LIST {
-    pub Next: *mut WSD_SERVICE_METADATA_LIST,
+    pub Next: *mut Self,
     pub Element: *mut WSD_SERVICE_METADATA,
 }
 impl Default for WSD_SERVICE_METADATA_LIST {
@@ -900,7 +900,7 @@ impl Default for WSD_SOAP_FAULT_REASON {
 #[derive(Clone, Copy)]
 pub struct WSD_SOAP_FAULT_SUBCODE {
     pub Value: *mut WSDXML_NAME,
-    pub Subcode: *mut WSD_SOAP_FAULT_SUBCODE,
+    pub Subcode: *mut Self,
 }
 impl Default for WSD_SOAP_FAULT_SUBCODE {
     fn default() -> Self {
@@ -939,6 +939,7 @@ impl Default for WSD_SOAP_MESSAGE {
 }
 pub type WSD_STUB_FUNCTION = Option<unsafe extern "system" fn(server: *mut core::ffi::c_void, session: *mut core::ffi::c_void, event: *mut WSD_EVENT) -> windows_sys::core::HRESULT>;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct WSD_SYNCHRONOUS_RESPONSE_CONTEXT {
     pub hr: windows_sys::core::HRESULT,
@@ -946,6 +947,7 @@ pub struct WSD_SYNCHRONOUS_RESPONSE_CONTEXT {
     pub messageParameters: *mut core::ffi::c_void,
     pub results: *mut core::ffi::c_void,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for WSD_SYNCHRONOUS_RESPONSE_CONTEXT {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -993,7 +995,7 @@ impl Default for WSD_UNKNOWN_LOOKUP {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct WSD_URI_LIST {
-    pub Next: *mut WSD_URI_LIST,
+    pub Next: *mut Self,
     pub Element: windows_sys::core::PCWSTR,
 }
 impl Default for WSD_URI_LIST {

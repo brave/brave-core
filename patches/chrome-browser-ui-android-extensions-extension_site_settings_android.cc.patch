@@ -1,0 +1,25 @@
+diff --git a/chrome/browser/ui/android/extensions/extension_site_settings_android.cc b/chrome/browser/ui/android/extensions/extension_site_settings_android.cc
+index bfc327f70be47cf5fa68cdf313a8d8534619d19d..d8553a863f3ebe4f93329d8c14916e309cd84ec4 100644
+--- a/chrome/browser/ui/android/extensions/extension_site_settings_android.cc
++++ b/chrome/browser/ui/android/extensions/extension_site_settings_android.cc
+@@ -4,6 +4,7 @@
+ 
+ #include "chrome/browser/ui/android/extensions/extension_site_settings_android.h"
+ 
++#include "base/android/device_info.h"
+ #include "base/feature_list.h"
+ #include "base/strings/strcat.h"
+ #include "chrome/browser/flags/android/chrome_feature_list.h"
+@@ -26,7 +27,11 @@ void ShowExtensionSiteSettings(content::WebContents* web_contents,
+   // without it the URL below would land on the main settings page, so the page
+   // has to be named by its fragment instead, which is what the Java side does.
+   if (!web_contents ||
+-      !base::FeatureList::IsEnabled(chrome::android::kSettingsInTabUrlNav)) {
++      !base::FeatureList::IsEnabled(chrome::android::kSettingsInTabUrlNav) ||
++      !base::FeatureList::IsEnabled(
++          base::android::device_info::is_desktop()
++              ? chrome::android::kSettingsInTabDesktop
++              : chrome::android::kSettingsInTab)) {
+     ExtensionDeveloperPrivateBridge::ShowSiteSettings(extension_id);
+     return;
+   }

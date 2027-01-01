@@ -1,5 +1,5 @@
 diff --git a/build/config/android/BUILD.gn b/build/config/android/BUILD.gn
-index 9cd92b1e64d848bba4464ffb107362ec611b29f0..defe2e11544e0217db1f4a321c4c974eb7b50a5a 100644
+index b56db847b7bd14dc43df6004a311612bf226c6ec..1606c61061eb6a05be8c20c775e75b180deb3378 100644
 --- a/build/config/android/BUILD.gn
 +++ b/build/config/android/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -17,4 +17,4 @@ index 9cd92b1e64d848bba4464ffb107362ec611b29f0..defe2e11544e0217db1f4a321c4c974e
 +  ldflags += brave_build_config_android_compiler_ldflags
  
    if (current_cpu == "arm64") {
-     if (arm_control_flow_integrity == "standard") {
+     rustflags = [

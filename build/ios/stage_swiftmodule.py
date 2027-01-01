@@ -14,8 +14,12 @@ This copies and renames them, and writes a depfile so ninja tracks the
 
 import argparse
 import os
+import pathlib
 import shutil
 import sys
+
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[2] / 'script'))
+
 from brave_chromium_utils import sys_path
 
 with sys_path('//build'):

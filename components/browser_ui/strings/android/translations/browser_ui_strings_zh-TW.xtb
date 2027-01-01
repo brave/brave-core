@@ -31,6 +31,7 @@
 <translation id="1321110954513621549">允許 • 概略位置</translation>
 <translation id="1323433172918577554">顯示完整清單</translation>
 <translation id="1333965224356556482">禁止網站查看你的位置資訊</translation>
+<translation id="1352358548984352201">加入分頁、圖片等內容做為背景資訊，提升搜尋體驗</translation>
 <translation id="1369915414381695676">已新增 <ph name="SITE_NAME"/> 網站</translation>
 <translation id="1371239764779356792">允許特定網站將資料儲存到裝置</translation>
 <translation id="1383876407941801731">搜尋</translation>
@@ -62,7 +63,6 @@
 <translation id="1615755956145364867">網站可以要求播放受著作權保護的內容</translation>
 <translation id="1620510694547887537">攝影機</translation>
 <translation id="1621729191093924223">需要麥克風的功能將無法運作</translation>
-<translation id="1633720957382884102">相關網站</translation>
 <translation id="1644574205037202324">歷史記錄</translation>
 <translation id="1652197001188145583">如果啟用，網站就可以要求使用 NFC 裝置。如果停用，網站將無法使用 NFC 裝置。</translation>
 <translation id="1660204651932907780">允許網站播放音訊 (建議)</translation>
@@ -76,6 +76,7 @@
 <translation id="1717996979683942279">如果開啟，網站可以要求管理所有螢幕上的視窗；如果關閉，網站就無法管理所有螢幕上的視窗。</translation>
 <translation id="1738912554587725807">新分頁外觀主題系列底部功能表</translation>
 <translation id="1743802530341753419">允許網站連線至裝置前，必須先詢問你 (建議)</translation>
+<translation id="2534291364429593865">接收 Brave 提示通知</translation>
 <translation id="1777815584158991902">「探索」動態消息底部功能表</translation>
 <translation id="1779089405699405702">影像解碼器</translation>
 <translation id="1781533683087883868">關閉閱讀模式連結</translation>
@@ -87,6 +88,7 @@
 <translation id="1848033246551405023">字型：Sans Serif</translation>
 <translation id="1861244985839668297">開啟後，網站可以要求使用 HID 裝置；關閉時，網站將無法使用 HID 裝置。</translation>
 <translation id="1861262398884155592">這個資料夾是空的</translation>
+<translation id="1871213582159462941">詢問網頁或相片相關問題</translation>
 <translation id="1881806992065048905">新分頁外觀底部功能表</translation>
 <translation id="1887786770086287077">這部裝置的位置資訊存取權已關閉。請在 <ph name="BEGIN_LINK"/>Android 設定<ph name="END_LINK"/>中予以開啟。</translation>
 <translation id="1906181697255754968">網站通常會存取裝置上的檔案和資料夾，以提供自動儲存等功能</translation>
@@ -184,6 +186,7 @@
 <translation id="2750481671343847896">網站可以顯示身分識別服務的登入提示。</translation>
 <translation id="2789132527330338807">網站可以要求建立你周遭環境的 3D 地圖或追蹤攝影機位置</translation>
 <translation id="2790501146643349491">如果啟用，最近關閉的網站就可以完成資料收發作業。如果停用，最近關閉的網站將無法完成資料收發作業。</translation>
+<translation id="1708222144403389505">開啟通知功能，取得有助充分運用 Brave 的實用提示</translation>
 <translation id="2795716239552913152">網站通常會使用你的位置資訊，以提供地方新聞或附近商家等相關功能或資訊</translation>
 <translation id="2800760947029405028">上傳圖片</translation>
 <translation id="2802908157808345702">不允許網站傳送彈出式視窗和使用重新導向</translation>
@@ -211,7 +214,6 @@
 <translation id="3069226013421428034">允許特定網站使用第三方登入功能。</translation>
 <translation id="3084983642903364837">你稍後可透過三點選單編輯首頁。</translation>
 <translation id="310297983047869047">上一張投影片</translation>
-<translation id="3108122610701115301">設為預設值</translation>
 <translation id="310979712355504754">全部刪除</translation>
 <translation id="311394601889664316">禁止網站編輯裝置上的檔案或資料夾</translation>
 <translation id="3114012059975132928">影片播放器</translation>
@@ -232,7 +234,6 @@
 <translation id="3232293466644486101">刪除瀏覽資料…</translation>
 <translation id="3242646949159196181">如果啟用，網站就可以播放音效。如果停用，網站將無法播放音效。</translation>
 <translation id="3273479183583863618">分頁中的降價資訊</translation>
-<translation id="3285500645985761267">允許相關網站查看你在群組中的活動</translation>
 <translation id="3295019059349372795">第 11 章：奧茲國的翡翠城</translation>
 <translation id="3295602654194328831">隱藏資訊</translation>
 <translation id="3333961966071413176">所有聯絡人</translation>
@@ -261,7 +262,6 @@
 <translation id="363748948745453283">使用大概位置</translation>
 <translation id="3641456520301071208">網站可以要求取得你的位置資訊</translation>
 <translation id="3658847490588580244">預設瀏覽器底部功能表</translation>
-<translation id="3669841141196828854">{COUNT,plural, =1{在 <ph name="RWS_OWNER"/> 的網站群組中，有 <ph name="RWS_MEMBERS_COUNT"/> 個網站可以查看你在群組中的活動}other{在 <ph name="RWS_OWNER"/> 的網站群組中，有 <ph name="RWS_MEMBERS_COUNT"/> 個網站可以查看你在群組中的活動}}</translation>
 <translation id="3676777756440746804">已禁止網站要求使用與你相關的既有資訊</translation>
 <translation id="3677897809642449131">網站可以要求使用動作感應器</translation>
 <translation id="3678318839615834650">新分頁資訊卡底部功能表已開啟，並顯示在整個畫面</translation>
@@ -343,6 +343,7 @@
 <translation id="443552056913301231">這項操作會刪除 Cookie 等所有本機資料，並重設 <ph name="ORIGIN"/> 的所有權限</translation>
 <translation id="43076815069546662">Brave 顏色底部功能表已開啟，並顯示在整個畫面</translation>
 <translation id="4468959413250150279">關閉特定網站的音訊。</translation>
+<translation id="4472575034687746823">開始使用</translation>
 <translation id="4475912480633855319">{COOKIES,plural, =1{# 個 Cookie}other{# 個 Cookie}}</translation>
 <translation id="4478158430052450698">在不同網站上都能更輕鬆地自訂縮放比例</translation>
 <translation id="4479647676395637221">允許網站使用你的攝影機前，必須先詢問你 (建議)</translation>
@@ -535,16 +536,15 @@
 <translation id="656065428026159829">顯示更多</translation>
 <translation id="6561560012278703671">使用低擾式通知 (禁止網站顯示通知，以免干擾)</translation>
 <translation id="6593061639179217415">電腦版網站</translation>
-<translation id="659938948789980540">{COUNT,plural, =1{已允許 <ph name="RWS_MEMBERS_COUNT"/> 個 <ph name="RWS_OWNER"/> 網站使用 Cookie}other{已允許 <ph name="RWS_MEMBERS_COUNT"/> 個 <ph name="RWS_OWNER"/> 網站使用 Cookie}}</translation>
 <translation id="6608650720463149374"><ph name="GIGABYTES"/> GB</translation>
 <translation id="6612358246767739896">受保護內容</translation>
 <translation id="6619015782482868078">水藍色主題</translation>
 <translation id="662080504995468778">不離開</translation>
 <translation id="6630443592285535486">在這裡輸入十六進位值</translation>
 <translation id="6635327442719709864">如果啟用，網站就可以要求使用序列埠。如果停用，網站將無法使用序列埠。</translation>
+<translation id="6669390930482049506">通知我</translation>
 <translation id="6678072580827808850">查看安全檢查</translation>
 <translation id="6682057173375416470">在新分頁顯示推薦文章</translation>
-<translation id="6683865262523156564">這個網站所屬的群組可以查看你的活動。這是由 <ph name="RWS_OWNER"/> 定義的群組</translation>
 <translation id="6689172468748959065">個人資料相片</translation>
 <translation id="6697925417670533197">正在下載的項目</translation>
 <translation id="6709432001666529933">系統必須先詢問你，才能允許網站追蹤手勢 (建議選項)</translation>

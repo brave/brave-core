@@ -18,3 +18,8 @@ self.addEventListener('fetch', (event) => {
   // Simple pass-through for testing
   event.respondWith(fetch(event.request))
 })
+
+self.addEventListener('backgroundfetchclick', (event) => {
+  event.waitUntil(
+      self.clients.openWindow('/containers/container_test.html?from=bgfetch'))
+})

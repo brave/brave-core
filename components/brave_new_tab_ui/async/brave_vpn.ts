@@ -28,7 +28,11 @@ const observer = {
     store.dispatch(Actions.purchasedStateChanged(state))
   },
 
+  onAutoReconnectStateChanged: (enabled: boolean) => {},
+
   onSmartProxyRoutingStateChanged: (enabled: boolean) => {},
+
+  onAllowLanTrafficStateChanged: (enabled: boolean) => {},
 
   onAgentFailure: () => {},
 }

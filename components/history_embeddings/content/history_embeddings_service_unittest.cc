@@ -41,7 +41,7 @@
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
-namespace brave_history_embeddings {
+namespace history_embeddings {
 
 using passage_embeddings::ComputeEmbeddingsStatus;
 using passage_embeddings::Embedding;
@@ -110,7 +110,7 @@ class HistoryEmbeddingsServiceTest : public testing::Test {
         os_crypt_.get(), history_service_.get(), page_embeddings_service_.get(),
         passage_embeddings_test_env_.embedder_metadata_provider(),
         passage_embeddings_test_env_.embedder());
-    ASSERT_TRUE(service_->embedder_metadata_.IsValid());
+    ASSERT_TRUE(service_->embedder_metadata_.has_value());
   }
 
   void TearDown() override {
@@ -158,7 +158,7 @@ class HistoryEmbeddingsServiceTest : public testing::Test {
   }
 
   void SetMetadataScoreThreshold(double threshold) {
-    service_->embedder_metadata_.search_score_threshold = threshold;
+    service_->embedder_metadata_->search_score_threshold = threshold;
   }
 
  protected:
@@ -440,10 +440,9 @@ TEST_F(HistoryEmbeddingsServiceTest, CountWords) {
 }
 
 TEST_F(HistoryEmbeddingsServiceTest, StaticHashVerificationTest) {
-  EXPECT_EQ(brave_history_embeddings::HashString("special"), 3962775614u);
-  EXPECT_EQ(brave_history_embeddings::HashString("something something"),
-            4220142007u);
-  EXPECT_EQ(brave_history_embeddings::HashString("hello world"), 430397466u);
+  EXPECT_EQ(history_embeddings::HashString("special"), 3962775614u);
+  EXPECT_EQ(history_embeddings::HashString("something something"), 4220142007u);
+  EXPECT_EQ(history_embeddings::HashString("hello world"), 430397466u);
 }
 
 TEST_F(HistoryEmbeddingsServiceTest, SearchDoesNotWordMatchBoostLongQueries) {
@@ -897,4 +896,4 @@ TEST_F(HistoryEmbeddingsServiceTest, RebuildAbsentEmbeddings) {
   ASSERT_EQ(url_data.passage_embeddings[3]->embedding.GetData().size(), 3u);
 }
 
-}  // namespace brave_history_embeddings
+}  // namespace history_embeddings

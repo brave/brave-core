@@ -1,8 +1,8 @@
 diff --git a/chrome/installer/linux/common/installer.py b/chrome/installer/linux/common/installer.py
-index b2b6f8c06d07c23a86071f93c5733ee6029d23f2..770d524a80546490bf270890638a61e29d968268 100644
+index 3afdfee2a5f4bc40b81a1eeeac03ea8049ce154e..283c6c7597aa1d5933526e351f286c7c0b6ff253 100644
 --- a/chrome/installer/linux/common/installer.py
 +++ b/chrome/installer/linux/common/installer.py
-@@ -217,6 +217,8 @@ def gen_changelog(
+@@ -220,6 +220,8 @@ def gen_changelog(
          config.staging_dir
          / f"usr/share/doc/{config.info_vars['PACKAGE']}-{config.channel}"
      )
@@ -11,7 +11,7 @@ index b2b6f8c06d07c23a86071f93c5733ee6029d23f2..770d524a80546490bf270890638a61e2
      gzlog_dir.mkdir(parents=True, exist_ok=True)
      gzlog = gzlog_dir / "changelog.gz"
  
-@@ -378,6 +380,7 @@ class InstallerConfig:
+@@ -399,6 +401,7 @@ class InstallerConfig:
      extra_desktop_entries: str = ""
      startup_wm_class: str = ""
      include_setuid_sandbox: bool = True
@@ -19,7 +19,7 @@ index b2b6f8c06d07c23a86071f93c5733ee6029d23f2..770d524a80546490bf270890638a61e2
  
      @classmethod
      def from_args(
-@@ -810,6 +813,7 @@ class InstallerConfig:
+@@ -843,6 +846,7 @@ class InstallerConfig:
                  icon_suffix = "_dev"
              elif self.channel == "canary":
                  icon_suffix = "_canary"
@@ -27,8 +27,9 @@ index b2b6f8c06d07c23a86071f93c5733ee6029d23f2..770d524a80546490bf270890638a61e2
  
          icon_sizes = [16, 24, 32, 48, 64, 128, 256]
          logo_resources_png = []
-@@ -1408,3 +1412,4 @@ def compute_repo_package_hash_for_presubmit(
+@@ -1454,3 +1458,5 @@ def compute_repo_package_hash_for_presubmit(
              return hashlib.sha256(f.read()).hexdigest()
      finally:
          os.umask(old_umask)
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
 +from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())

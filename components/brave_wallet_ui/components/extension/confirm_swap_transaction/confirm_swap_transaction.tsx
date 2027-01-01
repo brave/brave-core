@@ -410,6 +410,7 @@ export function ConfirmSwapTransaction() {
           onConfirm={onConfirm}
           onReject={onReject}
           isConfirmButtonDisabled={isConfirmButtonDisabled}
+          confirmationId={selectedPendingTransaction.id}
         />
       </StyledWrapper>
       <BottomSheet

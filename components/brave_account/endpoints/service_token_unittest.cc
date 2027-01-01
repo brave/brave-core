@@ -21,7 +21,7 @@ namespace {
 using ServiceTokenTestCase = EndpointTestCase<ServiceToken>;
 
 const ServiceTokenTestCase* Success() {
-  static const base::NoDestructor<ServiceTokenTestCase> kSuccess(
+  static const base::NoDestructor<ServiceTokenTestCase> kTestCase(
       {.test_name = "success",
        .http_status_code = net::HTTP_OK,
        .raw_response_body = R"({ "authToken": "34c375d933e3c" })",
@@ -31,7 +31,7 @@ const ServiceTokenTestCase* Success() {
              body.auth_token = "34c375d933e3c";
              return body;
            }()}});
-  return kSuccess.get();
+  return kTestCase.get();
 }
 
 // clang-format off
@@ -48,56 +48,53 @@ const ServiceTokenTestCase* Success() {
 //   - { "code": null, "error": "Internal Server Error", "status": <5xx> }
 // clang-format on
 const ServiceTokenTestCase* ApplicationJsonErrorCodeIsNull() {
-  static const base::NoDestructor<ServiceTokenTestCase>
-      kApplicationJsonErrorCodeIsNull(
-          {.test_name = "application_json_error_code_is_null",
-           .http_status_code = net::HTTP_BAD_REQUEST,
-           .raw_response_body =
-               R"({ "code": null,
-                    "error": "Bad Request",
-                    "status": 400 })",
-           .expected_response = {.net_error = net::OK,
-                                 .status_code = net::HTTP_BAD_REQUEST,
-                                 .body = base::unexpected([] {
-                                   ServiceToken::Response::ErrorBody body;
-                                   body.code = base::Value();
-                                   return body;
-                                 }())}});
-  return kApplicationJsonErrorCodeIsNull.get();
+  static const base::NoDestructor<ServiceTokenTestCase> kTestCase(
+      {.test_name = "application_json_error_code_is_null",
+       .http_status_code = net::HTTP_BAD_REQUEST,
+       .raw_response_body =
+           R"({ "code": null,
+                "error": "Bad Request",
+                "status": 400 })",
+       .expected_response = {.net_error = net::OK,
+                             .status_code = net::HTTP_BAD_REQUEST,
+                             .body = base::unexpected([] {
+                               ServiceToken::Response::ErrorBody body;
+                               body.code = base::Value();
+                               return body;
+                             }())}});
+  return kTestCase.get();
 }
 
 const ServiceTokenTestCase* ApplicationJsonErrorCodeIsNotNull() {
-  static const base::NoDestructor<ServiceTokenTestCase>
-      kApplicationJsonErrorCodeIsNotNull(
-          {.test_name = "application_json_error_code_is_not_null",
-           .http_status_code = net::HTTP_BAD_REQUEST,
-           .raw_response_body =
-               R"({ "code": 13006,
-                    "error": "email domain is not supported",
-                    "status": 400 })",
-           .expected_response = {.net_error = net::OK,
-                                 .status_code = net::HTTP_BAD_REQUEST,
-                                 .body = base::unexpected([] {
-                                   ServiceToken::Response::ErrorBody body;
-                                   body.code = base::Value(13006);
-                                   return body;
-                                 }())}});
-  return kApplicationJsonErrorCodeIsNotNull.get();
+  static const base::NoDestructor<ServiceTokenTestCase> kTestCase(
+      {.test_name = "application_json_error_code_is_not_null",
+       .http_status_code = net::HTTP_BAD_REQUEST,
+       .raw_response_body =
+           R"({ "code": 13006,
+                "error": "email domain is not supported",
+                "status": 400 })",
+       .expected_response = {.net_error = net::OK,
+                             .status_code = net::HTTP_BAD_REQUEST,
+                             .body = base::unexpected([] {
+                               ServiceToken::Response::ErrorBody body;
+                               body.code = base::Value(13006);
+                               return body;
+                             }())}});
+  return kTestCase.get();
 }
 
 // non-application/json errors:
 // - HTTP 5XX:
 //   - plain text errors returned by AWS/load balancer
 const ServiceTokenTestCase* NonApplicationJsonError() {
-  static const base::NoDestructor<ServiceTokenTestCase>
-      kNonApplicationJsonError(
-          {.test_name = "non_application_json_error",
-           .http_status_code = net::HTTP_INTERNAL_SERVER_ERROR,
-           .raw_response_body = "non-application/json error",
-           .expected_response = {.net_error = net::OK,
-                                 .status_code = net::HTTP_INTERNAL_SERVER_ERROR,
-                                 .body = std::nullopt}});
-  return kNonApplicationJsonError.get();
+  static const base::NoDestructor<ServiceTokenTestCase> kTestCase(
+      {.test_name = "non_application_json_error",
+       .http_status_code = net::HTTP_INTERNAL_SERVER_ERROR,
+       .raw_response_body = "non-application/json error",
+       .expected_response = {.net_error = net::OK,
+                             .status_code = net::HTTP_INTERNAL_SERVER_ERROR,
+                             .body = std::nullopt}});
+  return kTestCase.get();
 }
 
 using ServiceTokenTest = EndpointTest<ServiceToken>;

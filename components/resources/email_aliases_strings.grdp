@@ -190,7 +190,7 @@
     youremail@example.com
   </message>
   <message name="IDS_EMAIL_ALIASES_PROMO_LEFT_ILLUSTRATION_WINDOW_BRAND" desc="Brand name for the left illustration in the email aliases promo dialog" formatter_data="webui=EmailAliases" translateable="false">
-    Walmart.com
+    Everyday Mart
   </message>
   <message name="IDS_EMAIL_ALIASES_PROMO_LEFT_ILLUSTRATION_WINDOW_EMAIL_PLACEHOLDER" desc="Placeholder for the left illustration in the email aliases promo dialog" formatter_data="webui=EmailAliases" translateable="false">
     lion.paw.

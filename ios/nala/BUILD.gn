@@ -3,7 +3,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import("//brave/build/ios/swift_framework.gni")
+import("//build/config/ios/ios_swift_framework_bundle.gni")
 import("//build/config/ios/rules.gni")
 
 nala_icons = [
@@ -83,6 +83,7 @@ nala_icons = [
   "leo.file.svg",
   "leo.file.warning.svg",
   "leo.filter.settings.svg",
+  "leo.finger.swipe-left.svg",
   "leo.folder.svg",
   "leo.folder.download.svg",
   "leo.folder.exchange.svg",
@@ -107,6 +108,7 @@ nala_icons = [
   "leo.help.outline.svg",
   "leo.history.svg",
   "leo.idea.svg",
+  "leo.image.svg",
   "leo.import.arrow.svg",
   "leo.info.filled.svg",
   "leo.info.ios-only.svg",
@@ -121,6 +123,7 @@ nala_icons = [
   "leo.leo.voice-input.svg",
   "leo.list.settings.svg",
   "leo.list.svg",
+  "leo.location.on.svg",
   "leo.lock.dots.svg",
   "leo.lock.open.svg",
   "leo.lock.plain.svg",
@@ -200,6 +203,7 @@ nala_icons = [
   "leo.rewind.filled.svg",
   "leo.rss.svg",
   "leo.safe.svg",
+  "leo.search.goggles.svg",
   "leo.search.history.svg",
   "leo.search.movie.svg",
   "leo.search.svg",

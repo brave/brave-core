@@ -157,8 +157,10 @@ blink::mojom::ScriptToolPtr MakeScriptTool(
     std::optional<std::string> input_schema = std::nullopt) {
   auto tool = blink::mojom::ScriptTool::New();
   tool->name = name;
-  tool->description = description;
-  tool->input_schema = std::move(input_schema);
+  tool->natural_language_properties =
+      blink::mojom::NaturalLanguageProperties::New();
+  tool->natural_language_properties->description = description;
+  tool->natural_language_properties->input_schema = std::move(input_schema);
   return tool;
 }
 

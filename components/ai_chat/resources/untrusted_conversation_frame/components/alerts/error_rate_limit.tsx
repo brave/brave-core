@@ -98,7 +98,7 @@ function ErrorRateLimit(props: Props) {
         secondaryActionButton={
           <Button
             kind='plain-faint'
-            onClick={() => context.parentUiFrame.handleResetError()}
+            onClick={() => context.parentUiFrame.handleResetError(null)}
           >
             {getLocale(S.AI_CHAT_MAYBE_LATER_LABEL)}
           </Button>

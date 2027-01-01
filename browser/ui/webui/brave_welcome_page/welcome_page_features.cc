@@ -95,7 +95,7 @@ std::vector<std::string_view> GetFeatureVisibilityPrefs(
       return {
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
           brave_vpn::prefs::kBraveVPNShowButton,
-          kNewTabPageShowBraveVPN,
+          brave_vpn::prefs::kNewTabPageShowBraveVPN,
 #endif
       };
   }

@@ -12,6 +12,11 @@ inline constexpr char kTorDisabled[] = "tor.tor_disabled";
 inline constexpr char kBridgesConfig[] = "tor.bridges";
 inline constexpr char kBuiltinBridgesRequestTime[] =
     "tor.builtin_bridges_request_time";
+// IP address and port of the user's own Tor SOCKS proxy, which Tor windows
+// use in place of the bundled Tor process. An empty address means the bundled
+// Tor.
+inline constexpr char kCustomProxyAddress[] = "tor.custom_proxy.address";
+inline constexpr char kCustomProxyPort[] = "tor.custom_proxy.port";
 
 // Automatically open onion available site or .onion domain in Tor window
 inline constexpr char kAutoOnionRedirect[] = "tor.auto_onion_location";

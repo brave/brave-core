@@ -7,6 +7,7 @@ import * as React from 'react'
 import Icon from '@brave/nala/react/icon'
 import Button from '@brave/nala/react/button'
 import Label from '@brave/nala/react/label'
+import classnames from '$web-common/classnames'
 import { Conversation } from '../../../common/mojom'
 import useCanStartNewConversation from '../../hooks/useCanStartNewConversation'
 import FeatureButtonMenu, {
@@ -46,6 +47,8 @@ const openFullPageButtonLabel = getLocale(S.CHAT_UI_OPEN_LABEL)
 const shareConversationButtonLabel = getLocale(
   S.CHAT_UI_SHARE_CONVERSATION_LABEL,
 )
+const showSidebarButtonLabel = getLocale(S.CHAT_UI_SHOW_SIDEBAR_BUTTON_LABEL)
+const hideSidebarButtonLabel = getLocale(S.CHAT_UI_HIDE_SIDEBAR_BUTTON_LABEL)
 
 export const ConversationHeader = React.forwardRef(function (
   props: Props,
@@ -79,12 +82,34 @@ export const ConversationHeader = React.forwardRef(function (
     aiChatContext.isHistoryFeatureEnabled
     && !isMobile
     && !aiChatContext.isStandalone
+  const isFullPage = aiChatContext.isStandalone && !isMobile
+  const sidebarButtonLabel = aiChatContext.showSidebar
+    ? hideSidebarButtonLabel
+    : showSidebarButtonLabel
 
   return (
     <div
-      className={styles.header}
+      className={classnames(styles.header, isFullPage && styles.headerFullPage)}
       ref={ref}
     >
+      {isFullPage && (
+        <Button
+          fab
+          kind='plain-faint'
+          aria-label={sidebarButtonLabel}
+          title={sidebarButtonLabel}
+          onClick={aiChatContext.toggleSidebar}
+          data-testid='toggle-sidebar-button'
+        >
+          <Icon
+            name={
+              aiChatContext.showSidebar
+                ? 'browser-sidebar'
+                : 'browser-sidebar-off'
+            }
+          />
+        </Button>
+      )}
       {showTitle ? (
         <div className={styles.conversationTitle}>
           {!isMainConversation && !aiChatContext.isStandalone && (
@@ -193,23 +218,31 @@ export function NavigationHeader() {
   const { createNewConversation } = useActiveChat()
 
   const canStartNewConversation = useCanStartNewConversation()
-  const isMobile = useIsSmall() && aiChatContext.isMobile
+  const isSmall = useIsSmall()
+  const isMobile = isSmall && aiChatContext.isMobile
 
   return (
-    <div className={styles.header}>
-      {isMobile && (
-        <Button
-          fab
-          kind='plain-faint'
-          onClick={aiChatContext.toggleSidebar}
-        >
-          <Icon name='hamburger-menu' />
-        </Button>
-      )}
-      <div className={styles.logoBody}>
-        <div className={styles.divider} />
+    <div className={classnames(styles.header, !isMobile && styles.navHeader)}>
+      {isSmall ? (
+        <>
+          <Button
+            fab
+            kind='plain-faint'
+            aria-label={hideSidebarButtonLabel}
+            title={hideSidebarButtonLabel}
+            onClick={aiChatContext.toggleSidebar}
+            data-testid='close-sidebar-button'
+          >
+            <Icon name='close' />
+          </Button>
+          <div className={styles.logoBody}>
+            <div className={styles.divider} />
+            <Logo isPremium={aiChatContext.isPremiumUser} />
+          </div>
+        </>
+      ) : (
         <Logo isPremium={aiChatContext.isPremiumUser} />
-      </div>
+      )}
       <div className={styles.actions}>
         {canStartNewConversation && (
           <Button

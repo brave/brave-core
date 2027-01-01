@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/history/app.html.ts b/chrome/browser/resources/history/app.html.ts
-index 273d97db7826909b9cd87db5e4182a119fe542e4..3231acc96b2db83fd558650866f819480a56c89d 100644
+index cf1ce9c4501bdcbf7579becec3f2bfc5fa86aab2..18ca17bc62ebaa27a72a331add6803c64f2a36cd 100644
 --- a/chrome/browser/resources/history/app.html.ts
 +++ b/chrome/browser/resources/history/app.html.ts
 @@ -2,6 +2,7 @@

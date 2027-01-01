@@ -5,9 +5,11 @@
 ## why the filter is required and create an associated tracking issue.
 ##
 
+# #ci-only-failure
 # This test fails on CI but passes locally
 -CancelableEventTest.BothCancelFailureAndSucceedOccurUnderContention
 
+# #upstream-flake-trace-event
 # Upstream flake (crbug.com/325641473): the last trace event is occasionally
 # missing after EndTraceAndFlush(), so the ASSERT_TRUE(dict) lookup for the
 # final event fails. Chromium already disables this test on Mac for the same
@@ -18,5 +20,6 @@
 # in chromium_src/base/trace_event/builtin_categories.h.
 -TraceEventTestFixture.PrimitiveArgs
 
+# #flaky-since-cr158
 # These started flaking on CR158 and require investigation
 -AlternateTestParams/*

@@ -15,7 +15,6 @@ import org.chromium.base.Log;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.profiles.Profile;
-import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.chrome.browser.search_engines.R;
 import org.chromium.chrome.browser.search_engines.TemplateUrlServiceFactory;
 import org.chromium.components.search_engines.TemplateUrl;
@@ -42,6 +41,11 @@ public class BraveSearchEngineAdapter extends SearchEngineAdapter {
                 .writeString(
                         profile.isOffTheRecord() ? PRIVATE_DSE_SHORTNAME : STANDARD_DSE_SHORTNAME,
                         templateUrlShortName);
+    }
+
+    public static void setStandardDSEPrefs(String templateUrlShortName) {
+        ChromeSharedPreferences.getInstance()
+                .writeString(STANDARD_DSE_SHORTNAME, templateUrlShortName);
     }
 
     // The private DSE short name is a Java-only pref. Read/write it without materializing the OTR
@@ -98,8 +102,7 @@ public class BraveSearchEngineAdapter extends SearchEngineAdapter {
             // overwrite.
             if (BraveSearchEnginePrefHelper.getInstance().getFetchSEFromNative()) {
                 // Set it for normal tab only
-                setDSEPrefs(
-                        dseTemplateUrl.getShortName(), ProfileManager.getLastUsedRegularProfile());
+                setStandardDSEPrefs(dseTemplateUrl.getShortName());
                 BraveSearchEnginePrefHelper.getInstance().setFetchSEFromNative(false);
             }
         }
@@ -166,21 +169,16 @@ public class BraveSearchEngineAdapter extends SearchEngineAdapter {
 
     @Override
     public void onClick(View view) {
+        // Read the engine before super, which rebuilds the list and shifts positions.
+        TemplateUrlSnapshot templateUrlSnapshot =
+                view.getTag() == null ? null : getItem((int) view.getTag());
+
         super.onClick(view);
 
-        if (view.getTag() == null) {
+        if (templateUrlSnapshot == null) {
             return;
         }
 
-        int position = (int) view.getTag();
-
-        if (getItemViewType(position) == ViewType.SITE_SEARCH_SETTINGS) {
-            // Super class already processed it, see
-            // SearchEngineAdapter.onClick.
-            return;
-        }
-
-        TemplateUrlSnapshot templateUrlSnapshot = getItem(position);
         setDSEPrefs(templateUrlSnapshot.getShortName(), mProfile);
         ChromeSharedPreferences.getInstance()
                 .writeBoolean(BravePreferenceKeys.DEFAULT_SEARCH_ENGINE_CHANGED, true);

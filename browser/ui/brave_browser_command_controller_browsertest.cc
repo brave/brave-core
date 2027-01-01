@@ -27,6 +27,7 @@
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
+#include "brave/components/commander/common/buildflags/buildflags.h"
 #include "brave/components/email_aliases/buildflags/buildflags.h"
 #include "brave/components/skus/common/features.h"
 #include "brave/components/tor/buildflags/buildflags.h"
@@ -41,6 +42,8 @@
 #include "chrome/browser/ui/browser_window.h"
 #include "chrome/browser/ui/browser_window/public/create_browser_window.h"
 #include "chrome/browser/ui/immersive/immersive_mode_controller.h"
+#include "chrome/browser/ui/tabs/tab_enums.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/toasts/api/toast_id.h"
 #include "chrome/browser/ui/toasts/toast_controller.h"
 #include "chrome/browser/ui/ui_features.h"
@@ -56,7 +59,10 @@
 #include "components/saved_tab_groups/public/tab_group_sync_service.h"
 #include "components/sync/base/command_line_switches.h"
 #include "content/public/browser/web_contents.h"
+#include "content/public/browser/web_ui.h"
+#include "content/public/browser/web_ui_controller.h"
 #include "content/public/test/browser_test.h"
+#include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_utils.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 
@@ -66,6 +72,10 @@
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
 #include "brave/components/ai_chat/core/browser/utils.h"
+#endif
+
+#if BUILDFLAG(ENABLE_COMMANDER)
+#include "brave/components/commander/common/features.h"
 #endif
 
 #if BUILDFLAG(ENABLE_TOR)
@@ -90,9 +100,10 @@
 
 #if BUILDFLAG(ENABLE_EMAIL_ALIASES)
 #include "brave/browser/ui/email_aliases/email_aliases_controller.h"
+#include "brave/browser/ui/webui/email_aliases/email_aliases_promo_ui.h"
+#include "brave/components/email_aliases/email_aliases.mojom.h"
 #include "brave/components/email_aliases/features.h"
 #include "brave/components/email_aliases/pref_names.h"
-#include "third_party/abseil-cpp/absl/cleanup/cleanup.h"
 #endif
 
 #if defined(TOOLKIT_VIEWS)
@@ -518,7 +529,7 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
   EXPECT_EQ(3, browser()->tab_strip_model()->count());
 
   command_controller->ExecuteCommand(IDC_WINDOW_CLOSE_TABS_TO_LEFT);
-  EXPECT_EQ(2, browser()->tab_strip_model()->count());
+  ASSERT_EQ(2, browser()->tab_strip_model()->count());
 
   EXPECT_EQ(t1,
             browser()->tab_strip_model()->GetWebContentsAt(0)->GetVisibleURL());
@@ -555,7 +566,7 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
   EXPECT_EQ(3, tsm->count());
 
   command_controller->ExecuteCommand(IDC_WINDOW_CLOSE_UNPINNED_TABS);
-  EXPECT_EQ(2, tsm->count());
+  ASSERT_EQ(2, tsm->count());
 
   for (int i = 0; i < tsm->count(); ++i) {
     EXPECT_TRUE(tsm->IsTabPinned(i));
@@ -634,8 +645,21 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerElementPickerDisabledTest,
 }
 #endif  // !BUILDFLAG(IS_ANDROID)
 
-IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
+class BraveBrowserCommandControllerCommanderTest
+    : public BraveBrowserCommandControllerTest {
+#if BUILDFLAG(ENABLE_COMMANDER)
+ private:
+  base::test::ScopedFeatureList commander_feature_list_{
+      features::kBraveCommander};
+#endif
+};
+
+IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerCommanderTest,
                        QuickCommandsDisabledForPopupWindow) {
+  EXPECT_EQ(BUILDFLAG(ENABLE_COMMANDER),
+            chrome::BrowserCommandController::From(browser())->IsCommandEnabled(
+                IDC_COMMANDER));
+
   auto* popup = CreateBrowserWindow(BrowserWindowCreateParams(
       BrowserWindowInterface::TYPE_POPUP, browser()->GetProfile(), true));
   chrome::AddTabAt(popup, GURL("about:blank"), -1, true);
@@ -840,6 +864,45 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
   ASSERT_FALSE(vtc->ShouldShowBraveVerticalTabs());
 }
 
+// Muting a tab only notifies an audio change, not a tab change.
+IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
+                       UnmuteAllTabsFollowsAudioChanges) {
+  auto* command_controller = chrome::BrowserCommandController::From(browser());
+  EXPECT_FALSE(
+      command_controller->IsCommandEnabled(IDC_WINDOW_UNMUTE_ALL_TABS));
+
+  content::WebContents* contents =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  contents->SetAudioMuted(true);
+  EXPECT_TRUE(base::test::RunUntil([&]() {
+    return command_controller->IsCommandEnabled(IDC_WINDOW_UNMUTE_ALL_TABS);
+  }));
+
+  contents->SetAudioMuted(false);
+  EXPECT_TRUE(base::test::RunUntil([&]() {
+    return !command_controller->IsCommandEnabled(IDC_WINDOW_UNMUTE_ALL_TABS);
+  }));
+}
+
+// Closing the only muted tab is a tab strip change, with no audio change.
+IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
+                       UnmuteAllTabsFollowsTabStripChanges) {
+  auto* command_controller = chrome::BrowserCommandController::From(browser());
+  chrome::AddTabAt(browser(), GURL("about:blank"), 1, false);
+  TabStripModel* tab_strip_model = browser()->tab_strip_model();
+  content::WebContents* contents = tab_strip_model->GetWebContentsAt(1);
+  // A mute with no reason is undone when the tab's navigation finishes.
+  ASSERT_TRUE(content::WaitForLoadStop(contents));
+  contents->SetAudioMuted(true);
+  EXPECT_TRUE(base::test::RunUntil([&]() {
+    return command_controller->IsCommandEnabled(IDC_WINDOW_UNMUTE_ALL_TABS);
+  }));
+
+  tab_strip_model->CloseWebContentsAt(1, TabCloseTypes::CLOSE_NONE);
+  EXPECT_FALSE(
+      command_controller->IsCommandEnabled(IDC_WINDOW_UNMUTE_ALL_TABS));
+}
+
 #if BUILDFLAG(IS_MAC)
 // On macOS, vertical tabs can't be switched in place while the window is
 // fullscreen. IDC_TOGGLE_VERTICAL_TABS stays enabled there and is deferred
@@ -900,7 +963,7 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
   EXPECT_TRUE(ImmersiveModeController::From(browser())->IsEnabled());
   command_controller->ExecuteCommand(IDC_TOGGLE_VERTICAL_TABS);
   EXPECT_TRUE(wait_for_toast(ToastId::kTabStripSwitchDelayedVertical));
-  EXPECT_FALSE(prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled));
+  EXPECT_FALSE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
   EXPECT_FALSE(vtc->ShouldShowBraveVerticalTabs());
 
   // Toggling again repeats the same request rather than cancelling it, as
@@ -908,11 +971,11 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
   command_controller->ExecuteCommand(IDC_TOGGLE_VERTICAL_TABS);
   EXPECT_EQ(ToastId::kTabStripSwitchDelayedVertical,
             toast_controller->GetCurrentToastId());
-  EXPECT_FALSE(prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled));
+  EXPECT_FALSE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
 
   // The pending switch is applied when the window leaves fullscreen.
   set_fullscreen(false);
-  EXPECT_TRUE(prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled));
+  EXPECT_TRUE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
   EXPECT_TRUE(vtc->ShouldShowBraveVerticalTabs());
 
   // Same the other way around. Immersive fullscreen isn't used with vertical
@@ -921,10 +984,10 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
   EXPECT_FALSE(ImmersiveModeController::From(browser())->IsEnabled());
   command_controller->ExecuteCommand(IDC_TOGGLE_VERTICAL_TABS);
   EXPECT_TRUE(wait_for_toast(ToastId::kTabStripSwitchDelayedHorizontal));
-  EXPECT_TRUE(prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled));
+  EXPECT_TRUE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
   EXPECT_TRUE(vtc->ShouldShowBraveVerticalTabs());
   set_fullscreen(false);
-  EXPECT_FALSE(prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled));
+  EXPECT_FALSE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
   EXPECT_FALSE(vtc->ShouldShowBraveVerticalTabs());
 }
 
@@ -956,13 +1019,13 @@ IN_PROC_BROWSER_TEST_F(BraveAppearanceTabsFullscreenWebUITest,
     return toast_controller->GetCurrentToastId() ==
            ToastId::kTabStripSwitchDelayedVertical;
   }));
-  EXPECT_FALSE(prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled));
+  EXPECT_FALSE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
 
   // The switch is applied once the window leaves fullscreen.
   ui_test_utils::ToggleFullscreenModeAndWait(browser());
   ASSERT_FALSE(BrowserWindow::FromBrowser(browser())->IsFullscreen());
   EXPECT_TRUE(base::test::RunUntil(
-      [&] { return prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled); }));
+      [&] { return prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled); }));
 }
 #endif
 
@@ -1121,37 +1184,86 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerWithEmailAliasesTest,
   }));
 }
 
-// Check that closing the promo dialog navigates to the email aliases settings
-// page.
-IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerWithEmailAliasesTest,
-                       EmailAliasesPromoClosedOpensSettings) {
-  // kPromoShown defaults to false, so the command shows the promo dialog first.
-  // Prevent it from auto-closing on focus loss during the test.
-  email_aliases::EmailAliasesController::DisableAutoCloseBubbleForTesting(true);
-  absl::Cleanup restore_auto_close = [] {
-    email_aliases::EmailAliasesController::DisableAutoCloseBubbleForTesting(
-        false);
-  };
+class BraveBrowserCommandControllerEmailAliasesPromoTest
+    : public BraveBrowserCommandControllerWithEmailAliasesTest {
+ public:
+  void SetUpOnMainThread() override {
+    BraveBrowserCommandControllerWithEmailAliasesTest::SetUpOnMainThread();
+    embedded_test_server()->ServeFilesFromSourceDirectory("chrome/test/data");
+    ASSERT_TRUE(embedded_test_server()->Start());
+    // The active tab must not be an NTP/about:blank, otherwise opening the
+    // settings page reuses the current tab instead of adding a new one.
+    ASSERT_TRUE(ui_test_utils::NavigateToURL(
+        browser(), embedded_test_server()->GetURL("/simple.html")));
+  }
 
-  auto* command_controller = chrome::BrowserCommandController::From(browser());
-  ASSERT_TRUE(command_controller->IsCommandEnabled(IDC_SHOW_EMAIL_ALIASES));
-  command_controller->ExecuteCommand(IDC_SHOW_EMAIL_ALIASES);
+  // Shows the promo (kPromoShown defaults to false).
+  void ShowPromo(email_aliases::EmailAliasesController** out_controller) {
+    auto* controller = email_aliases::EmailAliasesController::From(browser());
+    ASSERT_TRUE(controller);
+    chrome::BrowserCommandController::From(browser())->ExecuteCommand(
+        IDC_SHOW_EMAIL_ALIASES);
+    ASSERT_TRUE(controller->GetBubbleForTesting());
+    *out_controller = controller;
+  }
 
-  auto* controller = email_aliases::EmailAliasesController::From(browser());
-  ASSERT_NE(nullptr, controller->GetBubbleForTesting());
+  // Gets the browser-side promo handler, i.e. what the WebUI talks to when a
+  // button is clicked in the promo.
+  void GetPromoHandler(
+      email_aliases::EmailAliasesController* controller,
+      email_aliases::mojom::EmailAliasesPromoHandler** out_handler) {
+    auto* bubble = controller->GetBubbleForTesting();
+    ASSERT_TRUE(bubble);
+    auto* promo_ui =
+        bubble->GetWebUI()->GetController()->GetAs<EmailAliasesPromoUI>();
+    ASSERT_TRUE(promo_ui);
+    *out_handler = promo_ui;
+  }
 
-  // Closing navigates to settings.
-  controller->CloseBubble();
+  int GetTabCount() const { return browser()->tab_strip_model()->count(); }
 
-  ASSERT_TRUE(base::test::RunUntil([&]() {
+  bool IsSettingsActive() const {
     return browser()
                ->tab_strip_model()
                ->GetActiveWebContents()
                ->GetVisibleURL() == chrome::GetSettingsUrl("email-aliases");
-  }));
+  }
+};
+
+// Clicking "Get started" closes the promo and opens the email aliases
+// settings page.
+IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerEmailAliasesPromoTest,
+                       GetStartedOpensSettings) {
+  email_aliases::EmailAliasesController* controller = nullptr;
+  ASSERT_NO_FATAL_FAILURE(ShowPromo(&controller));
+  const int initial_tab_count = GetTabCount();
+
+  email_aliases::mojom::EmailAliasesPromoHandler* handler = nullptr;
+  ASSERT_NO_FATAL_FAILURE(GetPromoHandler(controller, &handler));
+  handler->OnGetStarted();
+
+  EXPECT_EQ(nullptr, controller->GetBubbleForTesting());
+  ASSERT_TRUE(base::test::RunUntil([&]() { return IsSettingsActive(); }));
+  EXPECT_EQ(initial_tab_count + 1, GetTabCount());
 
   // Continue to show the promo until the first login
   EXPECT_FALSE(browser()->GetProfile()->GetPrefs()->GetBoolean(
       email_aliases::prefs::kPromoShown));
+}
+
+// Dismissing the promo with the close button must not open the settings page.
+IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerEmailAliasesPromoTest,
+                       CloseButtonDoesNotOpenSettings) {
+  email_aliases::EmailAliasesController* controller = nullptr;
+  ASSERT_NO_FATAL_FAILURE(ShowPromo(&controller));
+  const int initial_tab_count = GetTabCount();
+
+  email_aliases::mojom::EmailAliasesPromoHandler* handler = nullptr;
+  ASSERT_NO_FATAL_FAILURE(GetPromoHandler(controller, &handler));
+  handler->OnPromoClosed();
+
+  EXPECT_EQ(nullptr, controller->GetBubbleForTesting());
+  EXPECT_EQ(initial_tab_count, GetTabCount());
+  EXPECT_FALSE(IsSettingsActive());
 }
 #endif  // BUILDFLAG(ENABLE_EMAIL_ALIASES)

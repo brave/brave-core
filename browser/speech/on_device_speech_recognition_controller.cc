@@ -17,7 +17,7 @@
 #include "base/no_destructor.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/task/thread_pool.h"
-#include "brave/browser/local_ai/background_web_contents_factory.h"
+#include "brave/browser/background_web_contents/background_web_contents_factory.h"
 #include "brave/components/local_ai/core/on_device_speech_locales.h"
 #include "brave/components/local_ai/core/on_device_speech_models_state.h"
 #include "brave/components/local_ai/core/url_constants.h"
@@ -109,7 +109,7 @@ OnDeviceSpeechRecognitionController::Get() {
   // narrower subset. It still lives in an isolated chrome-untrusted renderer
   // process, which is where the real containment comes from.
   static base::NoDestructor<OnDeviceSpeechRecognitionController> instance(
-      base::BindRepeating(&local_ai::CreateBackgroundWebContents,
+      base::BindRepeating(&background_web_contents::CreateBackgroundWebContents,
                           GURL(local_ai::kOnDeviceSpeechRecognitionWorkerURL),
                           IDS_ON_DEVICE_SPEECH_RECOGNITION_TASK_MANAGER_TITLE,
                           network::mojom::WebSandboxFlags::kNone));
@@ -189,16 +189,18 @@ void OnDeviceSpeechRecognitionController::Start(
   if (!locale) {
     return;
   }
-  const local_ai::OnDeviceSpeechModel model = locale->model;
-  if (!local_ai::OnDeviceSpeechModelsState::GetInstance()->IsModelInstalled(
-          model)) {
+  // The model on disk that serves the locale, such as the multilingual model
+  // for en-US.
+  const std::optional<local_ai::OnDeviceSpeechModel> model =
+      local_ai::GetInstalledOnDeviceSpeechModelForLocale(*locale);
+  if (!model) {
     return;
   }
   // The worker knows only the locales' tags, so it gets "de-DE" for a page's
   // "de-AT".
   options->language = std::string(locale->tag);
 
-  if (state_ != State::kIdle && model != model_) {
+  if (state_ != State::kIdle && *model != model_) {
     // The worker holds the other model, and another connected session can
     // still need it. Reject this session: its dropped pipes surface to the
     // engine as a recognition failure. The size includes this session.
@@ -210,7 +212,7 @@ void OnDeviceSpeechRecognitionController::Start(
     StopWorker();
   }
   if (state_ == State::kIdle) {
-    model_ = model;
+    model_ = *model;
   }
 
   // Worker is ready, forward session to worker.
@@ -241,7 +243,7 @@ void OnDeviceSpeechRecognitionController::OnAsrSessionDisconnected() {
 }
 
 void OnDeviceSpeechRecognitionController::OnBackgroundContentsDestroyed(
-    local_ai::BackgroundWebContents::DestroyReason reason) {
+    background_web_contents::BackgroundWebContents::DestroyReason reason) {
   // Invoked from within BackgroundWebContents::NotifyDestroyed, which deletes
   // the BackgroundWebContents immediately after this returns. Calling
   // TearDown() synchronously would reset() that same BackgroundWebContents
@@ -269,7 +271,8 @@ void OnDeviceSpeechRecognitionController::OnProfileManagerDestroying() {
 void OnDeviceSpeechRecognitionController::StartWorker() {
   // TearDown() leaves state_ at kIdle, so without the shutdown check a Start()
   // arriving after OnProfileManagerDestroying() would boot another worker and
-  // trip CHECK(profile_manager) in local_ai::CreateBackgroundWebContents().
+  // trip CHECK(profile_manager) in
+  // background_web_contents::CreateBackgroundWebContents().
   if (shutting_down_ || state_ != State::kIdle) {
     return;
   }
@@ -305,7 +308,8 @@ void OnDeviceSpeechRecognitionController::StartWorker() {
 }
 
 void OnDeviceSpeechRecognitionController::OnBackgroundContentsCreated(
-    std::unique_ptr<local_ai::BackgroundWebContents> background_web_contents,
+    std::unique_ptr<background_web_contents::BackgroundWebContents>
+        background_web_contents,
     Profile* otr_profile) {
   if (state_ != State::kRendererStarting) {
     // Torn down while the worker environment was being created.
@@ -347,6 +351,10 @@ void OnDeviceSpeechRecognitionController::OnOrtFilesRead(
     TearDown();
     return;
   }
+
+  // The multilingual model also transcribes en-US, so the language of a stream
+  // does not tell the worker which model it holds.
+  files->model = model_;
 
   // Defensive deref guard, consistent with ForwardSession(). The weak binding
   // (dropped by StopWorker()) means this reply does not run after teardown, so

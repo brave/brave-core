@@ -22,6 +22,7 @@ source_set("containers") {
     "//base",
     "//brave/app:brave_generated_resources_grit",
     "//brave/app:command_ids",
+    "//brave/browser/ui:browser_commands",
     "//brave/components/containers/content/browser",
     "//brave/components/containers/core/browser",
     "//brave/components/containers/core/common",

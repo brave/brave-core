@@ -13,13 +13,17 @@ with a fresh extraction, and writes a README.chromium so the binaries show up
 in brave://credits.
 """
 
+import os
+import pathlib
+import shutil
+import sys
+
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[2] / 'script'))
+
 from argparse import ArgumentParser
 from brave_chromium_utils import wspath
 from deps_config import DEPS_PACKAGES_URL
 from os.path import basename, exists, join
-
-import os
-import shutil
 
 import deps
 

@@ -44,6 +44,7 @@ import org.chromium.components.tab_group_sync.LocalTabGroupId;
 import org.chromium.components.tab_group_sync.SavedTabGroup;
 import org.chromium.components.tab_group_sync.SavedTabGroupTab;
 import org.chromium.components.tab_group_sync.TabGroupSyncService;
+import org.chromium.components.tab_groups.TabGroupId;
 import org.chromium.ui.base.TestActivity;
 import org.chromium.ui.listmenu.ListMenuItemProperties;
 import org.chromium.ui.modelutil.MVCListAdapter.ModelList;
@@ -95,16 +96,16 @@ public class BravePinnedTabStripItemContextMenuCoordinatorTest {
         when(mTabModel.getTabGroupCount()).thenReturn(1);
         // GroupWindowChecker walks the sync service, so an unstubbed getAllGroupIds() would
         // return null and NPE before any menu item is built.
-        when(mTabModel.containsTabGroup(mTabGroupId)).thenReturn(true);
+        when(mTabModel.containsTabGroup(TabGroupId.fromRawToken(mTabGroupId))).thenReturn(true);
         SavedTabGroup savedGroup = new SavedTabGroup();
         savedGroup.syncId = SYNC_GROUP_ID;
-        savedGroup.localId = new LocalTabGroupId(mTabGroupId);
+        savedGroup.localId = new LocalTabGroupId(TabGroupId.fromRawToken(mTabGroupId));
         savedGroup.savedTabs.add(new SavedTabGroupTab());
         when(mTabGroupSyncService.getAllGroupIds()).thenReturn(new String[] {SYNC_GROUP_ID});
         when(mTabGroupSyncService.getGroup(SYNC_GROUP_ID)).thenReturn(savedGroup);
         when(mTabModel.getTabRemover()).thenReturn(mTabRemover);
         when(mTabModel.getProfile()).thenReturn(mProfile);
-        when(mTab.getTabGroupId()).thenReturn(mTabGroupId);
+        when(mTab.getTabGroupId()).thenReturn(TabGroupId.fromRawToken(mTabGroupId));
 
         BookmarkModel.setInstanceForTesting(mBookmarkModel);
         MultiInstanceOrchestratorFactory.setInstanceForTesting(mMultiInstanceOrchestrator);

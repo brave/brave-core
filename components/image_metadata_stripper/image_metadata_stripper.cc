@@ -14,6 +14,10 @@
 #include "base/notreached.h"
 #include "brave/components/image_metadata_stripper/internal/jpeg_iptc_metadata_stripper.h"
 
+#if BUILDFLAG(IS_ANDROID)
+#include "base/android/content_uri_utils.h"
+#endif
+
 namespace image_metadata_stripper {
 
 namespace {
@@ -122,6 +126,11 @@ StrippingResultCode RemoveIptcMetadataInternal(
 }  // namespace
 
 bool IsSupportedImagePath(const base::FilePath& file_path) {
+#if BUILDFLAG(IS_ANDROID)
+  if (file_path.IsContentUri()) {
+    return base::GetContentUriMimeType(file_path) == "image/jpeg";
+  }
+#endif
   return file_path.MatchesExtension(FILE_PATH_LITERAL(".jpg")) ||
          file_path.MatchesExtension(FILE_PATH_LITERAL(".jpeg"));
 }

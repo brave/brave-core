@@ -1,0 +1,14 @@
+diff --git a/net/cookies/cookie_store.cc b/net/cookies/cookie_store.cc
+index 19149e15eb012170815458acfdbb395d4419a40a..52848a51ccd871aa17347370608341f2730d8f82 100644
+--- a/net/cookies/cookie_store.cc
++++ b/net/cookies/cookie_store.cc
+@@ -58,4 +58,9 @@ std::optional<bool> CookieStore::SiteHasCookieInOtherPartition(
+ 
+ void CookieStore::OnPreconnect(const GURL& url) {}
+ 
++CookieChangeDispatcher& CookieStore::GetChangeDispatcherForOptions(
++    const CookieOptions& /*options*/) {
++  return GetChangeDispatcher();
++}
++
+ }  // namespace net

@@ -5,10 +5,11 @@
 ## why the filter is required and create an associated tracking issue.
 ##
 
+# #ci-only-failure
 # These tests pass locally but fail on CI
 -All/ChromeMultiProfileStartupBrowserTestBase.PostProfileInitInvocation/1
--All/GetDisplayMediaHiDpiBrowserTest.Capture/640x480
 -All/GetDisplayMediaHiDpiBrowserTest.Capture/3840x2160
+-All/GetDisplayMediaHiDpiBrowserTest.Capture/640x480
 -AvatarMenuBrowserTest.AddNewProfile
 -DebuggerExtensionApiTest.ParentTargetPermissions
 -GWSAbandonedPageLoadMetricsObserverBrowserTest.SearchTabHidden
@@ -23,12 +24,14 @@
 -PermissionElementBrowserTest.DoubleClickDoesNotTriggerTwoRequests
 -WebViewNewWindowTest.UserAgent_NewWindow/InnerWebContents
 
+# #dbus-flush-deadlock
 # FlushForTesting() deadlocks on Linux because Brave background services (AI
 # Chat, etc.) trigger D-Bus thread pool tasks that post replies to the blocked
 # main thread.
 # https://github.com/brave/brave-browser/issues/54038
 -AutofillCounterTest.TimeRanges
 
+# #opensearch-disabled
 # These tests fail because we disable adding Open Search engines by default.
 # See https://github.com/brave/brave-browser/issues/14496
 # We short circuit the SearchEngineTabHelper::PageHasOpenSearchDescriptionDocument
@@ -36,21 +39,26 @@
 -PersistentBackground/ExtensionWebRequestApiTestWithContextType.WebRequestTestOSDD/0
 -ServiceWorker/ExtensionWebRequestApiTestWithContextType.WebRequestTestOSDD/0
 
+# #launcher-only-timeout
 # This test runs fine when run individually, but times out when run with test
 # launcher.
 -PageDiscardingHelperBrowserTest.DiscardedTabEligibleForSuccessiveDiscards/RetainedWebContents
 
+# #refresh-tokens-not-loaded
 # These tests fail because in identity_test_utils.cc waiting for
 # identity_manager->AreRefreshTokensLoaded() times out.
--AvatarToolbarButtonSignedOutPromoBrowserTest.SignedOutPromoTriggeredOnStartupAfterDelayExpired 
+-AvatarToolbarButtonSignedOutPromoBrowserTest.SignedOutPromoTriggeredOnStartupAfterDelayExpired
 
+# #prerender2-disabled
 # These tests fail because kPrerender2 feature is disabled.
 -MediaEngagementPreThirdPartyCookieDeprecationBrowserTest.Ignored
 
+# #regional-country-override
 # This test fails because we override RegionalCapabilitiesServiceClientLinux::
 # FetchCountryId to get locale from device instead of the variations service.
 -RegionalCapabilitiesServiceFactoryBrowserTestForVariationsCountry.GetCountryId/FR
 
+# #screen-farbling
 # These tests fail because Brave enables screen farbling
 # (kBraveBlockScreenFingerprinting) by default on desktop, which modifies
 # screen dimension values returned to web content.
@@ -62,6 +70,7 @@
 -WindowManagementTest.ScreenDetailedOnChange
 -WindowManagementTest.ScreenDetailedOnHdrHeadroomChange
 
+# #upstream-race-cookie-store
 # Chromium test: race between document.cookie setter (CookieJar mojo pipe, async
 # with AsyncSetCookie) and cookieStore.get() (CookieStore API, separate mojo pipe).
 # These use independent RestrictedCookieManager pipes with no ordering guarantee.
@@ -72,6 +81,7 @@
 -All/CookieStoreSameSiteTest.CookieStoreUsesEffectiveSameSiteForUnspecifiedCookies/0
 -All/CookieStoreSameSiteTest.CookieStoreUsesEffectiveSameSiteForUnspecifiedCookies/1
 
+# #upstream-flake-devtools-focus
 # Chromium test: intermittent RunLoop timeout in DevTools paused debugger focus
 # mechanism. The test relies on an async chain (DebuggerPaused event → SourcesPanel
 # module loading → bringToFront IPC) that sometimes doesn't complete before the
@@ -86,6 +96,7 @@
 # LegacyInfobar instance has been reported failing.
 -All/DevToolsProcessPerSiteTest.PausedDebuggerFocus/LegacyInfobar
 
+# #no-glic-selection-prompt
 # Chromium test, new in Chromium 157 (landed 2026-10-09). The Glic selection
 # prompt widget is never shown, so the test times out after 30s. Reported 22
 # times between 2026-10-29 and 2026-11-05 on Linux x64 builds with Chromium
@@ -96,21 +107,24 @@
 # https://github.com/brave/brave-browser/issues/60298
 -GlicSelectionPromptContextMenuBrowserTest.ContextMenuDismissesSelectionWidget
 
+# #prompt-for-download
 # These tests fail on Linux because kPromptForDownload defaults to true,
 # triggering the GTK file chooser dialog which causes g_malloc leaks
 # detected by LSan on ASAN builds and timeouts.
 # https://github.com/brave/brave-browser/issues/52572
 # https://github.com/brave/brave-browser/issues/52649
 # https://github.com/brave/brave-browser/issues/52569
--All/PDFPluginDisabledTest.DirectNavigationToPDF/*
 -ChromeMojoProxyResolverFactoryBrowserTest.*
+-PDFPluginDisabledTest.DirectNavigationToPDF
 -PluginResponseInterceptorURLLoaderThrottleBrowserTest.DownloadPdf
 
+# #brave-shortcut-name
 # These fail because OsIntegrationTestOverride::GetShortcutPath and
 # OsIntegrationTestOverride::IsRunOnOsLoginEnabled on Linux hard-codes "chrome-"
 # into the shortcut name but our shortcut starts with "brave-".
 -ShortcutSubManagerBrowserTest.CleanUpEphemeralProfileDeletesShortcuts
 
+# #canvas-farbling
 # Brave's canvas farbling (PerturbPixels) modifies getImageData() results,
 # breaking this test's canvas-based video playback detection. The test only
 # compiles on Linux non-sanitizer builds (#if BUILDFLAG(IS_LINUX)). The
@@ -118,6 +132,7 @@
 # https://github.com/brave/brave-browser/issues/54521
 -All/GetDisplayMediaHiDpiBrowserTest.Capture/640x480
 
+# #extension-dse-linux
 # Chromium test: ApplyDefaultSearchChangeForTesting(FROM_EXTENSION) on Linux
 # leaves default_search_provider_ null (extension DSEs unsupported on Linux)
 # while default_search_provider_source_ stays FROM_EXTENSION. Brave's
@@ -130,6 +145,7 @@
 # https://github.com/brave/brave-browser/issues/54542
 -SearchEngineChoiceDialogBrowserTest.DialogDoesNotShowWithExtensionEnabledThatOverridesDSE
 
+# #upstream-race-installable-queue
 # Upstream Chromium test (chrome/browser/webapps/installable/
 # installable_manager_browsertest.cc). It asserts on InstallableManager's
 # private task queue via friend access, and that assertion is racy whenever a
@@ -188,6 +204,7 @@
 # https://github.com/brave/brave-browser/issues/53717 (Windows, closed)
 -InstallableManagerBrowserTest.CheckWebapp
 
+# #upstream-flake-tab-search
 # Upstream Chromium test (chrome/browser/ui/webui/tab_search/
 # tab_search_page_handler_browsertest.cc). Fails intermittently on Linux x64
 # with "Mock function called more times than expected ... TabUpdated ...
@@ -274,6 +291,7 @@
 # https://github.com/brave/brave-browser/issues/58475
 -TabSearchPageHandlerTest.TabsNotChanged
 
+# #payment-handler-click
 # Upstream Chromium tests (chrome/browser/ui/views/payments/
 # payment_handler_web_flow_view_browsertest.cc). Four tests in that file
 # synthesize a mouse click into the payment handler web contents, but these
@@ -339,10 +357,53 @@
 # https://github.com/brave/brave-browser/issues/58147
 -PaymentHandlerWebFlowViewMandatoryUiEnabledTest.DialogClosedOnErrorAfterUserInteraction
 
-# Fails under Xvfb without a window manager: hiding the browser deactivates
-# the inactive bubble, which closes with kLostFocus and launches the survey.
+# #xvfb-no-window-manager
+# These tests fail under Xvfb without a window manager. In
+# HatsSurveyNotTriggeredOnBrowserClose, hiding the browser deactivates the
+# inactive bubble, which closes with kLostFocus and launches the survey. In
+# CaptionButtonsFitTopAreaAndUpdateOnThemeChange, GetCustomFramePrefDefault()
+# turns custom frames off with no known WM, so there are no caption buttons
+# whose exclusion the test measures; it passes with openbox running.
+-LinuxNativeBrowserFrameViewTest.CaptionButtonsFitTopAreaAndUpdateOnThemeChange
 -ScheduledRestartHatsBrowserTest.HatsSurveyNotTriggeredOnBrowserClose
 
+# #origin-sidebar-hidden
+# This test fails when the Brave sidebar is hidden, which is the default in
+# Brave Origin builds (GetDefaultShowSidebarOption() returns kShowNever, while
+# other non-stable builds show it). CI's brave-origin-build-linux-x64-nightly
+# failed it on the first run and the retry, the only failure of 18333 tests:
+# scroll-to-fit scrolls the strip by the 6px overflow shadow
+# (GetVisibleRect().x() == 6, left indicator visible) where the test expects no
+# scroll, i.e. the tab geometry it assumes does not hold. Reproduced through
+# testing/xvfb.py with --dont-show-on-sidebar-non-stable (8/8 fail); without it
+# the test passes (15/15, and 24/24 under parallel load). How sidebar visibility
+# changes the tab strip width is unconfirmed.
+#
+# It also fails whenever a window manager enforces Brave's 1136px minimum window
+# width (Xvfb + openbox 10/10, desktop session 15/15): the test asks for 500px,
+# and BraveLocationBarView::GetMinimumSize() plus the sidebar's minimum width
+# make Brave's minimum wider than upstream's, whose bots run openbox. CI runs no
+# WM today (patches/testing-xvfb.py.patch) but will once openbox is installed
+# on the agents (brave/devops#17353).
+#
+# Stable upstream (is_upstream_flake.py, refs/branch-heads/8154@{#871}: not
+# confirmed on any variant), and the layout is intentional, so this is filtered
+# rather than fixed. Filters cannot target Origin builds, so it applies to all
+# Linux builds. Windows has its own entry in browser_tests-win.filter.
+-HorizontalTabStripViewLayoutBrowserTest.ScrollToFitViewsAccountsForPostScrollOverflowIndicator
+
+# #p3a-infobar-ui-test
+# These tests fail because Brave adds its P3A notice infobar to the active tab
+# at startup, which on Linux is the test's first tab now that activating a
+# browser window shows it. The tests expect no other infobars there, and
+# InfoBarUiTest keeps a dangling pointer to the notice once the tab closes.
+-All/InfoBarUiTest.*
+-All/TabSharingUIViewsTabDiscardBrowserTest.ReplaceNonSharedTabRemovesOldInfobar/*
+-All/TabSharingUIViewsTabDiscardBrowserTest.ReplaceSharedTabStopsSharing/*
+-AlternateNavInfoBarDelegateCentralizedInlineLinksTest.InvokeUi_CentralizedInlineLinks
+-AlternateNavInfoBarDelegateInlineLinksTest.InvokeUi_InlineLinks
+
+# #undiagnosed
 # Tests below this point have not been diagnosed or had issues created yet.
 -AccessCodeCastHandlerBrowserTest.*
 -AdsPageLoadMetricsObserverBrowserTest.*
@@ -358,8 +419,8 @@
 -ParameterizedFrameNodeImplBrowserTest.ViewportIntersection_OutOfView/*
 -PrefHashBrowserTestAccountValueUntrustedAddition.AccountValueUntrustedAddition
 -PrintBrowserTest.*
--ProfileMainNetworkContext/NetworkContextConfigurationBrowserTest.Hsts/*
 -ProcessMemoryMetricsEmitterTest.*
+-ProfileMainNetworkContext/NetworkContextConfigurationBrowserTest.Hsts/*
 -PushSubscriptionWithExpirationTimeTest.*
 -SingleProcessBrowserTest.*
 -SpellingOptionsSubMenuObserverTest.*

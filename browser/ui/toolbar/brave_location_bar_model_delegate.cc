@@ -66,8 +66,8 @@ bool BraveLocationBarModelDelegate::GetURL(GURL* url) const {
           SharedPinnedTabServiceFactory::GetForProfile(
               Profile::FromBrowserContext(
                   active_web_contents->GetBrowserContext()));
-      DCHECK(shared_pinned_tab_service);
-      if (shared_pinned_tab_service->IsDummyContents(active_web_contents)) {
+      if (shared_pinned_tab_service &&
+          shared_pinned_tab_service->IsDummyContents(active_web_contents)) {
         // Override visible url for dummy contents so that about:blank is not
         // shown in the location bar.
         // In case of new tab, we don't want it to be shown. But other

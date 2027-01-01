@@ -34,6 +34,13 @@ class TabManagerObserver : public base::CheckedObserver {
   // Invoked when the `tab` is updated.
   virtual void OnTabDidChange(const TabInfo& tab) {}
 
+  // Invoked just before the `tab`'s extracted order is cleared because its
+  // domain changed, whether or not that change is a new navigation.
+  virtual void OnTabWillClearExtractedOrder(const TabInfo& tab) {}
+
+  // Invoked when order extraction for the `tab` resolves.
+  virtual void OnTabExtractedOrder(const TabInfo& tab) {}
+
   // Invoked when the text content for the tab specified by `tab_id` did change.
   virtual void OnTextContentDidChange(int32_t tab_id,
                                       base::span<const GURL> redirect_chain,
@@ -41,6 +48,10 @@ class TabManagerObserver : public base::CheckedObserver {
 
   // Invoked when a tab is closed with the given `tab_id`.
   virtual void OnDidCloseTab(int32_t tab_id) {}
+
+  // Invoked once a navigation away from a page commits, when that page's
+  // order extraction was neither requested nor resolved.
+  virtual void OnTabOrderExtractionWillNotResolve(int32_t tab_id) {}
 
   // Invoked when media starts playing in a tab specified by `tab_id`.
   virtual void OnTabDidStartPlayingMedia(int32_t tab_id) {}

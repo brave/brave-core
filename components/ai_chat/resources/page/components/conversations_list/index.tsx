@@ -81,6 +81,7 @@ interface ItemState {
   editingItemKey: string | undefined
   setEditingItemKey: (key: string | undefined) => void
   activeUuid: string | undefined
+  coversConversation: boolean
   generationStates:
     | { [uuid: string]: Mojom.ConversationGenerationState }
     | undefined
@@ -142,17 +143,14 @@ function ConversationItem(props: ConversationItemProps) {
     aiChatContext.editingConversationId === uuid
     && (itemState.editingItemKey ?? uuid) === itemKey
 
-  const generationState = itemState.generationStates?.[uuid]
-
-  const isGenerating =
-    generationState === Mojom.ConversationGenerationState.kGenerating
-  const isCompletedNotViewed =
-    generationState === Mojom.ConversationGenerationState.kCompletedNotViewed
-
   const isActive = uuid === itemState.activeUuid
 
-  const showGenerating = isGenerating && !isActive
-  const showCompleted = isCompletedNotViewed && !isActive
+  // The open conversation shows its own progress, so it gets no indicator
+  // unless the list is covering it.
+  const shownGenerationState =
+    isActive && !itemState.coversConversation
+      ? undefined
+      : itemState.generationStates?.[uuid]
 
   return (
     <li>
@@ -184,7 +182,8 @@ function ConversationItem(props: ConversationItemProps) {
             </div>
           </div>
 
-          {showGenerating && (
+          {shownGenerationState
+            === Mojom.ConversationGenerationState.kGenerating && (
             <span
               className={styles.generatingIndicator}
               data-testid='generating-indicator'
@@ -195,7 +194,8 @@ function ConversationItem(props: ConversationItemProps) {
               <ProgressRing mode='indeterminate' />
             </span>
           )}
-          {showCompleted && (
+          {shownGenerationState
+            === Mojom.ConversationGenerationState.kCompletedNotViewed && (
             <span
               className={styles.completedIndicator}
               data-testid='completed-indicator'
@@ -203,6 +203,18 @@ function ConversationItem(props: ConversationItemProps) {
               title={getLocale(S.AI_CHAT_CONVERSATION_LIST_RESPONSE_READY)}
               role='img'
             />
+          )}
+          {shownGenerationState
+            === Mojom.ConversationGenerationState.kAwaitingUserInput && (
+            <span
+              className={styles.awaitingUserInputIndicator}
+              data-testid='awaiting-user-input-indicator'
+              aria-label={getLocale(S.AI_CHAT_CONVERSATION_LIST_NEEDS_APPROVAL)}
+              title={getLocale(S.AI_CHAT_CONVERSATION_LIST_NEEDS_APPROVAL)}
+              role='img'
+            >
+              <Icon name='warning-triangle-filled' />
+            </span>
           )}
 
           {/* Stop propagation so clicks don't bubble to the Link and close the sidebar */}
@@ -426,7 +438,11 @@ function RecentWorkspaces(props: RecentWorkspacesProps) {
   )
 }
 
-export default function ConversationsList(props: ConversationsListProps) {
+export default function ConversationsList(
+  props: ConversationsListProps & {
+    coversConversation?: boolean
+  },
+) {
   const aiChatContext = useAIChat()
   const [filterText, setFilterText] = React.useState('')
   const [openOptionsMenuKey, setOpenOptionsMenuKey] = React.useState<string>()
@@ -445,6 +461,7 @@ export default function ConversationsList(props: ConversationsListProps) {
     editingItemKey,
     setEditingItemKey,
     activeUuid,
+    coversConversation: !!props.coversConversation,
     generationStates,
   }
 
@@ -476,6 +493,7 @@ export default function ConversationsList(props: ConversationsListProps) {
           {startedNonTemporaryConversations.length > 0 && (
             <Input
               className={styles.filterInput}
+              size='small'
               style={
                 filterText
                   ? ''

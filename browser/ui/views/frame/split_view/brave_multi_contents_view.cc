@@ -451,6 +451,10 @@ void BraveMultiContentsView::UpdateContentsBorderAndOverlay() {
 }
 
 void BraveMultiContentsView::OnWebContentsFocused(views::WebView* web_view) {
+  if (suppress_focus_activation_) {
+    return;
+  }
+
   // Early return if web panel is not used.
   if (!contents_container_view_for_web_panel_ ||
       !contents_container_view_for_web_panel_->GetVisible()) {
@@ -527,7 +531,7 @@ int BraveMultiContentsView::ClampWebPanelWidth(int requested_width,
 
 ContentsContainerView* BraveMultiContentsView::GetActiveContentsContainerView()
     const {
-  if (is_web_panel_active_) {
+  if (is_web_panel_active_ && !ignore_web_panel_active_) {
     return contents_container_view_for_web_panel_;
   }
 
@@ -535,7 +539,7 @@ ContentsContainerView* BraveMultiContentsView::GetActiveContentsContainerView()
 }
 
 ContentsWebView* BraveMultiContentsView::GetActiveContentsView() const {
-  if (is_web_panel_active_) {
+  if (is_web_panel_active_ && !ignore_web_panel_active_) {
     return contents_container_view_for_web_panel_->contents_view();
   }
 
@@ -544,13 +548,49 @@ ContentsWebView* BraveMultiContentsView::GetActiveContentsView() const {
 
 ContentsContainerView* BraveMultiContentsView::GetContentsContainerViewFor(
     content::WebContents* web_contents) const {
-  if (is_web_panel_active_ &&
+  if (is_web_panel_active_ && !ignore_web_panel_active_ &&
       contents_container_view_for_web_panel_->contents_view()->web_contents() ==
           web_contents) {
     return contents_container_view_for_web_panel_;
   }
 
   return MultiContentsView::GetContentsContainerViewFor(web_contents);
+}
+
+base::AutoReset<bool> BraveMultiContentsView::IgnoreWebPanelActiveForScope() {
+  return base::AutoReset<bool>(&ignore_web_panel_active_, true);
+}
+
+bool BraveMultiContentsView::ReplaceDisplayedContents(
+    content::WebContents* old_contents,
+    content::WebContents* new_contents) {
+  for (size_t i = 0; i < contents_container_views_.size(); ++i) {
+    ContentsContainerView* container = contents_container_views_[i];
+    if (!container->GetVisible() ||
+        container->contents_view()->web_contents() != old_contents) {
+      continue;
+    }
+
+    // Attaching the new contents can move focus, which
+    // BraveMultiContentsViewDelegateImpl turns into ActivateTabAt(). Callers
+    // run inside the TabStripModel mutation that replaced the contents, where
+    // that would trip its re-entrancy guard.
+    base::AutoReset<bool> suppress(&suppress_focus_activation_, true);
+    SetWebContentsAtIndex(new_contents, static_cast<int>(i));
+    return true;
+  }
+
+  return false;
+}
+
+ContentsWebView* BraveMultiContentsView::GetMainContentsView() {
+  auto ignore_web_panel = IgnoreWebPanelActiveForScope();
+  return GetActiveContentsView();
+}
+
+void BraveMultiContentsView::SwapMainContentsSlot() {
+  auto ignore_web_panel = IgnoreWebPanelActiveForScope();
+  SetActiveIndex(GetInactiveIndex());
 }
 
 BEGIN_METADATA(BraveMultiContentsView)

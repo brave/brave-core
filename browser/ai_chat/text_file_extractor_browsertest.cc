@@ -14,8 +14,10 @@
 #include "base/test/test_future.h"
 #include "base/threading/thread_restrictions.h"
 #include "brave/components/constants/brave_paths.h"
+#include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/test/base/in_process_browser_test.h"
+#include "chrome/test/base/chrome_test_utils.h"
+#include "chrome/test/base/platform_browser_test.h"
 #include "content/public/test/browser_test.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
@@ -25,7 +27,7 @@ namespace ai_chat {
 constexpr char kExpectedTextContent[] =
     "Hello from a text file.\nThis is line two.";
 
-class TextFileExtractorBrowserTest : public InProcessBrowserTest {
+class TextFileExtractorBrowserTest : public PlatformBrowserTest {
  protected:
   base::FilePath GetTestFilePath(std::string_view filename) {
     base::ScopedAllowBlockingForTesting allow_blocking;
@@ -34,7 +36,9 @@ class TextFileExtractorBrowserTest : public InProcessBrowserTest {
         .AppendASCII(filename);
   }
 
-  content::BrowserContext* browser_context() { return browser()->GetProfile(); }
+  content::BrowserContext* browser_context() {
+    return chrome_test_utils::GetProfile(this);
+  }
 };
 
 IN_PROC_BROWSER_TEST_F(TextFileExtractorBrowserTest,
@@ -111,28 +115,53 @@ IN_PROC_BROWSER_TEST_F(TextFileExtractorBrowserTest,
 }
 
 IN_PROC_BROWSER_TEST_F(TextFileExtractorBrowserTest, EmptyFile_ReturnsEmpty) {
-  // Create a temporary empty file
+  auto extractor = std::make_unique<TextFileExtractor>();
+  base::test::TestFuture<std::optional<std::string>> future;
+
+  extractor->ExtractText(browser_context(), std::vector<uint8_t>(),
+                         FILE_PATH_LITERAL("txt"), future.GetCallback());
+
+  auto result = future.Take();
+  ASSERT_TRUE(result.has_value());
+  EXPECT_TRUE(result->empty());
+}
+
+// Error page text must not be returned as the file's content.
+IN_PROC_BROWSER_TEST_F(TextFileExtractorBrowserTest,
+                       PathOverload_MissingFileReturnsNullopt) {
+  base::FilePath missing_path = GetTestFilePath("does_not_exist.txt");
+
+  auto extractor = std::make_unique<TextFileExtractor>();
+  base::test::TestFuture<std::optional<std::string>> future;
+
+  extractor->ExtractText(browser_context(), missing_path, future.GetCallback());
+
+  EXPECT_FALSE(future.Take().has_value());
+}
+
+#if BUILDFLAG(IS_ANDROID)
+IN_PROC_BROWSER_TEST_F(TextFileExtractorBrowserTest,
+                       PathOverload_FileOutsideTempFileDirReturnsNullopt) {
   base::FilePath temp_path;
   {
     base::ScopedAllowBlockingForTesting allow_blocking;
     ASSERT_TRUE(base::CreateTemporaryFile(&temp_path));
+    ASSERT_TRUE(base::WriteFile(temp_path, "hello world"));
   }
+  ASSERT_FALSE(FileTextExtractorBase::IsInTempFileDir(temp_path));
 
   auto extractor = std::make_unique<TextFileExtractor>();
   base::test::TestFuture<std::optional<std::string>> future;
 
   extractor->ExtractText(browser_context(), temp_path, future.GetCallback());
 
-  auto result = future.Take();
-  // Empty file should either return nullopt or empty string.
-  if (result.has_value()) {
-    EXPECT_TRUE(result->empty());
-  }
+  EXPECT_FALSE(future.Take().has_value());
 
   {
     base::ScopedAllowBlockingForTesting allow_blocking;
     base::DeleteFile(temp_path);
   }
 }
+#endif  // BUILDFLAG(IS_ANDROID)
 
 }  // namespace ai_chat

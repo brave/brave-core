@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/renderer/core/BUILD.gn b/third_party/blink/renderer/core/BUILD.gn
-index a96e9c9df209abba41bccf9d348eee89058b5f83..070f12c529b4ff895c38b989e59862a14d43de26 100644
+index 675d962c271ce44eb4ae5bf8643d8774b7505fe8..b7696560d071d0967cd651560eec4bdeba493c89 100644
 --- a/third_party/blink/renderer/core/BUILD.gn
 +++ b/third_party/blink/renderer/core/BUILD.gn
 @@ -264,6 +264,7 @@ component("core") {
@@ -33,4 +33,4 @@ index a96e9c9df209abba41bccf9d348eee89058b5f83..070f12c529b4ff895c38b989e59862a1
 +  visibility += brave_blink_renderer_core_visibility
  }
  
- # Isolate loader/resource/font_resource.{h,cc} from component("core") because
+ # Isolate loader/resource/{font_resource,ift_font}.{h,cc} from component("core")

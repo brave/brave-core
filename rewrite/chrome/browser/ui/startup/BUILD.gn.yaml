@@ -10,3 +10,10 @@ substitutions:
       list_name: public_deps
       literal: brave_browser_ui_startup_public_deps
       import: //brave/browser/ui/startup/sources.gni
+
+  - description: Add the deps the Brave startup additions need.
+    insert_into_list:
+      target: browser_tests
+      list_name: deps
+      values:
+        - //brave/app:brave_generated_resources_grit

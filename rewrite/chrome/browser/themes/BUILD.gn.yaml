@@ -10,3 +10,30 @@ substitutions:
       list_name: deps
       values:
         - //brave/browser/themes/buildflags
+
+  - description: |-
+      Compile `BraveThemeService` into the themes target.
+
+      `BraveThemeService` is the base of `ThemeServiceAuraLinux`, which this
+      target defines, and derives from `ThemeService`, which it defines too.
+      A target of its own would have to depend on this one and be included
+      from it.
+    add_literal_to_list:
+      target: themes
+      list_name: public
+      literal: brave_chrome_browser_themes_public
+      import: //brave/browser/themes/sources.gni
+
+  - description: Add the sources of `BraveThemeService`.
+    add_literal_to_list:
+      target: themes
+      list_name: sources
+      literal: brave_chrome_browser_themes_sources
+      import: //brave/browser/themes/sources.gni
+
+  - description: Add the dependencies of `BraveThemeService`.
+    add_literal_to_list:
+      target: themes
+      list_name: deps
+      literal: brave_chrome_browser_themes_deps
+      import: //brave/browser/themes/sources.gni

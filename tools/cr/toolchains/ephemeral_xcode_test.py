@@ -77,41 +77,53 @@ def _xcode_entry(
     build: str,
     *,
     sdk_build: str | None = None,
-    release: str = 'final',
+    release_kind: str = 'release',
     filename: str | None = None,
-    sha1: str = 'deadbeef',
+    sha1: str | None = 'deadbeef',
     universal: bool = True,
-    has_url: bool = True,
+    has_xcode_link: bool = True,
     name: str = 'Xcode',
 ) -> dict:
-    """Build a minimal xcodereleases.com-shaped catalog entry.
+    """Build a minimal `released.json`-shaped catalog entry.
 
     Args:
         sdk_build: The macOS SDK build this entry bundles. `None` omits the
             `sdks` key entirely, matching pre-catalog Xcode releases.
-        release: `'final'`, `'beta'`, or `'rc'`; controls the `version.release`
-            object's shape.
-        has_url: When `False`, omits `links.download.url` entirely.
+        release_kind: The `releaseKind.name`, e.g. `'release'` or `'gm'`.
+        filename: The `.xip` filename; defaults to the Universal or arm64-only
+            name Apple uses.
+        sha1: The link's `checksums.sha1`; `None` omits the `checksums` key.
+        universal: Whether the Xcode link lists `x86_64` among its
+            architectures.
+        has_xcode_link: When `False`, the entry only carries a release notes
+            link.
     """
-    version: dict = {'number': number, 'build': build}
-    if release == 'final':
-        version['release'] = {'release': True}
-    elif release == 'beta':
-        version['release'] = {'beta': 1}
-    elif release == 'rc':
-        version['release'] = {'rc': 1}
-
-    entry: dict = {'name': name, 'version': version}
+    entry: dict = {
+        'name': name,
+        'version': {'number': number, 'build': build},
+        'releaseKind': {'name': release_kind},
+        'links': [{'kind': {'name': 'Release Notes'}, 'url': 'notes'}],
+    }
     if sdk_build is not None:
-        entry['sdks'] = {'macOS': [{'build': sdk_build}]}
+        entry['sdks'] = [
+            {'platform': 'iOS', 'version': {'number': number, 'build': '1'}},
+            {
+                'platform': 'macOS',
+                'version': {'number': number, 'build': sdk_build},
+            },
+        ]
     if filename is None:
-        arch = 'Universal' if universal else 'Apple_silicon'
-        filename = f'Xcode_{number}_{arch}.xip'
-    if has_url:
-        entry['links'] = {
-            'download': {'url': f'https://example.invalid/{filename}'}
+        suffix = 'Universal' if universal else 'Apple_silicon'
+        filename = f'Xcode_{number}_{suffix}.xip'
+    if has_xcode_link:
+        link: dict = {
+            'kind': {'name': 'Xcode'},
+            'architectures': ['arm64', 'x86_64'] if universal else ['arm64'],
+            'url': f'https://example.invalid/{filename}',
         }
-    entry['checksums'] = {'sha1': sha1}
+        if sha1 is not None:
+            link['checksums'] = {'sha1': sha1}
+        entry['links'].append(link)
     return entry
 
 
@@ -331,15 +343,24 @@ class ResolveReleaseTest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             self._resolve(data)
 
-    def test_skips_beta_entries(self):
+    def test_ignores_apple_silicon_named_entries(self):
         data = [
-            _xcode_entry('26.5', '17F5012f', sdk_build='25F70', release='beta')
+            _xcode_entry(
+                '26.5',
+                '17F42',
+                sdk_build='25F70',
+                name='Xcode (Apple Silicon)',
+            )
         ]
         with self.assertRaises(RuntimeError):
             self._resolve(data)
 
-    def test_skips_release_candidate_entries(self):
-        data = [_xcode_entry('26.5', '17F42', sdk_build='25F70', release='rc')]
+    def test_skips_non_release_entries(self):
+        data = [
+            _xcode_entry(
+                '12.1', '12A7403', sdk_build='25F70', release_kind='gm'
+            )
+        ]
         with self.assertRaises(RuntimeError):
             self._resolve(data)
 
@@ -359,13 +380,60 @@ class ResolveReleaseTest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             self._resolve(data)
 
-    def test_skips_entries_with_no_download_url(self):
+    def test_skips_entries_with_no_xcode_link(self):
         data = [
-            _xcode_entry('26.5', '17F42', sdk_build='25F70', has_url=False),
+            _xcode_entry(
+                '26.5', '17F42', sdk_build='25F70', has_xcode_link=False
+            ),
             _xcode_entry('26.6', '17F113', sdk_build='25F70'),
         ]
         release = self._resolve(data)
         self.assertEqual(release.build, '17F113')
+
+    def test_skips_entries_with_a_null_sdks_value(self):
+        entry = _xcode_entry('26.5', '17F42', sdk_build='25F70')
+        entry['sdks'] = None
+        with self.assertRaises(RuntimeError):
+            self._resolve([entry])
+
+    def test_skips_links_that_are_not_xip_archives(self):
+        entry = _xcode_entry('26.5', '17F42', sdk_build='25F70')
+        entry['links'].insert(
+            1,
+            {
+                'kind': {'name': 'Xcode'},
+                'architectures': ['arm64', 'x86_64'],
+                'checksums': {'sha1': 'aea-sha1'},
+                'url': 'https://example.invalid/Xcode_26.5.aea',
+            },
+        )
+        release = self._resolve([entry])
+        self.assertEqual(release.xip_filename, 'Xcode_26.5_Universal.xip')
+        self.assertEqual(release.sha1, 'deadbeef')
+
+    def test_skips_xip_links_without_a_checksum(self):
+        data = [_xcode_entry('26.5', '17F42', sdk_build='25F70', sha1=None)]
+        with self.assertRaises(RuntimeError):
+            self._resolve(data)
+
+    def test_ignores_non_xcode_links(self):
+        entry = _xcode_entry('26.5', '17F42', sdk_build='25F70')
+        entry['links'].append(
+            {
+                'kind': {'name': 'Simulator Runtime'},
+                'checksums': {'sha1': 'sim'},
+                'url': 'https://example.invalid/sim.xip',
+            }
+        )
+        release = self._resolve([entry])
+        self.assertEqual(release.sha1, 'deadbeef')
+
+    def test_matches_only_the_macos_sdk_platform(self):
+        entry = _xcode_entry('26.5', '17F42', sdk_build='25F60')
+        # The fixture's iOS SDK has build '1'; reuse the target build there.
+        entry['sdks'][0]['version']['build'] = '25F70'
+        with self.assertRaises(RuntimeError):
+            self._resolve([entry])
 
     def test_raises_naming_the_target_build_when_nothing_matches(self):
         data = [_xcode_entry('26.5', '17F42', sdk_build='25F60')]
@@ -387,6 +455,26 @@ class ResolveReleaseTest(unittest.TestCase):
         ]
         release = self._resolve(data)
         self.assertNotIn('Universal', release.xip_filename)
+
+    def test_detects_universal_by_architectures_not_filename(self):
+        data = [
+            _xcode_entry(
+                '26.5',
+                '17F42',
+                sdk_build='25F70',
+                universal=False,
+                filename='Xcode_26.5_a.xip',
+            ),
+            _xcode_entry(
+                '26.5',
+                '17F42',
+                sdk_build='25F70',
+                universal=True,
+                filename='Xcode_26.5_b.xip',
+            ),
+        ]
+        release = self._resolve(data)
+        self.assertEqual(release.xip_filename, 'Xcode_26.5_b.xip')
 
     def test_picks_the_oldest_when_two_final_releases_share_an_sdk_build(self):
         # Regression test: Apple sometimes ships a point release (e.g. 26.6)

@@ -10,6 +10,16 @@ import SwiftUI
 struct SetApprovalForAllConfirmationView: View {
   @ObservedObject var confirmationStore: TransactionConfirmationStore
 
+  /// The transaction whose confirm button has been visible long enough to
+  /// accept a tap. Nil until the delay elapses, and stale as soon as a new
+  /// transaction becomes active, so a tap aimed elsewhere cannot approve a
+  /// confirmation that was just drawn.
+  @State private var confirmEnabledTxId: BraveWallet.TransactionInfo.ID?
+
+  private var isConfirmDelayed: Bool {
+    confirmEnabledTxId != confirmationStore.activeTransactionId
+  }
+
   var body: some View {
     VStack {
       Image(braveSystemName: "leo.warning.circle-filled")
@@ -49,6 +59,7 @@ struct SetApprovalForAllConfirmationView: View {
       Button(
         action: {
           Task {
+            guard !isConfirmDelayed else { return }
             await confirmationStore.confirm(
               transaction: confirmationStore.activeParsedTransaction.transaction
             )
@@ -61,11 +72,18 @@ struct SetApprovalForAllConfirmationView: View {
       )
       .buttonStyle(.outline)
       .controlSize(.large)
+      .disabled(isConfirmDelayed)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .padding(16)
     .background {
       Color(braveSystemName: .systemfeedbackWarningBackground).ignoresSafeArea()
+    }
+    .task(id: confirmationStore.activeTransactionId) {
+      let txId = confirmationStore.activeTransactionId
+      try? await Task.sleep(for: WalletConstants.confirmationDisabledDelay)
+      guard !Task.isCancelled else { return }
+      confirmEnabledTxId = txId
     }
   }
 }

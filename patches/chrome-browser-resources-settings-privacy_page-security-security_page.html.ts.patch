@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/resources/settings/privacy_page/security/security_page.html.ts b/chrome/browser/resources/settings/privacy_page/security/security_page.html.ts
+index 19048e96e0f84b48e68bcdf7774abc4240e7cf7f..4d1c7b72f1f6ab77f915318dedb700a714b6d5a1 100644
+--- a/chrome/browser/resources/settings/privacy_page/security/security_page.html.ts
++++ b/chrome/browser/resources/settings/privacy_page/security/security_page.html.ts
+@@ -2,6 +2,7 @@
+ // Use of this source code is governed by a BSD-style license that can be
+ // found in the LICENSE file.
+ 
++import {loadTimeData} from '../../i18n_setup.js';
+ import {html} from 'chrome://resources/lit/v3_0/lit.rollup.js';
+ 
+ import {SafeBrowsingSetting} from './safe_browsing_types.js';

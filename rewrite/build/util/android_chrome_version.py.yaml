@@ -1,0 +1,21 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Remap Brave's build number in `_GetAbisToDigitMask`.
+    add_before_line:
+      line: use_new_scheme = (
+      code: |2-
+            build_number = brave_remap_build_number(build_number)
+
+  - description: Compute Brave's base version code in `GenerateVersionCodes`.
+    regex:
+      pattern: |-
+        base_version_code = (build_number * 1000 + patch_number) * 100
+      replace: |-
+        base_version_code = brave_generate_base_version_code(build_number, patch_number)
+
+  - description: Load the Brave chromium_src override.
+    inline_chromium_src_override: {}

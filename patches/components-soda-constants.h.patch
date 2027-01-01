@@ -1,0 +1,16 @@
+diff --git a/components/soda/constants.h b/components/soda/constants.h
+index 6e46be7bfa583f2afab9935b2a4900288e5d32a5..c24d292654286ffe8bb288c4415eb6628291db8d 100644
+--- a/components/soda/constants.h
++++ b/components/soda/constants.h
+@@ -77,7 +77,10 @@ enum class LanguageCode {
+   kSvSe = 33,
+   kRuRu = 34,
+   kViVn = 35,
+-  kMaxValue = kViVn,
++  kAr,
++  kPtPt,
++  kUkUa,
++  kMaxValue = kUkUa,
+ };
+ // LINT.ThenChange(/tools/metrics/histograms/metadata/accessibility/enums.xml:SodaLanguageCode)
+ 

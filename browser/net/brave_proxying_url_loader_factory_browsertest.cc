@@ -8,37 +8,60 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <tuple>
+#include <vector>
 
+#include "base/feature_list.h"
+#include "base/location.h"
+#include "base/run_loop.h"
 #include "base/strings/string_util.h"
+#include "base/test/bind.h"
+#include "base/test/scoped_feature_list.h"
+#include "brave/browser/brave_browser_features.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/test/base/in_process_browser_test.h"
-#include "chrome/test/base/ui_test_utils.h"
+#include "chrome/test/base/chrome_test_utils.h"
+#include "chrome/test/base/platform_browser_test.h"
+#include "content/common/features.h"
+#include "content/public/browser/browser_task_traits.h"
+#include "content/public/browser/browser_thread.h"
+#include "content/public/browser/page_navigator.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
+#include "content/public/common/referrer.h"
 #include "content/public/test/browser_test.h"
+#include "content/public/test/browser_test_utils.h"
+#include "content/public/test/test_navigation_observer.h"
+#include "content/public/test/url_loader_interceptor.h"
 #include "extensions/buildflags/buildflags.h"
 #include "mojo/public/cpp/bindings/remote.h"
 #include "mojo/public/cpp/test_support/test_utils.h"
+#include "net/cookies/site_for_cookies.h"
 #include "net/dns/mock_host_resolver.h"
+#include "net/http/http_response_headers.h"
 #include "net/http/http_status_code.h"
+#include "net/http/http_util.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "net/test/embedded_test_server/http_request.h"
 #include "net/test/embedded_test_server/http_response.h"
 #include "net/traffic_annotation/network_traffic_annotation_test_helper.h"
+#include "net/url_request/redirect_info.h"
 #include "services/network/public/cpp/http_request_headers_update_params.h"
 #include "services/network/public/cpp/resource_request.h"
 #include "services/network/public/mojom/url_loader.mojom.h"
 #include "services/network/public/mojom/url_loader_factory.mojom.h"
+#include "services/network/public/mojom/url_response_head.mojom.h"
 #include "services/network/test/test_url_loader_client.h"
+#include "testing/gmock/include/gmock/gmock.h"
+#include "ui/base/page_transition_types.h"
+#include "ui/base/window_open_disposition.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
-#if BUILDFLAG(ENABLE_EXTENSIONS)
+#if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
 #include "chrome/browser/extensions/chrome_test_extension_loader.h"
 #include "extensions/common/extension.h"
+#include "extensions/common/mojom/manifest.mojom-shared.h"
 #include "extensions/test/test_extension_dir.h"
-#endif  // BUILDFLAG(ENABLE_EXTENSIONS)
 
 namespace {
 
@@ -62,19 +85,17 @@ std::unique_ptr<net::test_server::HttpResponse> HandleExtensionRedirectRequest(
 
 }  // namespace
 
-#if BUILDFLAG(ENABLE_EXTENSIONS)
-
 // Regression tests for https://github.com/brave/brave-browser/issues/56271
 //
 // A server-side (302) redirect from an HTTP page to a chrome-extension://
 // web_accessible_resource should navigate successfully.
-class BraveProxyingURLLoaderFactoryBrowserTest : public InProcessBrowserTest {
+class BraveProxyingURLLoaderFactoryBrowserTest : public PlatformBrowserTest {
  public:
   BraveProxyingURLLoaderFactoryBrowserTest() = default;
   ~BraveProxyingURLLoaderFactoryBrowserTest() override = default;
 
   void SetUpOnMainThread() override {
-    InProcessBrowserTest::SetUpOnMainThread();
+    PlatformBrowserTest::SetUpOnMainThread();
     host_resolver()->AddRule("*", "127.0.0.1");
 
     // Handlers must be registered before Start().
@@ -87,6 +108,10 @@ class BraveProxyingURLLoaderFactoryBrowserTest : public InProcessBrowserTest {
 
  protected:
   const std::string& extension_id() const { return extension_id_; }
+
+  content::WebContents* GetActiveWebContents() {
+    return chrome_test_utils::GetActiveWebContents(this);
+  }
 
  private:
   void LoadTestExtension() {
@@ -105,7 +130,17 @@ class BraveProxyingURLLoaderFactoryBrowserTest : public InProcessBrowserTest {
         FILE_PATH_LITERAL("callback.html"),
         "<html><body>Callback page loaded</body></html>");
 
-    extensions::ChromeTestExtensionLoader loader(browser()->GetProfile());
+    extensions::ChromeTestExtensionLoader loader(
+        chrome_test_utils::GetProfile(this));
+#if BUILDFLAG(IS_ANDROID)
+    // Without kBraveAndroidExtensions, which this leaves off so the WebRequest
+    // proxy isn't installed, Android only allows component extensions.
+    if (!base::FeatureList::IsEnabled(features::kBraveAndroidExtensions)) {
+      loader.set_pack_extension(true);
+      loader.set_location(
+          extensions::mojom::ManifestLocation::kExternalComponent);
+    }
+#endif  // BUILDFLAG(IS_ANDROID)
     scoped_refptr<const extensions::Extension> extension =
         loader.LoadExtension(test_extension_dir_.UnpackedPath());
     ASSERT_TRUE(extension) << "Failed to load test extension";
@@ -134,10 +169,10 @@ IN_PROC_BROWSER_TEST_F(BraveProxyingURLLoaderFactoryBrowserTest,
   // NavigateToURL follows the 302 and waits for the final page to load.
   // If the regression is present this call hangs indefinitely because
   // the chrome-extension:// URL loader is never started.
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), redirect_url));
+  content::WebContents* web_contents = GetActiveWebContents();
+  ASSERT_TRUE(content::NavigateToURL(web_contents, redirect_url,
+                                     expected_extension_url));
 
-  content::WebContents* web_contents =
-      browser()->tab_strip_model()->GetActiveWebContents();
   EXPECT_EQ(expected_extension_url, web_contents->GetLastCommittedURL());
   EXPECT_FALSE(web_contents->IsLoading());
 }
@@ -153,18 +188,66 @@ IN_PROC_BROWSER_TEST_F(BraveProxyingURLLoaderFactoryBrowserTest,
   const GURL expected_extension_url =
       GURL("chrome-extension://" + extension_id() + "/callback.html?code=test");
 
-  content::RenderFrameHost* rfh = ui_test_utils::NavigateToURLWithDisposition(
-      browser(), redirect_url, WindowOpenDisposition::kNewForegroundTab,
-      ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
-  ASSERT_TRUE(rfh);
-  content::WebContents* new_tab =
-      content::WebContents::FromRenderFrameHost(rfh);
-  ASSERT_TRUE(new_tab);
+  content::WebContents* original_tab = GetActiveWebContents();
+  content::TestNavigationObserver observer(expected_extension_url);
+  observer.StartWatchingNewWebContents();
+  original_tab->OpenURL(
+      content::OpenURLParams(redirect_url, content::Referrer(),
+                             WindowOpenDisposition::kNewForegroundTab,
+                             ui::PAGE_TRANSITION_TYPED,
+                             /*is_renderer_initiated=*/false),
+      /*navigation_handle_callback=*/{});
+  observer.Wait();
+  EXPECT_TRUE(observer.last_navigation_succeeded());
+
+  content::WebContents* new_tab = GetActiveWebContents();
+  ASSERT_NE(original_tab, new_tab);
   EXPECT_EQ(expected_extension_url, new_tab->GetLastCommittedURL());
   EXPECT_FALSE(new_tab->IsLoading());
 }
 
-#endif  // BUILDFLAG(ENABLE_EXTENSIONS)
+#endif  // BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+
+// BraveProxyingURLLoaderFactory leaves navigation redirect checks to
+// NavigationURLLoaderImpl, which must still reject a redirect to an unsafe
+// scheme that no proxy authorized.
+using BraveProxyingURLLoaderFactoryNavigationRedirectTest = PlatformBrowserTest;
+
+IN_PROC_BROWSER_TEST_F(BraveProxyingURLLoaderFactoryNavigationRedirectTest,
+                       UnauthorizedUnsafeRedirectIsBlocked) {
+  const GURL redirect_url("https://a.test/redirect");
+  const GURL file_url("file:///tmp/unsafe_redirect_target.html");
+
+  // Intercepts below Brave's proxy, so the redirect passes through it like a
+  // network response would.
+  content::URLLoaderInterceptor interceptor(base::BindLambdaForTesting(
+      [&](content::URLLoaderInterceptor::RequestParams* params) {
+        if (params->url_request.url != redirect_url) {
+          return false;
+        }
+        net::RedirectInfo redirect_info;
+        redirect_info.status_code = net::HTTP_FOUND;
+        redirect_info.new_method = "GET";
+        redirect_info.new_url = file_url;
+        redirect_info.new_site_for_cookies =
+            net::SiteForCookies::FromUrl(file_url);
+        auto head = network::mojom::URLResponseHead::New();
+        head->headers = base::MakeRefCounted<net::HttpResponseHeaders>(
+            net::HttpUtil::AssembleRawHeaders(
+                "HTTP/1.1 302 Found\nLocation: " + file_url.spec() + "\n\n"));
+        params->client->OnReceiveRedirect(redirect_info, std::move(head));
+        return true;
+      }));
+
+  content::WebContents* web_contents =
+      chrome_test_utils::GetActiveWebContents(this);
+  content::TestNavigationObserver observer(web_contents);
+  EXPECT_FALSE(content::NavigateToURL(web_contents, redirect_url));
+
+  EXPECT_EQ(net::ERR_UNSAFE_REDIRECT, observer.last_net_error_code());
+  EXPECT_EQ(redirect_url, web_contents->GetLastCommittedURL());
+  EXPECT_TRUE(web_contents->GetPrimaryMainFrame()->IsErrorDocument());
+}
 
 // Test fixture for validation of URLLoader::FollowRedirect() in
 // BraveProxyingURLLoaderFactory. Regression coverage for the hardening ported
@@ -179,31 +262,34 @@ IN_PROC_BROWSER_TEST_F(BraveProxyingURLLoaderFactoryBrowserTest,
 // BraveProxyingURLLoaderFactory directly and needs no extension, since that
 // proxy is unconditionally installed for every frame request.
 class BraveProxyingURLLoaderFactoryFollowRedirectTest
-    : public InProcessBrowserTest {
+    : public PlatformBrowserTest {
  public:
   void SetUpOnMainThread() override {
-    InProcessBrowserTest::SetUpOnMainThread();
+    PlatformBrowserTest::SetUpOnMainThread();
     host_resolver()->AddRule("*", "127.0.0.1");
     ASSERT_TRUE(embedded_test_server()->Start());
-    ASSERT_TRUE(ui_test_utils::NavigateToURL(
-        browser(), embedded_test_server()->GetURL("/simple.html")));
+    ASSERT_TRUE(
+        content::NavigateToURL(GetActiveWebContents(),
+                               embedded_test_server()->GetURL("/simple.html")));
     initiator_origin_ =
         GetActiveWebContents()->GetPrimaryMainFrame()->GetLastCommittedOrigin();
   }
 
  protected:
   content::WebContents* GetActiveWebContents() {
-    return browser()->tab_strip_model()->GetActiveWebContents();
+    return chrome_test_utils::GetActiveWebContents(this);
   }
 
   // Binds a URLLoaderFactory equivalent to the one the renderer holds, i.e.
   // one wrapped by BraveProxyingURLLoaderFactory.
   mojo::Remote<network::mojom::URLLoaderFactory> CreateFrameFactory() {
     mojo::Remote<network::mojom::URLLoaderFactory> factory;
-    EXPECT_TRUE(GetActiveWebContents()
-                    ->GetPrimaryMainFrame()
-                    ->CreateNetworkServiceDefaultFactory(
-                        factory.BindNewPipeAndPassReceiver()));
+    // The result only says whether an upstream proxy, such as WebRequest's
+    // (absent on Android), bypasses downstream redirect checks.
+    std::ignore = GetActiveWebContents()
+                      ->GetPrimaryMainFrame()
+                      ->CreateNetworkServiceDefaultFactory(
+                          factory.BindNewPipeAndPassReceiver());
     return factory;
   }
 
@@ -316,4 +402,56 @@ IN_PROC_BROWSER_TEST_F(BraveProxyingURLLoaderFactoryFollowRedirectTest,
     client.RunUntilComplete();
     EXPECT_EQ(net::ERR_INVALID_ARGUMENT, client.completion_status().error_code);
   }
+}
+
+// With no extension loaded, BraveProxyingURLLoaderFactory is the only UI-thread
+// proxy of the frame's factory, so this covers it alone.
+class BraveProxyingURLLoaderFactorySubresourceTaskQueueTest
+    : public BraveProxyingURLLoaderFactoryFollowRedirectTest {
+ public:
+  BraveProxyingURLLoaderFactorySubresourceTaskQueueTest() {
+    feature_list_.InitAndEnableFeature(
+        features::kSubresourceLoaderProxyTaskQueue);
+  }
+
+ private:
+  base::test::ScopedFeatureList feature_list_;
+};
+
+// Mirrors upstream's
+// WebRequestProxyingURLLoaderFactorySubresourceTaskQueueTest.
+// ClonedFactoryAndHeaderClientUseSubresourceLoaderProxyQueue: a nested clone
+// is only bound once the proxy's Clone() runs, so its flush only beats a task
+// already queued on kDefault if the clones are on kSubresourceLoaderProxy.
+IN_PROC_BROWSER_TEST_F(BraveProxyingURLLoaderFactorySubresourceTaskQueueTest,
+                       ClonedFactoryUsesSubresourceLoaderProxyQueue) {
+  auto proxy_task_runner = content::GetUIThreadTaskRunner(
+      {content::BrowserTaskType::kSubresourceLoaderProxy});
+  auto default_task_runner =
+      content::GetUIThreadTaskRunner({content::BrowserTaskType::kDefault});
+
+  mojo::Remote<network::mojom::URLLoaderFactory> factory = CreateFrameFactory();
+  mojo::Remote<network::mojom::URLLoaderFactory> cloned_factory;
+  mojo::Remote<network::mojom::URLLoaderFactory> second_cloned_factory;
+  factory->Clone(cloned_factory.BindNewPipeAndPassReceiver(proxy_task_runner));
+  cloned_factory->Clone(
+      second_cloned_factory.BindNewPipeAndPassReceiver(proxy_task_runner));
+
+  base::RunLoop run_loop;
+  std::vector<std::string> execution_order;
+  auto record = [&](std::string_view event) {
+    execution_order.emplace_back(event);
+    if (execution_order.size() == 2u) {
+      run_loop.Quit();
+    }
+  };
+  second_cloned_factory.FlushAsyncForTesting(
+      base::BindLambdaForTesting([&] { record("cloned_factory_flushed"); }));
+  default_task_runner->PostTask(FROM_HERE, base::BindLambdaForTesting([&] {
+                                  record("default_queue_task");
+                                }));
+  run_loop.Run();
+
+  EXPECT_THAT(execution_order, testing::ElementsAre("cloned_factory_flushed",
+                                                    "default_queue_task"));
 }

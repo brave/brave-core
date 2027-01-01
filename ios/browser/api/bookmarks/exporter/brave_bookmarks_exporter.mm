@@ -15,6 +15,7 @@
 #include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
 #include "base/memory/raw_ptr.h"
+#include "base/memory/self_deleting.h"
 #include "base/notreached.h"
 #include "base/path_service.h"
 #include "base/strings/sys_string_conversions.h"
@@ -42,19 +43,24 @@
 #error "This file requires ARC support."
 #endif
 
-class BraveBookmarksExportObserver : public BookmarksExportObserver {
+class BraveBookmarksExportObserver : public BookmarksExportObserver,
+                                     public base::SelfDeleting {
  public:
   BraveBookmarksExportObserver(
-      base::OnceCallback<void(BraveBookmarksExporterState)> on_export_finished);
+      base::OnceCallback<void(BraveBookmarksExporterState)> on_export_finished,
+      base::SelfDeletingPassKey key);
   void OnExportFinished(Result result) override;
 
  private:
+  ~BraveBookmarksExportObserver() override = default;
+
   base::OnceCallback<void(BraveBookmarksExporterState)> _on_export_finished;
 };
 
 BraveBookmarksExportObserver::BraveBookmarksExportObserver(
-    base::OnceCallback<void(BraveBookmarksExporterState)> on_export_finished)
-    : _on_export_finished(std::move(on_export_finished)) {}
+    base::OnceCallback<void(BraveBookmarksExporterState)> on_export_finished,
+    base::SelfDeletingPassKey key)
+    : SelfDeleting(key), _on_export_finished(std::move(on_export_finished)) {}
 
 void BraveBookmarksExportObserver::OnExportFinished(Result result) {
   switch (result) {
@@ -124,7 +130,8 @@ void BraveBookmarksExportObserver::OnExportFinished(Result result) {
 
     bookmark_html_writer::WriteBookmarks(
         exporter->_profile, destination_file_path,
-        new BraveBookmarksExportObserver(base::BindOnce(listener)));
+        base::MakeSelfDeleting<BraveBookmarksExportObserver>(
+            base::BindOnce(listener)));
   };
 
   export_thread_->PostTask(FROM_HERE, base::BindOnce(start_export));
@@ -169,7 +176,8 @@ void BraveBookmarksExportObserver::OnExportFinished(Result result) {
         mobile_folder_node.get());
     bookmark_html_writer::WriteBookmarks(
         std::move(encoded_bookmarks), destination_file_path,
-        new BraveBookmarksExportObserver(base::BindOnce(listener)));
+        base::MakeSelfDeleting<BraveBookmarksExportObserver>(
+            base::BindOnce(listener)));
   };
 
   export_thread_->PostTask(FROM_HERE, base::BindOnce(start_export));

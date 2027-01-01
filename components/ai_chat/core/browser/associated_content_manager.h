@@ -29,6 +29,7 @@
 #include "brave/components/ai_chat/core/browser/tools/tool_provider.h"
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
+#include "url/gurl.h"
 #include "url/origin.h"
 
 namespace ai_chat {
@@ -74,7 +75,9 @@ class AssociatedContentManager : public ToolProvider,
   void AddOwnedContent(std::unique_ptr<AssociatedContentDelegate> delegate,
                        bool notify_updated = true);
 
-  // Removes a content delegate from the list of content delegates.
+  // Removes a content delegate from the list of content delegates. The
+  // conversation is told if it was a workspace, so the workspace's data can be
+  // deleted once nothing references it.
   void RemoveContent(AssociatedContentDelegate* delegate,
                      bool notify_updated = true);
 
@@ -214,6 +217,14 @@ class AssociatedContentManager : public ToolProvider,
 
  private:
   void DetachContent();
+
+  // Removes |delegate| without notifying the conversation of anything.
+  // Returns its URL if it was a workspace.
+  std::optional<GURL> RemoveContentWithoutNotifying(
+      AssociatedContentDelegate* delegate);
+
+  // The URLs of the workspaces in |content_delegates_|.
+  base::flat_set<GURL> GetWorkspaceUrls() const;
 
   // Fetches the tools |delegate| exposes, updating its tools_attached state via
   // OnContentToolsDetected().

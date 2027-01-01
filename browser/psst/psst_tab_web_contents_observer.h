@@ -22,6 +22,7 @@
 #include "brave/components/script_injector/common/mojom/script_injector.mojom.h"
 #include "chrome/browser/ui/tabs/contents_observing_tab_feature.h"
 #include "mojo/public/cpp/bindings/associated_remote.h"
+#include "ui/base/unowned_user_data/scoped_unowned_user_data.h"
 
 namespace variations {
 class VariationsService;
@@ -34,6 +35,10 @@ class PsstRuleRegistry;
 
 class PsstTabWebContentsObserver : public tabs::ContentsObservingTabFeature {
  public:
+  DECLARE_USER_DATA(PsstTabWebContentsObserver);
+
+  static PsstTabWebContentsObserver* From(tabs::TabInterface* tab);
+
   using InsertScriptInPageCallback = base::OnceCallback<void(base::Value)>;
   using InsertScriptInPageTimeoutCallback =
       base::RepeatingCallback<void(const int)>;
@@ -72,6 +77,8 @@ class PsstTabWebContentsObserver : public tabs::ContentsObservingTabFeature {
     // (dialog close, "don't show for this site", or feature disable).
     virtual void SetLogicalFlowCancelCallback(
         base::RepeatingClosure cancel_callback) = 0;
+    // Whether PSST is enabled, considering any BraveOrigin policy override.
+    virtual bool IsPsstEnabled() = 0;
   };
 
   // Creates an observer for `tab`'s web contents, or returns null for
@@ -124,7 +131,8 @@ class PsstTabWebContentsObserver : public tabs::ContentsObservingTabFeature {
       std::unique_ptr<MatchedRule> rule,
       base::Value user_script_result,
       const std::vector<std::string>& perform_for_uids);
-  void OnPolicyScriptResult(base::Value script_result);
+  void OnPolicyScriptResult(std::unique_ptr<MatchedRule> rule,
+                            base::Value script_result);
   void RunWithTimeout(const std::string& script,
                       bool is_async,
                       InsertScriptInPageCallback callback);
@@ -162,6 +170,9 @@ class PsstTabWebContentsObserver : public tabs::ContentsObservingTabFeature {
   // Whether the currently committed primary page is eligible for PSST
   // processing. Recomputed on every cross-document primary main frame commit.
   bool should_process_current_page_ = false;
+
+  ui::ScopedUnownedUserData<PsstTabWebContentsObserver>
+      scoped_unowned_user_data_;
 
   // Weak pointers scoped to the lifetime of the current primary document. Every
   // step of the PSST flow (rule lookup, script results, consent callback,

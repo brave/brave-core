@@ -56,7 +56,7 @@ void UpdateEmail::SendRequest(RequestHandle current_request) {
   // attempt) before issuing the new one.
   current_request = SendCallerOwnedRequest<AuthValidate>(
       std::move(request),
-      base::BindOnce(&UpdateEmail::OnResponse, weak_factory_.GetWeakPtr()));
+      base::BindOnce(&UpdateEmail::OnResponse, base::Unretained(this)));
 
   // Replace normal cadence with the watchdog timer.
   ScheduleRequest(kWatchdogInterval, std::move(current_request));

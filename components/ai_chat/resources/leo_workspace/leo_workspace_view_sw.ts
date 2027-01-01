@@ -57,15 +57,30 @@ const kFileContentSecurityPolicy = [
   "img-src 'self' data: blob:",
   "media-src 'self' data: blob:",
   "font-src 'self' data:",
-  "connect-src 'none'",
+  // 'self' is the viewer origin, whose requests this service worker serves
+  // from the workspace, so a file can fetch() other workspace files (e.g. a
+  // data.json next to it) without reaching the network.
+  "connect-src 'self'",
   "frame-src 'none'",
   "worker-src 'none'",
   "object-src 'none'",
   "form-action 'none'",
   "base-uri 'none'",
-  `frame-ancestors 'self' ${workspaceOrigin(self.location.origin)} chrome://leo-ai`,
+  // frame-ancestors is checked against every ancestor: the file is framed by
+  // the viewer, which is framed by the workspace, which is framed by the AI
+  // Chat page (lightbox) or its conversation frame (inline viewer).
+  `frame-ancestors 'self' ${workspaceOrigin(self.location.origin)} `
+    + 'chrome://leo-ai chrome-untrusted://leo-ai-conversation-entries',
   'sandbox allow-scripts allow-same-origin',
 ].join('; ')
+
+// CSP's connect-src doesn't cover WebRTC, so a file's script could still reach
+// the network through an RTCPeerConnection. A Connection-Allowlist blocks
+// WebRTC, while still letting the file load resources from the workspace
+// through this service worker. redirects=block is the default, but is stated
+// for clarity. See https://wicg.github.io/connection-allowlists/
+const kFileConnectionAllowlist =
+  '(response-origin);webrtc=block;redirects=block'
 
 const kStaticResources = new Set([
   '/leo_workspace_view.bundle.js',
@@ -197,7 +212,21 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  const filePath = url.pathname.slice(1)
+  // The viewer escapes each path segment (see filePathToUrlPath), as does the
+  // browser for a relative URL inside a displayed file.
+  let filePath: string
+  try {
+    filePath = decodeURIComponent(url.pathname.slice(1))
+  } catch {
+    event.respondWith(
+      new Response('Malformed file path', {
+        status: 400,
+        statusText: 'Bad Request',
+        headers: { 'Content-Type': 'text/plain' },
+      }),
+    )
+    return
+  }
   if (!filePath) {
     return
   }
@@ -209,6 +238,7 @@ self.addEventListener('fetch', (event) => {
         'Content-Security-Policy',
         kFileContentSecurityPolicy,
       )
+      response.headers.set('Connection-Allowlist', kFileConnectionAllowlist)
       return response
     }),
   )

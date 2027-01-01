@@ -9,7 +9,6 @@ import Icon from '@brave/nala/react/icon'
 import Tooltip from '@brave/nala/react/tooltip'
 import classnames from '$web-common/classnames'
 import { formatLocale, getLocale } from '$web-common/locale'
-import { isWorkspaceContent } from '../../../common/conversation_history_utils'
 import * as Mojom from '../../../common/mojom'
 import { useConversation } from '../../state/conversation_context'
 import WebsiteToolsModal from '../website_tools_modal'
@@ -35,10 +34,6 @@ function ToolPill(props: {
   const { getContentToolsData: tools } = conversation.api.useGetContentTools(
     props.content.uuid,
   )
-  // Workspace tools have no per-tool permissions to manage, so the pill
-  // doesn't open the tools dialog.
-  const isWorkspace = isWorkspaceContent(props.content)
-
   const pillContent = (
     <>
       <img
@@ -62,26 +57,18 @@ function ToolPill(props: {
   )
 
   return (
-    <div
-      className={classnames(styles.toolPill, {
-        [styles.toolPillStatic]: isWorkspace,
-      })}
-    >
+    <div className={styles.toolPill}>
       <Tooltip
         mode='mini'
         className={styles.toolPillTitleTooltip}
       >
-        {isWorkspace ? (
-          <div className={styles.toolPillContent}>{pillContent}</div>
-        ) : (
-          <button
-            type='button'
-            className={classnames(styles.toolPillContent, styles.toolPillOpen)}
-            onClick={props.onOpen}
-          >
-            {pillContent}
-          </button>
-        )}
+        <button
+          type='button'
+          className={classnames(styles.toolPillContent, styles.toolPillOpen)}
+          onClick={props.onOpen}
+        >
+          {pillContent}
+        </button>
         <div slot='content'>{props.content.title}</div>
       </Tooltip>
       <Button

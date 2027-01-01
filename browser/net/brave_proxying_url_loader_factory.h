@@ -81,18 +81,6 @@ class BraveProxyingURLLoaderFactory : public network::mojom::URLLoaderFactory {
 
     void Restart();
 
-    // Records on the navigation's NavigationHandle (if this request belongs to
-    // one) that its next redirect was authorized by us, so the eventual
-    // navigation loader doesn't reject it as unsafe.
-    void AuthorizeBypassRedirectChecks();
-
-    // True when the redirect we are about to forward was already authorized on
-    // the navigation's NavigationHandle by an inner proxy, i.e. the WebRequest
-    // proxy synthesizing an extension or DNR redirect. Those redirects are
-    // trusted and must not be re-checked here, as the authorization is
-    // consumed further up by the navigation loader.
-    bool IsBypassRedirectChecksAuthorized() const;
-
     // Called when ThrottlingURLLoader disconnects our proxied_loader_receiver_.
     // For redirect-restart disconnects (kFollowRedirectReason), we forward the
     // same disconnect reason to target_loader_ so that any inner proxy layer
@@ -216,7 +204,8 @@ class BraveProxyingURLLoaderFactory : public network::mojom::URLLoaderFactory {
     std::unique_ptr<FollowRedirectParams> pending_follow_redirect_params_;
 
     // A task runner that should be used for the request when non-null. Non-null
-    // when this was created for a navigation request.
+    // for a navigation request, or for a main frame's subresource request under
+    // content's `kSubresourceLoaderProxyTaskQueue`.
     scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner_;
 
     base::WeakPtrFactory<InProgressRequest> weak_factory_;
@@ -233,7 +222,6 @@ class BraveProxyingURLLoaderFactory : public network::mojom::URLLoaderFactory {
           url_loader_factory_type,
       const url::Origin& request_initiator,
       const net::IsolationInfo& isolation_info,
-      std::optional<int64_t> navigation_id,
       scoped_refptr<RequestIDGenerator> request_id_generator,
       DisconnectCallback on_disconnect,
       scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner);
@@ -253,7 +241,6 @@ class BraveProxyingURLLoaderFactory : public network::mojom::URLLoaderFactory {
           url_loader_factory_type,
       const url::Origin& request_initiator,
       const net::IsolationInfo& isolation_info,
-      std::optional<int64_t> navigation_id,
       scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner);
 
   // network::mojom::URLLoaderFactory:
@@ -269,7 +256,8 @@ class BraveProxyingURLLoaderFactory : public network::mojom::URLLoaderFactory {
                  loader_receiver) override;
 
   // Set when an inner proxy (e.g. WebRequest) may authorize redirects that
-  // would otherwise be unsafe. Navigations use NavigationHandle instead.
+  // would otherwise be unsafe. Unused for navigations, whose redirects are
+  // checked by NavigationURLLoaderImpl.
   void set_bypass_redirect_checks(bool bypass) {
     bypass_redirect_checks_ = bypass;
   }
@@ -291,7 +279,6 @@ class BraveProxyingURLLoaderFactory : public network::mojom::URLLoaderFactory {
       url_loader_factory_type_;
   const url::Origin request_initiator_;
   const net::IsolationInfo isolation_info_;
-  const std::optional<int64_t> navigation_id_;
   bool bypass_redirect_checks_ = false;
 
   mojo::ReceiverSet<network::mojom::URLLoaderFactory> proxy_receivers_;
@@ -304,8 +291,9 @@ class BraveProxyingURLLoaderFactory : public network::mojom::URLLoaderFactory {
 
   DisconnectCallback disconnect_callback_;
 
-  // A task runner that should be used for requests when non-null. Non-null when
-  // this was created for a navigation request.
+  // A task runner that should be used for requests when non-null. Non-null for
+  // a navigation factory, or for a main frame's subresource factory under
+  // content's `kSubresourceLoaderProxyTaskQueue`.
   scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner_;
 
   base::WeakPtrFactory<BraveProxyingURLLoaderFactory> weak_factory_;

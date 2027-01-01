@@ -1,8 +1,16 @@
 diff --git a/extensions/browser/install_prompt_data.cc b/extensions/browser/install_prompt_data.cc
-index 1e847d908236b6a7bd8bc86337f69780a9c5e2d1..e93cf756d41c5f02008683500304c9b167af75a8 100644
+index e20e111c5f953a039f1973df61c64d660e4b7631..d49e28f318f400345cc21c92e5f5b1ccaeca8392 100644
 --- a/extensions/browser/install_prompt_data.cc
 +++ b/extensions/browser/install_prompt_data.cc
-@@ -75,7 +75,7 @@ std::u16string InstallPromptData::GetDialogTitle() const {
+@@ -11,6 +11,7 @@
+ #include "base/strings/string_number_conversions.h"
+ #include "base/strings/string_util.h"
+ #include "base/strings/utf_string_conversions.h"
++#include "brave/grit/brave_generated_resources.h"
+ #include "components/strings/grit/components_strings.h"
+ #include "extensions/browser/extension_util.h"
+ #include "extensions/browser/extensions_browser_client.h"
+@@ -132,7 +133,7 @@ std::u16string InstallPromptData::GetDialogTitle() const {
    int id = -1;
    switch (type_) {
      case INSTALL_PROMPT:

@@ -39,15 +39,6 @@ def _write_tsconfig_json(original_function, gen_dir, tsconfig, tsconfig_file):
 
 @override_utils.override_function(globals())
 def main(original_function, argv):
-    rsp_parser = argparse.ArgumentParser()
-    rsp_parser.add_argument('--rsp', required=False)
-    rsp_args, _ = rsp_parser.parse_known_args(argv)
-
-    if rsp_args.rsp:
-        with open(rsp_args.rsp, 'r', encoding='utf-8') as f:
-            # Do not prepend argv[0], because original script strips it.
-            argv = shlex.split(f.read())
-
     # Parse only the arguments used by this override
     parser = argparse.ArgumentParser()
     parser.add_argument('--root_dir', required=True)
@@ -55,7 +46,13 @@ def main(original_function, argv):
     parser.add_argument('--output_suffix', required=True)
     parser.add_argument('--gen_dir', required=True)
     parser.add_argument('--in_files', nargs='*')
+    parser.add_argument('--in_files_file')
     args, _ = parser.parse_known_args(argv)
+
+    # Windows hosts pass the file list through a response file.
+    if args.in_files_file:
+        with open(args.in_files_file, 'r', encoding='utf-8') as f:
+            args.in_files = shlex.split(f.read())
 
     if args.in_files is not None:
         for f in args.in_files:

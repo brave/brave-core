@@ -1,0 +1,40 @@
+diff --git a/chrome/browser/ui/webui/tab_search/tab_search_page_handler.h b/chrome/browser/ui/webui/tab_search/tab_search_page_handler.h
+index 5cbfb903a5d3c825ba7069110a60b26c924cadb7..acc83e8f1f7ed4ebd3962957f7bd3a5e3db008fa 100644
+--- a/chrome/browser/ui/webui/tab_search/tab_search_page_handler.h
++++ b/chrome/browser/ui/webui/tab_search/tab_search_page_handler.h
+@@ -73,22 +73,22 @@ enum class TabSearchRecentlyClosedToggleAction {
+   kMaxValue = kCollapse,
+ };
+ 
+-class TabSearchPageHandler
++class TabSearchPageHandler_ChromiumImpl
+     : public tab_search::mojom::PageHandler,
+       public tabs_api::observation::TabStripApiBatchedObserver,
+       public sessions::TabRestoreServiceObserver,
+       public content::WebContentsObserver {
+  public:
+-  TabSearchPageHandler(
++  TabSearchPageHandler_ChromiumImpl(
+       mojo::PendingReceiver<tab_search::mojom::PageHandler> receiver,
+       mojo::PendingRemote<tab_search::mojom::Page> page,
+       content::WebUI* web_ui,
+       TopChromeWebUIController* webui_controller,
+       MetricsReporter* metrics_reporter,
+       bool log_metrics);
+-  TabSearchPageHandler(const TabSearchPageHandler&) = delete;
+-  TabSearchPageHandler& operator=(const TabSearchPageHandler&) = delete;
+-  ~TabSearchPageHandler() override;
++  TabSearchPageHandler_ChromiumImpl(const TabSearchPageHandler_ChromiumImpl&) = delete;
++  TabSearchPageHandler_ChromiumImpl& operator=(const TabSearchPageHandler_ChromiumImpl&) = delete;
++  ~TabSearchPageHandler_ChromiumImpl() override;
+ 
+   // tab_search::mojom::PageHandler:
+   void CloseTab(int32_t tab_id) override;
+@@ -131,6 +131,7 @@ class TabSearchPageHandler
+   void SetTimerForTesting(std::unique_ptr<base::RetainingOneShotTimer> timer);
+ 
+  private:
++  friend class TabSearchPageHandler;
+   // Used to determine if a specific tab should be included or not in the
+   // results of GetProfileData. Tab url/group combinations that have been
+   // previously added to the ProfileData will not be added more than once by

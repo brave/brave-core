@@ -33,8 +33,8 @@
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/base/page_transition_types.h"
-#include "ui/base/window_open_disposition.h"
 #include "url/origin.h"
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
@@ -58,21 +58,21 @@
 #include "brave/components/history_embeddings/core/history_embeddings_search.h"
 #endif  // BUILDFLAG(ENABLE_LOCAL_AI)
 
-#define TabSearchPageHandler TabSearchPageHandler_ChromiumImpl
 #include <chrome/browser/ui/webui/tab_search/tab_search_page_handler.cc>
-#undef TabSearchPageHandler
 
 TabSearchPageHandler::TabSearchPageHandler(
     mojo::PendingReceiver<tab_search::mojom::PageHandler> receiver,
     mojo::PendingRemote<tab_search::mojom::Page> page,
     content::WebUI* web_ui,
     TopChromeWebUIController* webui_controller,
-    MetricsReporter* metrics_reporter)
+    MetricsReporter* metrics_reporter,
+    bool log_metrics)
     : TabSearchPageHandler_ChromiumImpl(std::move(receiver),
                                         std::move(page),
                                         web_ui,
                                         webui_controller,
-                                        metrics_reporter) {
+                                        metrics_reporter,
+                                        log_metrics) {
 #if BUILDFLAG(ENABLE_AI_CHAT)
   Profile* profile = Profile::FromWebUI(web_ui_);
   brave_pref_change_registrar_.Init(profile->GetPrefs());
@@ -122,8 +122,9 @@ void TabSearchPageHandler::GetTabsForAIEngine(
   if (MaySendPageContent(profile)) {
     auto* history_service = HistoryServiceFactory::GetForProfile(
         profile, ServiceAccessType::EXPLICIT_ACCESS);
-    auto* embeddings_service = brave_history_embeddings::
-        HistoryEmbeddingsServiceFactory::GetForProfile(profile);
+    auto* embeddings_service =
+        history_embeddings::HistoryEmbeddingsServiceFactory::GetForProfile(
+            profile);
     // Passages come from the test override, or from the two services.
     if (tab_passages_fetcher_for_testing_ ||
         (history_service && embeddings_service)) {
@@ -137,7 +138,7 @@ void TabSearchPageHandler::GetTabsForAIEngine(
             FROM_HERE, base::BindOnce(tab_passages_fetcher_for_testing_, urls,
                                       std::move(on_ready)));
       } else {
-        brave_history_embeddings::GetPassagesForUrls(
+        history_embeddings::GetPassagesForUrls(
             history_service, embeddings_service->AsWeakPtr(), urls,
             ai_chat::kMaxPassagesPerTab, ai_chat::kMaxPassageBytes,
             std::move(on_ready), &query_url_task_tracker_);
@@ -166,8 +167,7 @@ bool TabSearchPageHandler::MaySendPageContent(Profile* profile) {
   return !profile->IsOffTheRecord() && ai_chat::features::IsAIChatEnabled() &&
          profile->GetPrefs()->GetBoolean(
              ai_chat::prefs::kBraveAIChatTabOrganizationSendPageContent) &&
-         brave_history_embeddings::IsHistoryEmbeddingsEnabledForProfile(
-             profile);
+         history_embeddings::IsHistoryEmbeddingsEnabledForProfile(profile);
 }
 
 void TabSearchPageHandler::OnTabPassagesReady(
@@ -398,7 +398,7 @@ void TabSearchPageHandler::OpenLearnMorePage() {
 void TabSearchPageHandler::OpenURLInNewTab(const GURL& url) {
   NavigateParams params(Profile::FromWebUI(web_ui_), url,
                         ui::PageTransition::PAGE_TRANSITION_LINK);
-  params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   Navigate(&params);
 }
 
@@ -447,16 +447,14 @@ void TabSearchPageHandler::SearchTabsByContent(
   Profile* profile = Profile::FromWebUI(web_ui_);
   // The history-embeddings setting is off for this profile, so there's
   // no on-device ranker to consult.
-  if (!brave_history_embeddings::IsHistoryEmbeddingsEnabledForProfile(
-          profile)) {
+  if (!history_embeddings::IsHistoryEmbeddingsEnabledForProfile(profile)) {
     std::move(callback).Run({});
     return;
   }
-  base::WeakPtr<brave_history_embeddings::HistoryEmbeddingsSearch>
-      embeddings_search;
+  base::WeakPtr<history_embeddings::HistoryEmbeddingsSearch> embeddings_search;
   if (embeddings_search_for_testing_) {
     embeddings_search = *embeddings_search_for_testing_;
-  } else if (auto* service = brave_history_embeddings::
+  } else if (auto* service = history_embeddings::
                  HistoryEmbeddingsServiceFactory::GetForProfile(profile)) {
     embeddings_search = service->AsWeakPtr();
   }
@@ -471,13 +469,13 @@ void TabSearchPageHandler::SearchTabsByContent(
 
   // tab_search only needs the matched tab_ids; drop the rest of the metadata
   // the util carries for its other consumer.
-  brave_history_embeddings::SearchOpenTabsByContent(
+  history_embeddings::SearchOpenTabsByContent(
       profile, history_service, std::move(embeddings_search), query,
       base::BindOnce(
           [](SearchTabsByContentCallback callback,
-             std::vector<brave_history_embeddings::OpenTabInfo> tabs) {
-            std::move(callback).Run(base::ToVector(
-                tabs, &brave_history_embeddings::OpenTabInfo::tab_id));
+             std::vector<history_embeddings::OpenTabInfo> tabs) {
+            std::move(callback).Run(
+                base::ToVector(tabs, &history_embeddings::OpenTabInfo::tab_id));
           },
           std::move(callback)),
       &query_url_task_tracker_);

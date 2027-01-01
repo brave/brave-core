@@ -13,6 +13,7 @@
 #include "base/check.h"
 #include "base/check_op.h"
 #include "base/containers/span.h"
+#include "base/containers/to_vector.h"
 #include "base/notreached.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
@@ -54,9 +55,6 @@ bool IsDisabledByPolicy(PrefService* prefs) {
   return prefs->IsManagedPreference(kBraveWalletDisabledByPolicy) &&
          prefs->GetBoolean(kBraveWalletDisabledByPolicy);
 }
-
-constexpr const char kEnsRegistryContractAddress[] =
-    "0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e";
 
 mojom::BlockchainTokenPtr NetworkToNativeToken(
     const mojom::NetworkInfo& network) {
@@ -670,12 +668,6 @@ std::string GetDefaultBaseCurrency(PrefService* prefs) {
   return prefs->GetString(kDefaultBaseCurrency);
 }
 
-std::string GetEnsRegistryContractAddress(std::string_view chain_id) {
-  std::string chain_id_lower = base::ToLowerASCII(chain_id);
-  DCHECK_EQ(chain_id_lower, mojom::kMainnetChainId);
-  return kEnsRegistryContractAddress;
-}
-
 std::vector<mojom::BlockchainTokenPtr> GetAllUserAssets(PrefService* prefs) {
   std::vector<mojom::BlockchainTokenPtr> result;
   const auto& user_assets_list = prefs->GetList(kBraveWalletUserAssetsList);
@@ -1162,6 +1154,25 @@ std::string GetAccountPermissionIdentifier(
   } else {
     return account_id->address;
   }
+}
+
+std::vector<std::string> GetAccountPermissionIdentifiers(
+    const std::vector<mojom::AccountIdPtr>& account_ids) {
+  return base::ToVector(account_ids, &GetAccountPermissionIdentifier);
+}
+
+std::optional<mojom::CoinType> GetAccountsCoinType(
+    const std::vector<mojom::AccountIdPtr>& accounts) {
+  if (accounts.empty()) {
+    return std::nullopt;
+  }
+  auto coin = accounts[0]->coin;
+  for (const auto& account : accounts) {
+    if (account->coin != coin) {
+      return std::nullopt;
+    }
+  }
+  return coin;
 }
 
 bool IsBraveWalletOrigin(const url::Origin& origin) {

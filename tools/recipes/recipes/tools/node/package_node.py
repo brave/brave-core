@@ -12,12 +12,8 @@ from dataclasses import dataclass
 
 import post_process
 from recipe_api import RecipeScriptApi
-from recipe_modules import (
-    brave_core_checkout,
-    depot_tools,
-    path,
-    step,
-)
+from recipe_modules.base import depot_tools, path, step
+from recipe_modules.browser import brave_core_checkout
 from recipe_test_api import RecipeTestApi
 
 

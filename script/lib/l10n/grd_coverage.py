@@ -41,7 +41,7 @@ ALLOWLIST = {
         'Chrome-branded builds only'
     ),
     'chrome/app/chromeos_strings.grdp': (
-        'ChromeOS only; excluded in l10nUtil.js'
+        'ChromeOS only; excluded in l10nUtil.ts'
     ),
     'chrome/app/brave_strings.grd': 'Brave-owned file',
     'chrome/app/brave_origin_strings.grd': 'Brave-owned file',
@@ -63,6 +63,10 @@ ALLOWLIST = {
     'chrome/browser/indigo/resources/indigo_strings.grd': (
         'Names Google as the content generator'
     ),
+    (
+        'chrome/browser/readaloud/android/resources/'
+        'android_readaloud_strings.grd'
+    ): 'Names the Google Read Aloud service',
     (
         'ui/accessibility/extensions/strings/'
         'accessibility_extensions_strings.grd'

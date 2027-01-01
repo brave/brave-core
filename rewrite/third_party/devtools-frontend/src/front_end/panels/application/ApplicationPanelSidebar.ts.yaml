@@ -1,0 +1,21 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Hide the sidebar entries of features Brave disables.
+
+      Trust Tokens, background fetch, background sync and periodic background
+      sync are off in Brave, so their entries are left out of the section
+      lists before the sidebar first renders them.
+    regex:
+      re_pattern:
+        '(constructor\(panel: ResourcesPanel\)
+        \{.*?\n)(\s*this\.performUpdate\(\);)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1    const braveHidden = new Set<UI.TreeOutline.TreeElement>([this.trustTokensTreeElement, this.backgroundFetchTreeElement, this.backgroundSyncTreeElement, this.periodicBackgroundSyncTreeElement]);
+            [this.#storageChildren, this.#backgroundServiceChildren].forEach(c => c.splice(0, c.length, ...c.filter(e => !braveHidden.has(e))));
+        \2

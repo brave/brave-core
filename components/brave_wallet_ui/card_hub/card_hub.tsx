@@ -52,6 +52,7 @@ import { Column, Row } from '$wallet/components/shared/style'
 const walletCardComponents: Record<
   WalletCardIds,
   React.ComponentType<{
+    cardId: WalletCardIds
     onHide?: () => void
     onClick?: () => void
     locked?: boolean
@@ -177,6 +178,7 @@ export const CardHub = () => {
                 }
               >
                 <Card
+                  cardId={option.id}
                   locked={!!selectedCardId || isEnteringHub}
                   onHide={
                     selectedCardId || isEnteringHub
@@ -196,6 +198,7 @@ export const CardHub = () => {
       </Column>
       {isRewardsCardVerified ? (
         <RewardsCardDetails
+          cardId={selectedCardId}
           title={selectedCardTitle}
           visible={detailsOpen}
           slotRef={detailsSlotRef}

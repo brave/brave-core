@@ -1,8 +1,8 @@
 diff --git a/components/history/core/browser/features.cc b/components/history/core/browser/features.cc
-index 612f8f8ac00553d65cab24d17822ed3af4c5b604..1890ff95c2810e49f2c5b06d329a17a68a1381e6 100644
+index 082f3dc1ced7ed96c8564e259590f0122f1b4ba4..61791c9c39a68e9ef38dd74ba0f47844e90f636e 100644
 --- a/components/history/core/browser/features.cc
 +++ b/components/history/core/browser/features.cc
-@@ -26,7 +26,7 @@ constexpr int kMaxNumRepeatableQueriesDefaultValue =
+@@ -27,7 +27,7 @@ constexpr int kMaxNumRepeatableQueriesDefaultValue =
  
  // If enabled, the most repeated queries from the user browsing history are
  // shown in the Most Visited tiles.

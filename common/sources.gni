@@ -3,6 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import("//brave/components/brave_wallet/common/buildflags/buildflags.gni")
+
 brave_chrome_common_sources = [
   "//brave/common/brave_channel_info.cc",
   "//brave/common/brave_channel_info.h",
@@ -27,6 +29,16 @@ brave_chrome_common_public_deps = [
 ]
 
 brave_chrome_constants_deps = [ "//brave/components/brave_origin/buildflags" ]
+
+brave_chrome_url_constants_deps = [
+  "//brave/components/brave_wallet/common/buildflags",
+  "//brave/components/constants",
+]
+
+if (enable_brave_wallet) {
+  brave_chrome_url_constants_deps +=
+      [ "//brave/components/brave_wallet/common:common_constants" ]
+}
 
 if (is_android) {
   brave_chrome_common_deps += [ "//components/user_data_importer/common" ]

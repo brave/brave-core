@@ -56,8 +56,11 @@ void BraveBrowserWidget::SetTabDragKind(TabDragKind kind) {
   BrowserWidget::SetTabDragKind(kind);
 
   if (should_sync_shared_pinned_tab) {
-    SharedPinnedTabServiceFactory::GetForProfile(browser_view_->GetProfile())
-        ->TabDraggingEnded(browser_view_->browser());
+    if (auto* shared_pinned_tab_service =
+            SharedPinnedTabServiceFactory::GetForProfile(
+                browser_view_->GetProfile())) {
+      shared_pinned_tab_service->TabDraggingEnded(browser_view_->browser());
+    }
   }
 }
 

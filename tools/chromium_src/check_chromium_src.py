@@ -22,8 +22,12 @@
 import argparse
 import re
 import os
+import pathlib
 import sys
 import textwrap
+
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[2] / 'script'))
+
 import brave_chromium_utils
 # Look for potential problems in chromium_src overrides.
 
@@ -600,7 +604,7 @@ class ChromiumSrcOverridesChecker:
 
         keys = ['re_excludes', 'path_excludes']
         for key in keys:
-            if not key in self.config_data:
+            if key not in self.config_data:
                 self.add_error(f"Key '{key}' is missing from {config_path}.")
                 return False
 

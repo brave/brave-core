@@ -75,9 +75,8 @@
 #if BUILDFLAG(ENABLE_LOCAL_AI)
 #include "brave/browser/history_embeddings/brave_history_embeddings_status.h"
 #include "brave/browser/history_embeddings/history_embeddings_utils.h"
-#include "brave/components/local_ai/core/on_device_speech_models_state.h"
+#include "brave/components/local_ai/core/on_device_speech_recognition.mojom-shared.h"
 #include "brave/components/local_ai/core/utils.h"
-#include "ui/base/text/bytes_formatting.h"
 #endif
 
 #if BUILDFLAG(ENABLE_TOR)
@@ -297,6 +296,8 @@ void BraveAddCommonStrings(content::WebUIDataSource* html_source,
        IDS_SETTINGS_SITE_SETTINGS_SHIELDS_DESCRIPTION},
       {"appearanceSettingsBraveTheme",
        IDS_SETTINGS_APPEARANCE_SETTINGS_BRAVE_THEMES},
+      {"forceDarkModeLabel", IDS_SETTINGS_BRAVE_FORCE_DARK_MODE_LABEL},
+      {"forceDarkModeSubLabel", IDS_SETTINGS_BRAVE_FORCE_DARK_MODE_SUB_LABEL},
       {"appearanceSettingsThemesGalleryUrl",
        IDS_SETTINGS_APPEARANCE_SETTINGS_THEMES_GALLERY_URL},
       {"appearanceSettingsOpenWebStore",
@@ -374,6 +375,8 @@ void BraveAddCommonStrings(content::WebUIDataSource* html_source,
        IDS_SETTINGS_APPEARANCE_SETTINGS_BRAVE_SCROLLABLE_HORIZONTAL_TAB_STRIP},
       {"appearanceSettingsSharedPinnedTab",
        IDS_SETTINGS_APPEARANCE_SETTINGS_BRAVE_SHARED_PINNED_TAB},
+      {"appearanceSettingsSharedPinnedTabSubLabel",
+       IDS_SETTINGS_APPEARANCE_SETTINGS_BRAVE_SHARED_PINNED_TAB_SUBLABEL},
       {"sideBar", IDS_SETTINGS_APPEARNCE_SETTINGS_SIDEBAR_PART_TITLE},
       {"appearanceSettingsShowOptionTitle",
        IDS_SETTINGS_SIDEBAR_SHOW_OPTION_TITLE},
@@ -517,6 +520,13 @@ void BraveAddCommonStrings(content::WebUIDataSource* html_source,
       {"semanticHistorySearchSubLabel",
        IDS_SETTINGS_SEMANTIC_HISTORY_SEARCH_SUB_LABEL},
       {"onDeviceSpeechModelLabel", IDS_SETTINGS_ON_DEVICE_SPEECH_MODEL_LABEL},
+      {"onDeviceSpeechModelSubLabel",
+       IDS_SETTINGS_ON_DEVICE_SPEECH_MODEL_SUB_LABEL},
+      {"onDeviceSpeechModelOff", IDS_SETTINGS_ON_DEVICE_SPEECH_MODEL_OFF},
+      {"onDeviceSpeechModelEnglish",
+       IDS_SETTINGS_ON_DEVICE_SPEECH_MODEL_ENGLISH},
+      {"onDeviceSpeechModelMultilingual",
+       IDS_SETTINGS_ON_DEVICE_SPEECH_MODEL_MULTILINGUAL},
 #endif  // BUILDFLAG(ENABLE_LOCAL_AI)
       {"historyRetentionLabel", IDS_SETTINGS_HISTORY_RETENTION_LABEL},
       {"historyRetentionSubLabel", IDS_SETTINGS_HISTORY_RETENTION_SUB_LABEL},
@@ -637,6 +647,8 @@ void BraveAddCommonStrings(content::WebUIDataSource* html_source,
        IDS_SETTINGS_SHOW_BRAVE_WAYBACK_MACHINE_PROMPT},
       {"braveWaybackMachineAutoCheckLabel",
        IDS_SETTINGS_BRAVE_WAYBACK_MACHINE_AUTO_CHECK},
+      {"braveWaybackMachineAutoCheckSubLabel",
+       IDS_SETTINGS_BRAVE_WAYBACK_MACHINE_AUTO_CHECK_SUB_LABEL},
       {"braveWarnBeforeClosingWindow",
        IDS_SETTINGS_WINDOW_CLOSING_CONFIRM_OPTION_LABEL},
       {"braveClosingLastTab", IDS_SETTINGS_CLOSING_LAST_TAB_OPTION_LABEL},
@@ -657,6 +669,8 @@ void BraveAddCommonStrings(content::WebUIDataSource* html_source,
        IDS_SETTINGS_LEO_ASSISTANT_SHOW_IN_CONTEXT_MENU_LABEL},
       {"braveLeoAssistantShowInContextMenuDesc",
        IDS_SETTINGS_LEO_ASSISTANT_SHOW_IN_CONTEXT_MENU_DESC},
+      {"braveLeoAssistantWorkspaceCreationLabel",
+       IDS_SETTINGS_LEO_ASSISTANT_WORKSPACE_CREATION_LABEL},
       {"braveLeoAssistantTabOrganizationLabel",
        IDS_SETTINGS_LEO_ASSISTANT_TAB_ORGANIZATION_LABEL},
       {"braveLeoAssistantTabOrganizationSendPageContentLabel",
@@ -1206,7 +1220,7 @@ void BraveAddCommonStrings(content::WebUIDataSource* html_source,
 #if BUILDFLAG(ENABLE_LOCAL_AI)
   html_source->AddBoolean(
       "isHistoryEmbeddingsFeatureEnabled",
-      brave_history_embeddings::IsHistoryEmbeddingsFeatureEnabled());
+      history_embeddings::IsHistoryEmbeddingsFeatureEnabled());
 #else
   html_source->AddBoolean("isHistoryEmbeddingsFeatureEnabled", false);
 #endif  // BUILDFLAG(ENABLE_LOCAL_AI)
@@ -1229,6 +1243,9 @@ void BraveAddCommonStrings(content::WebUIDataSource* html_source,
                           ai_chat::features::IsTabOrganizationEnabled());
   html_source->AddBoolean("isBraveSyncAIChatEnabled",
                           ai_chat::features::IsBraveSyncAIChatEnabled());
+  html_source->AddBoolean(
+      "isWorkspaceToolsFeatureEnabled",
+      base::FeatureList::IsEnabled(ai_chat::features::kAIChatWorkspaceTools));
 #endif
 
 #if BUILDFLAG(ENABLE_LOCAL_AI)
@@ -1237,23 +1254,34 @@ void BraveAddCommonStrings(content::WebUIDataSource* html_source,
 
   html_source->AddBoolean(
       "isSemanticHistorySearchAvailable",
-      brave_history_embeddings::IsHistoryEmbeddingsFeatureEnabled());
+      history_embeddings::IsHistoryEmbeddingsFeatureEnabled());
 
   // The value the embedding services were built with, so the page can tell
   // whether the toggle is waiting on a relaunch.
   html_source->AddBoolean(
       "semanticHistorySearchEnabledAtStartup",
-      brave_history_embeddings::BraveHistoryEmbeddingsStatus::GetForProfile(
-          profile)
+      history_embeddings::BraveHistoryEmbeddingsStatus::GetForProfile(profile)
           ->IsEnabled());
 
-  html_source->AddString(
-      "onDeviceSpeechModelSubLabel",
-      l10n_util::GetStringFUTF16(IDS_SETTINGS_ON_DEVICE_SPEECH_MODEL_SUB_LABEL,
-                                 ui::FormatBytes(local_ai::kApproxModelSize)));
   html_source->AddBoolean(
       "isOnDeviceSpeechModelAvailable",
       local_ai::CanOfferOnDeviceSpeech(g_browser_process->local_state()));
+  html_source->AddBoolean("isOnDeviceSpeechMultilingualModelAvailable",
+                          local_ai::CanOfferOnDeviceSpeechModel(
+                              g_browser_process->local_state(),
+                              local_ai::OnDeviceSpeechModel::kMultilingual));
+#if BUILDFLAG(ENABLE_AI_CHAT)
+  // The Voice dictation row of Leo settings. It links to the on-device speech
+  // model setting (isOnDeviceSpeechModelAvailable), which dictation in Leo
+  // needs.
+  html_source->AddLocalizedString("braveLeoAssistantDictationLabel",
+                                  IDS_SETTINGS_LEO_ASSISTANT_DICTATION_LABEL);
+  html_source->AddString("braveLeoAssistantDictationDesc",
+                         l10n_util::GetStringFUTF16(
+                             IDS_SETTINGS_LEO_ASSISTANT_DICTATION_DESC,
+                             l10n_util::GetStringUTF16(
+                                 IDS_SETTINGS_ON_DEVICE_SPEECH_MODEL_LABEL)));
+#endif  // BUILDFLAG(ENABLE_AI_CHAT)
 #endif  // BUILDFLAG(ENABLE_LOCAL_AI)
 
 #if BUILDFLAG(ENABLE_WEB_DISCOVERY)
@@ -1374,6 +1402,7 @@ void BraveAddEmailAliasesStrings(content::WebUIDataSource* html_source) {
     return;
   }
   html_source->AddLocalizedStrings(webui::kEmailAliasesStrings);
+  html_source->AddBoolean("isEmailAliasesOnMobile", false);
 #endif
 }
 

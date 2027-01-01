@@ -37,6 +37,15 @@ export function FeaturesStep(props: StepComponentProps) {
           <p>{getString('WELCOME_PAGE_FEATURES_STEP_TEXT')}</p>
         </div>
         <div className='step-ui'>
+          {features.vpn.available && (
+            <ProductCard
+              image={vpnImage}
+              title={getString('WELCOME_PAGE_PRODUCT_VPN_TITLE')}
+              description={getString('WELCOME_PAGE_PRODUCT_VPN_DESCRIPTION')}
+              checked={features.vpn.visible}
+              onChange={features.vpn.setVisible}
+            />
+          )}
           {features.aiChat.available && (
             <ProductCard
               image={aiImage}
@@ -66,15 +75,6 @@ export function FeaturesStep(props: StepComponentProps) {
               )}
               checked={features.rewards.visible}
               onChange={features.rewards.setVisible}
-            />
-          )}
-          {features.vpn.available && (
-            <ProductCard
-              image={vpnImage}
-              title={getString('WELCOME_PAGE_PRODUCT_VPN_TITLE')}
-              description={getString('WELCOME_PAGE_PRODUCT_VPN_DESCRIPTION')}
-              checked={features.vpn.visible}
-              onChange={features.vpn.setVisible}
             />
           )}
         </div>

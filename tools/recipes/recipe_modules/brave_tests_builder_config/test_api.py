@@ -6,7 +6,7 @@
 
 from __future__ import annotations
 
-from PB.recipe_modules.brave.brave_tests_builder_config.properties import (
+from PB.recipe_modules.browser.brave_tests_builder_config.properties import (
     BuilderConfig,
     BuilderDatabase,
     BuilderID,
@@ -20,7 +20,9 @@ class BraveTestsBuilderConfigTestApi(RecipeTestApi):
     def properties(self, properties: InputProperties) -> TestData:
         """Set the module's properties."""
         assert isinstance(properties, InputProperties)
-        return super().properties(**{'$brave_tests_builder_config': properties})
+        return super().properties(
+            **{'$browser/brave_tests_builder_config': properties}
+        )
 
     def ci_build(
         self,

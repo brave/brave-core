@@ -8,6 +8,26 @@ import Strings
 
 extension Strings {
   public struct Shields {
+    public static let recapNTPBannerTitle = NSLocalizedString(
+      "RecapNTPBannerTitle",
+      bundle: .module,
+      value: "Your Shields recap is ready",
+      comment:
+        "Title of a banner on the new tab page. Tapping it opens a recap of what Brave Shields blocked."
+    )
+    public static let recapNTPBannerDescription = NSLocalizedString(
+      "RecapNTPBannerDescription",
+      bundle: .module,
+      value: "Brave has been busy blocking the bad stuff for you!",
+      comment: "Description shown below the title of the Shields recap banner on the new tab page."
+    )
+    public static let recapNTPBannerAction = NSLocalizedString(
+      "RecapNTPBannerAction",
+      bundle: .module,
+      value: "See your recap",
+      comment:
+        "Underlined text at the end of the Shields recap banner description. Tapping the banner opens the recap."
+    )
     public static let shieldsAdAndTrackerStats = NSLocalizedString(
       "AdsAndTrackersrBlocked",
       bundle: .module,
@@ -845,6 +865,12 @@ extension Strings.Shields {
 }
 
 extension Strings.Shields {
+  public static let shieldsPanelTitle = NSLocalizedString(
+    "BraveShieldsPanelTitle",
+    bundle: .module,
+    value: "Brave Shields",
+    comment: "Title for the Shields panel view"
+  )
   public static let toggleHint = NSLocalizedString(
     "BraveShieldsToggleHint",
     bundle: .module,
@@ -1034,5 +1060,62 @@ extension Strings.Shields {
     value:
       "If you provide contact info it will be stored for reporting broken sites in the future.",
     comment: "Contact info storing description"
+  )
+
+  public static let blockElementButtonTitle = NSLocalizedString(
+    "BlockElementButtonTitle",
+    bundle: .module,
+    value: "Block Element",
+    comment: "Title of a button in the shields panel that starts the element picker."
+  )
+
+  public static let clearBlockedElementsButtonTitle = NSLocalizedString(
+    "ClearBlockedElementsButtonTitle",
+    bundle: .module,
+    value: "Clear All Blocked Elements",
+    comment:
+      "Title of a button in the shields panel that removes all elements blocked with the element picker on the current site."
+  )
+
+  public static let elementPickerCreateDisabledTitle = NSLocalizedString(
+    "ElementPickerCreateDisabledTitle",
+    bundle: .module,
+    value: "Select element you want to block",
+    comment: "Label for the element picker's create button while no element is selected."
+  )
+
+  public static let elementPickerCreateEnabledTitle = NSLocalizedString(
+    "ElementPickerCreateEnabledTitle",
+    bundle: .module,
+    value: "Block Elements",
+    comment: "Label for the element picker's create button once an element is selected."
+  )
+
+  public static let elementPickerManageTitle = NSLocalizedString(
+    "ElementPickerManageTitle",
+    bundle: .module,
+    value: "Manage filters",
+    comment: "Label for the element picker's button that opens the custom filters editor."
+  )
+
+  public static let elementPickerShowRulesTitle = NSLocalizedString(
+    "ElementPickerShowRulesTitle",
+    bundle: .module,
+    value: "Show rules",
+    comment: "Label for the element picker's button that reveals the generated filter rules."
+  )
+
+  public static let elementPickerHideRulesTitle = NSLocalizedString(
+    "ElementPickerHideRulesTitle",
+    bundle: .module,
+    value: "Hide rules",
+    comment: "Label for the element picker's button that hides the generated filter rules."
+  )
+
+  public static let elementPickerQuitTitle = NSLocalizedString(
+    "ElementPickerQuitTitle",
+    bundle: .module,
+    value: "Cancel",
+    comment: "Label for the element picker's button that closes the picker without blocking."
   )
 }

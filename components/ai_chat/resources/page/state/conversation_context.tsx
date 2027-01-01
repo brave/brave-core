@@ -31,6 +31,9 @@ export type UploadedImageData = Mojom.UploadedFile
 // connected to the relevant API endpoints.
 export type ConversationContextProps = SelectedChatDetails & {
   isNTPWidget?: boolean
+  // When non-null, entries submitted from this context are added to the given
+  // thread rather than the root conversation.
+  threadUuid: string | null
 }
 
 //
@@ -71,7 +74,12 @@ export function useProvideConversationContext(props: ConversationContextProps) {
     setDragOver(false)
   }
   // Document-level and iframe drag handling
-  useIsDragging({ setDragActive, setDragOver, clearDragState })
+  useIsDragging({
+    setDragActive,
+    setDragOver,
+    clearDragState,
+    threadUuid: props.threadUuid,
+  })
 
   const aiChat = useAIChat()
 
@@ -79,7 +87,7 @@ export function useProvideConversationContext(props: ConversationContextProps) {
   const conversationHistory = api.useGetConversationHistoryData()
   const { getStateData: conversationState } = api.useGetState()
 
-  const sendFeedbackState = useSendFeedback(api)
+  const sendFeedbackState = useSendFeedback(api, !!props.threadUuid)
   const { tabsData } = aiChat.api.useTabs()
 
   const unassociatedTabs = React.useMemo(() => {
@@ -264,7 +272,7 @@ export function useProvideConversationContext(props: ConversationContextProps) {
   }
 
   const submitInputTextToAPI = () => {
-    if (!inputText) return
+    if (stringifyContent(inputText) === '') return
     if (shouldDisableUserInput) return
 
     if (!aiChat.isStorageNoticeDismissed && aiChat.hasAcceptedAgreement) {
@@ -417,7 +425,10 @@ export function useProvideConversationContext(props: ConversationContextProps) {
   ])
 
   const handleResetError = async () => {
-    const turn = await api.clearErrorAndGetFailedMessage()
+    const turn = await api.clearErrorAndGetFailedMessage([props.threadUuid])
+    if (!turn) {
+      return
+    }
     setInputText([turn.text])
   }
 
@@ -529,6 +540,15 @@ export function useProvideConversationContext(props: ConversationContextProps) {
       try {
         const type = fileTypeToUploadedFileType(file)
 
+        // Any file can be picked, and unknown types are treated as text, so
+        // check the size before reading large files (e.g. videos) into memory.
+        if (
+          type === Mojom.UploadedFileType.kText
+          && file.size > Mojom.MAX_TEXT_FILE_SIZE_BYTES
+        ) {
+          return null
+        }
+
         const data = Array.from(new Uint8Array(await file.arrayBuffer()))
         let promise: Promise<Mojom.UploadedFile | null>
 
@@ -616,6 +636,10 @@ export function useProvideConversationContext(props: ConversationContextProps) {
 
   // Listen for showSkillDialog requests from the child frame
   aiChat.api.useShowSkillDialog((prompt) => {
+    // Already handled by the parent context, which renders the skill dialog.
+    if (props.threadUuid) {
+      return
+    }
     aiChat.setSkillDialog({
       id: '',
       shortcut: '',
@@ -628,11 +652,19 @@ export function useProvideConversationContext(props: ConversationContextProps) {
 
   // Listen for showImageLightbox requests from the child frame
   aiChat.api.useShowImageLightbox((file) => {
+    // Already handled by the parent context, which renders the lightbox.
+    if (props.threadUuid) {
+      return
+    }
     setPreviewUploadedFile(file)
   })
 
   // Listen for showWorkspaceFileLightbox requests from the child frame
   aiChat.api.useShowWorkspaceFileLightbox((filePath) => {
+    // Already handled by the parent context, which renders the lightbox.
+    if (props.threadUuid) {
+      return
+    }
     // Find the workspace URL from the associated content
     const workspaceContent =
       conversationState.associatedContent?.find(isWorkspaceContent)
@@ -644,8 +676,12 @@ export function useProvideConversationContext(props: ConversationContextProps) {
     }
   })
 
-  // Listen for handleResetError requests from the child frame
-  aiChat.api.useHandleResetError(() => {
+  // Listen for handleResetError requests from the child frame displaying this
+  // conversation or thread.
+  aiChat.api.useHandleResetError((threadUuid) => {
+    if (threadUuid !== props.threadUuid) {
+      return
+    }
     handleResetError()
   })
 

@@ -109,6 +109,8 @@ static_library("browser") {
     "cardano/cardano_tx_state_manager.h",
     "cardano/cardano_wallet_service.cc",
     "cardano/cardano_wallet_service.h",
+    "ens_address_utils.cc",
+    "ens_address_utils.h",
     "ens_resolver_task.cc",
     "ens_resolver_task.h",
     "eth_abi_decoder.cc",
@@ -380,9 +382,7 @@ static_library("browser") {
     "//url",
   ]
 
-  if (use_blink) {
-    deps += [ ":permission_utils" ]
-  }
+  deps += [ ":permission_utils" ]
 
   public_deps = [
     ":utils",
@@ -423,6 +423,14 @@ static_library("browser") {
     "//sql",
   ]
 
+  if (enable_zcash_wasm_core) {
+    sources += [
+      "zcash/zcash_core_client.cc",
+      "zcash/zcash_core_client.h",
+      "zcash/zcash_core_launcher.h",
+    ]
+  }
+
   if (enable_snap) {
     sources += [
       "snap_service.cc",
@@ -436,24 +444,21 @@ static_library("browser") {
 
 # TODO(https://github.com/brave/brave-browser/issues/47669) this should be
 # in content/browser subfolder of a layered brave_wallet component.
-if (use_blink) {
-  static_library("permission_utils") {
-    sources = [
-      "permission_utils.cc",
-      "permission_utils.h",
-    ]
+static_library("permission_utils") {
+  sources = [
+    "permission_utils.cc",
+    "permission_utils.h",
+  ]
 
-    deps = [
-      ":utils",
-      "//base",
-      "//brave/components/brave_wallet/common:mojom",
-      "//brave/components/brave_wallet/common/buildflags",
-      "//components/permissions:permissions_common",
-      "//third_party/blink/public/common",
-      "//third_party/re2",
-      "//url",
-    ]
-  }
+  deps = [
+    ":utils",
+    "//base",
+    "//brave/components/brave_wallet/common:mojom",
+    "//brave/components/brave_wallet/common/buildflags",
+    "//components/content_settings/core/common",
+    "//third_party/re2",
+    "//url",
+  ]
 }
 
 source_set("constants") {
@@ -470,7 +475,7 @@ source_set("constants") {
   ]
 
   public_deps = [
-    "//brave/brave_domains:urls",
+    "//brave/components/brave_domains:urls",
     "//brave/components/brave_wallet/common",
   ]
 }
@@ -653,7 +658,7 @@ source_set("wallet_handler") {
 }
 
 generated_types("generated_blockchain_list_schemas") {
-  sources = [ "blockchain_list_schemas.idl" ]
+  sources = [ "blockchain_list_schemas.webidl" ]
   root_namespace = "brave_wallet::%(namespace)s"
   deps = [ "//base" ]
   visibility = [
@@ -663,7 +668,7 @@ generated_types("generated_blockchain_list_schemas") {
 }
 
 generated_types("generated_json_rpc_responses") {
-  sources = [ "json_rpc_responses.idl" ]
+  sources = [ "json_rpc_responses.webidl" ]
   root_namespace = "brave_wallet::%(namespace)s"
   deps = [ "//base" ]
   visibility = [
@@ -673,7 +678,7 @@ generated_types("generated_json_rpc_responses") {
 }
 
 generated_types("generated_simulation_responses") {
-  sources = [ "simulation_responses.idl" ]
+  sources = [ "simulation_responses.webidl" ]
   root_namespace = "brave_wallet::%(namespace)s"
   deps = [ "//base" ]
   visibility = [
@@ -683,7 +688,7 @@ generated_types("generated_simulation_responses") {
 }
 
 generated_types("generated_swap_responses") {
-  sources = [ "swap_responses.idl" ]
+  sources = [ "swap_responses.webidl" ]
   root_namespace = "brave_wallet::%(namespace)s"
   deps = [ "//base" ]
   visibility = [
@@ -693,7 +698,7 @@ generated_types("generated_swap_responses") {
 }
 
 generated_types("meld_integration_responses") {
-  sources = [ "meld_integration_responses.idl" ]
+  sources = [ "meld_integration_responses.webidl" ]
   root_namespace = "brave_wallet::%(namespace)s"
   deps = [ "//base" ]
   visibility = [
@@ -763,6 +768,7 @@ source_set("unit_tests") {
     "cardano/cardano_wallet_service_unittest.cc",
     "eip1559_transaction_unittest.cc",
     "eip2930_transaction_unittest.cc",
+    "ens_address_utils_unittest.cc",
     "eth_abi_decoder_unittest.cc",
     "eth_data_builder_unittest.cc",
     "eth_data_parser_unittest.cc",
@@ -866,14 +872,18 @@ source_set("unit_tests") {
   if (!is_ios) {
     # TODO(https://github.com/brave/brave-browser/issues/50734) Investigate why these tests fail on ios
     sources += [
+      "asset_discovery_manager_unittest.cc",
+      "asset_discovery_task_unittest.cc",
       "asset_ratio_response_parser_unittest.cc",
       "asset_ratio_service_unittest.cc",
       "bitcoin/bitcoin_hardware_keyring_unittest.cc",
       "blockchain_registry_unittest.cc",
+      "brave_wallet_service_unittest.cc",
       "brave_wallet_utils_unittest.cc",
       "cardano/cardano_api_impl_unittest.cc",
       "cardano/cardano_provider_impl_unittest.cc",
       "cardano/cardano_rpc_unittest.cc",
+      "eth_allowance_manager_unittest.cc",
       "eth_block_tracker_unittest.cc",
       "eth_tx_manager_unittest.cc",
       "ethereum_keyring_unittest.cc",
@@ -925,6 +935,7 @@ source_set("unit_tests") {
     "//components/sync_preferences:test_support",
     "//components/update_client",
     "//net:test_support",
+    "//net/traffic_annotation:test_support",
     "//services/data_decoder/public/cpp:test_support",
     "//services/network:test_support",
     "//testing/gtest",
@@ -958,12 +969,15 @@ source_set("unit_tests") {
     "//sql",
   ]
 
+  if (enable_zcash_wasm_core) {
+    sources += [ "zcash/zcash_core_client_unittest.cc" ]
+  }
+
   if (use_blink) {
     sources += [ "permission_utils_unittest.cc" ]
     deps += [
       ":permission_utils",
       "//components/permissions",
-      "//third_party/blink/public/common",
     ]
   }
 

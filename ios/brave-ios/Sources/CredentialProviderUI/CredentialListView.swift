@@ -217,6 +217,7 @@ extension CredentialListModel {
     var encrypted: Data!
     var securityDomainEncrypted: Data!
     var deviceAuthKeyVersion: Int32 = 0
+    var trustedVaultKeyVersion: NSNumber!
     var creationTime: Int64 = 0
     var lastUsedTime: Int64 = 0
     var hidden: Bool = false

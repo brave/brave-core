@@ -10,6 +10,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "base/functional/callback_forward.h"
@@ -224,10 +225,10 @@ class ZCashWalletService : public mojom::ZCashWalletService,
   friend class ZCashAutoSyncManagerTest;
   friend class ZCashShieldSyncServiceTest;
   friend class ZCashWalletServiceUnitTest;
-  FRIEND_TEST_ALL_PREFIXES(ZCashWalletServiceUnitTest,
+  FRIEND_TEST_ALL_PREFIXES(ZCashWalletServiceDeathTest,
                            OnCompleteTransactionTaskDone_InvalidTransaction);
   FRIEND_TEST_ALL_PREFIXES(
-      ZCashWalletServiceUnitTest,
+      ZCashWalletServiceDeathTest,
       OnCompleteTransactionTaskDone_InvalidResultTransaction);
 
   /*KeyringServiceObserverBase*/
@@ -380,8 +381,16 @@ class ZCashWalletService : public mojom::ZCashWalletService,
   mojom::ZCashAccountShieldBirthdayPtr GetAccountShieldBirthday(
       const mojom::AccountIdPtr& account_id);
 
+  mojom::ZCashTxType GetOrchardRecipientTransactionType(
+      const mojom::AccountIdPtr& account_id,
+      mojom::ZCashTokenType from_token_type,
+      std::string_view addr);
+  mojom::ZCashTxType GetShieldedToTransparentTransactionType(
+      const mojom::AccountIdPtr& account_id,
+      mojom::ZCashTokenType from_token_type,
+      std::string_view addr);
   bool IsOwnInternalShieldAddress(const mojom::AccountIdPtr& account_id,
-                                  const std::string& addr);
+                                  std::string_view addr);
 
   std::vector<mojom::AccountIdPtr> GetShieldedAccounts();
 

@@ -83,6 +83,12 @@ public class WalletWebUIHelper: NSObject, TabObserver, WalletPageHandler {
   public func openTab(_ url: URL) {
     openTabHandler?(url)
   }
+
+  // Stub until the native wallet UI opens these loads cross-site. Until then
+  // this matches openTab, so SameSite=Strict cookies are sent.
+  public func openCrossSiteURL(_ url: URL) {
+    openTabHandler?(url)
+  }
 }
 
 extension TabDataValues {

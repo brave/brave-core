@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/webui/downloads/BUILD.gn b/chrome/browser/ui/webui/downloads/BUILD.gn
+index 02fd2173b404c3ae7fd49acad6ef140da64c3a7f..3e1adbc847ffeac5d341c67ec302fff0b4855773 100644
+--- a/chrome/browser/ui/webui/downloads/BUILD.gn
++++ b/chrome/browser/ui/webui/downloads/BUILD.gn
+@@ -34,6 +34,7 @@ if (!is_android) {
+     deps = [
+       ":mojo_bindings",
+       "//base",
++      "//brave/app:brave_generated_resources_grit",
+       "//chrome/browser:defaults",
+       "//chrome/browser:primitives",
+       "//chrome/browser/download",

@@ -1,26 +1,39 @@
-windows_link::link!("kernel32.dll" "system" fn AssignProcessToJobObject(hjob : super::super::Foundation:: HANDLE, hprocess : super::super::Foundation:: HANDLE) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_Security")]
-windows_link::link!("kernel32.dll" "system" fn CreateJobObjectA(lpjobattributes : *const super::super::Security:: SECURITY_ATTRIBUTES, lpname : windows_sys::core::PCSTR) -> super::super::Foundation:: HANDLE);
-#[cfg(feature = "Win32_Security")]
-windows_link::link!("kernel32.dll" "system" fn CreateJobObjectW(lpjobattributes : *const super::super::Security:: SECURITY_ATTRIBUTES, lpname : windows_sys::core::PCWSTR) -> super::super::Foundation:: HANDLE);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("kernel32.dll" "system" fn AssignProcessToJobObject(hjob : super::super::Foundation::HANDLE, hprocess : super::super::Foundation::HANDLE) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security"))]
+windows_link::link!("kernel32.dll" "system" fn CreateJobObjectA(lpjobattributes : *const super::super::Security::SECURITY_ATTRIBUTES, lpname : windows_sys::core::PCSTR) -> super::super::Foundation::HANDLE);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security"))]
+windows_link::link!("kernel32.dll" "system" fn CreateJobObjectW(lpjobattributes : *const super::super::Security::SECURITY_ATTRIBUTES, lpname : windows_sys::core::PCWSTR) -> super::super::Foundation::HANDLE);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("kernel32.dll" "system" fn CreateJobSet(numjob : u32, userjobset : *const JOB_SET_ARRAY, flags : u32) -> windows_sys::core::BOOL);
 windows_link::link!("kernel32.dll" "system" fn FreeMemoryJobObject(buffer : *const core::ffi::c_void));
-windows_link::link!("kernel32.dll" "system" fn IsProcessInJob(processhandle : super::super::Foundation:: HANDLE, jobhandle : super::super::Foundation:: HANDLE, result : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
-windows_link::link!("kernel32.dll" "system" fn OpenJobObjectA(dwdesiredaccess : u32, binherithandle : windows_sys::core::BOOL, lpname : windows_sys::core::PCSTR) -> super::super::Foundation:: HANDLE);
-windows_link::link!("kernel32.dll" "system" fn OpenJobObjectW(dwdesiredaccess : u32, binherithandle : windows_sys::core::BOOL, lpname : windows_sys::core::PCWSTR) -> super::super::Foundation:: HANDLE);
-windows_link::link!("kernel32.dll" "system" fn QueryInformationJobObject(hjob : super::super::Foundation:: HANDLE, jobobjectinformationclass : JOBOBJECTINFOCLASS, lpjobobjectinformation : *mut core::ffi::c_void, cbjobobjectinformationlength : u32, lpreturnlength : *mut u32) -> windows_sys::core::BOOL);
-windows_link::link!("kernel32.dll" "system" fn QueryIoRateControlInformationJobObject(hjob : super::super::Foundation:: HANDLE, volumename : windows_sys::core::PCWSTR, infoblocks : *mut *mut JOBOBJECT_IO_RATE_CONTROL_INFORMATION, infoblockcount : *mut u32) -> u32);
-windows_link::link!("kernel32.dll" "system" fn SetInformationJobObject(hjob : super::super::Foundation:: HANDLE, jobobjectinformationclass : JOBOBJECTINFOCLASS, lpjobobjectinformation : *const core::ffi::c_void, cbjobobjectinformationlength : u32) -> windows_sys::core::BOOL);
-windows_link::link!("kernel32.dll" "system" fn SetIoRateControlInformationJobObject(hjob : super::super::Foundation:: HANDLE, ioratecontrolinfo : *const JOBOBJECT_IO_RATE_CONTROL_INFORMATION) -> u32);
-windows_link::link!("kernel32.dll" "system" fn TerminateJobObject(hjob : super::super::Foundation:: HANDLE, uexitcode : u32) -> windows_sys::core::BOOL);
-windows_link::link!("user32.dll" "system" fn UserHandleGrantAccess(huserhandle : super::super::Foundation:: HANDLE, hjob : super::super::Foundation:: HANDLE, bgrant : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("kernel32.dll" "system" fn IsProcessInJob(processhandle : super::super::Foundation::HANDLE, jobhandle : super::super::Foundation::HANDLE, result : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("kernel32.dll" "system" fn OpenJobObjectA(dwdesiredaccess : u32, binherithandle : windows_sys::core::BOOL, lpname : windows_sys::core::PCSTR) -> super::super::Foundation::HANDLE);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("kernel32.dll" "system" fn OpenJobObjectW(dwdesiredaccess : u32, binherithandle : windows_sys::core::BOOL, lpname : windows_sys::core::PCWSTR) -> super::super::Foundation::HANDLE);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("kernel32.dll" "system" fn QueryInformationJobObject(hjob : super::super::Foundation::HANDLE, jobobjectinformationclass : JOBOBJECTINFOCLASS, lpjobobjectinformation : *mut core::ffi::c_void, cbjobobjectinformationlength : u32, lpreturnlength : *mut u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("kernel32.dll" "system" fn QueryIoRateControlInformationJobObject(hjob : super::super::Foundation::HANDLE, volumename : windows_sys::core::PCWSTR, infoblocks : *mut *mut JOBOBJECT_IO_RATE_CONTROL_INFORMATION, infoblockcount : *mut u32) -> u32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("kernel32.dll" "system" fn SetInformationJobObject(hjob : super::super::Foundation::HANDLE, jobobjectinformationclass : JOBOBJECTINFOCLASS, lpjobobjectinformation : *const core::ffi::c_void, cbjobobjectinformationlength : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("kernel32.dll" "system" fn SetIoRateControlInformationJobObject(hjob : super::super::Foundation::HANDLE, ioratecontrolinfo : *const JOBOBJECT_IO_RATE_CONTROL_INFORMATION) -> u32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("kernel32.dll" "system" fn TerminateJobObject(hjob : super::super::Foundation::HANDLE, uexitcode : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("user32.dll" "system" fn UserHandleGrantAccess(huserhandle : super::super::Foundation::HANDLE, hjob : super::super::Foundation::HANDLE, bgrant : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
 pub type JOBOBJECTINFOCLASS = i32;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct JOBOBJECT_ASSOCIATE_COMPLETION_PORT {
     pub CompletionKey: *mut core::ffi::c_void,
     pub CompletionPort: super::super::Foundation::HANDLE,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for JOBOBJECT_ASSOCIATE_COMPLETION_PORT {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -120,10 +133,10 @@ pub struct JOBOBJECT_EXTENDED_LIMIT_INFORMATION {
     pub PeakProcessMemoryUsed: usize,
     pub PeakJobMemoryUsed: usize,
 }
-pub const JOBOBJECT_IO_ATTRIBUTION_CONTROL_DISABLE: JOBOBJECT_IO_ATTRIBUTION_CONTROL_FLAGS = 2i32;
-pub const JOBOBJECT_IO_ATTRIBUTION_CONTROL_ENABLE: JOBOBJECT_IO_ATTRIBUTION_CONTROL_FLAGS = 1i32;
+pub const JOBOBJECT_IO_ATTRIBUTION_CONTROL_DISABLE: JOBOBJECT_IO_ATTRIBUTION_CONTROL_FLAGS = 2;
+pub const JOBOBJECT_IO_ATTRIBUTION_CONTROL_ENABLE: JOBOBJECT_IO_ATTRIBUTION_CONTROL_FLAGS = 1;
 pub type JOBOBJECT_IO_ATTRIBUTION_CONTROL_FLAGS = i32;
-pub const JOBOBJECT_IO_ATTRIBUTION_CONTROL_VALID_FLAGS: JOBOBJECT_IO_ATTRIBUTION_CONTROL_FLAGS = 3i32;
+pub const JOBOBJECT_IO_ATTRIBUTION_CONTROL_VALID_FLAGS: JOBOBJECT_IO_ATTRIBUTION_CONTROL_FLAGS = 3;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct JOBOBJECT_IO_ATTRIBUTION_INFORMATION {
@@ -375,7 +388,7 @@ impl Default for JOBOBJECT_NOTIFICATION_LIMIT_INFORMATION_2_2 {
 pub type JOBOBJECT_RATE_CONTROL_TOLERANCE = i32;
 pub type JOBOBJECT_RATE_CONTROL_TOLERANCE_INTERVAL = i32;
 #[repr(C)]
-#[cfg(feature = "Win32_Security")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security"))]
 #[derive(Clone, Copy)]
 pub struct JOBOBJECT_SECURITY_LIMIT_INFORMATION {
     pub SecurityLimitFlags: JOB_OBJECT_SECURITY,
@@ -384,142 +397,144 @@ pub struct JOBOBJECT_SECURITY_LIMIT_INFORMATION {
     pub PrivilegesToDelete: *mut super::super::Security::TOKEN_PRIVILEGES,
     pub RestrictedSids: *mut super::super::Security::TOKEN_GROUPS,
 }
-#[cfg(feature = "Win32_Security")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security"))]
 impl Default for JOBOBJECT_SECURITY_LIMIT_INFORMATION {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const JOB_OBJECT_BASIC_LIMIT_VALID_FLAGS: JOB_OBJECT_LIMIT = 255u32;
+pub const JOB_OBJECT_BASIC_LIMIT_VALID_FLAGS: JOB_OBJECT_LIMIT = 255;
 pub type JOB_OBJECT_CPU_RATE_CONTROL = u32;
-pub const JOB_OBJECT_CPU_RATE_CONTROL_ENABLE: JOB_OBJECT_CPU_RATE_CONTROL = 1u32;
-pub const JOB_OBJECT_CPU_RATE_CONTROL_HARD_CAP: JOB_OBJECT_CPU_RATE_CONTROL = 4u32;
-pub const JOB_OBJECT_CPU_RATE_CONTROL_MIN_MAX_RATE: JOB_OBJECT_CPU_RATE_CONTROL = 16u32;
-pub const JOB_OBJECT_CPU_RATE_CONTROL_NOTIFY: JOB_OBJECT_CPU_RATE_CONTROL = 8u32;
-pub const JOB_OBJECT_CPU_RATE_CONTROL_VALID_FLAGS: JOB_OBJECT_CPU_RATE_CONTROL = 31u32;
-pub const JOB_OBJECT_CPU_RATE_CONTROL_WEIGHT_BASED: JOB_OBJECT_CPU_RATE_CONTROL = 2u32;
-pub const JOB_OBJECT_EXTENDED_LIMIT_VALID_FLAGS: JOB_OBJECT_LIMIT = 32767u32;
-pub const JOB_OBJECT_IO_RATE_CONTROL_ENABLE: JOB_OBJECT_IO_RATE_CONTROL_FLAGS = 1i32;
+pub const JOB_OBJECT_CPU_RATE_CONTROL_ENABLE: JOB_OBJECT_CPU_RATE_CONTROL = 1;
+pub const JOB_OBJECT_CPU_RATE_CONTROL_HARD_CAP: JOB_OBJECT_CPU_RATE_CONTROL = 4;
+pub const JOB_OBJECT_CPU_RATE_CONTROL_MIN_MAX_RATE: JOB_OBJECT_CPU_RATE_CONTROL = 16;
+pub const JOB_OBJECT_CPU_RATE_CONTROL_NOTIFY: JOB_OBJECT_CPU_RATE_CONTROL = 8;
+pub const JOB_OBJECT_CPU_RATE_CONTROL_VALID_FLAGS: JOB_OBJECT_CPU_RATE_CONTROL = 31;
+pub const JOB_OBJECT_CPU_RATE_CONTROL_WEIGHT_BASED: JOB_OBJECT_CPU_RATE_CONTROL = 2;
+pub const JOB_OBJECT_EXTENDED_LIMIT_VALID_FLAGS: JOB_OBJECT_LIMIT = 32767;
+pub const JOB_OBJECT_IO_RATE_CONTROL_ENABLE: JOB_OBJECT_IO_RATE_CONTROL_FLAGS = 1;
 pub type JOB_OBJECT_IO_RATE_CONTROL_FLAGS = i32;
-pub const JOB_OBJECT_IO_RATE_CONTROL_FORCE_UNIT_ACCESS_ALL: JOB_OBJECT_IO_RATE_CONTROL_FLAGS = 4i32;
-pub const JOB_OBJECT_IO_RATE_CONTROL_FORCE_UNIT_ACCESS_ON_SOFT_CAP: JOB_OBJECT_IO_RATE_CONTROL_FLAGS = 8i32;
-pub const JOB_OBJECT_IO_RATE_CONTROL_STANDALONE_VOLUME: JOB_OBJECT_IO_RATE_CONTROL_FLAGS = 2i32;
-pub const JOB_OBJECT_IO_RATE_CONTROL_VALID_FLAGS: JOB_OBJECT_IO_RATE_CONTROL_FLAGS = 15i32;
+pub const JOB_OBJECT_IO_RATE_CONTROL_FORCE_UNIT_ACCESS_ALL: JOB_OBJECT_IO_RATE_CONTROL_FLAGS = 4;
+pub const JOB_OBJECT_IO_RATE_CONTROL_FORCE_UNIT_ACCESS_ON_SOFT_CAP: JOB_OBJECT_IO_RATE_CONTROL_FLAGS = 8;
+pub const JOB_OBJECT_IO_RATE_CONTROL_STANDALONE_VOLUME: JOB_OBJECT_IO_RATE_CONTROL_FLAGS = 2;
+pub const JOB_OBJECT_IO_RATE_CONTROL_VALID_FLAGS: JOB_OBJECT_IO_RATE_CONTROL_FLAGS = 15;
 pub type JOB_OBJECT_LIMIT = u32;
-pub const JOB_OBJECT_LIMIT_ACTIVE_PROCESS: JOB_OBJECT_LIMIT = 8u32;
-pub const JOB_OBJECT_LIMIT_AFFINITY: JOB_OBJECT_LIMIT = 16u32;
-pub const JOB_OBJECT_LIMIT_BREAKAWAY_OK: JOB_OBJECT_LIMIT = 2048u32;
-pub const JOB_OBJECT_LIMIT_CPU_RATE_CONTROL: JOB_OBJECT_LIMIT = 262144u32;
-pub const JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION: JOB_OBJECT_LIMIT = 1024u32;
-pub const JOB_OBJECT_LIMIT_IO_RATE_CONTROL: JOB_OBJECT_LIMIT = 524288u32;
-pub const JOB_OBJECT_LIMIT_JOB_MEMORY: JOB_OBJECT_LIMIT = 512u32;
-pub const JOB_OBJECT_LIMIT_JOB_MEMORY_HIGH: JOB_OBJECT_LIMIT = 512u32;
-pub const JOB_OBJECT_LIMIT_JOB_MEMORY_LOW: JOB_OBJECT_LIMIT = 32768u32;
-pub const JOB_OBJECT_LIMIT_JOB_READ_BYTES: JOB_OBJECT_LIMIT = 65536u32;
-pub const JOB_OBJECT_LIMIT_JOB_TIME: JOB_OBJECT_LIMIT = 4u32;
-pub const JOB_OBJECT_LIMIT_JOB_WRITE_BYTES: JOB_OBJECT_LIMIT = 131072u32;
-pub const JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE: JOB_OBJECT_LIMIT = 8192u32;
-pub const JOB_OBJECT_LIMIT_NET_RATE_CONTROL: JOB_OBJECT_LIMIT = 1048576u32;
-pub const JOB_OBJECT_LIMIT_PRESERVE_JOB_TIME: JOB_OBJECT_LIMIT = 64u32;
-pub const JOB_OBJECT_LIMIT_PRIORITY_CLASS: JOB_OBJECT_LIMIT = 32u32;
-pub const JOB_OBJECT_LIMIT_PROCESS_MEMORY: JOB_OBJECT_LIMIT = 256u32;
-pub const JOB_OBJECT_LIMIT_PROCESS_TIME: JOB_OBJECT_LIMIT = 2u32;
-pub const JOB_OBJECT_LIMIT_RATE_CONTROL: JOB_OBJECT_LIMIT = 262144u32;
-pub const JOB_OBJECT_LIMIT_SCHEDULING_CLASS: JOB_OBJECT_LIMIT = 128u32;
-pub const JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK: JOB_OBJECT_LIMIT = 4096u32;
-pub const JOB_OBJECT_LIMIT_SUBSET_AFFINITY: JOB_OBJECT_LIMIT = 16384u32;
-pub const JOB_OBJECT_LIMIT_VALID_FLAGS: JOB_OBJECT_LIMIT = 524287u32;
-pub const JOB_OBJECT_LIMIT_WORKINGSET: JOB_OBJECT_LIMIT = 1u32;
-pub const JOB_OBJECT_NET_RATE_CONTROL_DSCP_TAG: JOB_OBJECT_NET_RATE_CONTROL_FLAGS = 4i32;
-pub const JOB_OBJECT_NET_RATE_CONTROL_ENABLE: JOB_OBJECT_NET_RATE_CONTROL_FLAGS = 1i32;
+pub const JOB_OBJECT_LIMIT_ACTIVE_PROCESS: JOB_OBJECT_LIMIT = 8;
+pub const JOB_OBJECT_LIMIT_AFFINITY: JOB_OBJECT_LIMIT = 16;
+pub const JOB_OBJECT_LIMIT_BREAKAWAY_OK: JOB_OBJECT_LIMIT = 2048;
+pub const JOB_OBJECT_LIMIT_CPU_RATE_CONTROL: JOB_OBJECT_LIMIT = 262144;
+pub const JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION: JOB_OBJECT_LIMIT = 1024;
+pub const JOB_OBJECT_LIMIT_IO_RATE_CONTROL: JOB_OBJECT_LIMIT = 524288;
+pub const JOB_OBJECT_LIMIT_JOB_MEMORY: JOB_OBJECT_LIMIT = 512;
+pub const JOB_OBJECT_LIMIT_JOB_MEMORY_HIGH: JOB_OBJECT_LIMIT = 512;
+pub const JOB_OBJECT_LIMIT_JOB_MEMORY_LOW: JOB_OBJECT_LIMIT = 32768;
+pub const JOB_OBJECT_LIMIT_JOB_READ_BYTES: JOB_OBJECT_LIMIT = 65536;
+pub const JOB_OBJECT_LIMIT_JOB_TIME: JOB_OBJECT_LIMIT = 4;
+pub const JOB_OBJECT_LIMIT_JOB_WRITE_BYTES: JOB_OBJECT_LIMIT = 131072;
+pub const JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE: JOB_OBJECT_LIMIT = 8192;
+pub const JOB_OBJECT_LIMIT_NET_RATE_CONTROL: JOB_OBJECT_LIMIT = 1048576;
+pub const JOB_OBJECT_LIMIT_PRESERVE_JOB_TIME: JOB_OBJECT_LIMIT = 64;
+pub const JOB_OBJECT_LIMIT_PRIORITY_CLASS: JOB_OBJECT_LIMIT = 32;
+pub const JOB_OBJECT_LIMIT_PROCESS_MEMORY: JOB_OBJECT_LIMIT = 256;
+pub const JOB_OBJECT_LIMIT_PROCESS_TIME: JOB_OBJECT_LIMIT = 2;
+pub const JOB_OBJECT_LIMIT_RATE_CONTROL: JOB_OBJECT_LIMIT = 262144;
+pub const JOB_OBJECT_LIMIT_SCHEDULING_CLASS: JOB_OBJECT_LIMIT = 128;
+pub const JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK: JOB_OBJECT_LIMIT = 4096;
+pub const JOB_OBJECT_LIMIT_SUBSET_AFFINITY: JOB_OBJECT_LIMIT = 16384;
+pub const JOB_OBJECT_LIMIT_VALID_FLAGS: JOB_OBJECT_LIMIT = 524287;
+pub const JOB_OBJECT_LIMIT_WORKINGSET: JOB_OBJECT_LIMIT = 1;
+pub const JOB_OBJECT_NET_RATE_CONTROL_DSCP_TAG: JOB_OBJECT_NET_RATE_CONTROL_FLAGS = 4;
+pub const JOB_OBJECT_NET_RATE_CONTROL_ENABLE: JOB_OBJECT_NET_RATE_CONTROL_FLAGS = 1;
 pub type JOB_OBJECT_NET_RATE_CONTROL_FLAGS = i32;
-pub const JOB_OBJECT_NET_RATE_CONTROL_MAX_BANDWIDTH: JOB_OBJECT_NET_RATE_CONTROL_FLAGS = 2i32;
-pub const JOB_OBJECT_NET_RATE_CONTROL_VALID_FLAGS: JOB_OBJECT_NET_RATE_CONTROL_FLAGS = 7i32;
-pub const JOB_OBJECT_NOTIFICATION_LIMIT_VALID_FLAGS: JOB_OBJECT_LIMIT = 2064900u32;
-pub const JOB_OBJECT_POST_AT_END_OF_JOB: JOB_OBJECT_TERMINATE_AT_END_ACTION = 1u32;
+pub const JOB_OBJECT_NET_RATE_CONTROL_MAX_BANDWIDTH: JOB_OBJECT_NET_RATE_CONTROL_FLAGS = 2;
+pub const JOB_OBJECT_NET_RATE_CONTROL_VALID_FLAGS: JOB_OBJECT_NET_RATE_CONTROL_FLAGS = 7;
+pub const JOB_OBJECT_NOTIFICATION_LIMIT_VALID_FLAGS: JOB_OBJECT_LIMIT = 2064900;
+pub const JOB_OBJECT_POST_AT_END_OF_JOB: JOB_OBJECT_TERMINATE_AT_END_ACTION = 1;
 pub type JOB_OBJECT_SECURITY = u32;
-pub const JOB_OBJECT_SECURITY_FILTER_TOKENS: JOB_OBJECT_SECURITY = 8u32;
-pub const JOB_OBJECT_SECURITY_NO_ADMIN: JOB_OBJECT_SECURITY = 1u32;
-pub const JOB_OBJECT_SECURITY_ONLY_TOKEN: JOB_OBJECT_SECURITY = 4u32;
-pub const JOB_OBJECT_SECURITY_RESTRICTED_TOKEN: JOB_OBJECT_SECURITY = 2u32;
-pub const JOB_OBJECT_SECURITY_VALID_FLAGS: JOB_OBJECT_SECURITY = 15u32;
+pub const JOB_OBJECT_SECURITY_FILTER_TOKENS: JOB_OBJECT_SECURITY = 8;
+pub const JOB_OBJECT_SECURITY_NO_ADMIN: JOB_OBJECT_SECURITY = 1;
+pub const JOB_OBJECT_SECURITY_ONLY_TOKEN: JOB_OBJECT_SECURITY = 4;
+pub const JOB_OBJECT_SECURITY_RESTRICTED_TOKEN: JOB_OBJECT_SECURITY = 2;
+pub const JOB_OBJECT_SECURITY_VALID_FLAGS: JOB_OBJECT_SECURITY = 15;
 pub type JOB_OBJECT_TERMINATE_AT_END_ACTION = u32;
-pub const JOB_OBJECT_TERMINATE_AT_END_OF_JOB: JOB_OBJECT_TERMINATE_AT_END_ACTION = 0u32;
+pub const JOB_OBJECT_TERMINATE_AT_END_OF_JOB: JOB_OBJECT_TERMINATE_AT_END_ACTION = 0;
 pub type JOB_OBJECT_UILIMIT = u32;
-pub const JOB_OBJECT_UILIMIT_DESKTOP: JOB_OBJECT_UILIMIT = 64u32;
-pub const JOB_OBJECT_UILIMIT_DISPLAYSETTINGS: JOB_OBJECT_UILIMIT = 16u32;
-pub const JOB_OBJECT_UILIMIT_EXITWINDOWS: JOB_OBJECT_UILIMIT = 128u32;
-pub const JOB_OBJECT_UILIMIT_GLOBALATOMS: JOB_OBJECT_UILIMIT = 32u32;
-pub const JOB_OBJECT_UILIMIT_HANDLES: JOB_OBJECT_UILIMIT = 1u32;
-pub const JOB_OBJECT_UILIMIT_NONE: JOB_OBJECT_UILIMIT = 0u32;
-pub const JOB_OBJECT_UILIMIT_READCLIPBOARD: JOB_OBJECT_UILIMIT = 2u32;
-pub const JOB_OBJECT_UILIMIT_SYSTEMPARAMETERS: JOB_OBJECT_UILIMIT = 8u32;
-pub const JOB_OBJECT_UILIMIT_WRITECLIPBOARD: JOB_OBJECT_UILIMIT = 4u32;
+pub const JOB_OBJECT_UILIMIT_DESKTOP: JOB_OBJECT_UILIMIT = 64;
+pub const JOB_OBJECT_UILIMIT_DISPLAYSETTINGS: JOB_OBJECT_UILIMIT = 16;
+pub const JOB_OBJECT_UILIMIT_EXITWINDOWS: JOB_OBJECT_UILIMIT = 128;
+pub const JOB_OBJECT_UILIMIT_GLOBALATOMS: JOB_OBJECT_UILIMIT = 32;
+pub const JOB_OBJECT_UILIMIT_HANDLES: JOB_OBJECT_UILIMIT = 1;
+pub const JOB_OBJECT_UILIMIT_NONE: JOB_OBJECT_UILIMIT = 0;
+pub const JOB_OBJECT_UILIMIT_READCLIPBOARD: JOB_OBJECT_UILIMIT = 2;
+pub const JOB_OBJECT_UILIMIT_SYSTEMPARAMETERS: JOB_OBJECT_UILIMIT = 8;
+pub const JOB_OBJECT_UILIMIT_WRITECLIPBOARD: JOB_OBJECT_UILIMIT = 4;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct JOB_SET_ARRAY {
     pub JobHandle: super::super::Foundation::HANDLE,
     pub MemberLevel: u32,
     pub Flags: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for JOB_SET_ARRAY {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const JobObjectAssociateCompletionPortInformation: JOBOBJECTINFOCLASS = 7i32;
-pub const JobObjectBasicAccountingInformation: JOBOBJECTINFOCLASS = 1i32;
-pub const JobObjectBasicAndIoAccountingInformation: JOBOBJECTINFOCLASS = 8i32;
-pub const JobObjectBasicLimitInformation: JOBOBJECTINFOCLASS = 2i32;
-pub const JobObjectBasicProcessIdList: JOBOBJECTINFOCLASS = 3i32;
-pub const JobObjectBasicUIRestrictions: JOBOBJECTINFOCLASS = 4i32;
-pub const JobObjectCompletionCounter: JOBOBJECTINFOCLASS = 17i32;
-pub const JobObjectCompletionFilter: JOBOBJECTINFOCLASS = 16i32;
-pub const JobObjectCpuRateControlInformation: JOBOBJECTINFOCLASS = 15i32;
-pub const JobObjectCreateSilo: JOBOBJECTINFOCLASS = 35i32;
-pub const JobObjectEndOfJobTimeInformation: JOBOBJECTINFOCLASS = 6i32;
-pub const JobObjectExtendedLimitInformation: JOBOBJECTINFOCLASS = 9i32;
-pub const JobObjectGroupInformation: JOBOBJECTINFOCLASS = 11i32;
-pub const JobObjectGroupInformationEx: JOBOBJECTINFOCLASS = 14i32;
-pub const JobObjectJobSetInformation: JOBOBJECTINFOCLASS = 10i32;
-pub const JobObjectLimitViolationInformation: JOBOBJECTINFOCLASS = 13i32;
-pub const JobObjectLimitViolationInformation2: JOBOBJECTINFOCLASS = 34i32;
-pub const JobObjectNetRateControlInformation: JOBOBJECTINFOCLASS = 32i32;
-pub const JobObjectNotificationLimitInformation: JOBOBJECTINFOCLASS = 12i32;
-pub const JobObjectNotificationLimitInformation2: JOBOBJECTINFOCLASS = 33i32;
-pub const JobObjectReserved10Information: JOBOBJECTINFOCLASS = 27i32;
-pub const JobObjectReserved11Information: JOBOBJECTINFOCLASS = 28i32;
-pub const JobObjectReserved12Information: JOBOBJECTINFOCLASS = 29i32;
-pub const JobObjectReserved13Information: JOBOBJECTINFOCLASS = 30i32;
-pub const JobObjectReserved14Information: JOBOBJECTINFOCLASS = 31i32;
-pub const JobObjectReserved15Information: JOBOBJECTINFOCLASS = 37i32;
-pub const JobObjectReserved16Information: JOBOBJECTINFOCLASS = 38i32;
-pub const JobObjectReserved17Information: JOBOBJECTINFOCLASS = 39i32;
-pub const JobObjectReserved18Information: JOBOBJECTINFOCLASS = 40i32;
-pub const JobObjectReserved19Information: JOBOBJECTINFOCLASS = 41i32;
-pub const JobObjectReserved1Information: JOBOBJECTINFOCLASS = 18i32;
-pub const JobObjectReserved20Information: JOBOBJECTINFOCLASS = 42i32;
-pub const JobObjectReserved21Information: JOBOBJECTINFOCLASS = 43i32;
-pub const JobObjectReserved22Information: JOBOBJECTINFOCLASS = 44i32;
-pub const JobObjectReserved23Information: JOBOBJECTINFOCLASS = 45i32;
-pub const JobObjectReserved24Information: JOBOBJECTINFOCLASS = 46i32;
-pub const JobObjectReserved25Information: JOBOBJECTINFOCLASS = 47i32;
-pub const JobObjectReserved26Information: JOBOBJECTINFOCLASS = 48i32;
-pub const JobObjectReserved27Information: JOBOBJECTINFOCLASS = 49i32;
-pub const JobObjectReserved2Information: JOBOBJECTINFOCLASS = 19i32;
-pub const JobObjectReserved3Information: JOBOBJECTINFOCLASS = 20i32;
-pub const JobObjectReserved4Information: JOBOBJECTINFOCLASS = 21i32;
-pub const JobObjectReserved5Information: JOBOBJECTINFOCLASS = 22i32;
-pub const JobObjectReserved6Information: JOBOBJECTINFOCLASS = 23i32;
-pub const JobObjectReserved7Information: JOBOBJECTINFOCLASS = 24i32;
-pub const JobObjectReserved8Information: JOBOBJECTINFOCLASS = 25i32;
-pub const JobObjectReserved9Information: JOBOBJECTINFOCLASS = 26i32;
-pub const JobObjectSecurityLimitInformation: JOBOBJECTINFOCLASS = 5i32;
-pub const JobObjectSiloBasicInformation: JOBOBJECTINFOCLASS = 36i32;
-pub const MaxJobObjectInfoClass: JOBOBJECTINFOCLASS = 50i32;
-pub const ToleranceHigh: JOBOBJECT_RATE_CONTROL_TOLERANCE = 3i32;
-pub const ToleranceIntervalLong: JOBOBJECT_RATE_CONTROL_TOLERANCE_INTERVAL = 3i32;
-pub const ToleranceIntervalMedium: JOBOBJECT_RATE_CONTROL_TOLERANCE_INTERVAL = 2i32;
-pub const ToleranceIntervalShort: JOBOBJECT_RATE_CONTROL_TOLERANCE_INTERVAL = 1i32;
-pub const ToleranceLow: JOBOBJECT_RATE_CONTROL_TOLERANCE = 1i32;
-pub const ToleranceMedium: JOBOBJECT_RATE_CONTROL_TOLERANCE = 2i32;
+pub const JobObjectAssociateCompletionPortInformation: JOBOBJECTINFOCLASS = 7;
+pub const JobObjectBasicAccountingInformation: JOBOBJECTINFOCLASS = 1;
+pub const JobObjectBasicAndIoAccountingInformation: JOBOBJECTINFOCLASS = 8;
+pub const JobObjectBasicLimitInformation: JOBOBJECTINFOCLASS = 2;
+pub const JobObjectBasicProcessIdList: JOBOBJECTINFOCLASS = 3;
+pub const JobObjectBasicUIRestrictions: JOBOBJECTINFOCLASS = 4;
+pub const JobObjectCompletionCounter: JOBOBJECTINFOCLASS = 17;
+pub const JobObjectCompletionFilter: JOBOBJECTINFOCLASS = 16;
+pub const JobObjectCpuRateControlInformation: JOBOBJECTINFOCLASS = 15;
+pub const JobObjectCreateSilo: JOBOBJECTINFOCLASS = 35;
+pub const JobObjectEndOfJobTimeInformation: JOBOBJECTINFOCLASS = 6;
+pub const JobObjectExtendedLimitInformation: JOBOBJECTINFOCLASS = 9;
+pub const JobObjectGroupInformation: JOBOBJECTINFOCLASS = 11;
+pub const JobObjectGroupInformationEx: JOBOBJECTINFOCLASS = 14;
+pub const JobObjectJobSetInformation: JOBOBJECTINFOCLASS = 10;
+pub const JobObjectLimitViolationInformation: JOBOBJECTINFOCLASS = 13;
+pub const JobObjectLimitViolationInformation2: JOBOBJECTINFOCLASS = 34;
+pub const JobObjectNetRateControlInformation: JOBOBJECTINFOCLASS = 32;
+pub const JobObjectNotificationLimitInformation: JOBOBJECTINFOCLASS = 12;
+pub const JobObjectNotificationLimitInformation2: JOBOBJECTINFOCLASS = 33;
+pub const JobObjectReserved10Information: JOBOBJECTINFOCLASS = 27;
+pub const JobObjectReserved11Information: JOBOBJECTINFOCLASS = 28;
+pub const JobObjectReserved12Information: JOBOBJECTINFOCLASS = 29;
+pub const JobObjectReserved13Information: JOBOBJECTINFOCLASS = 30;
+pub const JobObjectReserved14Information: JOBOBJECTINFOCLASS = 31;
+pub const JobObjectReserved15Information: JOBOBJECTINFOCLASS = 37;
+pub const JobObjectReserved16Information: JOBOBJECTINFOCLASS = 38;
+pub const JobObjectReserved17Information: JOBOBJECTINFOCLASS = 39;
+pub const JobObjectReserved18Information: JOBOBJECTINFOCLASS = 40;
+pub const JobObjectReserved19Information: JOBOBJECTINFOCLASS = 41;
+pub const JobObjectReserved1Information: JOBOBJECTINFOCLASS = 18;
+pub const JobObjectReserved20Information: JOBOBJECTINFOCLASS = 42;
+pub const JobObjectReserved21Information: JOBOBJECTINFOCLASS = 43;
+pub const JobObjectReserved22Information: JOBOBJECTINFOCLASS = 44;
+pub const JobObjectReserved23Information: JOBOBJECTINFOCLASS = 45;
+pub const JobObjectReserved24Information: JOBOBJECTINFOCLASS = 46;
+pub const JobObjectReserved25Information: JOBOBJECTINFOCLASS = 47;
+pub const JobObjectReserved26Information: JOBOBJECTINFOCLASS = 48;
+pub const JobObjectReserved27Information: JOBOBJECTINFOCLASS = 49;
+pub const JobObjectReserved2Information: JOBOBJECTINFOCLASS = 19;
+pub const JobObjectReserved3Information: JOBOBJECTINFOCLASS = 20;
+pub const JobObjectReserved4Information: JOBOBJECTINFOCLASS = 21;
+pub const JobObjectReserved5Information: JOBOBJECTINFOCLASS = 22;
+pub const JobObjectReserved6Information: JOBOBJECTINFOCLASS = 23;
+pub const JobObjectReserved7Information: JOBOBJECTINFOCLASS = 24;
+pub const JobObjectReserved8Information: JOBOBJECTINFOCLASS = 25;
+pub const JobObjectReserved9Information: JOBOBJECTINFOCLASS = 26;
+pub const JobObjectSecurityLimitInformation: JOBOBJECTINFOCLASS = 5;
+pub const JobObjectSiloBasicInformation: JOBOBJECTINFOCLASS = 36;
+pub const MaxJobObjectInfoClass: JOBOBJECTINFOCLASS = 50;
+pub const ToleranceHigh: JOBOBJECT_RATE_CONTROL_TOLERANCE = 3;
+pub const ToleranceIntervalLong: JOBOBJECT_RATE_CONTROL_TOLERANCE_INTERVAL = 3;
+pub const ToleranceIntervalMedium: JOBOBJECT_RATE_CONTROL_TOLERANCE_INTERVAL = 2;
+pub const ToleranceIntervalShort: JOBOBJECT_RATE_CONTROL_TOLERANCE_INTERVAL = 1;
+pub const ToleranceLow: JOBOBJECT_RATE_CONTROL_TOLERANCE = 1;
+pub const ToleranceMedium: JOBOBJECT_RATE_CONTROL_TOLERANCE = 2;

@@ -9,6 +9,7 @@
 #include <utility>
 
 #include "base/check.h"
+#include "base/check_op.h"
 #include "base/functional/bind.h"
 #include "base/location.h"
 #include "base/notimplemented.h"
@@ -84,9 +85,9 @@ const std::optional<std::string>& ConnectionManager::error_message() const {
   return error_message_;
 }
 
-const mojom::VpnRegion& ConnectionManager::current_region() const {
+const mojom::VpnRegionSelection& ConnectionManager::region_selection() const {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  return *current_region_;
+  return *region_selection_;
 }
 
 bool ConnectionManager::auto_reconnect_enabled() const {
@@ -97,11 +98,6 @@ bool ConnectionManager::auto_reconnect_enabled() const {
 bool ConnectionManager::smart_proxy_routing_enabled() const {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   return smart_proxy_routing_enabled_;
-}
-
-bool ConnectionManager::allow_lan_traffic_available() const {
-  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  return allow_lan_traffic_available_;
 }
 
 bool ConnectionManager::allow_lan_traffic_enabled() const {
@@ -180,6 +176,8 @@ void ConnectionManager::ResetConnectionState() {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   if (connection_state_ == mojom::VpnConnectionState::kConnectFailed ||
       connection_state_ == mojom::VpnConnectionState::kInternalError) {
+    // Drops the intent that auto-reconnect kept through a missing helper.
+    desired_connected_ = false;
     UpdateConnectionState(mojom::VpnConnectionState::kDisconnected,
                           std::nullopt);
   }
@@ -195,7 +193,14 @@ void ConnectionManager::GetAllRegions(GetAllRegionsCallback callback) {
       base::BindOnce(std::move(callback), std::vector<mojom::VpnRegionPtr>()));
 }
 
-void ConnectionManager::SetSelectedRegion(mojom::VpnRegionPtr region) {
+void ConnectionManager::SelectRegion(const std::string& name) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  // TODO(https://github.com/brave/brave-browser/issues/54641)
+  // Implement once there are concrete connection API stubs.
+  NOTIMPLEMENTED_LOG_ONCE();
+}
+
+void ConnectionManager::SelectRegionAutomatically() {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   // TODO(https://github.com/brave/brave-browser/issues/54641)
   // Implement once there are concrete connection API stubs.
@@ -206,7 +211,7 @@ void ConnectionManager::SetAutoReconnectState(bool enable) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   // TODO(https://github.com/brave/brave-browser/issues/59939)
   // Persist the setting once agent-side storage exists.
-  UpdateAutoReconnectState(enable);
+  UpdateAutoReconnectState(enable, StateReportPolicy::kReportAlways);
   // A connect the user asked for during a teardown is not a retry, so the
   // setting doesn't cancel it.
   if (!enable && !connect_after_teardown_ &&
@@ -217,6 +222,11 @@ void ConnectionManager::SetAutoReconnectState(bool enable) {
     UpdateConnectionState(mojom::VpnConnectionState::kDisconnected,
                           std::nullopt);
   }
+  // Drops the intent kept for the helper.
+  if (!enable &&
+      connection_state_ == mojom::VpnConnectionState::kInternalError) {
+    desired_connected_ = false;
+  }
 }
 
 void ConnectionManager::SetSmartProxyRoutingState(bool enable) {
@@ -225,20 +235,17 @@ void ConnectionManager::SetSmartProxyRoutingState(bool enable) {
   // Persist the setting once agent-side storage exists.
   // TODO(https://github.com/brave/brave-browser/issues/54641)
   // Implement once there are concrete connection API stubs.
-  UpdateSmartProxyRoutingState(enable);
+  UpdateSmartProxyRoutingState(enable, StateReportPolicy::kReportAlways);
   NOTIMPLEMENTED_LOG_ONCE();
 }
 
 void ConnectionManager::SetAllowLanTrafficState(bool enable) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  if (!allow_lan_traffic_available_) {
-    return;
-  }
   // TODO(https://github.com/brave/brave-browser/issues/59939)
   // Persist the setting once agent-side storage exists.
   // TODO(https://github.com/brave/brave-browser/issues/54641)
   // Implement once there are concrete connection API stubs.
-  UpdateAllowLanTrafficState(allow_lan_traffic_available_, enable);
+  UpdateAllowLanTrafficState(enable, StateReportPolicy::kReportAlways);
   NOTIMPLEMENTED_LOG_ONCE();
 }
 
@@ -255,45 +262,51 @@ void ConnectionManager::UpdateConnectionState(
                     error_message_);
 }
 
-void ConnectionManager::UpdateSelectedRegion(mojom::VpnRegionPtr region) {
+void ConnectionManager::UpdateRegionSelection(
+    mojom::VpnRegionSelectionPtr selection) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  CHECK(region);
-  if (current_region_->Equals(*region)) {
+  CHECK(selection);
+  if (region_selection_->Equals(*selection)) {
     return;
   }
-  current_region_ = std::move(region);
-  observers_.Notify(&Observer::OnSelectedRegionChanged, *current_region_);
+  region_selection_ = std::move(selection);
+  observers_.Notify(&Observer::OnRegionSelectionChanged, *region_selection_);
 }
 
-void ConnectionManager::UpdateAutoReconnectState(bool enabled) {
+void ConnectionManager::UpdateAutoReconnectState(
+    bool enabled,
+    StateReportPolicy report_policy) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  if (auto_reconnect_enabled_ == enabled) {
+  if (report_policy == StateReportPolicy::kReportOnChange &&
+      auto_reconnect_enabled_ == enabled) {
     return;
   }
   auto_reconnect_enabled_ = enabled;
   observers_.Notify(&Observer::OnAutoReconnectStateChanged, enabled);
 }
 
-void ConnectionManager::UpdateSmartProxyRoutingState(bool enabled) {
+void ConnectionManager::UpdateSmartProxyRoutingState(
+    bool enabled,
+    StateReportPolicy report_policy) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  if (smart_proxy_routing_enabled_ == enabled) {
+  if (report_policy == StateReportPolicy::kReportOnChange &&
+      smart_proxy_routing_enabled_ == enabled) {
     return;
   }
   smart_proxy_routing_enabled_ = enabled;
   observers_.Notify(&Observer::OnSmartProxyRoutingStateChanged, enabled);
 }
 
-void ConnectionManager::UpdateAllowLanTrafficState(bool available,
-                                                   bool enabled) {
+void ConnectionManager::UpdateAllowLanTrafficState(
+    bool enabled,
+    StateReportPolicy report_policy) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  if (allow_lan_traffic_available_ == available &&
+  if (report_policy == StateReportPolicy::kReportOnChange &&
       allow_lan_traffic_enabled_ == enabled) {
     return;
   }
-  allow_lan_traffic_available_ = available;
   allow_lan_traffic_enabled_ = enabled;
-  observers_.Notify(&Observer::OnAllowLanTrafficStateChanged, available,
-                    enabled);
+  observers_.Notify(&Observer::OnAllowLanTrafficStateChanged, enabled);
 }
 
 void ConnectionManager::UpdateLastHostname(std::string hostname) {
@@ -376,6 +389,81 @@ void ConnectionManager::OnConnectionFailed(
       // Nothing was in progress, so nothing has failed.
       return;
   }
+}
+
+void ConnectionManager::OnHelperConnected() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  DCHECK_NE(helper_state_, HelperState::kConnected);
+  helper_state_ = HelperState::kConnected;
+  if (connection_state_ == mojom::VpnConnectionState::kInternalError &&
+      desired_connected_) {
+    // The session ended without the helper, and auto-reconnect kept the intent.
+    StartSession();
+    return;
+  }
+  if (connection_state_ != mojom::VpnConnectionState::kConnecting) {
+    return;
+  }
+  // The session has been waiting for the helper. The API gets its full time to
+  // answer from here.
+  StartTransitionWatchdog();
+  GetOrCreateConnectionApi()->Connect();
+}
+
+void ConnectionManager::OnHelperDisconnected() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  DCHECK_EQ(helper_state_, HelperState::kConnected);
+  helper_state_ = HelperState::kPending;
+
+  switch (connection_state_) {
+    case mojom::VpnConnectionState::kDisconnected:
+    case mojom::VpnConnectionState::kConnectFailed:
+    case mojom::VpnConnectionState::kInternalError:
+      // There is no tunnel.
+    case mojom::VpnConnectionState::kDisconnecting:
+      // The tunnel is already going down. OnSessionFinished() decides what
+      // follows, knowing the helper is gone.
+      return;
+    case mojom::VpnConnectionState::kWaitingRetry:
+      // There is no tunnel to take down. A connect the user asked for during a
+      // teardown waits for the helper in kConnecting; a retry has nothing to
+      // retry without it.
+      reconnect_timer_.Stop();
+      if (connect_after_teardown_) {
+        StartSession();
+      } else {
+        GiveUpWithoutHelper();
+      }
+      return;
+    case mojom::VpnConnectionState::kConnecting:
+    case mojom::VpnConnectionState::kConnected:
+      break;
+  }
+
+  // The tunnel may well outlive the helper, but not the kill switch, DNS leak
+  // protection and split routing that the helper provides around it. Take it
+  // down rather than report a protection that may be gone. OnSessionFinished()
+  // then decides what follows, knowing why the tunnel went down.
+  connection_stable_timer_.Stop();
+  reconcile_timer_.Stop();
+  if (!connection_api_) {
+    OnSessionFinished(mojom::VpnConnectionState::kInternalError,
+                      /*retryable=*/false);
+    return;
+  }
+  connect_dropped_during_helper_loss_ = true;
+  BeginTransition(mojom::VpnConnectionState::kDisconnecting);
+  connection_api_->Disconnect();
+}
+
+void ConnectionManager::OnHelperNotRunning() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  MarkHelperUnavailable();
+}
+
+void ConnectionManager::OnHelperConnectionFailed(HelperClient::Error error) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  MarkHelperUnavailable();
 }
 
 void ConnectionManager::OnNetworkChanged(
@@ -497,12 +585,53 @@ ConnectionApi* ConnectionManager::GetOrCreateConnectionApi() {
   return connection_api_.get();
 }
 
+void ConnectionManager::FailSessionWaitingForHelper() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (helper_state_ == HelperState::kConnected ||
+      connection_state_ != mojom::VpnConnectionState::kConnecting) {
+    return;
+  }
+  // Settled here rather than in OnSessionFinished(), which would have the
+  // session wait for the helper again.
+  transition_watchdog_.Stop();
+  GiveUpWithoutHelper();
+}
+
+void ConnectionManager::GiveUpWithoutHelper() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  // With auto-reconnect on, the intent is kept: the tunnel will get restored
+  // once the helper is back.
+  if (!auto_reconnect_enabled_) {
+    desired_connected_ = false;
+  }
+  connect_after_teardown_ = false;
+  reconnect_backoff_.Reset();
+  UpdateConnectionState(mojom::VpnConnectionState::kInternalError,
+                        std::nullopt);
+}
+
+void ConnectionManager::MarkHelperUnavailable() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  helper_state_ = HelperState::kUnavailable;
+  FailSessionWaitingForHelper();
+}
+
 void ConnectionManager::StartSession() {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   connect_after_teardown_ = false;
   reconnect_timer_.Stop();
   BeginTransition(mojom::VpnConnectionState::kConnecting);
-  GetOrCreateConnectionApi()->Connect();
+  switch (helper_state_) {
+    case HelperState::kConnected:
+      GetOrCreateConnectionApi()->Connect();
+      return;
+    case HelperState::kPending:
+      // OnHelperConnected() asks the API to connect once the helper is there.
+      return;
+    case HelperState::kUnavailable:
+      FailSessionWaitingForHelper();
+      return;
+  }
 }
 
 void ConnectionManager::BeginTransition(mojom::VpnConnectionState state) {
@@ -544,6 +673,8 @@ void ConnectionManager::OnSessionFinished(mojom::VpnConnectionState end_state,
   connection_stable_timer_.Stop();
   reconcile_timer_.Stop();
   transition_settle_until_ = base::TimeTicks::Now() + kTransitionGracePeriod;
+  const bool connect_dropped_during_helper_loss =
+      std::exchange(connect_dropped_during_helper_loss_, false);
 
   if (!desired_connected_) {
     // The user disconnected. However the API reported the end, including a
@@ -551,6 +682,30 @@ void ConnectionManager::OnSessionFinished(mojom::VpnConnectionState end_state,
     UpdateConnectionState(mojom::VpnConnectionState::kDisconnected,
                           std::nullopt);
     return;
+  }
+
+  if (helper_state_ != HelperState::kConnected) {
+    // There is nothing to retry without the helper. With a connect pending, the
+    // session waits for it in kConnecting, as long as it may still come;
+    // otherwise this is an error, which OnHelperConnected() recovers from with
+    // auto-reconnect on.
+    if (helper_state_ == HelperState::kPending && connect_after_teardown_) {
+      StartSession();
+      return;
+    }
+    GiveUpWithoutHelper();
+    return;
+  }
+
+  if (connect_dropped_during_helper_loss) {
+    // The helper went away and is back already. The tunnel itself didn't fail,
+    // so with auto-reconnect on it is restored right away, without counting
+    // towards the backoff; otherwise this is an error.
+    if (auto_reconnect_enabled_) {
+      connect_after_teardown_ = true;
+    } else {
+      end_state = mojom::VpnConnectionState::kInternalError;
+    }
   }
 
   if (connect_after_teardown_) {
@@ -591,6 +746,13 @@ void ConnectionManager::OnSessionFinished(mojom::VpnConnectionState end_state,
 
 void ConnectionManager::OnTransitionTimedOut() {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (helper_state_ != HelperState::kConnected &&
+      connection_state_ == mojom::VpnConnectionState::kConnecting) {
+    // The session waited for a helper that never connected. There is no API
+    // request to give up on.
+    FailSessionWaitingForHelper();
+    return;
+  }
   // The API never reported how the transition ended. Destroying the instance
   // stops whatever it was doing and guarantees that a late callback can't
   // arrive; the next attempt gets a fresh one.

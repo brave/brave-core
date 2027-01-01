@@ -107,10 +107,6 @@ public class BraveNewsPreferencesDetails extends BravePreferenceFragment
             publisherList = BraveNewsUtils.getPopularSources();
             mPageTitle.set(getString(R.string.popular));
         } else if (mBraveNewsPreferencesType.equalsIgnoreCase(
-                BraveNewsPreferencesType.Suggestions.toString())) {
-            publisherList = BraveNewsUtils.getSuggestionsPublisherList();
-            mPageTitle.set(getString(R.string.suggestions));
-        } else if (mBraveNewsPreferencesType.equalsIgnoreCase(
                 BraveNewsPreferencesType.Channels.toString())) {
             mPageTitle.set(getString(R.string.channels));
             channelsList = BraveNewsUtils.getChannelList();

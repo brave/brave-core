@@ -5,6 +5,7 @@
 
 #include "brave/components/brave_wallet/renderer/js_polkadot_injected.h"
 
+#include <string>
 #include <string_view>
 #include <tuple>
 #include <utility>
@@ -15,10 +16,12 @@
 #include "gin/converter.h"
 #include "gin/data_object_builder.h"
 #include "gin/object_template_builder.h"
+#include "mojo/public/cpp/bindings/callback_helpers.h"
 #include "v8/include/v8-container.h"
 #include "v8/include/v8-context.h"
 #include "v8/include/v8-exception.h"
 #include "v8/include/v8-function.h"
+#include "v8/include/v8-json.h"
 #include "v8/include/v8-local-handle.h"
 #include "v8/include/v8-microtask-queue.h"
 #include "v8/include/v8-object.h"
@@ -32,6 +35,11 @@ namespace {
 constexpr char kNotImplementedError[] =
     "Signing is not implemented by this extension yet";
 constexpr char kRequestFailedError[] = "Request failed.";
+constexpr char kInvalidPayloadError[] = "Invalid payload.";
+
+// What `v8::JSON::Stringify()` yields when `JSON.stringify()` returns
+// `undefined`. No JSON value can serialize to this text.
+constexpr std::string_view kUndefinedJson = "undefined";
 
 v8::Local<v8::Value> ToV8Error(v8::Isolate* isolate, std::string_view message) {
   return v8::Exception::Error(gin::StringToV8(isolate, message));
@@ -292,7 +300,112 @@ void JSPolkadotInjected::OnGetAccountsResponse(
 v8::Local<v8::Promise> JSPolkadotInjected::SignPayload(
     v8::Isolate* isolate,
     v8::Local<v8::Value> payload) {
-  return RejectedPromise(isolate, kNotImplementedError);
+  // If your remote disconnected, reject the promise.
+  if (!polkadot_api_.is_bound() || !polkadot_api_.is_connected()) {
+    return RejectedPromise(isolate, kRequestFailedError);
+  }
+
+  // If the page calls into us with a non-JSON object payload, we can
+  // immediately reject the promise.
+  if (!payload->IsObject()) {
+    return RejectedPromise(isolate, kInvalidPayloadError);
+  }
+
+  v8::Local<v8::Context> context = isolate->GetCurrentContext();
+  v8::Local<v8::String> payload_json;
+
+  bool stringified = false;
+  {
+    v8::TryCatch try_catch(isolate);
+    auto weak_this = weak_ptr_factory_.GetWeakPtr();
+
+    stringified = v8::JSON::Stringify(context, payload.As<v8::Object>())
+                      .ToLocal(&payload_json);
+
+    // Copy chromium pattern used in execute_js_console_capture.cc's
+    // `FormatConsoleArg`.
+    if (try_catch.HasTerminated()) {
+      try_catch.ReThrow();
+      return v8::Local<v8::Promise>();
+    }
+    try_catch.Reset();
+    if (!weak_this) {
+      return v8::Local<v8::Promise>();
+    }
+  }
+
+  // Stringify can fail for cyclic data structures and certain bigint
+  // payloads. If we hit this, it means we definitely did not receive a
+  // well-formed SignerPayloadJSON.
+  if (!stringified) {
+    return RejectedPromise(isolate, kInvalidPayloadError);
+  }
+
+  // `JSON.stringify()` returns `undefined` for a function or a `toJSON()` that
+  // yields one, and `v8::JSON::Stringify()` hands that back as the literal text
+  // "undefined", so the resulting string is all we have to go on. Reject it
+  // rather than asking the browser to sign a payload it can't parse.
+  std::string payload_str = gin::V8ToString(isolate, payload_json);
+  if (payload_str.empty() || payload_str == kUndefinedJson) {
+    return RejectedPromise(isolate, kInvalidPayloadError);
+  }
+
+  // A nested message loop (alert(), sync XHR) can process a pipe disconnect.
+  if (!polkadot_api_.is_bound() || !polkadot_api_.is_connected()) {
+    return RejectedPromise(isolate, kRequestFailedError);
+  }
+
+  v8::Local<v8::Promise::Resolver> resolver_local;
+  // Return undefined on Promise creation failure.
+  if (!v8::Promise::Resolver::New(context).ToLocal(&resolver_local)) {
+    return v8::Local<v8::Promise>();
+  }
+
+  auto global_context(v8::Global<v8::Context>(isolate, context));
+  auto promise_resolver(
+      v8::Global<v8::Promise::Resolver>(isolate, resolver_local));
+
+  polkadot_api_->SignPayload(
+      payload_str,
+      mojo::WrapCallbackWithDefaultInvokeIfNotRun(
+          base::BindOnce(&JSPolkadotInjected::OnSignPayloadResponse,
+                         weak_ptr_factory_.GetWeakPtr(),
+                         std::move(global_context), std::move(promise_resolver),
+                         isolate),
+          nullptr, nullptr));
+
+  return resolver_local->GetPromise();
+}
+
+void JSPolkadotInjected::OnSignPayloadResponse(
+    v8::Global<v8::Context> global_context,
+    v8::Global<v8::Promise::Resolver> promise_resolver,
+    v8::Isolate* isolate,
+    mojom::PolkadotSignerResultPtr result,
+    mojom::PolkadotProviderErrorBundlePtr error) {
+  if (!render_frame()) {
+    return;
+  }
+  v8::HandleScope handle_scope(isolate);
+  v8::Local<v8::Context> context = global_context.Get(isolate);
+  v8::Context::Scope context_scope(context);
+  v8::MicrotasksScope microtasks(isolate, context->GetMicrotaskQueue(),
+                                 v8::MicrotasksScope::kDoNotRunMicrotasks);
+
+  v8::Local<v8::Promise::Resolver> resolver = promise_resolver.Get(isolate);
+
+  if (error || !result) {
+    std::ignore = resolver->Reject(
+        context,
+        ToV8Error(isolate, error ? error->message : kRequestFailedError));
+    return;
+  }
+
+  v8::Local<v8::Value> signer_result = gin::DataObjectBuilder(isolate)
+                                           .Set("id", result->id)
+                                           .Set("signature", result->signature)
+                                           .Build();
+  std::ignore = resolver->Resolve(context, signer_result);
 }
 
 v8::Local<v8::Promise> JSPolkadotInjected::SignRaw(

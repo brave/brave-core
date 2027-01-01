@@ -31,6 +31,7 @@
 <translation id="1321110954513621549">Atļauta • Aptuvena</translation>
 <translation id="1323433172918577554">Rādīt vairāk</translation>
 <translation id="1333965224356556482">Neļaut vietnēm piekļūt jūsu atrašanās vietas informācijai</translation>
+<translation id="1352358548984352201">Pievienojiet cilnes, attēlus un citu saturu kā kontekstu, lai uzlabotu meklēšanu.</translation>
 <translation id="1369915414381695676">Tika pievienota vietne <ph name="SITE_NAME"/></translation>
 <translation id="1371239764779356792">Atļaujiet vietnei saglabāt datus jūsu ierīcē</translation>
 <translation id="1383876407941801731">Meklēt</translation>
@@ -62,7 +63,6 @@
 <translation id="1615755956145364867">Atļaut vietnēm pieprasīt atļauju atskaņot aizsargātu saturu</translation>
 <translation id="1620510694547887537">Kamera</translation>
 <translation id="1621729191093924223">Funkcijas, kurām nepieciešama piekļuve mikrofonam, nedarbosies</translation>
-<translation id="1633720957382884102">Saistītās vietnes</translation>
 <translation id="1644574205037202324">Vēsture</translation>
 <translation id="1652197001188145583">Kad šis slēdzis ir ieslēgts, vietnes var pieprasīt atļauju izmantot NFC ierīces. Kad šis slēdzis ir izslēgts, vietnes nevar izmantot NFC ierīces.</translation>
 <translation id="1660204651932907780">Atļaut vietnēm atskaņot skaņu (ieteicams)</translation>
@@ -76,6 +76,7 @@
 <translation id="1717996979683942279">Kad šis slēdzis ir ieslēgts, vietnes var pieprasīt atļauju pārvaldīt logus visos jūsu displejos. Kad šis slēdzis ir izslēgts, vietnes nevar pārvaldīt logus visos jūsu displejos.</translation>
 <translation id="1738912554587725807">Jaunas cilnes lapas izskata motīvu kolekciju ekrāna apakšdaļas lapa</translation>
 <translation id="1743802530341753419">Jautāt, pirms atļaut vietnēm izveidot savienojumu ar ierīci (ieteicams)</translation>
+<translation id="2534291364429593865">Saņemiet paziņojumus par Brave padomiem</translation>
 <translation id="1777815584158991902">Discover plūsmas ekrāna apakšdaļas lapa</translation>
 <translation id="1779089405699405702">Attēlu dekodētājs</translation>
 <translation id="1781533683087883868">Izslēgt saites lasīšanas režīmā</translation>
@@ -87,6 +88,7 @@
 <translation id="1848033246551405023">Bezserifa fonts</translation>
 <translation id="1861244985839668297">Kad šis slēdzis ir ieslēgts, vietnes var pieprasīt atļauju izmantot HID ierīces. Kad šis slēdzis ir izslēgts, vietnes nevar izmantot HID ierīces.</translation>
 <translation id="1861262398884155592">Šī mape ir tukša</translation>
+<translation id="1871213582159462941">Jautājiet par lapu vai fotoattēlu</translation>
 <translation id="1881806992065048905">Jaunas cilnes lapas izskata ekrāna apakšdaļas lapa</translation>
 <translation id="1887786770086287077">Piekļuve šīs ierīces atrašanās vietai ir izslēgta. Ieslēdziet to <ph name="BEGIN_LINK"/>Android iestatījumos<ph name="END_LINK"/>.</translation>
 <translation id="1906181697255754968">Parasti piekļuve failiem un mapēm ierīcē vietnēm ir nepieciešama, lai nodrošinātu noteiktas funkcijas, piemēram, automātisku darba saglabāšanu.</translation>
@@ -184,6 +186,7 @@
 <translation id="2750481671343847896">Vietnēs drīkst rādīt pierakstīšanās uzvednes, ko nodrošina identitātes pakalpojumi.</translation>
 <translation id="2789132527330338807">Atļaut vietnēm izveidot jūsu apkārtnes 3D karti vai izsekot kameras pozīciju</translation>
 <translation id="2790501146643349491">Kad šis slēdzis ir ieslēgts, nesen aizvērtās vietnes var pabeigt datu sūtīšanu un saņemšanu. Kad šis slēdzis ir izslēgts, nesen aizvērtās vietnes nevar pabeigt datu sūtīšanu vai saņemšanu.</translation>
+<translation id="1708222144403389505">Ieslēdziet paziņojumus, lai saņemtu noderīgus padomus par efektīvu Brave izmantošanu.</translation>
 <translation id="2795716239552913152">Parasti vietnēs atrašanās vietas dati tiek izmantoti, lai nodrošinātu atbilstošas funkcijas vai informāciju, piemēram, vietējās ziņas vai informāciju par tuvumā esošajiem veikaliem.</translation>
 <translation id="2800760947029405028">Augšupielādēt attēlu</translation>
 <translation id="2802908157808345702">Neļaut vietnēm sūtīt uznirstošos elementus un izmantot novirzīšanu</translation>
@@ -211,7 +214,6 @@
 <translation id="3069226013421428034">Atļauja trešajai pusei pierakstīties konkrētā vietnē</translation>
 <translation id="3084983642903364837">Vēlāk varat rediģēt sākumlapu, izmantojot trīs punktu izvēlni.</translation>
 <translation id="310297983047869047">Iepriekšējais slaids</translation>
-<translation id="3108122610701115301">Iestatīt kā noklusējumu</translation>
 <translation id="310979712355504754">Dzēst visu</translation>
 <translation id="311394601889664316">Neļaut vietnēm rediģēt failus vai mapes jūsu ierīcē</translation>
 <translation id="3114012059975132928">Videoklipu atskaņotājs</translation>
@@ -232,7 +234,6 @@
 <translation id="3232293466644486101">Dzēst pārlūkošanas datus…</translation>
 <translation id="3242646949159196181">Kad šis slēdzis ir ieslēgts, vietnēs var atskaņot skaņu. Kad šis slēdzis ir izslēgts, vietnēs nevar atskaņot skaņu.</translation>
 <translation id="3273479183583863618">Cenu kritums cilnēs</translation>
-<translation id="3285500645985761267">Atļaut saistīto vietņu īpašniekiem skatīt jūsu darbības grupā</translation>
 <translation id="3295019059349372795">11. nodaļa: Oza zemes brīnumainā Smaragda pilsēta</translation>
 <translation id="3295602654194328831">Slēpt informāciju</translation>
 <translation id="3333961966071413176">Visas kontaktpersonas</translation>
@@ -261,7 +262,6 @@
 <translation id="363748948745453283">Tiek izmantota aptuvena atrašanās vieta.</translation>
 <translation id="3641456520301071208">Atļaut vietnēm pieprasīt atļauju piekļūt jūsu atrašanās vietas datiem</translation>
 <translation id="3658847490588580244">Noklusējuma pārlūka ekrāna apakšdaļas lapa</translation>
-<translation id="3669841141196828854">{COUNT,plural, =1{<ph name="RWS_MEMBERS_COUNT"/> vietne domēna <ph name="RWS_OWNER"/> vietņu grupā, kurai piederīgo vietņu īpašniekiem ir redzamas jebkurā grupas vietnē veiktās darbības}zero{<ph name="RWS_MEMBERS_COUNT"/> vietņu domēna <ph name="RWS_OWNER"/> vietņu grupā, kurai piederīgo vietņu īpašniekiem ir redzamas jebkurā grupas vietnē veiktās darbības}one{<ph name="RWS_MEMBERS_COUNT"/> vietne domēna <ph name="RWS_OWNER"/> vietņu grupā, kurai piederīgo vietņu īpašniekiem ir redzamas jebkurā grupas vietnē veiktās darbības}other{<ph name="RWS_MEMBERS_COUNT"/> vietnes domēna <ph name="RWS_OWNER"/> vietņu grupā, kurai piederīgo vietņu īpašniekiem ir redzamas jebkurā grupas vietnē veiktās darbības}}</translation>
 <translation id="3676777756440746804">Vietnēm ir liegts pieprasīt atļauju izmantot par jums saglabāto informāciju.</translation>
 <translation id="3677897809642449131">Atļaut vietnēm pieprasīt atļauju izmantot kustību sensorus</translation>
 <translation id="3678318839615834650">Jaunas cilnes lapas kartīšu ekrāna apakšdaļas lapa ir atvērta pilnā augstumā</translation>
@@ -343,6 +343,7 @@
 <translation id="443552056913301231">Veicot šo darbību, tiks dzēsti visi lokālie dati, tostarp sīkfaili, kā arī tiks atiestatītas visas pakalpojuma <ph name="ORIGIN"/> atļaujas.</translation>
 <translation id="43076815069546662">Brave krāsu ekrāna apakšdaļas lapa ir atvērta pilnā augstumā</translation>
 <translation id="4468959413250150279">Izslēgt skaņu noteiktai vietnei</translation>
+<translation id="4472575034687746823">Sākt darbu</translation>
 <translation id="4475912480633855319">{COOKIES,plural, =1{# sīkfails}zero{# sīkfailu}one{# sīkfails}other{# sīkfaili}}</translation>
 <translation id="4478158430052450698">Varat vienkāršot tālummaiņas pielāgošanu dažādās vietnēs</translation>
 <translation id="4479647676395637221">Jautāt, pirms atļaut vietnēm izmantot jūsu kameru (ieteicams)</translation>
@@ -535,16 +536,15 @@
 <translation id="656065428026159829">Skatīt vairāk</translation>
 <translation id="6561560012278703671">Izmantot neuzkrītošāku ziņojumapmaiņu (bloķēt paziņojumu uzvednes, lai tās jūs netraucētu)</translation>
 <translation id="6593061639179217415">Vietne datoriem</translation>
-<translation id="659938948789980540">{COUNT,plural, =1{<ph name="RWS_MEMBERS_COUNT"/> <ph name="RWS_OWNER"/> vietnē ir atļauti sīkfaili.}zero{<ph name="RWS_MEMBERS_COUNT"/> <ph name="RWS_OWNER"/> vietnēs ir atļauti sīkfaili.}one{<ph name="RWS_MEMBERS_COUNT"/> <ph name="RWS_OWNER"/> vietnē ir atļauti sīkfaili.}other{<ph name="RWS_MEMBERS_COUNT"/> <ph name="RWS_OWNER"/> vietnēs ir atļauti sīkfaili.}}</translation>
 <translation id="6608650720463149374"><ph name="GIGABYTES"/> GB</translation>
 <translation id="6612358246767739896">Aizsargāts saturs</translation>
 <translation id="6619015782482868078">Akvamarīna motīvs</translation>
 <translation id="662080504995468778">Palikt</translation>
 <translation id="6630443592285535486">Šeit ievadiet heksadecimālo kodu</translation>
 <translation id="6635327442719709864">Kad šis slēdzis ir ieslēgts, vietnes var pieprasīt atļauju izmantot seriālos portus. Kad tas ir izslēgts, vietnes nevar izmantot seriālos portus.</translation>
+<translation id="6669390930482049506">Paziņot man</translation>
 <translation id="6678072580827808850">Pārskatīt drošības pārbaudi</translation>
 <translation id="6682057173375416470">Saņemiet ieteiktos rakstus jaunas cilnes lapā</translation>
-<translation id="6683865262523156564">Šī vietne ir grupā, un visu grupas vietņu īpašnieki var skatīt jūsu darbības. Grupa ir definēta atbilstoši domēnam <ph name="RWS_OWNER"/></translation>
 <translation id="6689172468748959065">Profila fotoattēli</translation>
 <translation id="6697925417670533197">Aktīvas lejupielādes</translation>
 <translation id="6709432001666529933">Vaicāt, pirms atļaut vietnēm izsekot jūsu roku kustības (ieteicams)</translation>

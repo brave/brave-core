@@ -3,8 +3,12 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "brave/test/base/brave_testing_profile.h"
+#include "build/build_config.h"
 
+// The Mac gtest job doesn't apply test/filters/*.filter, so these tests are
+// also disabled in source there. Other platforms use unit_tests.filter and
+// brave_unit_tests.filter.
+#if BUILDFLAG(IS_MAC)
 // These tests fail because we do not record permissions UKM, see
 // brave/chromium_src/components/permissions/permission_uma_util.cc
 // GetUkmSourceId override.
@@ -29,12 +33,14 @@
 #define PushMessagingAPIPermission DISABLED_PushMessagingAPIPermission
 #define GetSubscriptionPersistsUserVisibleOnlyFalse \
   DISABLED_GetSubscriptionPersistsUserVisibleOnlyFalse
+#endif  // BUILDFLAG(IS_MAC)
 
-#define TestingProfile BraveTestingProfile
 #include <chrome/browser/push_messaging/push_messaging_service_unittest.cc>
-#undef TestingProfile
+
+#if BUILDFLAG(IS_MAC)
 #undef GetSubscriptionPersistsUserVisibleOnlyFalse
 #undef PushMessagingAPIPermission
 #undef ProfileDestructionTest
 #undef RecordsRevocationAndSourceUiWithReporterTest
 #undef RecordsRevocationAndSourceUiNoReporterTest
+#endif  // BUILDFLAG(IS_MAC)

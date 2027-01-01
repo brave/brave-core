@@ -5,74 +5,85 @@ pub mod PropertiesSystem;
 windows_link::link!("shlwapi.dll" "system" fn AssocCreate(clsid : windows_sys::core::GUID, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Registry")]
 windows_link::link!("shell32.dll" "system" fn AssocCreateForClasses(rgclasses : *const ASSOCIATIONELEMENT, cclasses : u32, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-#[cfg(all(feature = "Win32_System_Com", feature = "Win32_System_Ole", feature = "Win32_System_Variant", feature = "Win32_UI_Shell_Common"))]
-windows_link::link!("shell32.dll" "system" fn AssocGetDetailsOfPropKey(psf : * mut core::ffi::c_void, pidl : *const Common:: ITEMIDLIST, pkey : *const super::super::Foundation:: PROPERTYKEY, pv : *mut super::super::System::Variant:: VARIANT, pffoundpropkey : *mut windows_sys::core::BOOL) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com", feature = "Win32_System_Ole", feature = "Win32_System_Variant", feature = "Win32_UI_Shell_Common"))]
+windows_link::link!("shell32.dll" "system" fn AssocGetDetailsOfPropKey(psf : *mut core::ffi::c_void, pidl : *const Common::ITEMIDLIST, pkey : *const super::super::Foundation::PROPERTYKEY, pv : *mut super::super::System::Variant::VARIANT, pffoundpropkey : *mut windows_sys::core::BOOL) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shlwapi.dll" "system" fn AssocGetPerceivedType(pszext : windows_sys::core::PCWSTR, ptype : *mut Common:: PERCEIVED, pflag : *mut u32, ppsztype : *mut windows_sys::core::PWSTR) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn AssocGetPerceivedType(pszext : windows_sys::core::PCWSTR, ptype : *mut Common::PERCEIVED, pflag : *mut u32, ppsztype : *mut windows_sys::core::PWSTR) -> windows_sys::core::HRESULT);
 windows_link::link!("shlwapi.dll" "system" fn AssocIsDangerous(pszassoc : windows_sys::core::PCWSTR) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn AssocQueryKeyA(flags : ASSOCF, key : ASSOCKEY, pszassoc : windows_sys::core::PCSTR, pszextra : windows_sys::core::PCSTR, phkeyout : *mut super::super::System::Registry:: HKEY) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn AssocQueryKeyA(flags : ASSOCF, key : ASSOCKEY, pszassoc : windows_sys::core::PCSTR, pszextra : windows_sys::core::PCSTR, phkeyout : *mut super::super::System::Registry::HKEY) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn AssocQueryKeyW(flags : ASSOCF, key : ASSOCKEY, pszassoc : windows_sys::core::PCWSTR, pszextra : windows_sys::core::PCWSTR, phkeyout : *mut super::super::System::Registry:: HKEY) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn AssocQueryKeyW(flags : ASSOCF, key : ASSOCKEY, pszassoc : windows_sys::core::PCWSTR, pszextra : windows_sys::core::PCWSTR, phkeyout : *mut super::super::System::Registry::HKEY) -> windows_sys::core::HRESULT);
 windows_link::link!("shlwapi.dll" "system" fn AssocQueryStringA(flags : ASSOCF, str : ASSOCSTR, pszassoc : windows_sys::core::PCSTR, pszextra : windows_sys::core::PCSTR, pszout : windows_sys::core::PSTR, pcchout : *mut u32) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn AssocQueryStringByKeyA(flags : ASSOCF, str : ASSOCSTR, hkassoc : super::super::System::Registry:: HKEY, pszextra : windows_sys::core::PCSTR, pszout : windows_sys::core::PSTR, pcchout : *mut u32) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn AssocQueryStringByKeyA(flags : ASSOCF, str : ASSOCSTR, hkassoc : super::super::System::Registry::HKEY, pszextra : windows_sys::core::PCSTR, pszout : windows_sys::core::PSTR, pcchout : *mut u32) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn AssocQueryStringByKeyW(flags : ASSOCF, str : ASSOCSTR, hkassoc : super::super::System::Registry:: HKEY, pszextra : windows_sys::core::PCWSTR, pszout : windows_sys::core::PWSTR, pcchout : *mut u32) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn AssocQueryStringByKeyW(flags : ASSOCF, str : ASSOCSTR, hkassoc : super::super::System::Registry::HKEY, pszextra : windows_sys::core::PCWSTR, pszout : windows_sys::core::PWSTR, pcchout : *mut u32) -> windows_sys::core::HRESULT);
 windows_link::link!("shlwapi.dll" "system" fn AssocQueryStringW(flags : ASSOCF, str : ASSOCSTR, pszassoc : windows_sys::core::PCWSTR, pszextra : windows_sys::core::PCWSTR, pszout : windows_sys::core::PWSTR, pcchout : *mut u32) -> windows_sys::core::HRESULT);
-#[cfg(all(feature = "Win32_System_Com", feature = "Win32_System_Registry", feature = "Win32_UI_Shell_Common"))]
-windows_link::link!("shell32.dll" "system" fn CDefFolderMenu_Create2(pidlfolder : *const Common:: ITEMIDLIST, hwnd : super::super::Foundation:: HWND, cidl : u32, apidl : *const *const Common:: ITEMIDLIST, psf : * mut core::ffi::c_void, pfn : LPFNDFMCALLBACK, nkeys : u32, ahkeys : *const super::super::System::Registry:: HKEY, ppcm : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com", feature = "Win32_System_Registry", feature = "Win32_UI_Shell_Common"))]
+windows_link::link!("shell32.dll" "system" fn CDefFolderMenu_Create2(pidlfolder : *const Common::ITEMIDLIST, hwnd : super::super::Foundation::HWND, cidl : u32, apidl : *const *const Common::ITEMIDLIST, psf : *mut core::ffi::c_void, pfn : LPFNDFMCALLBACK, nkeys : u32, ahkeys : *const super::super::System::Registry::HKEY, ppcm : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(all(feature = "Win32_System_Com", feature = "Win32_UI_Shell_Common"))]
-windows_link::link!("shell32.dll" "system" fn CIDLData_CreateFromIDArray(pidlfolder : *const Common:: ITEMIDLIST, cidl : u32, apidl : *const *const Common:: ITEMIDLIST, ppdtobj : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn CIDLData_CreateFromIDArray(pidlfolder : *const Common::ITEMIDLIST, cidl : u32, apidl : *const *const Common::ITEMIDLIST, ppdtobj : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("shlwapi.dll" "system" fn ChrCmpIA(w1 : u16, w2 : u16) -> windows_sys::core::BOOL);
 windows_link::link!("shlwapi.dll" "system" fn ChrCmpIW(w1 : u16, w2 : u16) -> windows_sys::core::BOOL);
-windows_link::link!("shlwapi.dll" "system" fn ColorAdjustLuma(clrrgb : super::super::Foundation:: COLORREF, n : i32, fscale : windows_sys::core::BOOL) -> super::super::Foundation:: COLORREF);
-windows_link::link!("shlwapi.dll" "system" fn ColorHLSToRGB(whue : u16, wluminance : u16, wsaturation : u16) -> super::super::Foundation:: COLORREF);
-windows_link::link!("shlwapi.dll" "system" fn ColorRGBToHLS(clrrgb : super::super::Foundation:: COLORREF, pwhue : *mut u16, pwluminance : *mut u16, pwsaturation : *mut u16));
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn ColorAdjustLuma(clrrgb : super::super::Foundation::COLORREF, n : i32, fscale : windows_sys::core::BOOL) -> super::super::Foundation::COLORREF);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn ColorHLSToRGB(whue : u16, wluminance : u16, wsaturation : u16) -> super::super::Foundation::COLORREF);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn ColorRGBToHLS(clrrgb : super::super::Foundation::COLORREF, pwhue : *mut u16, pwluminance : *mut u16, pwsaturation : *mut u16));
 windows_link::link!("shell32.dll" "system" fn CommandLineToArgvW(lpcmdline : windows_sys::core::PCWSTR, pnumargs : *mut i32) -> *mut windows_sys::core::PWSTR);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("shlwapi.dll" "system" fn ConnectToConnectionPoint(punk : * mut core::ffi::c_void, riidevent : *const windows_sys::core::GUID, fconnect : windows_sys::core::BOOL, punktarget : * mut core::ffi::c_void, pdwcookie : *mut u32, ppcpout : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn ConnectToConnectionPoint(punk : *mut core::ffi::c_void, riidevent : *const windows_sys::core::GUID, fconnect : windows_sys::core::BOOL, punktarget : *mut core::ffi::c_void, pdwcookie : *mut u32, ppcpout : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("userenv.dll" "system" fn CreateProfile(pszusersid : windows_sys::core::PCWSTR, pszusername : windows_sys::core::PCWSTR, pszprofilepath : windows_sys::core::PWSTR, cchprofilepath : u32) -> windows_sys::core::HRESULT);
-windows_link::link!("shell32.dll" "system" fn DAD_AutoScroll(hwnd : super::super::Foundation:: HWND, pad : *mut AUTO_SCROLL_DATA, pptnow : *const super::super::Foundation:: POINT) -> windows_sys::core::BOOL);
-windows_link::link!("shell32.dll" "system" fn DAD_DragEnterEx(hwndtarget : super::super::Foundation:: HWND, ptstart : super::super::Foundation:: POINT) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_System_Com")]
-windows_link::link!("shell32.dll" "system" fn DAD_DragEnterEx2(hwndtarget : super::super::Foundation:: HWND, ptstart : super::super::Foundation:: POINT, pdtobject : * mut core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn DAD_AutoScroll(hwnd : super::super::Foundation::HWND, pad : *mut AUTO_SCROLL_DATA, pptnow : *const super::super::Foundation::POINT) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn DAD_DragEnterEx(hwndtarget : super::super::Foundation::HWND, ptstart : super::super::Foundation::POINT) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
+windows_link::link!("shell32.dll" "system" fn DAD_DragEnterEx2(hwndtarget : super::super::Foundation::HWND, ptstart : super::super::Foundation::POINT, pdtobject : *mut core::ffi::c_void) -> windows_sys::core::BOOL);
 windows_link::link!("shell32.dll" "system" fn DAD_DragLeave() -> windows_sys::core::BOOL);
-windows_link::link!("shell32.dll" "system" fn DAD_DragMove(pt : super::super::Foundation:: POINT) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_UI_Controls")]
-windows_link::link!("shell32.dll" "system" fn DAD_SetDragImage(him : super::Controls:: HIMAGELIST, pptoffset : *mut super::super::Foundation:: POINT) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn DAD_DragMove(pt : super::super::Foundation::POINT) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Controls"))]
+windows_link::link!("shell32.dll" "system" fn DAD_SetDragImage(him : super::Controls::HIMAGELIST, pptoffset : *mut super::super::Foundation::POINT) -> windows_sys::core::BOOL);
 windows_link::link!("shell32.dll" "system" fn DAD_ShowDragImage(fshow : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
-windows_link::link!("comctl32.dll" "system" fn DefSubclassProc(hwnd : super::super::Foundation:: HWND, umsg : u32, wparam : super::super::Foundation:: WPARAM, lparam : super::super::Foundation:: LPARAM) -> super::super::Foundation:: LRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("comctl32.dll" "system" fn DefSubclassProc(hwnd : super::super::Foundation::HWND, umsg : u32, wparam : super::super::Foundation::WPARAM, lparam : super::super::Foundation::LPARAM) -> super::super::Foundation::LRESULT);
 windows_link::link!("userenv.dll" "system" fn DeleteProfileA(lpsidstring : windows_sys::core::PCSTR, lpprofilepath : windows_sys::core::PCSTR, lpcomputername : windows_sys::core::PCSTR) -> windows_sys::core::BOOL);
 windows_link::link!("userenv.dll" "system" fn DeleteProfileW(lpsidstring : windows_sys::core::PCWSTR, lpprofilepath : windows_sys::core::PCWSTR, lpcomputername : windows_sys::core::PCWSTR) -> windows_sys::core::BOOL);
 windows_link::link!("shell32.dll" "system" fn DoEnvironmentSubstA(pszsrc : windows_sys::core::PSTR, cchsrc : u32) -> u32);
 windows_link::link!("shell32.dll" "system" fn DoEnvironmentSubstW(pszsrc : windows_sys::core::PWSTR, cchsrc : u32) -> u32);
-windows_link::link!("shell32.dll" "system" fn DragAcceptFiles(hwnd : super::super::Foundation:: HWND, faccept : windows_sys::core::BOOL));
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn DragAcceptFiles(hwnd : super::super::Foundation::HWND, faccept : windows_sys::core::BOOL));
 windows_link::link!("shell32.dll" "system" fn DragFinish(hdrop : HDROP));
 windows_link::link!("shell32.dll" "system" fn DragQueryFileA(hdrop : HDROP, ifile : u32, lpszfile : windows_sys::core::PSTR, cch : u32) -> u32);
 windows_link::link!("shell32.dll" "system" fn DragQueryFileW(hdrop : HDROP, ifile : u32, lpszfile : windows_sys::core::PWSTR, cch : u32) -> u32);
-windows_link::link!("shell32.dll" "system" fn DragQueryPoint(hdrop : HDROP, ppt : *mut super::super::Foundation:: POINT) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn DragQueryPoint(hdrop : HDROP, ppt : *mut super::super::Foundation::POINT) -> windows_sys::core::BOOL);
 windows_link::link!("shell32.dll" "system" fn DriveType(idrive : i32) -> i32);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
+windows_link::link!("shell32.dll" "system" fn DuplicateIcon(hinst : super::super::Foundation::HINSTANCE, hicon : super::WindowsAndMessaging::HICON) -> super::WindowsAndMessaging::HICON);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
+windows_link::link!("shell32.dll" "system" fn ExtractAssociatedIconA(hinst : super::super::Foundation::HINSTANCE, psziconpath : windows_sys::core::PSTR, piicon : *mut u16) -> super::WindowsAndMessaging::HICON);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
+windows_link::link!("shell32.dll" "system" fn ExtractAssociatedIconExA(hinst : super::super::Foundation::HINSTANCE, psziconpath : windows_sys::core::PSTR, piiconindex : *mut u16, piiconid : *mut u16) -> super::WindowsAndMessaging::HICON);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
+windows_link::link!("shell32.dll" "system" fn ExtractAssociatedIconExW(hinst : super::super::Foundation::HINSTANCE, psziconpath : windows_sys::core::PWSTR, piiconindex : *mut u16, piiconid : *mut u16) -> super::WindowsAndMessaging::HICON);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
+windows_link::link!("shell32.dll" "system" fn ExtractAssociatedIconW(hinst : super::super::Foundation::HINSTANCE, psziconpath : windows_sys::core::PWSTR, piicon : *mut u16) -> super::WindowsAndMessaging::HICON);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
+windows_link::link!("shell32.dll" "system" fn ExtractIconA(hinst : super::super::Foundation::HINSTANCE, pszexefilename : windows_sys::core::PCSTR, niconindex : u32) -> super::WindowsAndMessaging::HICON);
 #[cfg(feature = "Win32_UI_WindowsAndMessaging")]
-windows_link::link!("shell32.dll" "system" fn DuplicateIcon(hinst : super::super::Foundation:: HINSTANCE, hicon : super::WindowsAndMessaging:: HICON) -> super::WindowsAndMessaging:: HICON);
+windows_link::link!("shell32.dll" "system" fn ExtractIconExA(lpszfile : windows_sys::core::PCSTR, niconindex : i32, phiconlarge : *mut super::WindowsAndMessaging::HICON, phiconsmall : *mut super::WindowsAndMessaging::HICON, nicons : u32) -> u32);
 #[cfg(feature = "Win32_UI_WindowsAndMessaging")]
-windows_link::link!("shell32.dll" "system" fn ExtractAssociatedIconA(hinst : super::super::Foundation:: HINSTANCE, psziconpath : windows_sys::core::PSTR, piicon : *mut u16) -> super::WindowsAndMessaging:: HICON);
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
-windows_link::link!("shell32.dll" "system" fn ExtractAssociatedIconExA(hinst : super::super::Foundation:: HINSTANCE, psziconpath : windows_sys::core::PSTR, piiconindex : *mut u16, piiconid : *mut u16) -> super::WindowsAndMessaging:: HICON);
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
-windows_link::link!("shell32.dll" "system" fn ExtractAssociatedIconExW(hinst : super::super::Foundation:: HINSTANCE, psziconpath : windows_sys::core::PWSTR, piiconindex : *mut u16, piiconid : *mut u16) -> super::WindowsAndMessaging:: HICON);
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
-windows_link::link!("shell32.dll" "system" fn ExtractAssociatedIconW(hinst : super::super::Foundation:: HINSTANCE, psziconpath : windows_sys::core::PWSTR, piicon : *mut u16) -> super::WindowsAndMessaging:: HICON);
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
-windows_link::link!("shell32.dll" "system" fn ExtractIconA(hinst : super::super::Foundation:: HINSTANCE, pszexefilename : windows_sys::core::PCSTR, niconindex : u32) -> super::WindowsAndMessaging:: HICON);
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
-windows_link::link!("shell32.dll" "system" fn ExtractIconExA(lpszfile : windows_sys::core::PCSTR, niconindex : i32, phiconlarge : *mut super::WindowsAndMessaging:: HICON, phiconsmall : *mut super::WindowsAndMessaging:: HICON, nicons : u32) -> u32);
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
-windows_link::link!("shell32.dll" "system" fn ExtractIconExW(lpszfile : windows_sys::core::PCWSTR, niconindex : i32, phiconlarge : *mut super::WindowsAndMessaging:: HICON, phiconsmall : *mut super::WindowsAndMessaging:: HICON, nicons : u32) -> u32);
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
-windows_link::link!("shell32.dll" "system" fn ExtractIconW(hinst : super::super::Foundation:: HINSTANCE, pszexefilename : windows_sys::core::PCWSTR, niconindex : u32) -> super::WindowsAndMessaging:: HICON);
-windows_link::link!("shell32.dll" "system" fn FindExecutableA(lpfile : windows_sys::core::PCSTR, lpdirectory : windows_sys::core::PCSTR, lpresult : windows_sys::core::PSTR) -> super::super::Foundation:: HINSTANCE);
-windows_link::link!("shell32.dll" "system" fn FindExecutableW(lpfile : windows_sys::core::PCWSTR, lpdirectory : windows_sys::core::PCWSTR, lpresult : windows_sys::core::PWSTR) -> super::super::Foundation:: HINSTANCE);
+windows_link::link!("shell32.dll" "system" fn ExtractIconExW(lpszfile : windows_sys::core::PCWSTR, niconindex : i32, phiconlarge : *mut super::WindowsAndMessaging::HICON, phiconsmall : *mut super::WindowsAndMessaging::HICON, nicons : u32) -> u32);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
+windows_link::link!("shell32.dll" "system" fn ExtractIconW(hinst : super::super::Foundation::HINSTANCE, pszexefilename : windows_sys::core::PCWSTR, niconindex : u32) -> super::WindowsAndMessaging::HICON);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn FindExecutableA(lpfile : windows_sys::core::PCSTR, lpdirectory : windows_sys::core::PCSTR, lpresult : windows_sys::core::PSTR) -> super::super::Foundation::HINSTANCE);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn FindExecutableW(lpfile : windows_sys::core::PCWSTR, lpdirectory : windows_sys::core::PCWSTR, lpresult : windows_sys::core::PWSTR) -> super::super::Foundation::HINSTANCE);
 windows_link::link!("shlwapi.dll" "system" fn GetAcceptLanguagesA(pszlanguages : windows_sys::core::PSTR, pcchlanguages : *mut u32) -> windows_sys::core::HRESULT);
 windows_link::link!("shlwapi.dll" "system" fn GetAcceptLanguagesW(pszlanguages : windows_sys::core::PWSTR, pcchlanguages : *mut u32) -> windows_sys::core::HRESULT);
 windows_link::link!("userenv.dll" "system" fn GetAllUsersProfileDirectoryA(lpprofiledir : windows_sys::core::PSTR, lpcchsize : *mut u32) -> windows_sys::core::BOOL);
@@ -81,142 +92,149 @@ windows_link::link!("shell32.dll" "system" fn GetCurrentProcessExplicitAppUserMo
 windows_link::link!("userenv.dll" "system" fn GetDefaultUserProfileDirectoryA(lpprofiledir : windows_sys::core::PSTR, lpcchsize : *mut u32) -> windows_sys::core::BOOL);
 windows_link::link!("userenv.dll" "system" fn GetDefaultUserProfileDirectoryW(lpprofiledir : windows_sys::core::PWSTR, lpcchsize : *mut u32) -> windows_sys::core::BOOL);
 windows_link::link!("api-ms-win-shcore-scaling-l1-1-2.dll" "system" fn GetDpiForShellUIComponent(param0 : SHELL_UI_COMPONENT) -> u32);
-windows_link::link!("shell32.dll" "system" fn GetFileNameFromBrowse(hwnd : super::super::Foundation:: HWND, pszfilepath : windows_sys::core::PWSTR, cchfilepath : u32, pszworkingdir : windows_sys::core::PCWSTR, pszdefext : windows_sys::core::PCWSTR, pszfilters : windows_sys::core::PCWSTR, psztitle : windows_sys::core::PCWSTR) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn GetFileNameFromBrowse(hwnd : super::super::Foundation::HWND, pszfilepath : windows_sys::core::PWSTR, cchfilepath : u32, pszworkingdir : windows_sys::core::PCWSTR, pszdefext : windows_sys::core::PCWSTR, pszfilters : windows_sys::core::PCWSTR, psztitle : windows_sys::core::PCWSTR) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_UI_WindowsAndMessaging")]
-windows_link::link!("user32.dll" "system" fn GetMenuContextHelpId(param0 : super::WindowsAndMessaging:: HMENU) -> u32);
+windows_link::link!("user32.dll" "system" fn GetMenuContextHelpId(param0 : super::WindowsAndMessaging::HMENU) -> u32);
 #[cfg(feature = "Win32_UI_WindowsAndMessaging")]
-windows_link::link!("shlwapi.dll" "system" fn GetMenuPosFromID(hmenu : super::WindowsAndMessaging:: HMENU, id : u32) -> i32);
+windows_link::link!("shlwapi.dll" "system" fn GetMenuPosFromID(hmenu : super::WindowsAndMessaging::HMENU, id : u32) -> i32);
 windows_link::link!("userenv.dll" "system" fn GetProfileType(dwflags : *mut u32) -> windows_sys::core::BOOL);
 windows_link::link!("userenv.dll" "system" fn GetProfilesDirectoryA(lpprofiledir : windows_sys::core::PSTR, lpcchsize : *mut u32) -> windows_sys::core::BOOL);
 windows_link::link!("userenv.dll" "system" fn GetProfilesDirectoryW(lpprofiledir : windows_sys::core::PWSTR, lpcchsize : *mut u32) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("api-ms-win-shcore-scaling-l1-1-0.dll" "system" fn GetScaleFactorForDevice(devicetype : DISPLAY_DEVICE_TYPE) -> Common:: DEVICE_SCALE_FACTOR);
+windows_link::link!("api-ms-win-shcore-scaling-l1-1-0.dll" "system" fn GetScaleFactorForDevice(devicetype : DISPLAY_DEVICE_TYPE) -> Common::DEVICE_SCALE_FACTOR);
 #[cfg(all(feature = "Win32_Graphics_Gdi", feature = "Win32_UI_Shell_Common"))]
-windows_link::link!("api-ms-win-shcore-scaling-l1-1-1.dll" "system" fn GetScaleFactorForMonitor(hmon : super::super::Graphics::Gdi:: HMONITOR, pscale : *mut Common:: DEVICE_SCALE_FACTOR) -> windows_sys::core::HRESULT);
-windows_link::link!("userenv.dll" "system" fn GetUserProfileDirectoryA(htoken : super::super::Foundation:: HANDLE, lpprofiledir : windows_sys::core::PSTR, lpcchsize : *mut u32) -> windows_sys::core::BOOL);
-windows_link::link!("userenv.dll" "system" fn GetUserProfileDirectoryW(htoken : super::super::Foundation:: HANDLE, lpprofiledir : windows_sys::core::PWSTR, lpcchsize : *mut u32) -> windows_sys::core::BOOL);
-windows_link::link!("user32.dll" "system" fn GetWindowContextHelpId(param0 : super::super::Foundation:: HWND) -> u32);
-windows_link::link!("comctl32.dll" "system" fn GetWindowSubclass(hwnd : super::super::Foundation:: HWND, pfnsubclass : SUBCLASSPROC, uidsubclass : usize, pdwrefdata : *mut usize) -> windows_sys::core::BOOL);
+windows_link::link!("api-ms-win-shcore-scaling-l1-1-1.dll" "system" fn GetScaleFactorForMonitor(hmon : super::super::Graphics::Gdi::HMONITOR, pscale : *mut Common::DEVICE_SCALE_FACTOR) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("userenv.dll" "system" fn GetUserProfileDirectoryA(htoken : super::super::Foundation::HANDLE, lpprofiledir : windows_sys::core::PSTR, lpcchsize : *mut u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("userenv.dll" "system" fn GetUserProfileDirectoryW(htoken : super::super::Foundation::HANDLE, lpprofiledir : windows_sys::core::PWSTR, lpcchsize : *mut u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("user32.dll" "system" fn GetWindowContextHelpId(param0 : super::super::Foundation::HWND) -> u32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("comctl32.dll" "system" fn GetWindowSubclass(hwnd : super::super::Foundation::HWND, pfnsubclass : SUBCLASSPROC, uidsubclass : usize, pdwrefdata : *mut usize) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_Graphics_Gdi")]
-windows_link::link!("ole32.dll" "system" fn HMONITOR_UserFree(param0 : *const u32, param1 : *const super::super::Graphics::Gdi:: HMONITOR));
+windows_link::link!("ole32.dll" "system" fn HMONITOR_UserFree(param0 : *const u32, param1 : *const super::super::Graphics::Gdi::HMONITOR));
 #[cfg(feature = "Win32_Graphics_Gdi")]
-windows_link::link!("ole32.dll" "system" fn HMONITOR_UserFree64(param0 : *const u32, param1 : *const super::super::Graphics::Gdi:: HMONITOR));
+windows_link::link!("ole32.dll" "system" fn HMONITOR_UserFree64(param0 : *const u32, param1 : *const super::super::Graphics::Gdi::HMONITOR));
 #[cfg(feature = "Win32_Graphics_Gdi")]
-windows_link::link!("ole32.dll" "system" fn HMONITOR_UserMarshal(param0 : *const u32, param1 : *mut u8, param2 : *const super::super::Graphics::Gdi:: HMONITOR) -> *mut u8);
+windows_link::link!("ole32.dll" "system" fn HMONITOR_UserMarshal(param0 : *const u32, param1 : *mut u8, param2 : *const super::super::Graphics::Gdi::HMONITOR) -> *mut u8);
 #[cfg(feature = "Win32_Graphics_Gdi")]
-windows_link::link!("ole32.dll" "system" fn HMONITOR_UserMarshal64(param0 : *const u32, param1 : *mut u8, param2 : *const super::super::Graphics::Gdi:: HMONITOR) -> *mut u8);
+windows_link::link!("ole32.dll" "system" fn HMONITOR_UserMarshal64(param0 : *const u32, param1 : *mut u8, param2 : *const super::super::Graphics::Gdi::HMONITOR) -> *mut u8);
 #[cfg(feature = "Win32_Graphics_Gdi")]
-windows_link::link!("ole32.dll" "system" fn HMONITOR_UserSize(param0 : *const u32, param1 : u32, param2 : *const super::super::Graphics::Gdi:: HMONITOR) -> u32);
+windows_link::link!("ole32.dll" "system" fn HMONITOR_UserSize(param0 : *const u32, param1 : u32, param2 : *const super::super::Graphics::Gdi::HMONITOR) -> u32);
 #[cfg(feature = "Win32_Graphics_Gdi")]
-windows_link::link!("ole32.dll" "system" fn HMONITOR_UserSize64(param0 : *const u32, param1 : u32, param2 : *const super::super::Graphics::Gdi:: HMONITOR) -> u32);
+windows_link::link!("ole32.dll" "system" fn HMONITOR_UserSize64(param0 : *const u32, param1 : u32, param2 : *const super::super::Graphics::Gdi::HMONITOR) -> u32);
 #[cfg(feature = "Win32_Graphics_Gdi")]
-windows_link::link!("ole32.dll" "system" fn HMONITOR_UserUnmarshal(param0 : *const u32, param1 : *const u8, param2 : *mut super::super::Graphics::Gdi:: HMONITOR) -> *mut u8);
+windows_link::link!("ole32.dll" "system" fn HMONITOR_UserUnmarshal(param0 : *const u32, param1 : *const u8, param2 : *mut super::super::Graphics::Gdi::HMONITOR) -> *mut u8);
 #[cfg(feature = "Win32_Graphics_Gdi")]
-windows_link::link!("ole32.dll" "system" fn HMONITOR_UserUnmarshal64(param0 : *const u32, param1 : *const u8, param2 : *mut super::super::Graphics::Gdi:: HMONITOR) -> *mut u8);
+windows_link::link!("ole32.dll" "system" fn HMONITOR_UserUnmarshal64(param0 : *const u32, param1 : *const u8, param2 : *mut super::super::Graphics::Gdi::HMONITOR) -> *mut u8);
 windows_link::link!("shlwapi.dll" "system" fn HashData(pbdata : *const u8, cbdata : u32, pbhash : *mut u8, cbhash : u32) -> windows_sys::core::HRESULT);
-windows_link::link!("hlink.dll" "system" fn HlinkClone(pihl : * mut core::ffi::c_void, riid : *const windows_sys::core::GUID, pihlsiteforclone : * mut core::ffi::c_void, dwsitedata : u32, ppvobj : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("hlink.dll" "system" fn HlinkCreateBrowseContext(piunkouter : * mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppvobj : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("hlink.dll" "system" fn HlinkCreateExtensionServices(pwzadditionalheaders : windows_sys::core::PCWSTR, phwnd : super::super::Foundation:: HWND, pszusername : windows_sys::core::PCWSTR, pszpassword : windows_sys::core::PCWSTR, piunkouter : * mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppvobj : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("hlink.dll" "system" fn HlinkClone(pihl : *mut core::ffi::c_void, riid : *const windows_sys::core::GUID, pihlsiteforclone : *mut core::ffi::c_void, dwsitedata : u32, ppvobj : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("hlink.dll" "system" fn HlinkCreateBrowseContext(piunkouter : *mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppvobj : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("hlink.dll" "system" fn HlinkCreateExtensionServices(pwzadditionalheaders : windows_sys::core::PCWSTR, phwnd : super::super::Foundation::HWND, pszusername : windows_sys::core::PCWSTR, pszpassword : windows_sys::core::PCWSTR, piunkouter : *mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppvobj : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("hlink.dll" "system" fn HlinkCreateFromData(pidataobj : * mut core::ffi::c_void, pihlsite : * mut core::ffi::c_void, dwsitedata : u32, piunkouter : * mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppvobj : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("hlink.dll" "system" fn HlinkCreateFromData(pidataobj : *mut core::ffi::c_void, pihlsite : *mut core::ffi::c_void, dwsitedata : u32, piunkouter : *mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppvobj : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("hlink.dll" "system" fn HlinkCreateFromMoniker(pimktrgt : * mut core::ffi::c_void, pwzlocation : windows_sys::core::PCWSTR, pwzfriendlyname : windows_sys::core::PCWSTR, pihlsite : * mut core::ffi::c_void, dwsitedata : u32, piunkouter : * mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppvobj : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("hlink.dll" "system" fn HlinkCreateFromString(pwztarget : windows_sys::core::PCWSTR, pwzlocation : windows_sys::core::PCWSTR, pwzfriendlyname : windows_sys::core::PCWSTR, pihlsite : * mut core::ffi::c_void, dwsitedata : u32, piunkouter : * mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppvobj : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("hlink.dll" "system" fn HlinkCreateShortcut(grfhlshortcutf : u32, pihl : * mut core::ffi::c_void, pwzdir : windows_sys::core::PCWSTR, pwzfilename : windows_sys::core::PCWSTR, ppwzshortcutfile : *mut windows_sys::core::PWSTR, dwreserved : u32) -> windows_sys::core::HRESULT);
+windows_link::link!("hlink.dll" "system" fn HlinkCreateFromMoniker(pimktrgt : *mut core::ffi::c_void, pwzlocation : windows_sys::core::PCWSTR, pwzfriendlyname : windows_sys::core::PCWSTR, pihlsite : *mut core::ffi::c_void, dwsitedata : u32, piunkouter : *mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppvobj : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("hlink.dll" "system" fn HlinkCreateFromString(pwztarget : windows_sys::core::PCWSTR, pwzlocation : windows_sys::core::PCWSTR, pwzfriendlyname : windows_sys::core::PCWSTR, pihlsite : *mut core::ffi::c_void, dwsitedata : u32, piunkouter : *mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppvobj : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("hlink.dll" "system" fn HlinkCreateShortcut(grfhlshortcutf : u32, pihl : *mut core::ffi::c_void, pwzdir : windows_sys::core::PCWSTR, pwzfilename : windows_sys::core::PCWSTR, ppwzshortcutfile : *mut windows_sys::core::PWSTR, dwreserved : u32) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("hlink.dll" "system" fn HlinkCreateShortcutFromMoniker(grfhlshortcutf : u32, pimktarget : * mut core::ffi::c_void, pwzlocation : windows_sys::core::PCWSTR, pwzdir : windows_sys::core::PCWSTR, pwzfilename : windows_sys::core::PCWSTR, ppwzshortcutfile : *mut windows_sys::core::PWSTR, dwreserved : u32) -> windows_sys::core::HRESULT);
+windows_link::link!("hlink.dll" "system" fn HlinkCreateShortcutFromMoniker(grfhlshortcutf : u32, pimktarget : *mut core::ffi::c_void, pwzlocation : windows_sys::core::PCWSTR, pwzdir : windows_sys::core::PCWSTR, pwzfilename : windows_sys::core::PCWSTR, ppwzshortcutfile : *mut windows_sys::core::PWSTR, dwreserved : u32) -> windows_sys::core::HRESULT);
 windows_link::link!("hlink.dll" "system" fn HlinkCreateShortcutFromString(grfhlshortcutf : u32, pwztarget : windows_sys::core::PCWSTR, pwzlocation : windows_sys::core::PCWSTR, pwzdir : windows_sys::core::PCWSTR, pwzfilename : windows_sys::core::PCWSTR, ppwzshortcutfile : *mut windows_sys::core::PWSTR, dwreserved : u32) -> windows_sys::core::HRESULT);
 windows_link::link!("hlink.dll" "system" fn HlinkGetSpecialReference(ureference : u32, ppwzreference : *mut windows_sys::core::PWSTR) -> windows_sys::core::HRESULT);
 windows_link::link!("hlink.dll" "system" fn HlinkGetValueFromParams(pwzparams : windows_sys::core::PCWSTR, pwzname : windows_sys::core::PCWSTR, ppwzvalue : *mut windows_sys::core::PWSTR) -> windows_sys::core::HRESULT);
 windows_link::link!("hlink.dll" "system" fn HlinkIsShortcut(pwzfilename : windows_sys::core::PCWSTR) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("hlink.dll" "system" fn HlinkNavigate(pihl : * mut core::ffi::c_void, pihlframe : * mut core::ffi::c_void, grfhlnf : u32, pbc : * mut core::ffi::c_void, pibsc : * mut core::ffi::c_void, pihlbc : * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("hlink.dll" "system" fn HlinkNavigate(pihl : *mut core::ffi::c_void, pihlframe : *mut core::ffi::c_void, grfhlnf : u32, pbc : *mut core::ffi::c_void, pibsc : *mut core::ffi::c_void, pihlbc : *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("hlink.dll" "system" fn HlinkNavigateToStringReference(pwztarget : windows_sys::core::PCWSTR, pwzlocation : windows_sys::core::PCWSTR, pihlsite : * mut core::ffi::c_void, dwsitedata : u32, pihlframe : * mut core::ffi::c_void, grfhlnf : u32, pibc : * mut core::ffi::c_void, pibsc : * mut core::ffi::c_void, pihlbc : * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("hlink.dll" "system" fn HlinkNavigateToStringReference(pwztarget : windows_sys::core::PCWSTR, pwzlocation : windows_sys::core::PCWSTR, pihlsite : *mut core::ffi::c_void, dwsitedata : u32, pihlframe : *mut core::ffi::c_void, grfhlnf : u32, pibc : *mut core::ffi::c_void, pibsc : *mut core::ffi::c_void, pihlbc : *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("hlink.dll" "system" fn HlinkOnNavigate(pihlframe : * mut core::ffi::c_void, pihlbc : * mut core::ffi::c_void, grfhlnf : u32, pimktarget : * mut core::ffi::c_void, pwzlocation : windows_sys::core::PCWSTR, pwzfriendlyname : windows_sys::core::PCWSTR, puhlid : *mut u32) -> windows_sys::core::HRESULT);
+windows_link::link!("hlink.dll" "system" fn HlinkOnNavigate(pihlframe : *mut core::ffi::c_void, pihlbc : *mut core::ffi::c_void, grfhlnf : u32, pimktarget : *mut core::ffi::c_void, pwzlocation : windows_sys::core::PCWSTR, pwzfriendlyname : windows_sys::core::PCWSTR, puhlid : *mut u32) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("hlink.dll" "system" fn HlinkOnRenameDocument(dwreserved : u32, pihlbc : * mut core::ffi::c_void, pimkold : * mut core::ffi::c_void, pimknew : * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("hlink.dll" "system" fn HlinkOnRenameDocument(dwreserved : u32, pihlbc : *mut core::ffi::c_void, pimkold : *mut core::ffi::c_void, pimknew : *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("hlink.dll" "system" fn HlinkParseDisplayName(pibc : * mut core::ffi::c_void, pwzdisplayname : windows_sys::core::PCWSTR, fnoforceabs : windows_sys::core::BOOL, pccheaten : *mut u32, ppimk : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("hlink.dll" "system" fn HlinkParseDisplayName(pibc : *mut core::ffi::c_void, pwzdisplayname : windows_sys::core::PCWSTR, fnoforceabs : windows_sys::core::BOOL, pccheaten : *mut u32, ppimk : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("hlink.dll" "system" fn HlinkPreprocessMoniker(pibc : * mut core::ffi::c_void, pimkin : * mut core::ffi::c_void, ppimkout : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("hlink.dll" "system" fn HlinkPreprocessMoniker(pibc : *mut core::ffi::c_void, pimkin : *mut core::ffi::c_void, ppimkout : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("hlink.dll" "system" fn HlinkQueryCreateFromData(pidataobj : * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("hlink.dll" "system" fn HlinkQueryCreateFromData(pidataobj : *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("hlink.dll" "system" fn HlinkResolveMonikerForData(pimkreference : * mut core::ffi::c_void, reserved : u32, pibc : * mut core::ffi::c_void, cfmtetc : u32, rgfmtetc : *mut super::super::System::Com:: FORMATETC, pibsc : * mut core::ffi::c_void, pimkbase : * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("hlink.dll" "system" fn HlinkResolveShortcut(pwzshortcutfilename : windows_sys::core::PCWSTR, pihlsite : * mut core::ffi::c_void, dwsitedata : u32, piunkouter : * mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppvobj : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("hlink.dll" "system" fn HlinkResolveMonikerForData(pimkreference : *mut core::ffi::c_void, reserved : u32, pibc : *mut core::ffi::c_void, cfmtetc : u32, rgfmtetc : *mut super::super::System::Com::FORMATETC, pibsc : *mut core::ffi::c_void, pimkbase : *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("hlink.dll" "system" fn HlinkResolveShortcut(pwzshortcutfilename : windows_sys::core::PCWSTR, pihlsite : *mut core::ffi::c_void, dwsitedata : u32, piunkouter : *mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppvobj : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("hlink.dll" "system" fn HlinkResolveShortcutToMoniker(pwzshortcutfilename : windows_sys::core::PCWSTR, ppimktarget : *mut * mut core::ffi::c_void, ppwzlocation : *mut windows_sys::core::PWSTR) -> windows_sys::core::HRESULT);
+windows_link::link!("hlink.dll" "system" fn HlinkResolveShortcutToMoniker(pwzshortcutfilename : windows_sys::core::PCWSTR, ppimktarget : *mut *mut core::ffi::c_void, ppwzlocation : *mut windows_sys::core::PWSTR) -> windows_sys::core::HRESULT);
 windows_link::link!("hlink.dll" "system" fn HlinkResolveShortcutToString(pwzshortcutfilename : windows_sys::core::PCWSTR, ppwztarget : *mut windows_sys::core::PWSTR, ppwzlocation : *mut windows_sys::core::PWSTR) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("hlink.dll" "system" fn HlinkResolveStringForData(pwzreference : windows_sys::core::PCWSTR, reserved : u32, pibc : * mut core::ffi::c_void, cfmtetc : u32, rgfmtetc : *mut super::super::System::Com:: FORMATETC, pibsc : * mut core::ffi::c_void, pimkbase : * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("hlink.dll" "system" fn HlinkResolveStringForData(pwzreference : windows_sys::core::PCWSTR, reserved : u32, pibc : *mut core::ffi::c_void, cfmtetc : u32, rgfmtetc : *mut super::super::System::Com::FORMATETC, pibsc : *mut core::ffi::c_void, pimkbase : *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("hlink.dll" "system" fn HlinkSetSpecialReference(ureference : u32, pwzreference : windows_sys::core::PCWSTR) -> windows_sys::core::HRESULT);
 windows_link::link!("hlink.dll" "system" fn HlinkTranslateURL(pwzurl : windows_sys::core::PCWSTR, grfflags : u32, ppwztranslatedurl : *mut windows_sys::core::PWSTR) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("hlink.dll" "system" fn HlinkUpdateStackItem(pihlframe : * mut core::ffi::c_void, pihlbc : * mut core::ffi::c_void, uhlid : u32, pimktrgt : * mut core::ffi::c_void, pwzlocation : windows_sys::core::PCWSTR, pwzfriendlyname : windows_sys::core::PCWSTR) -> windows_sys::core::HRESULT);
+windows_link::link!("hlink.dll" "system" fn HlinkUpdateStackItem(pihlframe : *mut core::ffi::c_void, pihlbc : *mut core::ffi::c_void, uhlid : u32, pimktrgt : *mut core::ffi::c_void, pwzlocation : windows_sys::core::PCWSTR, pwzfriendlyname : windows_sys::core::PCWSTR) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn ILAppendID(pidl : *const Common:: ITEMIDLIST, pmkid : *const Common:: SHITEMID, fappend : windows_sys::core::BOOL) -> *mut Common:: ITEMIDLIST);
+windows_link::link!("shell32.dll" "system" fn ILAppendID(pidl : *const Common::ITEMIDLIST, pmkid : *const Common::SHITEMID, fappend : windows_sys::core::BOOL) -> *mut Common::ITEMIDLIST);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn ILClone(pidl : *const Common:: ITEMIDLIST) -> *mut Common:: ITEMIDLIST);
+windows_link::link!("shell32.dll" "system" fn ILClone(pidl : *const Common::ITEMIDLIST) -> *mut Common::ITEMIDLIST);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn ILCloneFirst(pidl : *const Common:: ITEMIDLIST) -> *mut Common:: ITEMIDLIST);
+windows_link::link!("shell32.dll" "system" fn ILCloneFirst(pidl : *const Common::ITEMIDLIST) -> *mut Common::ITEMIDLIST);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn ILCombine(pidl1 : *const Common:: ITEMIDLIST, pidl2 : *const Common:: ITEMIDLIST) -> *mut Common:: ITEMIDLIST);
+windows_link::link!("shell32.dll" "system" fn ILCombine(pidl1 : *const Common::ITEMIDLIST, pidl2 : *const Common::ITEMIDLIST) -> *mut Common::ITEMIDLIST);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn ILCreateFromPathA(pszpath : windows_sys::core::PCSTR) -> *mut Common:: ITEMIDLIST);
+windows_link::link!("shell32.dll" "system" fn ILCreateFromPathA(pszpath : windows_sys::core::PCSTR) -> *mut Common::ITEMIDLIST);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn ILCreateFromPathW(pszpath : windows_sys::core::PCWSTR) -> *mut Common:: ITEMIDLIST);
+windows_link::link!("shell32.dll" "system" fn ILCreateFromPathW(pszpath : windows_sys::core::PCWSTR) -> *mut Common::ITEMIDLIST);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn ILFindChild(pidlparent : *const Common:: ITEMIDLIST, pidlchild : *const Common:: ITEMIDLIST) -> *mut Common:: ITEMIDLIST);
+windows_link::link!("shell32.dll" "system" fn ILFindChild(pidlparent : *const Common::ITEMIDLIST, pidlchild : *const Common::ITEMIDLIST) -> *mut Common::ITEMIDLIST);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn ILFindLastID(pidl : *const Common:: ITEMIDLIST) -> *mut Common:: ITEMIDLIST);
+windows_link::link!("shell32.dll" "system" fn ILFindLastID(pidl : *const Common::ITEMIDLIST) -> *mut Common::ITEMIDLIST);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn ILFree(pidl : *const Common:: ITEMIDLIST));
+windows_link::link!("shell32.dll" "system" fn ILFree(pidl : *const Common::ITEMIDLIST));
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn ILGetNext(pidl : *const Common:: ITEMIDLIST) -> *mut Common:: ITEMIDLIST);
+windows_link::link!("shell32.dll" "system" fn ILGetNext(pidl : *const Common::ITEMIDLIST) -> *mut Common::ITEMIDLIST);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn ILGetSize(pidl : *const Common:: ITEMIDLIST) -> u32);
+windows_link::link!("shell32.dll" "system" fn ILGetSize(pidl : *const Common::ITEMIDLIST) -> u32);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn ILIsEqual(pidl1 : *const Common:: ITEMIDLIST, pidl2 : *const Common:: ITEMIDLIST) -> windows_sys::core::BOOL);
+windows_link::link!("shell32.dll" "system" fn ILIsEqual(pidl1 : *const Common::ITEMIDLIST, pidl2 : *const Common::ITEMIDLIST) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn ILIsParent(pidl1 : *const Common:: ITEMIDLIST, pidl2 : *const Common:: ITEMIDLIST, fimmediate : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
+windows_link::link!("shell32.dll" "system" fn ILIsParent(pidl1 : *const Common::ITEMIDLIST, pidl2 : *const Common::ITEMIDLIST, fimmediate : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
 #[cfg(all(feature = "Win32_System_Com", feature = "Win32_UI_Shell_Common"))]
-windows_link::link!("shell32.dll" "system" fn ILLoadFromStreamEx(pstm : * mut core::ffi::c_void, pidl : *mut *mut Common:: ITEMIDLIST) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn ILLoadFromStreamEx(pstm : *mut core::ffi::c_void, pidl : *mut *mut Common::ITEMIDLIST) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn ILRemoveLastID(pidl : *mut Common:: ITEMIDLIST) -> windows_sys::core::BOOL);
+windows_link::link!("shell32.dll" "system" fn ILRemoveLastID(pidl : *mut Common::ITEMIDLIST) -> windows_sys::core::BOOL);
 #[cfg(all(feature = "Win32_System_Com", feature = "Win32_UI_Shell_Common"))]
-windows_link::link!("shell32.dll" "system" fn ILSaveToStream(pstm : * mut core::ffi::c_void, pidl : *const Common:: ITEMIDLIST) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn ILSaveToStream(pstm : *mut core::ffi::c_void, pidl : *const Common::ITEMIDLIST) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("shlwapi.dll" "system" fn IStream_Copy(pstmfrom : * mut core::ffi::c_void, pstmto : * mut core::ffi::c_void, cb : u32) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn IStream_Copy(pstmfrom : *mut core::ffi::c_void, pstmto : *mut core::ffi::c_void, cb : u32) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("shlwapi.dll" "system" fn IStream_Read(pstm : * mut core::ffi::c_void, pv : *mut core::ffi::c_void, cb : u32) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn IStream_Read(pstm : *mut core::ffi::c_void, pv : *mut core::ffi::c_void, cb : u32) -> windows_sys::core::HRESULT);
 #[cfg(all(feature = "Win32_System_Com", feature = "Win32_UI_Shell_Common"))]
-windows_link::link!("shlwapi.dll" "system" fn IStream_ReadPidl(pstm : * mut core::ffi::c_void, ppidlout : *mut *mut Common:: ITEMIDLIST) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn IStream_ReadPidl(pstm : *mut core::ffi::c_void, ppidlout : *mut *mut Common::ITEMIDLIST) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("shlwapi.dll" "system" fn IStream_ReadStr(pstm : * mut core::ffi::c_void, ppsz : *mut windows_sys::core::PWSTR) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn IStream_ReadStr(pstm : *mut core::ffi::c_void, ppsz : *mut windows_sys::core::PWSTR) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("shlwapi.dll" "system" fn IStream_Reset(pstm : * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn IStream_Reset(pstm : *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("shlwapi.dll" "system" fn IStream_Size(pstm : * mut core::ffi::c_void, pui : *mut u64) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn IStream_Size(pstm : *mut core::ffi::c_void, pui : *mut u64) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("shlwapi.dll" "system" fn IStream_Write(pstm : * mut core::ffi::c_void, pv : *const core::ffi::c_void, cb : u32) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn IStream_Write(pstm : *mut core::ffi::c_void, pv : *const core::ffi::c_void, cb : u32) -> windows_sys::core::HRESULT);
 #[cfg(all(feature = "Win32_System_Com", feature = "Win32_UI_Shell_Common"))]
-windows_link::link!("shlwapi.dll" "system" fn IStream_WritePidl(pstm : * mut core::ffi::c_void, pidlwrite : *const Common:: ITEMIDLIST) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn IStream_WritePidl(pstm : *mut core::ffi::c_void, pidlwrite : *const Common::ITEMIDLIST) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("shlwapi.dll" "system" fn IStream_WriteStr(pstm : * mut core::ffi::c_void, psz : windows_sys::core::PCWSTR) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn IStream_WriteStr(pstm : *mut core::ffi::c_void, psz : windows_sys::core::PCWSTR) -> windows_sys::core::HRESULT);
 windows_link::link!("shlwapi.dll" "system" fn IUnknown_AtomicRelease(ppunk : *mut *mut core::ffi::c_void));
-windows_link::link!("shlwapi.dll" "system" fn IUnknown_GetSite(punk : * mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("shlwapi.dll" "system" fn IUnknown_GetWindow(punk : * mut core::ffi::c_void, phwnd : *mut super::super::Foundation:: HWND) -> windows_sys::core::HRESULT);
-windows_link::link!("shlwapi.dll" "system" fn IUnknown_QueryService(punk : * mut core::ffi::c_void, guidservice : *const windows_sys::core::GUID, riid : *const windows_sys::core::GUID, ppvout : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("shlwapi.dll" "system" fn IUnknown_Set(ppunk : *mut * mut core::ffi::c_void, punk : * mut core::ffi::c_void));
-windows_link::link!("shlwapi.dll" "system" fn IUnknown_SetSite(punk : * mut core::ffi::c_void, punksite : * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn IUnknown_GetSite(punk : *mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn IUnknown_GetWindow(punk : *mut core::ffi::c_void, phwnd : *mut super::super::Foundation::HWND) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn IUnknown_QueryService(punk : *mut core::ffi::c_void, guidservice : *const windows_sys::core::GUID, riid : *const windows_sys::core::GUID, ppvout : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn IUnknown_Set(ppunk : *mut *mut core::ffi::c_void, punk : *mut core::ffi::c_void));
+windows_link::link!("shlwapi.dll" "system" fn IUnknown_SetSite(punk : *mut core::ffi::c_void, punksite : *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("shdocvw.dll" "system" fn ImportPrivacySettings(pszfilename : windows_sys::core::PCWSTR, pfparseprivacypreferences : *mut windows_sys::core::BOOL, pfparsepersiterules : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
 windows_link::link!("shell32.dll" "system" fn InitNetworkAddressControl() -> windows_sys::core::BOOL);
-#[cfg(all(feature = "Win32_System_Com_StructuredStorage", feature = "Win32_System_Variant", feature = "Win32_UI_Shell_Common"))]
-windows_link::link!("propsys.dll" "system" fn InitPropVariantFromStrRet(pstrret : *mut Common:: STRRET, pidl : *const Common:: ITEMIDLIST, ppropvar : *mut super::super::System::Com::StructuredStorage:: PROPVARIANT) -> windows_sys::core::HRESULT);
-#[cfg(all(feature = "Win32_System_Com", feature = "Win32_System_Ole", feature = "Win32_System_Variant", feature = "Win32_UI_Shell_Common"))]
-windows_link::link!("propsys.dll" "system" fn InitVariantFromStrRet(pstrret : *const Common:: STRRET, pidl : *const Common:: ITEMIDLIST, pvar : *mut super::super::System::Variant:: VARIANT) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com_StructuredStorage", feature = "Win32_System_Variant", feature = "Win32_UI_Shell_Common"))]
+windows_link::link!("propsys.dll" "system" fn InitPropVariantFromStrRet(pstrret : *mut Common::STRRET, pidl : *const Common::ITEMIDLIST, ppropvar : *mut super::super::System::Com::StructuredStorage::PROPVARIANT) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com", feature = "Win32_System_Ole", feature = "Win32_System_Variant", feature = "Win32_UI_Shell_Common"))]
+windows_link::link!("propsys.dll" "system" fn InitVariantFromStrRet(pstrret : *const Common::STRRET, pidl : *const Common::ITEMIDLIST, pvar : *mut super::super::System::Variant::VARIANT) -> windows_sys::core::HRESULT);
 windows_link::link!("shlwapi.dll" "system" fn IntlStrEqWorkerA(fcasesens : windows_sys::core::BOOL, lpstring1 : windows_sys::core::PCSTR, lpstring2 : windows_sys::core::PCSTR, nchar : i32) -> windows_sys::core::BOOL);
 windows_link::link!("shlwapi.dll" "system" fn IntlStrEqWorkerW(fcasesens : windows_sys::core::BOOL, lpstring1 : windows_sys::core::PCWSTR, lpstring2 : windows_sys::core::PCWSTR, nchar : i32) -> windows_sys::core::BOOL);
 windows_link::link!("shlwapi.dll" "system" fn IsCharSpaceA(wch : i8) -> windows_sys::core::BOOL);
@@ -227,12 +245,14 @@ windows_link::link!("shell32.dll" "system" fn IsLFNDriveW(pszpath : windows_sys:
 windows_link::link!("shell32.dll" "system" fn IsNetDrive(idrive : i32) -> i32);
 windows_link::link!("shlwapi.dll" "system" fn IsOS(dwos : OS) -> windows_sys::core::BOOL);
 windows_link::link!("shell32.dll" "system" fn IsUserAnAdmin() -> windows_sys::core::BOOL);
-windows_link::link!("userenv.dll" "system" fn LoadUserProfileA(htoken : super::super::Foundation:: HANDLE, lpprofileinfo : *mut PROFILEINFOA) -> windows_sys::core::BOOL);
-windows_link::link!("userenv.dll" "system" fn LoadUserProfileW(htoken : super::super::Foundation:: HANDLE, lpprofileinfo : *mut PROFILEINFOW) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("userenv.dll" "system" fn LoadUserProfileA(htoken : super::super::Foundation::HANDLE, lpprofileinfo : *mut PROFILEINFOA) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("userenv.dll" "system" fn LoadUserProfileW(htoken : super::super::Foundation::HANDLE, lpprofileinfo : *mut PROFILEINFOW) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("hlink.dll" "system" fn OleSaveToStreamEx(piunk : * mut core::ffi::c_void, pistm : * mut core::ffi::c_void, fcleardirty : windows_sys::core::BOOL) -> windows_sys::core::HRESULT);
+windows_link::link!("hlink.dll" "system" fn OleSaveToStreamEx(piunk : *mut core::ffi::c_void, pistm : *mut core::ffi::c_void, fcleardirty : windows_sys::core::BOOL) -> windows_sys::core::HRESULT);
 #[cfg(all(feature = "Win32_System_Com", feature = "Win32_System_Registry"))]
-windows_link::link!("shell32.dll" "system" fn OpenRegStream(hkey : super::super::System::Registry:: HKEY, pszsubkey : windows_sys::core::PCWSTR, pszvalue : windows_sys::core::PCWSTR, grfmode : u32) -> * mut core::ffi::c_void);
+windows_link::link!("shell32.dll" "system" fn OpenRegStream(hkey : super::super::System::Registry::HKEY, pszsubkey : windows_sys::core::PCWSTR, pszvalue : windows_sys::core::PCWSTR, grfmode : u32) -> *mut core::ffi::c_void);
 windows_link::link!("shlwapi.dll" "system" fn ParseURLA(pcszurl : windows_sys::core::PCSTR, ppu : *mut PARSEDURLA) -> windows_sys::core::HRESULT);
 windows_link::link!("shlwapi.dll" "system" fn ParseURLW(pcszurl : windows_sys::core::PCWSTR, ppu : *mut PARSEDURLW) -> windows_sys::core::HRESULT);
 windows_link::link!("shlwapi.dll" "system" fn PathAddBackslashA(pszpath : windows_sys::core::PSTR) -> windows_sys::core::PSTR);
@@ -272,11 +292,11 @@ windows_link::link!("shlwapi.dll" "system" fn PathCombineW(pszdest : windows_sys
 windows_link::link!("shlwapi.dll" "system" fn PathCommonPrefixA(pszfile1 : windows_sys::core::PCSTR, pszfile2 : windows_sys::core::PCSTR, achpath : windows_sys::core::PSTR) -> i32);
 windows_link::link!("shlwapi.dll" "system" fn PathCommonPrefixW(pszfile1 : windows_sys::core::PCWSTR, pszfile2 : windows_sys::core::PCWSTR, achpath : windows_sys::core::PWSTR) -> i32);
 #[cfg(feature = "Win32_Graphics_Gdi")]
-windows_link::link!("shlwapi.dll" "system" fn PathCompactPathA(hdc : super::super::Graphics::Gdi:: HDC, pszpath : windows_sys::core::PSTR, dx : u32) -> windows_sys::core::BOOL);
+windows_link::link!("shlwapi.dll" "system" fn PathCompactPathA(hdc : super::super::Graphics::Gdi::HDC, pszpath : windows_sys::core::PSTR, dx : u32) -> windows_sys::core::BOOL);
 windows_link::link!("shlwapi.dll" "system" fn PathCompactPathExA(pszout : windows_sys::core::PSTR, pszsrc : windows_sys::core::PCSTR, cchmax : u32, dwflags : u32) -> windows_sys::core::BOOL);
 windows_link::link!("shlwapi.dll" "system" fn PathCompactPathExW(pszout : windows_sys::core::PWSTR, pszsrc : windows_sys::core::PCWSTR, cchmax : u32, dwflags : u32) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_Graphics_Gdi")]
-windows_link::link!("shlwapi.dll" "system" fn PathCompactPathW(hdc : super::super::Graphics::Gdi:: HDC, pszpath : windows_sys::core::PWSTR, dx : u32) -> windows_sys::core::BOOL);
+windows_link::link!("shlwapi.dll" "system" fn PathCompactPathW(hdc : super::super::Graphics::Gdi::HDC, pszpath : windows_sys::core::PWSTR, dx : u32) -> windows_sys::core::BOOL);
 windows_link::link!("shlwapi.dll" "system" fn PathCreateFromUrlA(pszurl : windows_sys::core::PCSTR, pszpath : windows_sys::core::PSTR, pcchpath : *mut u32, dwflags : u32) -> windows_sys::core::HRESULT);
 windows_link::link!("shlwapi.dll" "system" fn PathCreateFromUrlAlloc(pszin : windows_sys::core::PCWSTR, ppszout : *mut windows_sys::core::PWSTR, dwflags : u32) -> windows_sys::core::HRESULT);
 windows_link::link!("shlwapi.dll" "system" fn PathCreateFromUrlW(pszurl : windows_sys::core::PCWSTR, pszpath : windows_sys::core::PWSTR, pcchpath : *mut u32, dwflags : u32) -> windows_sys::core::HRESULT);
@@ -364,8 +384,10 @@ windows_link::link!("shlwapi.dll" "system" fn PathRenameExtensionW(pszpath : win
 windows_link::link!("shell32.dll" "system" fn PathResolve(pszpath : windows_sys::core::PWSTR, dirs : *const *const u16, fflags : u32) -> i32);
 windows_link::link!("shlwapi.dll" "system" fn PathSearchAndQualifyA(pszpath : windows_sys::core::PCSTR, pszbuf : windows_sys::core::PSTR, cchbuf : u32) -> windows_sys::core::BOOL);
 windows_link::link!("shlwapi.dll" "system" fn PathSearchAndQualifyW(pszpath : windows_sys::core::PCWSTR, pszbuf : windows_sys::core::PWSTR, cchbuf : u32) -> windows_sys::core::BOOL);
-windows_link::link!("shlwapi.dll" "system" fn PathSetDlgItemPathA(hdlg : super::super::Foundation:: HWND, id : i32, pszpath : windows_sys::core::PCSTR));
-windows_link::link!("shlwapi.dll" "system" fn PathSetDlgItemPathW(hdlg : super::super::Foundation:: HWND, id : i32, pszpath : windows_sys::core::PCWSTR));
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn PathSetDlgItemPathA(hdlg : super::super::Foundation::HWND, id : i32, pszpath : windows_sys::core::PCSTR));
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn PathSetDlgItemPathW(hdlg : super::super::Foundation::HWND, id : i32, pszpath : windows_sys::core::PCWSTR));
 windows_link::link!("shlwapi.dll" "system" fn PathSkipRootA(pszpath : windows_sys::core::PCSTR) -> windows_sys::core::PSTR);
 windows_link::link!("shlwapi.dll" "system" fn PathSkipRootW(pszpath : windows_sys::core::PCWSTR) -> windows_sys::core::PWSTR);
 windows_link::link!("shlwapi.dll" "system" fn PathStripPathA(pszpath : windows_sys::core::PSTR));
@@ -381,403 +403,479 @@ windows_link::link!("shlwapi.dll" "system" fn PathUnmakeSystemFolderW(pszpath : 
 windows_link::link!("shlwapi.dll" "system" fn PathUnquoteSpacesA(lpsz : windows_sys::core::PSTR) -> windows_sys::core::BOOL);
 windows_link::link!("shlwapi.dll" "system" fn PathUnquoteSpacesW(lpsz : windows_sys::core::PWSTR) -> windows_sys::core::BOOL);
 windows_link::link!("shell32.dll" "system" fn PathYetAnotherMakeUniqueName(pszuniquename : windows_sys::core::PWSTR, pszpath : windows_sys::core::PCWSTR, pszshort : windows_sys::core::PCWSTR, pszfilespec : windows_sys::core::PCWSTR) -> windows_sys::core::BOOL);
-windows_link::link!("shell32.dll" "system" fn PickIconDlg(hwnd : super::super::Foundation:: HWND, psziconpath : windows_sys::core::PWSTR, cchiconpath : u32, piiconindex : *mut i32) -> i32);
-#[cfg(all(feature = "Win32_System_Com_StructuredStorage", feature = "Win32_System_Variant", feature = "Win32_UI_Shell_Common"))]
-windows_link::link!("propsys.dll" "system" fn PropVariantToStrRet(propvar : *const super::super::System::Com::StructuredStorage:: PROPVARIANT, pstrret : *mut Common:: STRRET) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn PickIconDlg(hwnd : super::super::Foundation::HWND, psziconpath : windows_sys::core::PWSTR, cchiconpath : u32, piiconindex : *mut i32) -> i32);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com_StructuredStorage", feature = "Win32_System_Variant", feature = "Win32_UI_Shell_Common"))]
+windows_link::link!("propsys.dll" "system" fn PropVariantToStrRet(propvar : *const super::super::System::Com::StructuredStorage::PROPVARIANT, pstrret : *mut Common::STRRET) -> windows_sys::core::HRESULT);
 windows_link::link!("shlwapi.dll" "system" fn QISearch(that : *mut core::ffi::c_void, pqit : *const QITAB, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("shell32.dll" "system" fn ReadCabinetState(pcs : *mut CABINETSTATE, clength : i32) -> windows_sys::core::BOOL);
 windows_link::link!("shell32.dll" "system" fn RealDriveType(idrive : i32, foktohitnet : windows_sys::core::BOOL) -> i32);
 windows_link::link!("api-ms-win-core-psm-appnotify-l1-1-1.dll" "system" fn RegisterAppConstrainedChangeNotification(routine : PAPPCONSTRAIN_CHANGE_ROUTINE, context : *const core::ffi::c_void, registration : *mut PAPPCONSTRAIN_REGISTRATION) -> u32);
 windows_link::link!("api-ms-win-core-psm-appnotify-l1-1-0.dll" "system" fn RegisterAppStateChangeNotification(routine : PAPPSTATE_CHANGE_ROUTINE, context : *const core::ffi::c_void, registration : *mut PAPPSTATE_REGISTRATION) -> u32);
-windows_link::link!("api-ms-win-shcore-scaling-l1-1-1.dll" "system" fn RegisterScaleChangeEvent(hevent : super::super::Foundation:: HANDLE, pdwcookie : *mut usize) -> windows_sys::core::HRESULT);
-windows_link::link!("api-ms-win-shcore-scaling-l1-1-0.dll" "system" fn RegisterScaleChangeNotifications(displaydevice : DISPLAY_DEVICE_TYPE, hwndnotify : super::super::Foundation:: HWND, umsgnotify : u32, pdwcookie : *mut u32) -> windows_sys::core::HRESULT);
-windows_link::link!("comctl32.dll" "system" fn RemoveWindowSubclass(hwnd : super::super::Foundation:: HWND, pfnsubclass : SUBCLASSPROC, uidsubclass : usize) -> windows_sys::core::BOOL);
-windows_link::link!("shell32.dll" "system" fn RestartDialog(hwnd : super::super::Foundation:: HWND, pszprompt : windows_sys::core::PCWSTR, dwreturn : u32) -> i32);
-windows_link::link!("shell32.dll" "system" fn RestartDialogEx(hwnd : super::super::Foundation:: HWND, pszprompt : windows_sys::core::PCWSTR, dwreturn : u32, dwreasoncode : u32) -> i32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("api-ms-win-shcore-scaling-l1-1-1.dll" "system" fn RegisterScaleChangeEvent(hevent : super::super::Foundation::HANDLE, pdwcookie : *mut usize) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("api-ms-win-shcore-scaling-l1-1-0.dll" "system" fn RegisterScaleChangeNotifications(displaydevice : DISPLAY_DEVICE_TYPE, hwndnotify : super::super::Foundation::HWND, umsgnotify : u32, pdwcookie : *mut u32) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("comctl32.dll" "system" fn RemoveWindowSubclass(hwnd : super::super::Foundation::HWND, pfnsubclass : SUBCLASSPROC, uidsubclass : usize) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn RestartDialog(hwnd : super::super::Foundation::HWND, pszprompt : windows_sys::core::PCWSTR, dwreturn : u32) -> i32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn RestartDialogEx(hwnd : super::super::Foundation::HWND, pszprompt : windows_sys::core::PCWSTR, dwreturn : u32, dwreasoncode : u32) -> i32);
 windows_link::link!("api-ms-win-shcore-scaling-l1-1-0.dll" "system" fn RevokeScaleChangeNotifications(displaydevice : DISPLAY_DEVICE_TYPE, dwcookie : u32) -> windows_sys::core::HRESULT);
-#[cfg(feature = "Win32_UI_Controls")]
-windows_link::link!("shell32.dll" "system" fn SHAddFromPropSheetExtArray(hpsxa : HPSXA, lpfnaddpage : super::Controls:: LPFNSVADDPROPSHEETPAGE, lparam : super::super::Foundation:: LPARAM) -> u32);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Controls"))]
+windows_link::link!("shell32.dll" "system" fn SHAddFromPropSheetExtArray(hpsxa : HPSXA, lpfnaddpage : super::Controls::LPFNSVADDPROPSHEETPAGE, lparam : super::super::Foundation::LPARAM) -> u32);
 windows_link::link!("shell32.dll" "system" fn SHAddToRecentDocs(uflags : u32, pv : *const core::ffi::c_void));
 windows_link::link!("shell32.dll" "system" fn SHAlloc(cb : usize) -> *mut core::ffi::c_void);
-windows_link::link!("shlwapi.dll" "system" fn SHAllocShared(pvdata : *const core::ffi::c_void, dwsize : u32, dwprocessid : u32) -> super::super::Foundation:: HANDLE);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHAllocShared(pvdata : *const core::ffi::c_void, dwsize : u32, dwprocessid : u32) -> super::super::Foundation::HANDLE);
 windows_link::link!("shlwapi.dll" "system" fn SHAnsiToAnsi(pszsrc : windows_sys::core::PCSTR, pszdst : windows_sys::core::PSTR, cchbuf : i32) -> i32);
 windows_link::link!("shlwapi.dll" "system" fn SHAnsiToUnicode(pszsrc : windows_sys::core::PCSTR, pwszdst : windows_sys::core::PWSTR, cwchbuf : i32) -> i32);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("shell32.dll" "system" fn SHAppBarMessage(dwmessage : u32, pdata : *mut APPBARDATA) -> usize);
-windows_link::link!("shell32.dll" "system" fn SHAssocEnumHandlers(pszextra : windows_sys::core::PCWSTR, affilter : ASSOC_FILTER, ppenumhandler : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHAssocEnumHandlers(pszextra : windows_sys::core::PCWSTR, affilter : ASSOC_FILTER, ppenumhandler : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("shell32.dll" "system" fn SHAssocEnumHandlersForProtocolByApplication(protocol : windows_sys::core::PCWSTR, riid : *const windows_sys::core::GUID, enumhandlers : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("shlwapi.dll" "system" fn SHAutoComplete(hwndedit : super::super::Foundation:: HWND, dwflags : SHELL_AUTOCOMPLETE_FLAGS) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHAutoComplete(hwndedit : super::super::Foundation::HWND, dwflags : SHELL_AUTOCOMPLETE_FLAGS) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHBindToFolderIDListParent(psfroot : * mut core::ffi::c_void, pidl : *const Common:: ITEMIDLIST, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void, ppidllast : *mut *mut Common:: ITEMIDLIST) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHBindToFolderIDListParent(psfroot : *mut core::ffi::c_void, pidl : *const Common::ITEMIDLIST, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void, ppidllast : *mut *mut Common::ITEMIDLIST) -> windows_sys::core::HRESULT);
 #[cfg(all(feature = "Win32_System_Com", feature = "Win32_UI_Shell_Common"))]
-windows_link::link!("shell32.dll" "system" fn SHBindToFolderIDListParentEx(psfroot : * mut core::ffi::c_void, pidl : *const Common:: ITEMIDLIST, ppbc : * mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void, ppidllast : *mut *mut Common:: ITEMIDLIST) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHBindToFolderIDListParentEx(psfroot : *mut core::ffi::c_void, pidl : *const Common::ITEMIDLIST, ppbc : *mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void, ppidllast : *mut *mut Common::ITEMIDLIST) -> windows_sys::core::HRESULT);
 #[cfg(all(feature = "Win32_System_Com", feature = "Win32_UI_Shell_Common"))]
-windows_link::link!("shell32.dll" "system" fn SHBindToObject(psf : * mut core::ffi::c_void, pidl : *const Common:: ITEMIDLIST, pbc : * mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHBindToObject(psf : *mut core::ffi::c_void, pidl : *const Common::ITEMIDLIST, pbc : *mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHBindToParent(pidl : *const Common:: ITEMIDLIST, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void, ppidllast : *mut *mut Common:: ITEMIDLIST) -> windows_sys::core::HRESULT);
-#[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHBrowseForFolderA(lpbi : *const BROWSEINFOA) -> *mut Common:: ITEMIDLIST);
-#[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHBrowseForFolderW(lpbi : *const BROWSEINFOW) -> *mut Common:: ITEMIDLIST);
+windows_link::link!("shell32.dll" "system" fn SHBindToParent(pidl : *const Common::ITEMIDLIST, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void, ppidllast : *mut *mut Common::ITEMIDLIST) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Shell_Common"))]
+windows_link::link!("shell32.dll" "system" fn SHBrowseForFolderA(lpbi : *const BROWSEINFOA) -> *mut Common::ITEMIDLIST);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Shell_Common"))]
+windows_link::link!("shell32.dll" "system" fn SHBrowseForFolderW(lpbi : *const BROWSEINFOW) -> *mut Common::ITEMIDLIST);
 windows_link::link!("shell32.dll" "system" fn SHCLSIDFromString(psz : windows_sys::core::PCWSTR, pclsid : *mut windows_sys::core::GUID) -> windows_sys::core::HRESULT);
-#[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHChangeNotification_Lock(hchange : super::super::Foundation:: HANDLE, dwprocid : u32, pppidl : *mut *mut *mut Common:: ITEMIDLIST, plevent : *mut i32) -> super::super::Foundation:: HANDLE);
-windows_link::link!("shell32.dll" "system" fn SHChangeNotification_Unlock(hlock : super::super::Foundation:: HANDLE) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Shell_Common"))]
+windows_link::link!("shell32.dll" "system" fn SHChangeNotification_Lock(hchange : super::super::Foundation::HANDLE, dwprocid : u32, pppidl : *mut *mut *mut Common::ITEMIDLIST, plevent : *mut i32) -> super::super::Foundation::HANDLE);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHChangeNotification_Unlock(hlock : super::super::Foundation::HANDLE) -> windows_sys::core::BOOL);
 windows_link::link!("shell32.dll" "system" fn SHChangeNotify(weventid : i32, uflags : SHCNF_FLAGS, dwitem1 : *const core::ffi::c_void, dwitem2 : *const core::ffi::c_void));
 windows_link::link!("shell32.dll" "system" fn SHChangeNotifyDeregister(ulid : u32) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHChangeNotifyRegister(hwnd : super::super::Foundation:: HWND, fsources : SHCNRF_SOURCE, fevents : i32, wmsg : u32, centries : i32, pshcne : *const SHChangeNotifyEntry) -> u32);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Shell_Common"))]
+windows_link::link!("shell32.dll" "system" fn SHChangeNotifyRegister(hwnd : super::super::Foundation::HWND, fsources : SHCNRF_SOURCE, fevents : i32, wmsg : u32, centries : i32, pshcne : *const SHChangeNotifyEntry) -> u32);
 windows_link::link!("shell32.dll" "system" fn SHChangeNotifyRegisterThread(status : SCNRT_STATUS));
-#[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHCloneSpecialIDList(hwnd : super::super::Foundation:: HWND, csidl : i32, fcreate : windows_sys::core::BOOL) -> *mut Common:: ITEMIDLIST);
-windows_link::link!("shell32.dll" "system" fn SHCoCreateInstance(pszclsid : windows_sys::core::PCWSTR, pclsid : *const windows_sys::core::GUID, punkouter : * mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHCopyKeyA(hkeysrc : super::super::System::Registry:: HKEY, pszsrcsubkey : windows_sys::core::PCSTR, hkeydest : super::super::System::Registry:: HKEY, freserved : u32) -> super::super::Foundation:: WIN32_ERROR);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHCopyKeyW(hkeysrc : super::super::System::Registry:: HKEY, pszsrcsubkey : windows_sys::core::PCWSTR, hkeydest : super::super::System::Registry:: HKEY, freserved : u32) -> super::super::Foundation:: WIN32_ERROR);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Shell_Common"))]
+windows_link::link!("shell32.dll" "system" fn SHCloneSpecialIDList(hwnd : super::super::Foundation::HWND, csidl : i32, fcreate : windows_sys::core::BOOL) -> *mut Common::ITEMIDLIST);
+windows_link::link!("shell32.dll" "system" fn SHCoCreateInstance(pszclsid : windows_sys::core::PCWSTR, pclsid : *const windows_sys::core::GUID, punkouter : *mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("shlwapi.dll" "system" fn SHCopyKeyA(hkeysrc : super::super::System::Registry::HKEY, pszsrcsubkey : windows_sys::core::PCSTR, hkeydest : super::super::System::Registry::HKEY, freserved : u32) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("shlwapi.dll" "system" fn SHCopyKeyW(hkeysrc : super::super::System::Registry::HKEY, pszsrcsubkey : windows_sys::core::PCWSTR, hkeydest : super::super::System::Registry::HKEY, freserved : u32) -> super::super::Foundation::WIN32_ERROR);
 windows_link::link!("shell32.dll" "system" fn SHCreateAssociationRegistration(riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(all(feature = "Win32_System_Com", feature = "Win32_UI_Shell_Common"))]
-windows_link::link!("shell32.dll" "system" fn SHCreateDataObject(pidlfolder : *const Common:: ITEMIDLIST, cidl : u32, apidl : *const *const Common:: ITEMIDLIST, pdtinner : * mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-#[cfg(all(feature = "Win32_System_Registry", feature = "Win32_UI_Shell_Common"))]
+windows_link::link!("shell32.dll" "system" fn SHCreateDataObject(pidlfolder : *const Common::ITEMIDLIST, cidl : u32, apidl : *const *const Common::ITEMIDLIST, pdtinner : *mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry", feature = "Win32_UI_Shell_Common"))]
 windows_link::link!("shell32.dll" "system" fn SHCreateDefaultContextMenu(pdcm : *const DEFCONTEXTMENU, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("shell32.dll" "system" fn SHCreateDefaultExtractIcon(riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("shell32.dll" "system" fn SHCreateDefaultPropertiesOp(psi : * mut core::ffi::c_void, ppfileop : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("shell32.dll" "system" fn SHCreateDirectory(hwnd : super::super::Foundation:: HWND, pszpath : windows_sys::core::PCWSTR) -> i32);
-#[cfg(feature = "Win32_Security")]
-windows_link::link!("shell32.dll" "system" fn SHCreateDirectoryExA(hwnd : super::super::Foundation:: HWND, pszpath : windows_sys::core::PCSTR, psa : *const super::super::Security:: SECURITY_ATTRIBUTES) -> i32);
-#[cfg(feature = "Win32_Security")]
-windows_link::link!("shell32.dll" "system" fn SHCreateDirectoryExW(hwnd : super::super::Foundation:: HWND, pszpath : windows_sys::core::PCWSTR, psa : *const super::super::Security:: SECURITY_ATTRIBUTES) -> i32);
+windows_link::link!("shell32.dll" "system" fn SHCreateDefaultPropertiesOp(psi : *mut core::ffi::c_void, ppfileop : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHCreateDirectory(hwnd : super::super::Foundation::HWND, pszpath : windows_sys::core::PCWSTR) -> i32);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security"))]
+windows_link::link!("shell32.dll" "system" fn SHCreateDirectoryExA(hwnd : super::super::Foundation::HWND, pszpath : windows_sys::core::PCSTR, psa : *const super::super::Security::SECURITY_ATTRIBUTES) -> i32);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security"))]
+windows_link::link!("shell32.dll" "system" fn SHCreateDirectoryExW(hwnd : super::super::Foundation::HWND, pszpath : windows_sys::core::PCWSTR, psa : *const super::super::Security::SECURITY_ATTRIBUTES) -> i32);
 windows_link::link!("shell32.dll" "system" fn SHCreateFileExtractIconW(pszfile : windows_sys::core::PCWSTR, dwfileattributes : u32, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHCreateItemFromIDList(pidl : *const Common:: ITEMIDLIST, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHCreateItemFromIDList(pidl : *const Common::ITEMIDLIST, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("shell32.dll" "system" fn SHCreateItemFromParsingName(pszpath : windows_sys::core::PCWSTR, pbc : * mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHCreateItemFromParsingName(pszpath : windows_sys::core::PCWSTR, pbc : *mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("shell32.dll" "system" fn SHCreateItemFromRelativeName(psiparent : * mut core::ffi::c_void, pszname : windows_sys::core::PCWSTR, pbc : * mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHCreateItemFromRelativeName(psiparent : *mut core::ffi::c_void, pszname : windows_sys::core::PCWSTR, pbc : *mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("shell32.dll" "system" fn SHCreateItemInKnownFolder(kfid : *const windows_sys::core::GUID, dwkfflags : u32, pszitem : windows_sys::core::PCWSTR, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHCreateItemWithParent(pidlparent : *const Common:: ITEMIDLIST, psfparent : * mut core::ffi::c_void, pidl : *const Common:: ITEMIDLIST, riid : *const windows_sys::core::GUID, ppvitem : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHCreateItemWithParent(pidlparent : *const Common::ITEMIDLIST, psfparent : *mut core::ffi::c_void, pidl : *const Common::ITEMIDLIST, riid : *const windows_sys::core::GUID, ppvitem : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("shlwapi.dll" "system" fn SHCreateMemStream(pinit : *const u8, cbinit : u32) -> * mut core::ffi::c_void);
-#[cfg(all(feature = "Win32_Security", feature = "Win32_System_Threading"))]
+windows_link::link!("shlwapi.dll" "system" fn SHCreateMemStream(pinit : *const u8, cbinit : u32) -> *mut core::ffi::c_void);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security", feature = "Win32_System_Threading"))]
 windows_link::link!("shell32.dll" "system" fn SHCreateProcessAsUserW(pscpi : *mut SHCREATEPROCESSINFOW) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shell32.dll" "system" fn SHCreatePropSheetExtArray(hkey : super::super::System::Registry:: HKEY, pszsubkey : windows_sys::core::PCWSTR, max_iface : u32) -> HPSXA);
+windows_link::link!("shell32.dll" "system" fn SHCreatePropSheetExtArray(hkey : super::super::System::Registry::HKEY, pszsubkey : windows_sys::core::PCWSTR, max_iface : u32) -> HPSXA);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("shell32.dll" "system" fn SHCreateQueryCancelAutoPlayMoniker(ppmoniker : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHCreateQueryCancelAutoPlayMoniker(ppmoniker : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Ole")]
-windows_link::link!("shell32.dll" "system" fn SHCreateShellFolderView(pcsfv : *const SFV_CREATE, ppsv : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-#[cfg(all(feature = "Win32_System_Ole", feature = "Win32_UI_Shell_Common"))]
-windows_link::link!("shell32.dll" "system" fn SHCreateShellFolderViewEx(pcsfv : *const CSFV, ppsv : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHCreateShellFolderView(pcsfv : *const SFV_CREATE, ppsv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Ole", feature = "Win32_UI_Shell_Common"))]
+windows_link::link!("shell32.dll" "system" fn SHCreateShellFolderViewEx(pcsfv : *const CSFV, ppsv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHCreateShellItem(pidlparent : *const Common:: ITEMIDLIST, psfparent : * mut core::ffi::c_void, pidl : *const Common:: ITEMIDLIST, ppsi : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHCreateShellItem(pidlparent : *const Common::ITEMIDLIST, psfparent : *mut core::ffi::c_void, pidl : *const Common::ITEMIDLIST, ppsi : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHCreateShellItemArray(pidlparent : *const Common:: ITEMIDLIST, psf : * mut core::ffi::c_void, cidl : u32, ppidl : *const *const Common:: ITEMIDLIST, ppsiitemarray : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHCreateShellItemArray(pidlparent : *const Common::ITEMIDLIST, psf : *mut core::ffi::c_void, cidl : u32, ppidl : *const *const Common::ITEMIDLIST, ppsiitemarray : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("shell32.dll" "system" fn SHCreateShellItemArrayFromDataObject(pdo : * mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHCreateShellItemArrayFromDataObject(pdo : *mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHCreateShellItemArrayFromIDLists(cidl : u32, rgpidl : *const *const Common:: ITEMIDLIST, ppsiitemarray : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("shell32.dll" "system" fn SHCreateShellItemArrayFromShellItem(psi : * mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHCreateShellItemArrayFromIDLists(cidl : u32, rgpidl : *const *const Common::ITEMIDLIST, ppsiitemarray : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHCreateShellItemArrayFromShellItem(psi : *mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Graphics_Gdi")]
-windows_link::link!("shlwapi.dll" "system" fn SHCreateShellPalette(hdc : super::super::Graphics::Gdi:: HDC) -> super::super::Graphics::Gdi:: HPALETTE);
+windows_link::link!("shlwapi.dll" "system" fn SHCreateShellPalette(hdc : super::super::Graphics::Gdi::HDC) -> super::super::Graphics::Gdi::HPALETTE);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("shell32.dll" "system" fn SHCreateStdEnumFmtEtc(cfmt : u32, afmt : *const super::super::System::Com:: FORMATETC, ppenumformatetc : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHCreateStdEnumFmtEtc(cfmt : u32, afmt : *const super::super::System::Com::FORMATETC, ppenumformatetc : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("shlwapi.dll" "system" fn SHCreateStreamOnFileA(pszfile : windows_sys::core::PCSTR, grfmode : u32, ppstm : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn SHCreateStreamOnFileA(pszfile : windows_sys::core::PCSTR, grfmode : u32, ppstm : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("shlwapi.dll" "system" fn SHCreateStreamOnFileEx(pszfile : windows_sys::core::PCWSTR, grfmode : u32, dwattributes : u32, fcreate : windows_sys::core::BOOL, pstmtemplate : * mut core::ffi::c_void, ppstm : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn SHCreateStreamOnFileEx(pszfile : windows_sys::core::PCWSTR, grfmode : u32, dwattributes : u32, fcreate : windows_sys::core::BOOL, pstmtemplate : *mut core::ffi::c_void, ppstm : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("shlwapi.dll" "system" fn SHCreateStreamOnFileW(pszfile : windows_sys::core::PCWSTR, grfmode : u32, ppstm : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn SHCreateStreamOnFileW(pszfile : windows_sys::core::PCWSTR, grfmode : u32, ppstm : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Threading")]
-windows_link::link!("shlwapi.dll" "system" fn SHCreateThread(pfnthreadproc : super::super::System::Threading:: LPTHREAD_START_ROUTINE, pdata : *const core::ffi::c_void, flags : u32, pfncallback : super::super::System::Threading:: LPTHREAD_START_ROUTINE) -> windows_sys::core::BOOL);
-windows_link::link!("shlwapi.dll" "system" fn SHCreateThreadRef(pcref : *mut i32, ppunk : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-#[cfg(feature = "Win32_System_Threading")]
-windows_link::link!("shlwapi.dll" "system" fn SHCreateThreadWithHandle(pfnthreadproc : super::super::System::Threading:: LPTHREAD_START_ROUTINE, pdata : *const core::ffi::c_void, flags : u32, pfncallback : super::super::System::Threading:: LPTHREAD_START_ROUTINE, phandle : *mut super::super::Foundation:: HANDLE) -> windows_sys::core::BOOL);
+windows_link::link!("shlwapi.dll" "system" fn SHCreateThread(pfnthreadproc : super::super::System::Threading::LPTHREAD_START_ROUTINE, pdata : *const core::ffi::c_void, flags : u32, pfncallback : super::super::System::Threading::LPTHREAD_START_ROUTINE) -> windows_sys::core::BOOL);
+windows_link::link!("shlwapi.dll" "system" fn SHCreateThreadRef(pcref : *mut i32, ppunk : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Threading"))]
+windows_link::link!("shlwapi.dll" "system" fn SHCreateThreadWithHandle(pfnthreadproc : super::super::System::Threading::LPTHREAD_START_ROUTINE, pdata : *const core::ffi::c_void, flags : u32, pfncallback : super::super::System::Threading::LPTHREAD_START_ROUTINE, phandle : *mut super::super::Foundation::HANDLE) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_UI_WindowsAndMessaging")]
-windows_link::link!("shell32.dll" "system" fn SHDefExtractIconA(psziconfile : windows_sys::core::PCSTR, iindex : i32, uflags : u32, phiconlarge : *mut super::WindowsAndMessaging:: HICON, phiconsmall : *mut super::WindowsAndMessaging:: HICON, niconsize : u32) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHDefExtractIconA(psziconfile : windows_sys::core::PCSTR, iindex : i32, uflags : u32, phiconlarge : *mut super::WindowsAndMessaging::HICON, phiconsmall : *mut super::WindowsAndMessaging::HICON, niconsize : u32) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_UI_WindowsAndMessaging")]
-windows_link::link!("shell32.dll" "system" fn SHDefExtractIconW(psziconfile : windows_sys::core::PCWSTR, iindex : i32, uflags : u32, phiconlarge : *mut super::WindowsAndMessaging:: HICON, phiconsmall : *mut super::WindowsAndMessaging:: HICON, niconsize : u32) -> windows_sys::core::HRESULT);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHDeleteEmptyKeyA(hkey : super::super::System::Registry:: HKEY, pszsubkey : windows_sys::core::PCSTR) -> super::super::Foundation:: WIN32_ERROR);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHDeleteEmptyKeyW(hkey : super::super::System::Registry:: HKEY, pszsubkey : windows_sys::core::PCWSTR) -> super::super::Foundation:: WIN32_ERROR);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHDeleteKeyA(hkey : super::super::System::Registry:: HKEY, pszsubkey : windows_sys::core::PCSTR) -> super::super::Foundation:: WIN32_ERROR);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHDeleteKeyW(hkey : super::super::System::Registry:: HKEY, pszsubkey : windows_sys::core::PCWSTR) -> super::super::Foundation:: WIN32_ERROR);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHDeleteValueA(hkey : super::super::System::Registry:: HKEY, pszsubkey : windows_sys::core::PCSTR, pszvalue : windows_sys::core::PCSTR) -> super::super::Foundation:: WIN32_ERROR);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHDeleteValueW(hkey : super::super::System::Registry:: HKEY, pszsubkey : windows_sys::core::PCWSTR, pszvalue : windows_sys::core::PCWSTR) -> super::super::Foundation:: WIN32_ERROR);
+windows_link::link!("shell32.dll" "system" fn SHDefExtractIconW(psziconfile : windows_sys::core::PCWSTR, iindex : i32, uflags : u32, phiconlarge : *mut super::WindowsAndMessaging::HICON, phiconsmall : *mut super::WindowsAndMessaging::HICON, niconsize : u32) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("shlwapi.dll" "system" fn SHDeleteEmptyKeyA(hkey : super::super::System::Registry::HKEY, pszsubkey : windows_sys::core::PCSTR) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("shlwapi.dll" "system" fn SHDeleteEmptyKeyW(hkey : super::super::System::Registry::HKEY, pszsubkey : windows_sys::core::PCWSTR) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("shlwapi.dll" "system" fn SHDeleteKeyA(hkey : super::super::System::Registry::HKEY, pszsubkey : windows_sys::core::PCSTR) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("shlwapi.dll" "system" fn SHDeleteKeyW(hkey : super::super::System::Registry::HKEY, pszsubkey : windows_sys::core::PCWSTR) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("shlwapi.dll" "system" fn SHDeleteValueA(hkey : super::super::System::Registry::HKEY, pszsubkey : windows_sys::core::PCSTR, pszvalue : windows_sys::core::PCSTR) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("shlwapi.dll" "system" fn SHDeleteValueW(hkey : super::super::System::Registry::HKEY, pszsubkey : windows_sys::core::PCWSTR, pszvalue : windows_sys::core::PCWSTR) -> super::super::Foundation::WIN32_ERROR);
 windows_link::link!("shell32.dll" "system" fn SHDestroyPropSheetExtArray(hpsxa : HPSXA));
-#[cfg(all(feature = "Win32_System_Com", feature = "Win32_System_Ole"))]
-windows_link::link!("shell32.dll" "system" fn SHDoDragDrop(hwnd : super::super::Foundation:: HWND, pdata : * mut core::ffi::c_void, pdsrc : * mut core::ffi::c_void, dweffect : super::super::System::Ole:: DROPEFFECT, pdweffect : *mut super::super::System::Ole:: DROPEFFECT) -> windows_sys::core::HRESULT);
-windows_link::link!("shell32.dll" "system" fn SHEmptyRecycleBinA(hwnd : super::super::Foundation:: HWND, pszrootpath : windows_sys::core::PCSTR, dwflags : u32) -> windows_sys::core::HRESULT);
-windows_link::link!("shell32.dll" "system" fn SHEmptyRecycleBinW(hwnd : super::super::Foundation:: HWND, pszrootpath : windows_sys::core::PCWSTR, dwflags : u32) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com", feature = "Win32_System_Ole"))]
+windows_link::link!("shell32.dll" "system" fn SHDoDragDrop(hwnd : super::super::Foundation::HWND, pdata : *mut core::ffi::c_void, pdsrc : *mut core::ffi::c_void, dweffect : super::super::System::Ole::DROPEFFECT, pdweffect : *mut super::super::System::Ole::DROPEFFECT) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHEmptyRecycleBinA(hwnd : super::super::Foundation::HWND, pszrootpath : windows_sys::core::PCSTR, dwflags : u32) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHEmptyRecycleBinW(hwnd : super::super::Foundation::HWND, pszrootpath : windows_sys::core::PCWSTR, dwflags : u32) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("shlwapi.dll" "system" fn SHEnumKeyExA(hkey : super::super::System::Registry::HKEY, dwindex : u32, pszname : windows_sys::core::PSTR, pcchname : *mut u32) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("shlwapi.dll" "system" fn SHEnumKeyExW(hkey : super::super::System::Registry::HKEY, dwindex : u32, pszname : windows_sys::core::PWSTR, pcchname : *mut u32) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("shlwapi.dll" "system" fn SHEnumValueA(hkey : super::super::System::Registry::HKEY, dwindex : u32, pszvaluename : windows_sys::core::PSTR, pcchvaluename : *mut u32, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("shlwapi.dll" "system" fn SHEnumValueW(hkey : super::super::System::Registry::HKEY, dwindex : u32, pszvaluename : windows_sys::core::PWSTR, pcchvaluename : *mut u32, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32) -> super::super::Foundation::WIN32_ERROR);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHEnumKeyExA(hkey : super::super::System::Registry:: HKEY, dwindex : u32, pszname : windows_sys::core::PSTR, pcchname : *mut u32) -> super::super::Foundation:: WIN32_ERROR);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHEnumKeyExW(hkey : super::super::System::Registry:: HKEY, dwindex : u32, pszname : windows_sys::core::PWSTR, pcchname : *mut u32) -> super::super::Foundation:: WIN32_ERROR);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHEnumValueA(hkey : super::super::System::Registry:: HKEY, dwindex : u32, pszvaluename : windows_sys::core::PSTR, pcchvaluename : *mut u32, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32) -> super::super::Foundation:: WIN32_ERROR);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHEnumValueW(hkey : super::super::System::Registry:: HKEY, dwindex : u32, pszvaluename : windows_sys::core::PWSTR, pcchvaluename : *mut u32, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32) -> super::super::Foundation:: WIN32_ERROR);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shell32.dll" "system" fn SHEnumerateUnreadMailAccountsW(hkeyuser : super::super::System::Registry:: HKEY, dwindex : u32, pszmailaddress : windows_sys::core::PWSTR, cchmailaddress : i32) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHEnumerateUnreadMailAccountsW(hkeyuser : super::super::System::Registry::HKEY, dwindex : u32, pszmailaddress : windows_sys::core::PWSTR, cchmailaddress : i32) -> windows_sys::core::HRESULT);
 windows_link::link!("shell32.dll" "system" fn SHEvaluateSystemCommandTemplate(pszcmdtemplate : windows_sys::core::PCWSTR, ppszapplication : *mut windows_sys::core::PWSTR, ppszcommandline : *mut windows_sys::core::PWSTR, ppszparameters : *mut windows_sys::core::PWSTR) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("shell32.dll" "system" fn SHFileOperationA(lpfileop : *mut SHFILEOPSTRUCTA) -> i32);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("shell32.dll" "system" fn SHFileOperationW(lpfileop : *mut SHFILEOPSTRUCTW) -> i32);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHFindFiles(pidlfolder : *const Common:: ITEMIDLIST, pidlsavefile : *const Common:: ITEMIDLIST) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
-windows_link::link!("shell32.dll" "system" fn SHFind_InitMenuPopup(hmenu : super::WindowsAndMessaging:: HMENU, hwndowner : super::super::Foundation:: HWND, idcmdfirst : u32, idcmdlast : u32) -> * mut core::ffi::c_void);
+windows_link::link!("shell32.dll" "system" fn SHFindFiles(pidlfolder : *const Common::ITEMIDLIST, pidlsavefile : *const Common::ITEMIDLIST) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
+windows_link::link!("shell32.dll" "system" fn SHFind_InitMenuPopup(hmenu : super::WindowsAndMessaging::HMENU, hwndowner : super::super::Foundation::HWND, idcmdfirst : u32, idcmdlast : u32) -> *mut core::ffi::c_void);
 windows_link::link!("shell32.dll" "system" fn SHFlushSFCache());
-windows_link::link!("shlwapi.dll" "system" fn SHFormatDateTimeA(pft : *const super::super::Foundation:: FILETIME, pdwflags : *mut u32, pszbuf : windows_sys::core::PSTR, cchbuf : u32) -> i32);
-windows_link::link!("shlwapi.dll" "system" fn SHFormatDateTimeW(pft : *const super::super::Foundation:: FILETIME, pdwflags : *mut u32, pszbuf : windows_sys::core::PWSTR, cchbuf : u32) -> i32);
-windows_link::link!("shell32.dll" "system" fn SHFormatDrive(hwnd : super::super::Foundation:: HWND, drive : u32, fmtid : SHFMT_ID, options : u32) -> u32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHFormatDateTimeA(pft : *const super::super::Foundation::FILETIME, pdwflags : *mut u32, pszbuf : windows_sys::core::PSTR, cchbuf : u32) -> i32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHFormatDateTimeW(pft : *const super::super::Foundation::FILETIME, pdwflags : *mut u32, pszbuf : windows_sys::core::PWSTR, cchbuf : u32) -> i32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHFormatDrive(hwnd : super::super::Foundation::HWND, drive : u32, fmtid : SHFMT_ID, options : u32) -> u32);
 windows_link::link!("shell32.dll" "system" fn SHFree(pv : *const core::ffi::c_void));
-windows_link::link!("shell32.dll" "system" fn SHFreeNameMappings(hnamemappings : super::super::Foundation:: HANDLE));
-windows_link::link!("shlwapi.dll" "system" fn SHFreeShared(hdata : super::super::Foundation:: HANDLE, dwprocessid : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHFreeNameMappings(hnamemappings : super::super::Foundation::HANDLE));
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHFreeShared(hdata : super::super::Foundation::HANDLE, dwprocessid : u32) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("shell32.dll" "system" fn SHGetAttributesFromDataObject(pdo : * mut core::ffi::c_void, dwattributemask : u32, pdwattributes : *mut u32, pcitems : *mut u32) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHGetAttributesFromDataObject(pdo : *mut core::ffi::c_void, dwattributemask : u32, pdwattributes : *mut u32, pcitems : *mut u32) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHGetDataFromIDListA(psf : * mut core::ffi::c_void, pidl : *const Common:: ITEMIDLIST, nformat : SHGDFIL_FORMAT, pv : *mut core::ffi::c_void, cb : i32) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHGetDataFromIDListA(psf : *mut core::ffi::c_void, pidl : *const Common::ITEMIDLIST, nformat : SHGDFIL_FORMAT, pv : *mut core::ffi::c_void, cb : i32) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHGetDataFromIDListW(psf : * mut core::ffi::c_void, pidl : *const Common:: ITEMIDLIST, nformat : SHGDFIL_FORMAT, pv : *mut core::ffi::c_void, cb : i32) -> windows_sys::core::HRESULT);
-windows_link::link!("shell32.dll" "system" fn SHGetDesktopFolder(ppshf : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHGetDataFromIDListW(psf : *mut core::ffi::c_void, pidl : *const Common::ITEMIDLIST, nformat : SHGDFIL_FORMAT, pv : *mut core::ffi::c_void, cb : i32) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHGetDesktopFolder(ppshf : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("shell32.dll" "system" fn SHGetDiskFreeSpaceExA(pszdirectoryname : windows_sys::core::PCSTR, pulfreebytesavailabletocaller : *mut u64, pultotalnumberofbytes : *mut u64, pultotalnumberoffreebytes : *mut u64) -> windows_sys::core::BOOL);
 windows_link::link!("shell32.dll" "system" fn SHGetDiskFreeSpaceExW(pszdirectoryname : windows_sys::core::PCWSTR, pulfreebytesavailabletocaller : *mut u64, pultotalnumberofbytes : *mut u64, pultotalnumberoffreebytes : *mut u64) -> windows_sys::core::BOOL);
 windows_link::link!("shell32.dll" "system" fn SHGetDriveMedia(pszdrive : windows_sys::core::PCWSTR, pdwmediacontent : *mut u32) -> windows_sys::core::HRESULT);
 #[cfg(all(feature = "Win32_Storage_FileSystem", feature = "Win32_UI_WindowsAndMessaging"))]
-windows_link::link!("shell32.dll" "system" fn SHGetFileInfoA(pszpath : windows_sys::core::PCSTR, dwfileattributes : super::super::Storage::FileSystem:: FILE_FLAGS_AND_ATTRIBUTES, psfi : *mut SHFILEINFOA, cbfileinfo : u32, uflags : SHGFI_FLAGS) -> usize);
+windows_link::link!("shell32.dll" "system" fn SHGetFileInfoA(pszpath : windows_sys::core::PCSTR, dwfileattributes : super::super::Storage::FileSystem::FILE_FLAGS_AND_ATTRIBUTES, psfi : *mut SHFILEINFOA, cbfileinfo : u32, uflags : SHGFI_FLAGS) -> usize);
 #[cfg(all(feature = "Win32_Storage_FileSystem", feature = "Win32_UI_WindowsAndMessaging"))]
-windows_link::link!("shell32.dll" "system" fn SHGetFileInfoW(pszpath : windows_sys::core::PCWSTR, dwfileattributes : super::super::Storage::FileSystem:: FILE_FLAGS_AND_ATTRIBUTES, psfi : *mut SHFILEINFOW, cbfileinfo : u32, uflags : SHGFI_FLAGS) -> usize);
+windows_link::link!("shell32.dll" "system" fn SHGetFileInfoW(pszpath : windows_sys::core::PCWSTR, dwfileattributes : super::super::Storage::FileSystem::FILE_FLAGS_AND_ATTRIBUTES, psfi : *mut SHFILEINFOW, cbfileinfo : u32, uflags : SHGFI_FLAGS) -> usize);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Shell_Common"))]
+windows_link::link!("shell32.dll" "system" fn SHGetFolderLocation(hwnd : super::super::Foundation::HWND, csidl : i32, htoken : super::super::Foundation::HANDLE, dwflags : u32, ppidl : *mut *mut Common::ITEMIDLIST) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHGetFolderPathA(hwnd : super::super::Foundation::HWND, csidl : i32, htoken : super::super::Foundation::HANDLE, dwflags : u32, pszpath : windows_sys::core::PSTR) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHGetFolderPathAndSubDirA(hwnd : super::super::Foundation::HWND, csidl : i32, htoken : super::super::Foundation::HANDLE, dwflags : u32, pszsubdir : windows_sys::core::PCSTR, pszpath : windows_sys::core::PSTR) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHGetFolderPathAndSubDirW(hwnd : super::super::Foundation::HWND, csidl : i32, htoken : super::super::Foundation::HANDLE, dwflags : u32, pszsubdir : windows_sys::core::PCWSTR, pszpath : windows_sys::core::PWSTR) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHGetFolderPathW(hwnd : super::super::Foundation::HWND, csidl : i32, htoken : super::super::Foundation::HANDLE, dwflags : u32, pszpath : windows_sys::core::PWSTR) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHGetFolderLocation(hwnd : super::super::Foundation:: HWND, csidl : i32, htoken : super::super::Foundation:: HANDLE, dwflags : u32, ppidl : *mut *mut Common:: ITEMIDLIST) -> windows_sys::core::HRESULT);
-windows_link::link!("shell32.dll" "system" fn SHGetFolderPathA(hwnd : super::super::Foundation:: HWND, csidl : i32, htoken : super::super::Foundation:: HANDLE, dwflags : u32, pszpath : windows_sys::core::PSTR) -> windows_sys::core::HRESULT);
-windows_link::link!("shell32.dll" "system" fn SHGetFolderPathAndSubDirA(hwnd : super::super::Foundation:: HWND, csidl : i32, htoken : super::super::Foundation:: HANDLE, dwflags : u32, pszsubdir : windows_sys::core::PCSTR, pszpath : windows_sys::core::PSTR) -> windows_sys::core::HRESULT);
-windows_link::link!("shell32.dll" "system" fn SHGetFolderPathAndSubDirW(hwnd : super::super::Foundation:: HWND, csidl : i32, htoken : super::super::Foundation:: HANDLE, dwflags : u32, pszsubdir : windows_sys::core::PCWSTR, pszpath : windows_sys::core::PWSTR) -> windows_sys::core::HRESULT);
-windows_link::link!("shell32.dll" "system" fn SHGetFolderPathW(hwnd : super::super::Foundation:: HWND, csidl : i32, htoken : super::super::Foundation:: HANDLE, dwflags : u32, pszpath : windows_sys::core::PWSTR) -> windows_sys::core::HRESULT);
-#[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHGetIDListFromObject(punk : * mut core::ffi::c_void, ppidl : *mut *mut Common:: ITEMIDLIST) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHGetIDListFromObject(punk : *mut core::ffi::c_void, ppidl : *mut *mut Common::ITEMIDLIST) -> windows_sys::core::HRESULT);
 windows_link::link!("shell32.dll" "system" fn SHGetIconOverlayIndexA(psziconpath : windows_sys::core::PCSTR, iiconindex : i32) -> i32);
 windows_link::link!("shell32.dll" "system" fn SHGetIconOverlayIndexW(psziconpath : windows_sys::core::PCWSTR, iiconindex : i32) -> i32);
 windows_link::link!("shell32.dll" "system" fn SHGetImageList(iimagelist : i32, riid : *const windows_sys::core::GUID, ppvobj : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("shell32.dll" "system" fn SHGetInstanceExplorer(ppunk : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHGetInstanceExplorer(ppunk : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("shlwapi.dll" "system" fn SHGetInverseCMAP(pbmap : *mut u8, cbmap : u32) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("shell32.dll" "system" fn SHGetItemFromDataObject(pdtobj : * mut core::ffi::c_void, dwflags : DATAOBJ_GET_ITEM_FLAGS, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("shell32.dll" "system" fn SHGetItemFromObject(punk : * mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-#[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHGetKnownFolderIDList(rfid : *const windows_sys::core::GUID, dwflags : u32, htoken : super::super::Foundation:: HANDLE, ppidl : *mut *mut Common:: ITEMIDLIST) -> windows_sys::core::HRESULT);
-windows_link::link!("shell32.dll" "system" fn SHGetKnownFolderItem(rfid : *const windows_sys::core::GUID, flags : KNOWN_FOLDER_FLAG, htoken : super::super::Foundation:: HANDLE, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("shell32.dll" "system" fn SHGetKnownFolderPath(rfid : *const windows_sys::core::GUID, dwflags : u32, htoken : super::super::Foundation:: HANDLE, ppszpath : *mut windows_sys::core::PWSTR) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHGetItemFromDataObject(pdtobj : *mut core::ffi::c_void, dwflags : DATAOBJ_GET_ITEM_FLAGS, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHGetItemFromObject(punk : *mut core::ffi::c_void, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Shell_Common"))]
+windows_link::link!("shell32.dll" "system" fn SHGetKnownFolderIDList(rfid : *const windows_sys::core::GUID, dwflags : u32, htoken : super::super::Foundation::HANDLE, ppidl : *mut *mut Common::ITEMIDLIST) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHGetKnownFolderItem(rfid : *const windows_sys::core::GUID, flags : KNOWN_FOLDER_FLAG, htoken : super::super::Foundation::HANDLE, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHGetKnownFolderPath(rfid : *const windows_sys::core::GUID, dwflags : u32, htoken : super::super::Foundation::HANDLE, ppszpath : *mut windows_sys::core::PWSTR) -> windows_sys::core::HRESULT);
 windows_link::link!("shell32.dll" "system" fn SHGetLocalizedName(pszpath : windows_sys::core::PCWSTR, pszresmodule : windows_sys::core::PWSTR, cch : u32, pidsres : *mut i32) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("shell32.dll" "system" fn SHGetMalloc(ppmalloc : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHGetMalloc(ppmalloc : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHGetNameFromIDList(pidl : *const Common:: ITEMIDLIST, sigdnname : SIGDN, ppszname : *mut windows_sys::core::PWSTR) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHGetNameFromIDList(pidl : *const Common::ITEMIDLIST, sigdnname : SIGDN, ppszname : *mut windows_sys::core::PWSTR) -> windows_sys::core::HRESULT);
 windows_link::link!("shell32.dll" "system" fn SHGetNewLinkInfoA(pszlinkto : windows_sys::core::PCSTR, pszdir : windows_sys::core::PCSTR, pszname : windows_sys::core::PSTR, pfmustcopy : *mut windows_sys::core::BOOL, uflags : u32) -> windows_sys::core::BOOL);
 windows_link::link!("shell32.dll" "system" fn SHGetNewLinkInfoW(pszlinkto : windows_sys::core::PCWSTR, pszdir : windows_sys::core::PCWSTR, pszname : windows_sys::core::PWSTR, pfmustcopy : *mut windows_sys::core::BOOL, uflags : u32) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHGetPathFromIDListA(pidl : *const Common:: ITEMIDLIST, pszpath : windows_sys::core::PSTR) -> windows_sys::core::BOOL);
+windows_link::link!("shell32.dll" "system" fn SHGetPathFromIDListA(pidl : *const Common::ITEMIDLIST, pszpath : windows_sys::core::PSTR) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHGetPathFromIDListEx(pidl : *const Common:: ITEMIDLIST, pszpath : windows_sys::core::PWSTR, cchpath : u32, uopts : GPFIDL_FLAGS) -> windows_sys::core::BOOL);
+windows_link::link!("shell32.dll" "system" fn SHGetPathFromIDListEx(pidl : *const Common::ITEMIDLIST, pszpath : windows_sys::core::PWSTR, cchpath : u32, uopts : GPFIDL_FLAGS) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHGetPathFromIDListW(pidl : *const Common:: ITEMIDLIST, pszpath : windows_sys::core::PWSTR) -> windows_sys::core::BOOL);
+windows_link::link!("shell32.dll" "system" fn SHGetPathFromIDListW(pidl : *const Common::ITEMIDLIST, pszpath : windows_sys::core::PWSTR) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHGetRealIDL(psf : * mut core::ffi::c_void, pidlsimple : *const Common:: ITEMIDLIST, ppidlreal : *mut *mut Common:: ITEMIDLIST) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHGetRealIDL(psf : *mut core::ffi::c_void, pidlsimple : *const Common::ITEMIDLIST, ppidlreal : *mut *mut Common::ITEMIDLIST) -> windows_sys::core::HRESULT);
 windows_link::link!("shell32.dll" "system" fn SHGetSetFolderCustomSettings(pfcs : *mut SHFOLDERCUSTOMSETTINGS, pszpath : windows_sys::core::PCWSTR, dwreadwrite : u32) -> windows_sys::core::HRESULT);
 windows_link::link!("shell32.dll" "system" fn SHGetSetSettings(lpss : *mut SHELLSTATEA, dwmask : SSF_MASK, bset : windows_sys::core::BOOL));
 windows_link::link!("shell32.dll" "system" fn SHGetSettings(psfs : *mut SHELLFLAGSTATE, dwmask : u32));
-#[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHGetSpecialFolderLocation(hwnd : super::super::Foundation:: HWND, csidl : i32, ppidl : *mut *mut Common:: ITEMIDLIST) -> windows_sys::core::HRESULT);
-windows_link::link!("shell32.dll" "system" fn SHGetSpecialFolderPathA(hwnd : super::super::Foundation:: HWND, pszpath : windows_sys::core::PSTR, csidl : i32, fcreate : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
-windows_link::link!("shell32.dll" "system" fn SHGetSpecialFolderPathW(hwnd : super::super::Foundation:: HWND, pszpath : windows_sys::core::PWSTR, csidl : i32, fcreate : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Shell_Common"))]
+windows_link::link!("shell32.dll" "system" fn SHGetSpecialFolderLocation(hwnd : super::super::Foundation::HWND, csidl : i32, ppidl : *mut *mut Common::ITEMIDLIST) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHGetSpecialFolderPathA(hwnd : super::super::Foundation::HWND, pszpath : windows_sys::core::PSTR, csidl : i32, fcreate : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHGetSpecialFolderPathW(hwnd : super::super::Foundation::HWND, pszpath : windows_sys::core::PWSTR, csidl : i32, fcreate : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_UI_WindowsAndMessaging")]
 windows_link::link!("shell32.dll" "system" fn SHGetStockIconInfo(siid : SHSTOCKICONID, uflags : SHGSI_FLAGS, psii : *mut SHSTOCKICONINFO) -> windows_sys::core::HRESULT);
-#[cfg(all(feature = "Win32_System_Com_StructuredStorage", feature = "Win32_System_Variant"))]
-windows_link::link!("shell32.dll" "system" fn SHGetTemporaryPropertyForItem(psi : * mut core::ffi::c_void, propkey : *const super::super::Foundation:: PROPERTYKEY, ppropvar : *mut super::super::System::Com::StructuredStorage:: PROPVARIANT) -> windows_sys::core::HRESULT);
-windows_link::link!("shlwapi.dll" "system" fn SHGetThreadRef(ppunk : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shell32.dll" "system" fn SHGetUnreadMailCountW(hkeyuser : super::super::System::Registry:: HKEY, pszmailaddress : windows_sys::core::PCWSTR, pdwcount : *mut u32, pfiletime : *mut super::super::Foundation:: FILETIME, pszshellexecutecommand : windows_sys::core::PWSTR, cchshellexecutecommand : i32) -> windows_sys::core::HRESULT);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHGetValueA(hkey : super::super::System::Registry:: HKEY, pszsubkey : windows_sys::core::PCSTR, pszvalue : windows_sys::core::PCSTR, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32) -> super::super::Foundation:: WIN32_ERROR);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHGetValueW(hkey : super::super::System::Registry:: HKEY, pszsubkey : windows_sys::core::PCWSTR, pszvalue : windows_sys::core::PCWSTR, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32) -> super::super::Foundation:: WIN32_ERROR);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com_StructuredStorage", feature = "Win32_System_Variant"))]
+windows_link::link!("shell32.dll" "system" fn SHGetTemporaryPropertyForItem(psi : *mut core::ffi::c_void, propkey : *const super::super::Foundation::PROPERTYKEY, ppropvar : *mut super::super::System::Com::StructuredStorage::PROPVARIANT) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn SHGetThreadRef(ppunk : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("shell32.dll" "system" fn SHGetUnreadMailCountW(hkeyuser : super::super::System::Registry::HKEY, pszmailaddress : windows_sys::core::PCWSTR, pdwcount : *mut u32, pfiletime : *mut super::super::Foundation::FILETIME, pszshellexecutecommand : windows_sys::core::PWSTR, cchshellexecutecommand : i32) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("shlwapi.dll" "system" fn SHGetValueA(hkey : super::super::System::Registry::HKEY, pszsubkey : windows_sys::core::PCSTR, pszvalue : windows_sys::core::PCSTR, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("shlwapi.dll" "system" fn SHGetValueW(hkey : super::super::System::Registry::HKEY, pszsubkey : windows_sys::core::PCWSTR, pszvalue : windows_sys::core::PCWSTR, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32) -> super::super::Foundation::WIN32_ERROR);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shlwapi.dll" "system" fn SHGetViewStatePropertyBag(pidl : *const Common:: ITEMIDLIST, pszbagname : windows_sys::core::PCWSTR, dwflags : u32, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn SHGetViewStatePropertyBag(pidl : *const Common::ITEMIDLIST, pszbagname : windows_sys::core::PCWSTR, dwflags : u32, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("shlwapi.dll" "system" fn SHGlobalCounterDecrement(id : SHGLOBALCOUNTER) -> i32);
 windows_link::link!("shlwapi.dll" "system" fn SHGlobalCounterGetValue(id : SHGLOBALCOUNTER) -> i32);
 windows_link::link!("shlwapi.dll" "system" fn SHGlobalCounterIncrement(id : SHGLOBALCOUNTER) -> i32);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHHandleUpdateImage(pidlextra : *const Common:: ITEMIDLIST) -> i32);
+windows_link::link!("shell32.dll" "system" fn SHHandleUpdateImage(pidlextra : *const Common::ITEMIDLIST) -> i32);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHILCreateFromPath(pszpath : windows_sys::core::PCWSTR, ppidl : *mut *mut Common:: ITEMIDLIST, rgfinout : *mut u32) -> windows_sys::core::HRESULT);
-windows_link::link!("shell32.dll" "system" fn SHInvokePrinterCommandA(hwnd : super::super::Foundation:: HWND, uaction : u32, lpbuf1 : windows_sys::core::PCSTR, lpbuf2 : windows_sys::core::PCSTR, fmodal : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
-windows_link::link!("shell32.dll" "system" fn SHInvokePrinterCommandW(hwnd : super::super::Foundation:: HWND, uaction : u32, lpbuf1 : windows_sys::core::PCWSTR, lpbuf2 : windows_sys::core::PCWSTR, fmodal : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
+windows_link::link!("shell32.dll" "system" fn SHILCreateFromPath(pszpath : windows_sys::core::PCWSTR, ppidl : *mut *mut Common::ITEMIDLIST, rgfinout : *mut u32) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHInvokePrinterCommandA(hwnd : super::super::Foundation::HWND, uaction : u32, lpbuf1 : windows_sys::core::PCSTR, lpbuf2 : windows_sys::core::PCSTR, fmodal : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHInvokePrinterCommandW(hwnd : super::super::Foundation::HWND, uaction : u32, lpbuf1 : windows_sys::core::PCWSTR, lpbuf2 : windows_sys::core::PCWSTR, fmodal : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
 windows_link::link!("shell32.dll" "system" fn SHIsFileAvailableOffline(pwszpath : windows_sys::core::PCWSTR, pdwstatus : *mut u32) -> windows_sys::core::HRESULT);
 windows_link::link!("shlwapi.dll" "system" fn SHIsLowMemoryMachine(dwtype : u32) -> windows_sys::core::BOOL);
-windows_link::link!("shell32.dll" "system" fn SHLimitInputEdit(hwndedit : super::super::Foundation:: HWND, psf : * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHLimitInputEdit(hwndedit : super::super::Foundation::HWND, psf : *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("shell32.dll" "system" fn SHLoadInProc(rclsid : *const windows_sys::core::GUID) -> windows_sys::core::HRESULT);
 windows_link::link!("shlwapi.dll" "system" fn SHLoadIndirectString(pszsource : windows_sys::core::PCWSTR, pszoutbuf : windows_sys::core::PWSTR, cchoutbuf : u32, ppvreserved : *const *const core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("shell32.dll" "system" fn SHLoadNonloadedIconOverlayIdentifiers() -> windows_sys::core::HRESULT);
-windows_link::link!("shlwapi.dll" "system" fn SHLockShared(hdata : super::super::Foundation:: HANDLE, dwprocessid : u32) -> *mut core::ffi::c_void);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHLockShared(hdata : super::super::Foundation::HANDLE, dwprocessid : u32) -> *mut core::ffi::c_void);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHMapPIDLToSystemImageListIndex(pshf : * mut core::ffi::c_void, pidl : *const Common:: ITEMIDLIST, piindexsel : *mut i32) -> i32);
-windows_link::link!("shlwapi.dll" "system" fn SHMessageBoxCheckA(hwnd : super::super::Foundation:: HWND, psztext : windows_sys::core::PCSTR, pszcaption : windows_sys::core::PCSTR, utype : u32, idefault : i32, pszregval : windows_sys::core::PCSTR) -> i32);
-windows_link::link!("shlwapi.dll" "system" fn SHMessageBoxCheckW(hwnd : super::super::Foundation:: HWND, psztext : windows_sys::core::PCWSTR, pszcaption : windows_sys::core::PCWSTR, utype : u32, idefault : i32, pszregval : windows_sys::core::PCWSTR) -> i32);
+windows_link::link!("shell32.dll" "system" fn SHMapPIDLToSystemImageListIndex(pshf : *mut core::ffi::c_void, pidl : *const Common::ITEMIDLIST, piindexsel : *mut i32) -> i32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHMessageBoxCheckA(hwnd : super::super::Foundation::HWND, psztext : windows_sys::core::PCSTR, pszcaption : windows_sys::core::PCSTR, utype : u32, idefault : i32, pszregval : windows_sys::core::PCSTR) -> i32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHMessageBoxCheckW(hwnd : super::super::Foundation::HWND, psztext : windows_sys::core::PCWSTR, pszcaption : windows_sys::core::PCWSTR, utype : u32, idefault : i32, pszregval : windows_sys::core::PCWSTR) -> i32);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("shell32.dll" "system" fn SHMultiFileProperties(pdtobj : * mut core::ffi::c_void, dwflags : u32) -> windows_sys::core::HRESULT);
-windows_link::link!("shell32.dll" "system" fn SHObjectProperties(hwnd : super::super::Foundation:: HWND, shopobjecttype : u32, pszobjectname : windows_sys::core::PCWSTR, pszpropertypage : windows_sys::core::PCWSTR) -> windows_sys::core::BOOL);
+windows_link::link!("shell32.dll" "system" fn SHMultiFileProperties(pdtobj : *mut core::ffi::c_void, dwflags : u32) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHObjectProperties(hwnd : super::super::Foundation::HWND, shopobjecttype : u32, pszobjectname : windows_sys::core::PCWSTR, pszpropertypage : windows_sys::core::PCWSTR) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHOpenFolderAndSelectItems(pidlfolder : *const Common:: ITEMIDLIST, cidl : u32, apidl : *const *const Common:: ITEMIDLIST, dwflags : u32) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHOpenFolderAndSelectItems(pidlfolder : *const Common::ITEMIDLIST, cidl : u32, apidl : *const *const Common::ITEMIDLIST, dwflags : u32) -> windows_sys::core::HRESULT);
 #[cfg(all(feature = "Win32_System_Com", feature = "Win32_System_Ole", feature = "Win32_System_Registry"))]
-windows_link::link!("shell32.dll" "system" fn SHOpenPropSheetW(pszcaption : windows_sys::core::PCWSTR, ahkeys : *const super::super::System::Registry:: HKEY, ckeys : u32, pclsiddefault : *const windows_sys::core::GUID, pdtobj : * mut core::ffi::c_void, psb : * mut core::ffi::c_void, pstartpage : windows_sys::core::PCWSTR) -> windows_sys::core::BOOL);
+windows_link::link!("shell32.dll" "system" fn SHOpenPropSheetW(pszcaption : windows_sys::core::PCWSTR, ahkeys : *const super::super::System::Registry::HKEY, ckeys : u32, pclsiddefault : *const windows_sys::core::GUID, pdtobj : *mut core::ffi::c_void, psb : *mut core::ffi::c_void, pstartpage : windows_sys::core::PCWSTR) -> windows_sys::core::BOOL);
 #[cfg(all(feature = "Win32_System_Com", feature = "Win32_System_Registry"))]
-windows_link::link!("shlwapi.dll" "system" fn SHOpenRegStream2A(hkey : super::super::System::Registry:: HKEY, pszsubkey : windows_sys::core::PCSTR, pszvalue : windows_sys::core::PCSTR, grfmode : u32) -> * mut core::ffi::c_void);
+windows_link::link!("shlwapi.dll" "system" fn SHOpenRegStream2A(hkey : super::super::System::Registry::HKEY, pszsubkey : windows_sys::core::PCSTR, pszvalue : windows_sys::core::PCSTR, grfmode : u32) -> *mut core::ffi::c_void);
 #[cfg(all(feature = "Win32_System_Com", feature = "Win32_System_Registry"))]
-windows_link::link!("shlwapi.dll" "system" fn SHOpenRegStream2W(hkey : super::super::System::Registry:: HKEY, pszsubkey : windows_sys::core::PCWSTR, pszvalue : windows_sys::core::PCWSTR, grfmode : u32) -> * mut core::ffi::c_void);
+windows_link::link!("shlwapi.dll" "system" fn SHOpenRegStream2W(hkey : super::super::System::Registry::HKEY, pszsubkey : windows_sys::core::PCWSTR, pszvalue : windows_sys::core::PCWSTR, grfmode : u32) -> *mut core::ffi::c_void);
 #[cfg(all(feature = "Win32_System_Com", feature = "Win32_System_Registry"))]
-windows_link::link!("shlwapi.dll" "system" fn SHOpenRegStreamA(hkey : super::super::System::Registry:: HKEY, pszsubkey : windows_sys::core::PCSTR, pszvalue : windows_sys::core::PCSTR, grfmode : u32) -> * mut core::ffi::c_void);
+windows_link::link!("shlwapi.dll" "system" fn SHOpenRegStreamA(hkey : super::super::System::Registry::HKEY, pszsubkey : windows_sys::core::PCSTR, pszvalue : windows_sys::core::PCSTR, grfmode : u32) -> *mut core::ffi::c_void);
 #[cfg(all(feature = "Win32_System_Com", feature = "Win32_System_Registry"))]
-windows_link::link!("shlwapi.dll" "system" fn SHOpenRegStreamW(hkey : super::super::System::Registry:: HKEY, pszsubkey : windows_sys::core::PCWSTR, pszvalue : windows_sys::core::PCWSTR, grfmode : u32) -> * mut core::ffi::c_void);
-windows_link::link!("shell32.dll" "system" fn SHOpenWithDialog(hwndparent : super::super::Foundation:: HWND, poainfo : *const OPENASINFO) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn SHOpenRegStreamW(hkey : super::super::System::Registry::HKEY, pszsubkey : windows_sys::core::PCWSTR, pszvalue : windows_sys::core::PCWSTR, grfmode : u32) -> *mut core::ffi::c_void);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHOpenWithDialog(hwndparent : super::super::Foundation::HWND, poainfo : *const OPENASINFO) -> windows_sys::core::HRESULT);
 #[cfg(all(feature = "Win32_System_Com", feature = "Win32_UI_Shell_Common"))]
-windows_link::link!("shell32.dll" "system" fn SHParseDisplayName(pszname : windows_sys::core::PCWSTR, pbc : * mut core::ffi::c_void, ppidl : *mut *mut Common:: ITEMIDLIST, sfgaoin : u32, psfgaoout : *mut u32) -> windows_sys::core::HRESULT);
-windows_link::link!("shell32.dll" "system" fn SHPathPrepareForWriteA(hwnd : super::super::Foundation:: HWND, punkenablemodless : * mut core::ffi::c_void, pszpath : windows_sys::core::PCSTR, dwflags : u32) -> windows_sys::core::HRESULT);
-windows_link::link!("shell32.dll" "system" fn SHPathPrepareForWriteW(hwnd : super::super::Foundation:: HWND, punkenablemodless : * mut core::ffi::c_void, pszpath : windows_sys::core::PCWSTR, dwflags : u32) -> windows_sys::core::HRESULT);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHQueryInfoKeyA(hkey : super::super::System::Registry:: HKEY, pcsubkeys : *mut u32, pcchmaxsubkeylen : *mut u32, pcvalues : *mut u32, pcchmaxvaluenamelen : *mut u32) -> super::super::Foundation:: WIN32_ERROR);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHQueryInfoKeyW(hkey : super::super::System::Registry:: HKEY, pcsubkeys : *mut u32, pcchmaxsubkeylen : *mut u32, pcvalues : *mut u32, pcchmaxvaluenamelen : *mut u32) -> super::super::Foundation:: WIN32_ERROR);
+windows_link::link!("shell32.dll" "system" fn SHParseDisplayName(pszname : windows_sys::core::PCWSTR, pbc : *mut core::ffi::c_void, ppidl : *mut *mut Common::ITEMIDLIST, sfgaoin : u32, psfgaoout : *mut u32) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHPathPrepareForWriteA(hwnd : super::super::Foundation::HWND, punkenablemodless : *mut core::ffi::c_void, pszpath : windows_sys::core::PCSTR, dwflags : u32) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHPathPrepareForWriteW(hwnd : super::super::Foundation::HWND, punkenablemodless : *mut core::ffi::c_void, pszpath : windows_sys::core::PCWSTR, dwflags : u32) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("shlwapi.dll" "system" fn SHQueryInfoKeyA(hkey : super::super::System::Registry::HKEY, pcsubkeys : *mut u32, pcchmaxsubkeylen : *mut u32, pcvalues : *mut u32, pcchmaxvaluenamelen : *mut u32) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("shlwapi.dll" "system" fn SHQueryInfoKeyW(hkey : super::super::System::Registry::HKEY, pcsubkeys : *mut u32, pcchmaxsubkeylen : *mut u32, pcvalues : *mut u32, pcchmaxvaluenamelen : *mut u32) -> super::super::Foundation::WIN32_ERROR);
 windows_link::link!("shell32.dll" "system" fn SHQueryRecycleBinA(pszrootpath : windows_sys::core::PCSTR, pshqueryrbinfo : *mut SHQUERYRBINFO) -> windows_sys::core::HRESULT);
 windows_link::link!("shell32.dll" "system" fn SHQueryRecycleBinW(pszrootpath : windows_sys::core::PCWSTR, pshqueryrbinfo : *mut SHQUERYRBINFO) -> windows_sys::core::HRESULT);
 windows_link::link!("shell32.dll" "system" fn SHQueryUserNotificationState(pquns : *mut QUERY_USER_NOTIFICATION_STATE) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("shlwapi.dll" "system" fn SHQueryValueExA(hkey : super::super::System::Registry::HKEY, pszvalue : windows_sys::core::PCSTR, pdwreserved : *const u32, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("shlwapi.dll" "system" fn SHQueryValueExW(hkey : super::super::System::Registry::HKEY, pszvalue : windows_sys::core::PCWSTR, pdwreserved : *const u32, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHRegCloseUSKey(huskey : isize) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHRegCreateUSKeyA(pszpath : windows_sys::core::PCSTR, samdesired : u32, hrelativeuskey : isize, phnewuskey : *mut isize, dwflags : u32) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHRegCreateUSKeyW(pwzpath : windows_sys::core::PCWSTR, samdesired : u32, hrelativeuskey : isize, phnewuskey : *mut isize, dwflags : u32) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHRegDeleteEmptyUSKeyA(huskey : isize, pszsubkey : windows_sys::core::PCSTR, delregflags : SHREGDEL_FLAGS) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHRegDeleteEmptyUSKeyW(huskey : isize, pwzsubkey : windows_sys::core::PCWSTR, delregflags : SHREGDEL_FLAGS) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHRegDeleteUSValueA(huskey : isize, pszvalue : windows_sys::core::PCSTR, delregflags : SHREGDEL_FLAGS) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHRegDeleteUSValueW(huskey : isize, pwzvalue : windows_sys::core::PCWSTR, delregflags : SHREGDEL_FLAGS) -> super::super::Foundation::WIN32_ERROR);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHQueryValueExA(hkey : super::super::System::Registry:: HKEY, pszvalue : windows_sys::core::PCSTR, pdwreserved : *const u32, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32) -> super::super::Foundation:: WIN32_ERROR);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHQueryValueExW(hkey : super::super::System::Registry:: HKEY, pszvalue : windows_sys::core::PCWSTR, pdwreserved : *const u32, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32) -> super::super::Foundation:: WIN32_ERROR);
-windows_link::link!("shlwapi.dll" "system" fn SHRegCloseUSKey(huskey : isize) -> super::super::Foundation:: WIN32_ERROR);
-windows_link::link!("shlwapi.dll" "system" fn SHRegCreateUSKeyA(pszpath : windows_sys::core::PCSTR, samdesired : u32, hrelativeuskey : isize, phnewuskey : *mut isize, dwflags : u32) -> super::super::Foundation:: WIN32_ERROR);
-windows_link::link!("shlwapi.dll" "system" fn SHRegCreateUSKeyW(pwzpath : windows_sys::core::PCWSTR, samdesired : u32, hrelativeuskey : isize, phnewuskey : *mut isize, dwflags : u32) -> super::super::Foundation:: WIN32_ERROR);
-windows_link::link!("shlwapi.dll" "system" fn SHRegDeleteEmptyUSKeyA(huskey : isize, pszsubkey : windows_sys::core::PCSTR, delregflags : SHREGDEL_FLAGS) -> super::super::Foundation:: WIN32_ERROR);
-windows_link::link!("shlwapi.dll" "system" fn SHRegDeleteEmptyUSKeyW(huskey : isize, pwzsubkey : windows_sys::core::PCWSTR, delregflags : SHREGDEL_FLAGS) -> super::super::Foundation:: WIN32_ERROR);
-windows_link::link!("shlwapi.dll" "system" fn SHRegDeleteUSValueA(huskey : isize, pszvalue : windows_sys::core::PCSTR, delregflags : SHREGDEL_FLAGS) -> super::super::Foundation:: WIN32_ERROR);
-windows_link::link!("shlwapi.dll" "system" fn SHRegDeleteUSValueW(huskey : isize, pwzvalue : windows_sys::core::PCWSTR, delregflags : SHREGDEL_FLAGS) -> super::super::Foundation:: WIN32_ERROR);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHRegDuplicateHKey(hkey : super::super::System::Registry:: HKEY) -> super::super::System::Registry:: HKEY);
-windows_link::link!("shlwapi.dll" "system" fn SHRegEnumUSKeyA(huskey : isize, dwindex : u32, pszname : windows_sys::core::PSTR, pcchname : *mut u32, enumregflags : SHREGENUM_FLAGS) -> super::super::Foundation:: WIN32_ERROR);
-windows_link::link!("shlwapi.dll" "system" fn SHRegEnumUSKeyW(huskey : isize, dwindex : u32, pwzname : windows_sys::core::PWSTR, pcchname : *mut u32, enumregflags : SHREGENUM_FLAGS) -> super::super::Foundation:: WIN32_ERROR);
-windows_link::link!("shlwapi.dll" "system" fn SHRegEnumUSValueA(huskey : isize, dwindex : u32, pszvaluename : windows_sys::core::PSTR, pcchvaluename : *mut u32, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32, enumregflags : SHREGENUM_FLAGS) -> super::super::Foundation:: WIN32_ERROR);
-windows_link::link!("shlwapi.dll" "system" fn SHRegEnumUSValueW(huskey : isize, dwindex : u32, pszvaluename : windows_sys::core::PWSTR, pcchvaluename : *mut u32, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32, enumregflags : SHREGENUM_FLAGS) -> super::super::Foundation:: WIN32_ERROR);
+windows_link::link!("shlwapi.dll" "system" fn SHRegDuplicateHKey(hkey : super::super::System::Registry::HKEY) -> super::super::System::Registry::HKEY);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHRegEnumUSKeyA(huskey : isize, dwindex : u32, pszname : windows_sys::core::PSTR, pcchname : *mut u32, enumregflags : SHREGENUM_FLAGS) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHRegEnumUSKeyW(huskey : isize, dwindex : u32, pwzname : windows_sys::core::PWSTR, pcchname : *mut u32, enumregflags : SHREGENUM_FLAGS) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHRegEnumUSValueA(huskey : isize, dwindex : u32, pszvaluename : windows_sys::core::PSTR, pcchvaluename : *mut u32, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32, enumregflags : SHREGENUM_FLAGS) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHRegEnumUSValueW(huskey : isize, dwindex : u32, pszvaluename : windows_sys::core::PWSTR, pcchvaluename : *mut u32, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32, enumregflags : SHREGENUM_FLAGS) -> super::super::Foundation::WIN32_ERROR);
 windows_link::link!("shlwapi.dll" "system" fn SHRegGetBoolUSValueA(pszsubkey : windows_sys::core::PCSTR, pszvalue : windows_sys::core::PCSTR, fignorehkcu : windows_sys::core::BOOL, fdefault : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
 windows_link::link!("shlwapi.dll" "system" fn SHRegGetBoolUSValueW(pszsubkey : windows_sys::core::PCWSTR, pszvalue : windows_sys::core::PCWSTR, fignorehkcu : windows_sys::core::BOOL, fdefault : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHRegGetIntW(hk : super::super::System::Registry:: HKEY, pwzkey : windows_sys::core::PCWSTR, idefault : i32) -> i32);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHRegGetPathA(hkey : super::super::System::Registry:: HKEY, pcszsubkey : windows_sys::core::PCSTR, pcszvalue : windows_sys::core::PCSTR, pszpath : windows_sys::core::PSTR, dwflags : u32) -> super::super::Foundation:: WIN32_ERROR);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHRegGetPathW(hkey : super::super::System::Registry:: HKEY, pcszsubkey : windows_sys::core::PCWSTR, pcszvalue : windows_sys::core::PCWSTR, pszpath : windows_sys::core::PWSTR, dwflags : u32) -> super::super::Foundation:: WIN32_ERROR);
-windows_link::link!("shlwapi.dll" "system" fn SHRegGetUSValueA(pszsubkey : windows_sys::core::PCSTR, pszvalue : windows_sys::core::PCSTR, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32, fignorehkcu : windows_sys::core::BOOL, pvdefaultdata : *const core::ffi::c_void, dwdefaultdatasize : u32) -> super::super::Foundation:: WIN32_ERROR);
-windows_link::link!("shlwapi.dll" "system" fn SHRegGetUSValueW(pszsubkey : windows_sys::core::PCWSTR, pszvalue : windows_sys::core::PCWSTR, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32, fignorehkcu : windows_sys::core::BOOL, pvdefaultdata : *const core::ffi::c_void, dwdefaultdatasize : u32) -> super::super::Foundation:: WIN32_ERROR);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHRegGetValueA(hkey : super::super::System::Registry:: HKEY, pszsubkey : windows_sys::core::PCSTR, pszvalue : windows_sys::core::PCSTR, srrfflags : i32, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32) -> super::super::Foundation:: WIN32_ERROR);
-windows_link::link!("shlwapi.dll" "system" fn SHRegGetValueFromHKCUHKLM(pwszkey : windows_sys::core::PCWSTR, pwszvalue : windows_sys::core::PCWSTR, srrfflags : i32, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32) -> super::super::Foundation:: WIN32_ERROR);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHRegGetValueW(hkey : super::super::System::Registry:: HKEY, pszsubkey : windows_sys::core::PCWSTR, pszvalue : windows_sys::core::PCWSTR, srrfflags : i32, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32) -> super::super::Foundation:: WIN32_ERROR);
-windows_link::link!("shlwapi.dll" "system" fn SHRegOpenUSKeyA(pszpath : windows_sys::core::PCSTR, samdesired : u32, hrelativeuskey : isize, phnewuskey : *mut isize, fignorehkcu : windows_sys::core::BOOL) -> super::super::Foundation:: WIN32_ERROR);
-windows_link::link!("shlwapi.dll" "system" fn SHRegOpenUSKeyW(pwzpath : windows_sys::core::PCWSTR, samdesired : u32, hrelativeuskey : isize, phnewuskey : *mut isize, fignorehkcu : windows_sys::core::BOOL) -> super::super::Foundation:: WIN32_ERROR);
-windows_link::link!("shlwapi.dll" "system" fn SHRegQueryInfoUSKeyA(huskey : isize, pcsubkeys : *mut u32, pcchmaxsubkeylen : *mut u32, pcvalues : *mut u32, pcchmaxvaluenamelen : *mut u32, enumregflags : SHREGENUM_FLAGS) -> super::super::Foundation:: WIN32_ERROR);
-windows_link::link!("shlwapi.dll" "system" fn SHRegQueryInfoUSKeyW(huskey : isize, pcsubkeys : *mut u32, pcchmaxsubkeylen : *mut u32, pcvalues : *mut u32, pcchmaxvaluenamelen : *mut u32, enumregflags : SHREGENUM_FLAGS) -> super::super::Foundation:: WIN32_ERROR);
-windows_link::link!("shlwapi.dll" "system" fn SHRegQueryUSValueA(huskey : isize, pszvalue : windows_sys::core::PCSTR, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32, fignorehkcu : windows_sys::core::BOOL, pvdefaultdata : *const core::ffi::c_void, dwdefaultdatasize : u32) -> super::super::Foundation:: WIN32_ERROR);
-windows_link::link!("shlwapi.dll" "system" fn SHRegQueryUSValueW(huskey : isize, pszvalue : windows_sys::core::PCWSTR, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32, fignorehkcu : windows_sys::core::BOOL, pvdefaultdata : *const core::ffi::c_void, dwdefaultdatasize : u32) -> super::super::Foundation:: WIN32_ERROR);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHRegSetPathA(hkey : super::super::System::Registry:: HKEY, pcszsubkey : windows_sys::core::PCSTR, pcszvalue : windows_sys::core::PCSTR, pcszpath : windows_sys::core::PCSTR, dwflags : u32) -> super::super::Foundation:: WIN32_ERROR);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHRegSetPathW(hkey : super::super::System::Registry:: HKEY, pcszsubkey : windows_sys::core::PCWSTR, pcszvalue : windows_sys::core::PCWSTR, pcszpath : windows_sys::core::PCWSTR, dwflags : u32) -> super::super::Foundation:: WIN32_ERROR);
-windows_link::link!("shlwapi.dll" "system" fn SHRegSetUSValueA(pszsubkey : windows_sys::core::PCSTR, pszvalue : windows_sys::core::PCSTR, dwtype : u32, pvdata : *const core::ffi::c_void, cbdata : u32, dwflags : u32) -> super::super::Foundation:: WIN32_ERROR);
-windows_link::link!("shlwapi.dll" "system" fn SHRegSetUSValueW(pwzsubkey : windows_sys::core::PCWSTR, pwzvalue : windows_sys::core::PCWSTR, dwtype : u32, pvdata : *const core::ffi::c_void, cbdata : u32, dwflags : u32) -> super::super::Foundation:: WIN32_ERROR);
-windows_link::link!("shlwapi.dll" "system" fn SHRegWriteUSValueA(huskey : isize, pszvalue : windows_sys::core::PCSTR, dwtype : u32, pvdata : *const core::ffi::c_void, cbdata : u32, dwflags : u32) -> super::super::Foundation:: WIN32_ERROR);
-windows_link::link!("shlwapi.dll" "system" fn SHRegWriteUSValueW(huskey : isize, pwzvalue : windows_sys::core::PCWSTR, dwtype : u32, pvdata : *const core::ffi::c_void, cbdata : u32, dwflags : u32) -> super::super::Foundation:: WIN32_ERROR);
+windows_link::link!("shlwapi.dll" "system" fn SHRegGetIntW(hk : super::super::System::Registry::HKEY, pwzkey : windows_sys::core::PCWSTR, idefault : i32) -> i32);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("shlwapi.dll" "system" fn SHRegGetPathA(hkey : super::super::System::Registry::HKEY, pcszsubkey : windows_sys::core::PCSTR, pcszvalue : windows_sys::core::PCSTR, pszpath : windows_sys::core::PSTR, dwflags : u32) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("shlwapi.dll" "system" fn SHRegGetPathW(hkey : super::super::System::Registry::HKEY, pcszsubkey : windows_sys::core::PCWSTR, pcszvalue : windows_sys::core::PCWSTR, pszpath : windows_sys::core::PWSTR, dwflags : u32) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHRegGetUSValueA(pszsubkey : windows_sys::core::PCSTR, pszvalue : windows_sys::core::PCSTR, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32, fignorehkcu : windows_sys::core::BOOL, pvdefaultdata : *const core::ffi::c_void, dwdefaultdatasize : u32) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHRegGetUSValueW(pszsubkey : windows_sys::core::PCWSTR, pszvalue : windows_sys::core::PCWSTR, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32, fignorehkcu : windows_sys::core::BOOL, pvdefaultdata : *const core::ffi::c_void, dwdefaultdatasize : u32) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("shlwapi.dll" "system" fn SHRegGetValueA(hkey : super::super::System::Registry::HKEY, pszsubkey : windows_sys::core::PCSTR, pszvalue : windows_sys::core::PCSTR, srrfflags : i32, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHRegGetValueFromHKCUHKLM(pwszkey : windows_sys::core::PCWSTR, pwszvalue : windows_sys::core::PCWSTR, srrfflags : i32, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("shlwapi.dll" "system" fn SHRegGetValueW(hkey : super::super::System::Registry::HKEY, pszsubkey : windows_sys::core::PCWSTR, pszvalue : windows_sys::core::PCWSTR, srrfflags : i32, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHRegOpenUSKeyA(pszpath : windows_sys::core::PCSTR, samdesired : u32, hrelativeuskey : isize, phnewuskey : *mut isize, fignorehkcu : windows_sys::core::BOOL) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHRegOpenUSKeyW(pwzpath : windows_sys::core::PCWSTR, samdesired : u32, hrelativeuskey : isize, phnewuskey : *mut isize, fignorehkcu : windows_sys::core::BOOL) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHRegQueryInfoUSKeyA(huskey : isize, pcsubkeys : *mut u32, pcchmaxsubkeylen : *mut u32, pcvalues : *mut u32, pcchmaxvaluenamelen : *mut u32, enumregflags : SHREGENUM_FLAGS) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHRegQueryInfoUSKeyW(huskey : isize, pcsubkeys : *mut u32, pcchmaxsubkeylen : *mut u32, pcvalues : *mut u32, pcchmaxvaluenamelen : *mut u32, enumregflags : SHREGENUM_FLAGS) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHRegQueryUSValueA(huskey : isize, pszvalue : windows_sys::core::PCSTR, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32, fignorehkcu : windows_sys::core::BOOL, pvdefaultdata : *const core::ffi::c_void, dwdefaultdatasize : u32) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHRegQueryUSValueW(huskey : isize, pszvalue : windows_sys::core::PCWSTR, pdwtype : *mut u32, pvdata : *mut core::ffi::c_void, pcbdata : *mut u32, fignorehkcu : windows_sys::core::BOOL, pvdefaultdata : *const core::ffi::c_void, dwdefaultdatasize : u32) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("shlwapi.dll" "system" fn SHRegSetPathA(hkey : super::super::System::Registry::HKEY, pcszsubkey : windows_sys::core::PCSTR, pcszvalue : windows_sys::core::PCSTR, pcszpath : windows_sys::core::PCSTR, dwflags : u32) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("shlwapi.dll" "system" fn SHRegSetPathW(hkey : super::super::System::Registry::HKEY, pcszsubkey : windows_sys::core::PCWSTR, pcszvalue : windows_sys::core::PCWSTR, pcszpath : windows_sys::core::PCWSTR, dwflags : u32) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHRegSetUSValueA(pszsubkey : windows_sys::core::PCSTR, pszvalue : windows_sys::core::PCSTR, dwtype : u32, pvdata : *const core::ffi::c_void, cbdata : u32, dwflags : u32) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHRegSetUSValueW(pwzsubkey : windows_sys::core::PCWSTR, pwzvalue : windows_sys::core::PCWSTR, dwtype : u32, pvdata : *const core::ffi::c_void, cbdata : u32, dwflags : u32) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHRegWriteUSValueA(huskey : isize, pszvalue : windows_sys::core::PCSTR, dwtype : u32, pvdata : *const core::ffi::c_void, cbdata : u32, dwflags : u32) -> super::super::Foundation::WIN32_ERROR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHRegWriteUSValueW(huskey : isize, pwzvalue : windows_sys::core::PCWSTR, dwtype : u32, pvdata : *const core::ffi::c_void, cbdata : u32, dwflags : u32) -> super::super::Foundation::WIN32_ERROR);
 windows_link::link!("shlwapi.dll" "system" fn SHReleaseThreadRef() -> windows_sys::core::HRESULT);
 windows_link::link!("shell32.dll" "system" fn SHRemoveLocalizedName(pszpath : windows_sys::core::PCWSTR) -> windows_sys::core::HRESULT);
-#[cfg(feature = "Win32_UI_Controls")]
-windows_link::link!("shell32.dll" "system" fn SHReplaceFromPropSheetExtArray(hpsxa : HPSXA, upageid : u32, lpfnreplacewith : super::Controls:: LPFNSVADDPROPSHEETPAGE, lparam : super::super::Foundation:: LPARAM) -> u32);
-windows_link::link!("shell32.dll" "system" fn SHResolveLibrary(psilibrary : * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Controls"))]
+windows_link::link!("shell32.dll" "system" fn SHReplaceFromPropSheetExtArray(hpsxa : HPSXA, upageid : u32, lpfnreplacewith : super::Controls::LPFNSVADDPROPSHEETPAGE, lparam : super::super::Foundation::LPARAM) -> u32);
+windows_link::link!("shell32.dll" "system" fn SHResolveLibrary(psilibrary : *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("shell32.dll" "system" fn SHRestricted(rest : RESTRICTIONS) -> u32);
-windows_link::link!("shlwapi.dll" "system" fn SHSendMessageBroadcastA(umsg : u32, wparam : super::super::Foundation:: WPARAM, lparam : super::super::Foundation:: LPARAM) -> super::super::Foundation:: LRESULT);
-windows_link::link!("shlwapi.dll" "system" fn SHSendMessageBroadcastW(umsg : u32, wparam : super::super::Foundation:: WPARAM, lparam : super::super::Foundation:: LPARAM) -> super::super::Foundation:: LRESULT);
-windows_link::link!("shell32.dll" "system" fn SHSetDefaultProperties(hwnd : super::super::Foundation:: HWND, psi : * mut core::ffi::c_void, dwfileopflags : u32, pfops : * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-windows_link::link!("shell32.dll" "system" fn SHSetFolderPathA(csidl : i32, htoken : super::super::Foundation:: HANDLE, dwflags : u32, pszpath : windows_sys::core::PCSTR) -> windows_sys::core::HRESULT);
-windows_link::link!("shell32.dll" "system" fn SHSetFolderPathW(csidl : i32, htoken : super::super::Foundation:: HANDLE, dwflags : u32, pszpath : windows_sys::core::PCWSTR) -> windows_sys::core::HRESULT);
-windows_link::link!("shell32.dll" "system" fn SHSetInstanceExplorer(punk : * mut core::ffi::c_void));
-windows_link::link!("shell32.dll" "system" fn SHSetKnownFolderPath(rfid : *const windows_sys::core::GUID, dwflags : u32, htoken : super::super::Foundation:: HANDLE, pszpath : windows_sys::core::PCWSTR) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHSendMessageBroadcastA(umsg : u32, wparam : super::super::Foundation::WPARAM, lparam : super::super::Foundation::LPARAM) -> super::super::Foundation::LRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shlwapi.dll" "system" fn SHSendMessageBroadcastW(umsg : u32, wparam : super::super::Foundation::WPARAM, lparam : super::super::Foundation::LPARAM) -> super::super::Foundation::LRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHSetDefaultProperties(hwnd : super::super::Foundation::HWND, psi : *mut core::ffi::c_void, dwfileopflags : u32, pfops : *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHSetFolderPathA(csidl : i32, htoken : super::super::Foundation::HANDLE, dwflags : u32, pszpath : windows_sys::core::PCSTR) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHSetFolderPathW(csidl : i32, htoken : super::super::Foundation::HANDLE, dwflags : u32, pszpath : windows_sys::core::PCWSTR) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn SHSetInstanceExplorer(punk : *mut core::ffi::c_void));
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHSetKnownFolderPath(rfid : *const windows_sys::core::GUID, dwflags : u32, htoken : super::super::Foundation::HANDLE, pszpath : windows_sys::core::PCWSTR) -> windows_sys::core::HRESULT);
 windows_link::link!("shell32.dll" "system" fn SHSetLocalizedName(pszpath : windows_sys::core::PCWSTR, pszresmodule : windows_sys::core::PCWSTR, idsres : i32) -> windows_sys::core::HRESULT);
-#[cfg(all(feature = "Win32_System_Com_StructuredStorage", feature = "Win32_System_Variant"))]
-windows_link::link!("shell32.dll" "system" fn SHSetTemporaryPropertyForItem(psi : * mut core::ffi::c_void, propkey : *const super::super::Foundation:: PROPERTYKEY, propvar : *const super::super::System::Com::StructuredStorage:: PROPVARIANT) -> windows_sys::core::HRESULT);
-windows_link::link!("shlwapi.dll" "system" fn SHSetThreadRef(punk : * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com_StructuredStorage", feature = "Win32_System_Variant"))]
+windows_link::link!("shell32.dll" "system" fn SHSetTemporaryPropertyForItem(psi : *mut core::ffi::c_void, propkey : *const super::super::Foundation::PROPERTYKEY, propvar : *const super::super::System::Com::StructuredStorage::PROPVARIANT) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn SHSetThreadRef(punk : *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("shell32.dll" "system" fn SHSetUnreadMailCountW(pszmailaddress : windows_sys::core::PCWSTR, dwcount : u32, pszshellexecutecommand : windows_sys::core::PCWSTR) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHSetValueA(hkey : super::super::System::Registry:: HKEY, pszsubkey : windows_sys::core::PCSTR, pszvalue : windows_sys::core::PCSTR, dwtype : u32, pvdata : *const core::ffi::c_void, cbdata : u32) -> i32);
+windows_link::link!("shlwapi.dll" "system" fn SHSetValueA(hkey : super::super::System::Registry::HKEY, pszsubkey : windows_sys::core::PCSTR, pszvalue : windows_sys::core::PCSTR, dwtype : u32, pvdata : *const core::ffi::c_void, cbdata : u32) -> i32);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("shlwapi.dll" "system" fn SHSetValueW(hkey : super::super::System::Registry:: HKEY, pszsubkey : windows_sys::core::PCWSTR, pszvalue : windows_sys::core::PCWSTR, dwtype : u32, pvdata : *const core::ffi::c_void, cbdata : u32) -> i32);
-windows_link::link!("shell32.dll" "system" fn SHShellFolderView_Message(hwndmain : super::super::Foundation:: HWND, umsg : u32, lparam : super::super::Foundation:: LPARAM) -> super::super::Foundation:: LRESULT);
-windows_link::link!("shell32.dll" "system" fn SHShowManageLibraryUI(psilibrary : * mut core::ffi::c_void, hwndowner : super::super::Foundation:: HWND, psztitle : windows_sys::core::PCWSTR, pszinstruction : windows_sys::core::PCWSTR, lmdoptions : LIBRARYMANAGEDIALOGOPTIONS) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn SHSetValueW(hkey : super::super::System::Registry::HKEY, pszsubkey : windows_sys::core::PCWSTR, pszvalue : windows_sys::core::PCWSTR, dwtype : u32, pvdata : *const core::ffi::c_void, cbdata : u32) -> i32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHShellFolderView_Message(hwndmain : super::super::Foundation::HWND, umsg : u32, lparam : super::super::Foundation::LPARAM) -> super::super::Foundation::LRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHShowManageLibraryUI(psilibrary : *mut core::ffi::c_void, hwndowner : super::super::Foundation::HWND, psztitle : windows_sys::core::PCWSTR, pszinstruction : windows_sys::core::PCWSTR, lmdoptions : LIBRARYMANAGEDIALOGOPTIONS) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SHSimpleIDListFromPath(pszpath : windows_sys::core::PCWSTR) -> *mut Common:: ITEMIDLIST);
+windows_link::link!("shell32.dll" "system" fn SHSimpleIDListFromPath(pszpath : windows_sys::core::PCWSTR) -> *mut Common::ITEMIDLIST);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("shlwapi.dll" "system" fn SHSkipJunction(pbc : * mut core::ffi::c_void, pclsid : *const windows_sys::core::GUID) -> windows_sys::core::BOOL);
-windows_link::link!("shell32.dll" "system" fn SHStartNetConnectionDialogW(hwnd : super::super::Foundation:: HWND, pszremotename : windows_sys::core::PCWSTR, dwtype : u32) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn SHSkipJunction(pbc : *mut core::ffi::c_void, pclsid : *const windows_sys::core::GUID) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHStartNetConnectionDialogW(hwnd : super::super::Foundation::HWND, pszremotename : windows_sys::core::PCWSTR, dwtype : u32) -> windows_sys::core::HRESULT);
 windows_link::link!("shlwapi.dll" "system" fn SHStrDupA(psz : windows_sys::core::PCSTR, ppwsz : *mut windows_sys::core::PWSTR) -> windows_sys::core::HRESULT);
 windows_link::link!("shlwapi.dll" "system" fn SHStrDupW(psz : windows_sys::core::PCWSTR, ppwsz : *mut windows_sys::core::PWSTR) -> windows_sys::core::HRESULT);
 windows_link::link!("shlwapi.dll" "system" fn SHStripMneumonicA(pszmenu : windows_sys::core::PSTR) -> i8);
 windows_link::link!("shlwapi.dll" "system" fn SHStripMneumonicW(pszmenu : windows_sys::core::PWSTR) -> u16);
-windows_link::link!("shell32.dll" "system" fn SHTestTokenMembership(htoken : super::super::Foundation:: HANDLE, ulrid : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHTestTokenMembership(htoken : super::super::Foundation::HANDLE, ulrid : u32) -> windows_sys::core::BOOL);
 windows_link::link!("shlwapi.dll" "system" fn SHUnicodeToAnsi(pwszsrc : windows_sys::core::PCWSTR, pszdst : windows_sys::core::PSTR, cchbuf : i32) -> i32);
 windows_link::link!("shlwapi.dll" "system" fn SHUnicodeToUnicode(pwzsrc : windows_sys::core::PCWSTR, pwzdst : windows_sys::core::PWSTR, cwchbuf : i32) -> i32);
 windows_link::link!("shlwapi.dll" "system" fn SHUnlockShared(pvdata : *const core::ffi::c_void) -> windows_sys::core::BOOL);
 windows_link::link!("shell32.dll" "system" fn SHUpdateImageA(pszhashitem : windows_sys::core::PCSTR, iindex : i32, uflags : u32, iimageindex : i32));
 windows_link::link!("shell32.dll" "system" fn SHUpdateImageW(pszhashitem : windows_sys::core::PCWSTR, iindex : i32, uflags : u32, iimageindex : i32));
-windows_link::link!("shell32.dll" "system" fn SHValidateUNC(hwndowner : super::super::Foundation:: HWND, pszfile : windows_sys::core::PWSTR, fconnect : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn SHValidateUNC(hwndowner : super::super::Foundation::HWND, pszfile : windows_sys::core::PWSTR, fconnect : u32) -> windows_sys::core::BOOL);
 windows_link::link!("shell32.dll" "system" fn SetCurrentProcessExplicitAppUserModelID(appid : windows_sys::core::PCWSTR) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_UI_WindowsAndMessaging")]
-windows_link::link!("user32.dll" "system" fn SetMenuContextHelpId(param0 : super::WindowsAndMessaging:: HMENU, param1 : u32) -> windows_sys::core::BOOL);
-windows_link::link!("user32.dll" "system" fn SetWindowContextHelpId(param0 : super::super::Foundation:: HWND, param1 : u32) -> windows_sys::core::BOOL);
-windows_link::link!("comctl32.dll" "system" fn SetWindowSubclass(hwnd : super::super::Foundation:: HWND, pfnsubclass : SUBCLASSPROC, uidsubclass : usize, dwrefdata : usize) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
-windows_link::link!("shell32.dll" "system" fn ShellAboutA(hwnd : super::super::Foundation:: HWND, szapp : windows_sys::core::PCSTR, szotherstuff : windows_sys::core::PCSTR, hicon : super::WindowsAndMessaging:: HICON) -> i32);
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
-windows_link::link!("shell32.dll" "system" fn ShellAboutW(hwnd : super::super::Foundation:: HWND, szapp : windows_sys::core::PCWSTR, szotherstuff : windows_sys::core::PCWSTR, hicon : super::WindowsAndMessaging:: HICON) -> i32);
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
-windows_link::link!("shell32.dll" "system" fn ShellExecuteA(hwnd : super::super::Foundation:: HWND, lpoperation : windows_sys::core::PCSTR, lpfile : windows_sys::core::PCSTR, lpparameters : windows_sys::core::PCSTR, lpdirectory : windows_sys::core::PCSTR, nshowcmd : super::WindowsAndMessaging:: SHOW_WINDOW_CMD) -> super::super::Foundation:: HINSTANCE);
-#[cfg(feature = "Win32_System_Registry")]
+windows_link::link!("user32.dll" "system" fn SetMenuContextHelpId(param0 : super::WindowsAndMessaging::HMENU, param1 : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("user32.dll" "system" fn SetWindowContextHelpId(param0 : super::super::Foundation::HWND, param1 : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("comctl32.dll" "system" fn SetWindowSubclass(hwnd : super::super::Foundation::HWND, pfnsubclass : SUBCLASSPROC, uidsubclass : usize, dwrefdata : usize) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
+windows_link::link!("shell32.dll" "system" fn ShellAboutA(hwnd : super::super::Foundation::HWND, szapp : windows_sys::core::PCSTR, szotherstuff : windows_sys::core::PCSTR, hicon : super::WindowsAndMessaging::HICON) -> i32);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
+windows_link::link!("shell32.dll" "system" fn ShellAboutW(hwnd : super::super::Foundation::HWND, szapp : windows_sys::core::PCWSTR, szotherstuff : windows_sys::core::PCWSTR, hicon : super::WindowsAndMessaging::HICON) -> i32);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
+windows_link::link!("shell32.dll" "system" fn ShellExecuteA(hwnd : super::super::Foundation::HWND, lpoperation : windows_sys::core::PCSTR, lpfile : windows_sys::core::PCSTR, lpparameters : windows_sys::core::PCSTR, lpdirectory : windows_sys::core::PCSTR, nshowcmd : super::WindowsAndMessaging::SHOW_WINDOW_CMD) -> super::super::Foundation::HINSTANCE);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
 windows_link::link!("shell32.dll" "system" fn ShellExecuteExA(pexecinfo : *mut SHELLEXECUTEINFOA) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_System_Registry")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
 windows_link::link!("shell32.dll" "system" fn ShellExecuteExW(pexecinfo : *mut SHELLEXECUTEINFOW) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
-windows_link::link!("shell32.dll" "system" fn ShellExecuteW(hwnd : super::super::Foundation:: HWND, lpoperation : windows_sys::core::PCWSTR, lpfile : windows_sys::core::PCWSTR, lpparameters : windows_sys::core::PCWSTR, lpdirectory : windows_sys::core::PCWSTR, nshowcmd : super::WindowsAndMessaging:: SHOW_WINDOW_CMD) -> super::super::Foundation:: HINSTANCE);
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
-windows_link::link!("shlwapi.dll" "C" fn ShellMessageBoxA(happinst : super::super::Foundation:: HINSTANCE, hwnd : super::super::Foundation:: HWND, lpctext : windows_sys::core::PCSTR, lpctitle : windows_sys::core::PCSTR, fustyle : super::WindowsAndMessaging:: MESSAGEBOX_STYLE, ...) -> i32);
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
-windows_link::link!("shlwapi.dll" "C" fn ShellMessageBoxW(happinst : super::super::Foundation:: HINSTANCE, hwnd : super::super::Foundation:: HWND, lpctext : windows_sys::core::PCWSTR, lpctitle : windows_sys::core::PCWSTR, fustyle : super::WindowsAndMessaging:: MESSAGEBOX_STYLE, ...) -> i32);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
+windows_link::link!("shell32.dll" "system" fn ShellExecuteW(hwnd : super::super::Foundation::HWND, lpoperation : windows_sys::core::PCWSTR, lpfile : windows_sys::core::PCWSTR, lpparameters : windows_sys::core::PCWSTR, lpdirectory : windows_sys::core::PCWSTR, nshowcmd : super::WindowsAndMessaging::SHOW_WINDOW_CMD) -> super::super::Foundation::HINSTANCE);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
+windows_link::link!("shlwapi.dll" "C" fn ShellMessageBoxA(happinst : super::super::Foundation::HINSTANCE, hwnd : super::super::Foundation::HWND, lpctext : windows_sys::core::PCSTR, lpctitle : windows_sys::core::PCSTR, fustyle : super::WindowsAndMessaging::MESSAGEBOX_STYLE, ...) -> i32);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
+windows_link::link!("shlwapi.dll" "C" fn ShellMessageBoxW(happinst : super::super::Foundation::HINSTANCE, hwnd : super::super::Foundation::HWND, lpctext : windows_sys::core::PCWSTR, lpctitle : windows_sys::core::PCWSTR, fustyle : super::WindowsAndMessaging::MESSAGEBOX_STYLE, ...) -> i32);
 windows_link::link!("shell32.dll" "system" fn Shell_GetCachedImageIndex(pwsziconpath : windows_sys::core::PCWSTR, iiconindex : i32, uiconflags : u32) -> i32);
 windows_link::link!("shell32.dll" "system" fn Shell_GetCachedImageIndexA(psziconpath : windows_sys::core::PCSTR, iiconindex : i32, uiconflags : u32) -> i32);
 windows_link::link!("shell32.dll" "system" fn Shell_GetCachedImageIndexW(psziconpath : windows_sys::core::PCWSTR, iiconindex : i32, uiconflags : u32) -> i32);
 #[cfg(feature = "Win32_UI_Controls")]
-windows_link::link!("shell32.dll" "system" fn Shell_GetImageLists(phiml : *mut super::Controls:: HIMAGELIST, phimlsmall : *mut super::Controls:: HIMAGELIST) -> windows_sys::core::BOOL);
+windows_link::link!("shell32.dll" "system" fn Shell_GetImageLists(phiml : *mut super::Controls::HIMAGELIST, phimlsmall : *mut super::Controls::HIMAGELIST) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_UI_WindowsAndMessaging")]
-windows_link::link!("shell32.dll" "system" fn Shell_MergeMenus(hmdst : super::WindowsAndMessaging:: HMENU, hmsrc : super::WindowsAndMessaging:: HMENU, uinsert : u32, uidadjust : u32, uidadjustmax : u32, uflags : MM_FLAGS) -> u32);
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
+windows_link::link!("shell32.dll" "system" fn Shell_MergeMenus(hmdst : super::WindowsAndMessaging::HMENU, hmsrc : super::WindowsAndMessaging::HMENU, uinsert : u32, uidadjust : u32, uidadjustmax : u32, uflags : MM_FLAGS) -> u32);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
 windows_link::link!("shell32.dll" "system" fn Shell_NotifyIconA(dwmessage : NOTIFY_ICON_MESSAGE, lpdata : *const NOTIFYICONDATAA) -> windows_sys::core::BOOL);
-windows_link::link!("shell32.dll" "system" fn Shell_NotifyIconGetRect(identifier : *const NOTIFYICONIDENTIFIER, iconlocation : *mut super::super::Foundation:: RECT) -> windows_sys::core::HRESULT);
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("shell32.dll" "system" fn Shell_NotifyIconGetRect(identifier : *const NOTIFYICONIDENTIFIER, iconlocation : *mut super::super::Foundation::RECT) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
 windows_link::link!("shell32.dll" "system" fn Shell_NotifyIconW(dwmessage : NOTIFY_ICON_MESSAGE, lpdata : *const NOTIFYICONDATAW) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shell32.dll" "system" fn SignalFileOpen(pidl : *const Common:: ITEMIDLIST) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_System_Com_Urlmon")]
-windows_link::link!("shdocvw.dll" "system" fn SoftwareUpdateMessageBox(hwnd : super::super::Foundation:: HWND, pszdistunit : windows_sys::core::PCWSTR, dwflags : u32, psdi : *mut super::super::System::Com::Urlmon:: SOFTDISTINFO) -> u32);
+windows_link::link!("shell32.dll" "system" fn SignalFileOpen(pidl : *const Common::ITEMIDLIST) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com_Urlmon"))]
+windows_link::link!("shdocvw.dll" "system" fn SoftwareUpdateMessageBox(hwnd : super::super::Foundation::HWND, pszdistunit : windows_sys::core::PCWSTR, dwflags : u32, psdi : *mut super::super::System::Com::Urlmon::SOFTDISTINFO) -> u32);
 #[cfg(feature = "Win32_System_Com_StructuredStorage")]
-windows_link::link!("shell32.dll" "system" fn StgMakeUniqueName(pstgparent : * mut core::ffi::c_void, pszfilespec : windows_sys::core::PCWSTR, grfmode : u32, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("shell32.dll" "system" fn StgMakeUniqueName(pstgparent : *mut core::ffi::c_void, pszfilespec : windows_sys::core::PCWSTR, grfmode : u32, riid : *const windows_sys::core::GUID, ppv : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("shlwapi.dll" "system" fn StrCSpnA(pszstr : windows_sys::core::PCSTR, pszset : windows_sys::core::PCSTR) -> i32);
 windows_link::link!("shlwapi.dll" "system" fn StrCSpnIA(pszstr : windows_sys::core::PCSTR, pszset : windows_sys::core::PCSTR) -> i32);
 windows_link::link!("shlwapi.dll" "system" fn StrCSpnIW(pszstr : windows_sys::core::PCWSTR, pszset : windows_sys::core::PCWSTR) -> i32);
@@ -832,15 +930,15 @@ windows_link::link!("shlwapi.dll" "system" fn StrRChrW(pszstart : windows_sys::c
 windows_link::link!("shlwapi.dll" "system" fn StrRStrIA(pszsource : windows_sys::core::PCSTR, pszlast : windows_sys::core::PCSTR, pszsrch : windows_sys::core::PCSTR) -> windows_sys::core::PSTR);
 windows_link::link!("shlwapi.dll" "system" fn StrRStrIW(pszsource : windows_sys::core::PCWSTR, pszlast : windows_sys::core::PCWSTR, pszsrch : windows_sys::core::PCWSTR) -> windows_sys::core::PWSTR);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shlwapi.dll" "system" fn StrRetToBSTR(pstr : *mut Common:: STRRET, pidl : *const Common:: ITEMIDLIST, pbstr : *mut windows_sys::core::BSTR) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn StrRetToBSTR(pstr : *mut Common::STRRET, pidl : *const Common::ITEMIDLIST, pbstr : *mut windows_sys::core::BSTR) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shlwapi.dll" "system" fn StrRetToBufA(pstr : *mut Common:: STRRET, pidl : *const Common:: ITEMIDLIST, pszbuf : windows_sys::core::PSTR, cchbuf : u32) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn StrRetToBufA(pstr : *mut Common::STRRET, pidl : *const Common::ITEMIDLIST, pszbuf : windows_sys::core::PSTR, cchbuf : u32) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shlwapi.dll" "system" fn StrRetToBufW(pstr : *mut Common:: STRRET, pidl : *const Common:: ITEMIDLIST, pszbuf : windows_sys::core::PWSTR, cchbuf : u32) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn StrRetToBufW(pstr : *mut Common::STRRET, pidl : *const Common::ITEMIDLIST, pszbuf : windows_sys::core::PWSTR, cchbuf : u32) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shlwapi.dll" "system" fn StrRetToStrA(pstr : *mut Common:: STRRET, pidl : *const Common:: ITEMIDLIST, ppsz : *mut windows_sys::core::PSTR) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn StrRetToStrA(pstr : *mut Common::STRRET, pidl : *const Common::ITEMIDLIST, ppsz : *mut windows_sys::core::PSTR) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_UI_Shell_Common")]
-windows_link::link!("shlwapi.dll" "system" fn StrRetToStrW(pstr : *mut Common:: STRRET, pidl : *const Common:: ITEMIDLIST, ppsz : *mut windows_sys::core::PWSTR) -> windows_sys::core::HRESULT);
+windows_link::link!("shlwapi.dll" "system" fn StrRetToStrW(pstr : *mut Common::STRRET, pidl : *const Common::ITEMIDLIST, ppsz : *mut windows_sys::core::PWSTR) -> windows_sys::core::HRESULT);
 windows_link::link!("shlwapi.dll" "system" fn StrSpnA(psz : windows_sys::core::PCSTR, pszset : windows_sys::core::PCSTR) -> i32);
 windows_link::link!("shlwapi.dll" "system" fn StrSpnW(psz : windows_sys::core::PCWSTR, pszset : windows_sys::core::PCWSTR) -> i32);
 windows_link::link!("shlwapi.dll" "system" fn StrStrA(pszfirst : windows_sys::core::PCSTR, pszsrch : windows_sys::core::PCSTR) -> windows_sys::core::PSTR);
@@ -857,7 +955,8 @@ windows_link::link!("shlwapi.dll" "system" fn StrToIntExW(pszstring : windows_sy
 windows_link::link!("shlwapi.dll" "system" fn StrToIntW(pszsrc : windows_sys::core::PCWSTR) -> i32);
 windows_link::link!("shlwapi.dll" "system" fn StrTrimA(psz : windows_sys::core::PSTR, psztrimchars : windows_sys::core::PCSTR) -> windows_sys::core::BOOL);
 windows_link::link!("shlwapi.dll" "system" fn StrTrimW(psz : windows_sys::core::PWSTR, psztrimchars : windows_sys::core::PCWSTR) -> windows_sys::core::BOOL);
-windows_link::link!("userenv.dll" "system" fn UnloadUserProfile(htoken : super::super::Foundation:: HANDLE, hprofile : super::super::Foundation:: HANDLE) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("userenv.dll" "system" fn UnloadUserProfile(htoken : super::super::Foundation::HANDLE, hprofile : super::super::Foundation::HANDLE) -> windows_sys::core::BOOL);
 windows_link::link!("api-ms-win-core-psm-appnotify-l1-1-1.dll" "system" fn UnregisterAppConstrainedChangeNotification(registration : PAPPCONSTRAIN_REGISTRATION));
 windows_link::link!("api-ms-win-core-psm-appnotify-l1-1-0.dll" "system" fn UnregisterAppStateChangeNotification(registration : PAPPSTATE_REGISTRATION));
 windows_link::link!("api-ms-win-shcore-scaling-l1-1-1.dll" "system" fn UnregisterScaleChangeEvent(dwcookie : usize) -> windows_sys::core::HRESULT);
@@ -888,12 +987,14 @@ windows_link::link!("shlwapi.dll" "system" fn UrlIsOpaqueW(pszurl : windows_sys:
 windows_link::link!("shlwapi.dll" "system" fn UrlIsW(pszurl : windows_sys::core::PCWSTR, urlis : URLIS) -> windows_sys::core::BOOL);
 windows_link::link!("shlwapi.dll" "system" fn UrlUnescapeA(pszurl : windows_sys::core::PSTR, pszunescaped : windows_sys::core::PSTR, pcchunescaped : *mut u32, dwflags : u32) -> windows_sys::core::HRESULT);
 windows_link::link!("shlwapi.dll" "system" fn UrlUnescapeW(pszurl : windows_sys::core::PWSTR, pszunescaped : windows_sys::core::PWSTR, pcchunescaped : *mut u32, dwflags : u32) -> windows_sys::core::HRESULT);
-#[cfg(all(feature = "Win32_System_Com", feature = "Win32_System_Ole", feature = "Win32_System_Variant", feature = "Win32_UI_Shell_Common"))]
-windows_link::link!("propsys.dll" "system" fn VariantToStrRet(varin : *const super::super::System::Variant:: VARIANT, pstrret : *mut Common:: STRRET) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com", feature = "Win32_System_Ole", feature = "Win32_System_Variant", feature = "Win32_UI_Shell_Common"))]
+windows_link::link!("propsys.dll" "system" fn VariantToStrRet(varin : *const super::super::System::Variant::VARIANT, pstrret : *mut Common::STRRET) -> windows_sys::core::HRESULT);
 windows_link::link!("shlwapi.dll" "system" fn WhichPlatform() -> u32);
 windows_link::link!("shell32.dll" "system" fn Win32DeleteFile(pszpath : windows_sys::core::PCWSTR) -> windows_sys::core::BOOL);
-windows_link::link!("user32.dll" "system" fn WinHelpA(hwndmain : super::super::Foundation:: HWND, lpszhelp : windows_sys::core::PCSTR, ucommand : u32, dwdata : usize) -> windows_sys::core::BOOL);
-windows_link::link!("user32.dll" "system" fn WinHelpW(hwndmain : super::super::Foundation:: HWND, lpszhelp : windows_sys::core::PCWSTR, ucommand : u32, dwdata : usize) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("user32.dll" "system" fn WinHelpA(hwndmain : super::super::Foundation::HWND, lpszhelp : windows_sys::core::PCSTR, ucommand : u32, dwdata : usize) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("user32.dll" "system" fn WinHelpW(hwndmain : super::super::Foundation::HWND, lpszhelp : windows_sys::core::PCWSTR, ucommand : u32, dwdata : usize) -> windows_sys::core::BOOL);
 windows_link::link!("shell32.dll" "system" fn WriteCabinetState(pcs : *const CABINETSTATE) -> windows_sys::core::BOOL);
 windows_link::link!("shlwapi.dll" "C" fn wnsprintfA(pszdest : windows_sys::core::PSTR, cchdest : i32, pszfmt : windows_sys::core::PCSTR, ...) -> i32);
 windows_link::link!("shlwapi.dll" "C" fn wnsprintfW(pszdest : windows_sys::core::PWSTR, cchdest : i32, pszfmt : windows_sys::core::PCWSTR, ...) -> i32);
@@ -925,119 +1026,120 @@ impl Default for AASHELLMENUITEM {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const ABE_BOTTOM: u32 = 3u32;
-pub const ABE_LEFT: u32 = 0u32;
-pub const ABE_RIGHT: u32 = 2u32;
-pub const ABE_TOP: u32 = 1u32;
-pub const ABM_ACTIVATE: u32 = 6u32;
-pub const ABM_GETAUTOHIDEBAR: u32 = 7u32;
-pub const ABM_GETAUTOHIDEBAREX: u32 = 11u32;
-pub const ABM_GETSTATE: u32 = 4u32;
-pub const ABM_GETTASKBARPOS: u32 = 5u32;
-pub const ABM_NEW: u32 = 0u32;
-pub const ABM_QUERYPOS: u32 = 2u32;
-pub const ABM_REMOVE: u32 = 1u32;
-pub const ABM_SETAUTOHIDEBAR: u32 = 8u32;
-pub const ABM_SETAUTOHIDEBAREX: u32 = 12u32;
-pub const ABM_SETPOS: u32 = 3u32;
-pub const ABM_SETSTATE: u32 = 10u32;
-pub const ABM_WINDOWPOSCHANGED: u32 = 9u32;
-pub const ABN_FULLSCREENAPP: u32 = 2u32;
-pub const ABN_POSCHANGED: u32 = 1u32;
-pub const ABN_STATECHANGE: u32 = 0u32;
-pub const ABN_WINDOWARRANGE: u32 = 3u32;
-pub const ABS_ALWAYSONTOP: u32 = 2u32;
-pub const ABS_AUTOHIDE: u32 = 1u32;
-pub const ACDD_VISIBLE: u32 = 1u32;
+pub const ABE_BOTTOM: u32 = 3;
+pub const ABE_LEFT: u32 = 0;
+pub const ABE_RIGHT: u32 = 2;
+pub const ABE_TOP: u32 = 1;
+pub const ABM_ACTIVATE: u32 = 6;
+pub const ABM_GETAUTOHIDEBAR: u32 = 7;
+pub const ABM_GETAUTOHIDEBAREX: u32 = 11;
+pub const ABM_GETSTATE: u32 = 4;
+pub const ABM_GETTASKBARPOS: u32 = 5;
+pub const ABM_NEW: u32 = 0;
+pub const ABM_QUERYPOS: u32 = 2;
+pub const ABM_REMOVE: u32 = 1;
+pub const ABM_SETAUTOHIDEBAR: u32 = 8;
+pub const ABM_SETAUTOHIDEBAREX: u32 = 12;
+pub const ABM_SETPOS: u32 = 3;
+pub const ABM_SETSTATE: u32 = 10;
+pub const ABM_WINDOWPOSCHANGED: u32 = 9;
+pub const ABN_FULLSCREENAPP: u32 = 2;
+pub const ABN_POSCHANGED: u32 = 1;
+pub const ABN_STATECHANGE: u32 = 0;
+pub const ABN_WINDOWARRANGE: u32 = 3;
+pub const ABS_ALWAYSONTOP: u32 = 2;
+pub const ABS_AUTOHIDE: u32 = 1;
+pub const ACDD_VISIBLE: u32 = 1;
 pub type ACENUMOPTION = i32;
-pub const ACEO_FIRSTUNUSED: ACENUMOPTION = 65536i32;
-pub const ACEO_MOSTRECENTFIRST: ACENUMOPTION = 1i32;
-pub const ACEO_NONE: ACENUMOPTION = 0i32;
-pub const ACLO_CURRENTDIR: AUTOCOMPLETELISTOPTIONS = 1i32;
-pub const ACLO_DESKTOP: AUTOCOMPLETELISTOPTIONS = 4i32;
-pub const ACLO_FAVORITES: AUTOCOMPLETELISTOPTIONS = 8i32;
-pub const ACLO_FILESYSDIRS: AUTOCOMPLETELISTOPTIONS = 32i32;
-pub const ACLO_FILESYSONLY: AUTOCOMPLETELISTOPTIONS = 16i32;
-pub const ACLO_MYCOMPUTER: AUTOCOMPLETELISTOPTIONS = 2i32;
-pub const ACLO_NONE: AUTOCOMPLETELISTOPTIONS = 0i32;
-pub const ACLO_VIRTUALNAMESPACE: AUTOCOMPLETELISTOPTIONS = 64i32;
-pub const ACO_AUTOAPPEND: AUTOCOMPLETEOPTIONS = 2i32;
-pub const ACO_AUTOSUGGEST: AUTOCOMPLETEOPTIONS = 1i32;
-pub const ACO_FILTERPREFIXES: AUTOCOMPLETEOPTIONS = 8i32;
-pub const ACO_NONE: AUTOCOMPLETEOPTIONS = 0i32;
-pub const ACO_NOPREFIXFILTERING: AUTOCOMPLETEOPTIONS = 256i32;
-pub const ACO_RTLREADING: AUTOCOMPLETEOPTIONS = 64i32;
-pub const ACO_SEARCH: AUTOCOMPLETEOPTIONS = 4i32;
-pub const ACO_UPDOWNKEYDROPSLIST: AUTOCOMPLETEOPTIONS = 32i32;
-pub const ACO_USETAB: AUTOCOMPLETEOPTIONS = 16i32;
-pub const ACO_WORD_FILTER: AUTOCOMPLETEOPTIONS = 128i32;
+pub const ACEO_FIRSTUNUSED: ACENUMOPTION = 65536;
+pub const ACEO_MOSTRECENTFIRST: ACENUMOPTION = 1;
+pub const ACEO_NONE: ACENUMOPTION = 0;
+pub const ACLO_CURRENTDIR: AUTOCOMPLETELISTOPTIONS = 1;
+pub const ACLO_DESKTOP: AUTOCOMPLETELISTOPTIONS = 4;
+pub const ACLO_FAVORITES: AUTOCOMPLETELISTOPTIONS = 8;
+pub const ACLO_FILESYSDIRS: AUTOCOMPLETELISTOPTIONS = 32;
+pub const ACLO_FILESYSONLY: AUTOCOMPLETELISTOPTIONS = 16;
+pub const ACLO_MYCOMPUTER: AUTOCOMPLETELISTOPTIONS = 2;
+pub const ACLO_NONE: AUTOCOMPLETELISTOPTIONS = 0;
+pub const ACLO_VIRTUALNAMESPACE: AUTOCOMPLETELISTOPTIONS = 64;
+pub const ACO_AUTOAPPEND: AUTOCOMPLETEOPTIONS = 2;
+pub const ACO_AUTOSUGGEST: AUTOCOMPLETEOPTIONS = 1;
+pub const ACO_FILTERPREFIXES: AUTOCOMPLETEOPTIONS = 8;
+pub const ACO_NONE: AUTOCOMPLETEOPTIONS = 0;
+pub const ACO_NOPREFIXFILTERING: AUTOCOMPLETEOPTIONS = 256;
+pub const ACO_RTLREADING: AUTOCOMPLETEOPTIONS = 64;
+pub const ACO_SEARCH: AUTOCOMPLETEOPTIONS = 4;
+pub const ACO_UPDOWNKEYDROPSLIST: AUTOCOMPLETEOPTIONS = 32;
+pub const ACO_USETAB: AUTOCOMPLETEOPTIONS = 16;
+pub const ACO_WORD_FILTER: AUTOCOMPLETEOPTIONS = 128;
 pub type ACTIVATEOPTIONS = i32;
-pub const ADDURL_SILENT: u32 = 1u32;
-pub const ADE_LEFT: ADJACENT_DISPLAY_EDGES = 1i32;
-pub const ADE_NONE: ADJACENT_DISPLAY_EDGES = 0i32;
-pub const ADE_RIGHT: ADJACENT_DISPLAY_EDGES = 2i32;
+pub const ADDURL_SILENT: u32 = 1;
+pub const ADE_LEFT: ADJACENT_DISPLAY_EDGES = 1;
+pub const ADE_NONE: ADJACENT_DISPLAY_EDGES = 0;
+pub const ADE_RIGHT: ADJACENT_DISPLAY_EDGES = 2;
 pub type ADJACENT_DISPLAY_EDGES = i32;
-pub const ADLT_FREQUENT: APPDOCLISTTYPE = 1i32;
-pub const ADLT_RECENT: APPDOCLISTTYPE = 0i32;
-pub const AD_APPLY_BUFFERED_REFRESH: u32 = 16u32;
-pub const AD_APPLY_DYNAMICREFRESH: u32 = 32u32;
-pub const AD_APPLY_FORCE: u32 = 8u32;
-pub const AD_APPLY_HTMLGEN: u32 = 2u32;
-pub const AD_APPLY_REFRESH: u32 = 4u32;
-pub const AD_APPLY_SAVE: u32 = 1u32;
-pub const AD_GETWP_BMP: u32 = 0u32;
-pub const AD_GETWP_IMAGE: u32 = 1u32;
-pub const AD_GETWP_LAST_APPLIED: u32 = 2u32;
-pub const AHE_DESKTOP: AHE_TYPE = 0i32;
-pub const AHE_IMMERSIVE: AHE_TYPE = 1i32;
+pub const ADLT_FREQUENT: APPDOCLISTTYPE = 1;
+pub const ADLT_RECENT: APPDOCLISTTYPE = 0;
+pub const AD_APPLY_BUFFERED_REFRESH: u32 = 16;
+pub const AD_APPLY_DYNAMICREFRESH: u32 = 32;
+pub const AD_APPLY_FORCE: u32 = 8;
+pub const AD_APPLY_HTMLGEN: u32 = 2;
+pub const AD_APPLY_REFRESH: u32 = 4;
+pub const AD_APPLY_SAVE: u32 = 1;
+pub const AD_GETWP_BMP: u32 = 0;
+pub const AD_GETWP_IMAGE: u32 = 1;
+pub const AD_GETWP_LAST_APPLIED: u32 = 2;
+pub const AHE_DESKTOP: AHE_TYPE = 0;
+pub const AHE_IMMERSIVE: AHE_TYPE = 1;
 pub type AHE_TYPE = i32;
 pub type AHTYPE = i32;
-pub const AHTYPE_ANY_APPLICATION: AHTYPE = 16i32;
-pub const AHTYPE_ANY_PROGID: AHTYPE = 512i32;
-pub const AHTYPE_APPLICATION: AHTYPE = 128i32;
-pub const AHTYPE_CLASS_APPLICATION: AHTYPE = 256i32;
-pub const AHTYPE_MACHINEDEFAULT: AHTYPE = 32i32;
-pub const AHTYPE_PROGID: AHTYPE = 64i32;
-pub const AHTYPE_UNDEFINED: AHTYPE = 0i32;
-pub const AHTYPE_USER_APPLICATION: AHTYPE = 8i32;
-pub const AIM_COMMENTS: APPINFODATAFLAGS = 32768i32;
-pub const AIM_CONTACT: APPINFODATAFLAGS = 16384i32;
-pub const AIM_DISPLAYNAME: APPINFODATAFLAGS = 1i32;
-pub const AIM_HELPLINK: APPINFODATAFLAGS = 512i32;
-pub const AIM_IMAGE: APPINFODATAFLAGS = 131072i32;
-pub const AIM_INSTALLDATE: APPINFODATAFLAGS = 4096i32;
-pub const AIM_INSTALLLOCATION: APPINFODATAFLAGS = 1024i32;
-pub const AIM_INSTALLSOURCE: APPINFODATAFLAGS = 2048i32;
-pub const AIM_LANGUAGE: APPINFODATAFLAGS = 64i32;
-pub const AIM_PRODUCTID: APPINFODATAFLAGS = 8i32;
-pub const AIM_PUBLISHER: APPINFODATAFLAGS = 4i32;
-pub const AIM_READMEURL: APPINFODATAFLAGS = 262144i32;
-pub const AIM_REGISTEREDCOMPANY: APPINFODATAFLAGS = 32i32;
-pub const AIM_REGISTEREDOWNER: APPINFODATAFLAGS = 16i32;
-pub const AIM_SUPPORTTELEPHONE: APPINFODATAFLAGS = 256i32;
-pub const AIM_SUPPORTURL: APPINFODATAFLAGS = 128i32;
-pub const AIM_UPDATEINFOURL: APPINFODATAFLAGS = 524288i32;
-pub const AIM_VERSION: APPINFODATAFLAGS = 2i32;
-pub const AL_EFFECTIVE: ASSOCIATIONLEVEL = 1i32;
-pub const AL_MACHINE: ASSOCIATIONLEVEL = 0i32;
-pub const AL_USER: ASSOCIATIONLEVEL = 2i32;
-pub const AO_DESIGNMODE: ACTIVATEOPTIONS = 1i32;
-pub const AO_NOERRORUI: ACTIVATEOPTIONS = 2i32;
-pub const AO_NONE: ACTIVATEOPTIONS = 0i32;
-pub const AO_NOSPLASHSCREEN: ACTIVATEOPTIONS = 4i32;
-pub const AO_PRELAUNCH: ACTIVATEOPTIONS = 33554432i32;
+pub const AHTYPE_ANY_APPLICATION: AHTYPE = 16;
+pub const AHTYPE_ANY_PROGID: AHTYPE = 512;
+pub const AHTYPE_APPLICATION: AHTYPE = 128;
+pub const AHTYPE_CLASS_APPLICATION: AHTYPE = 256;
+pub const AHTYPE_MACHINEDEFAULT: AHTYPE = 32;
+pub const AHTYPE_PROGID: AHTYPE = 64;
+pub const AHTYPE_UNDEFINED: AHTYPE = 0;
+pub const AHTYPE_USER_APPLICATION: AHTYPE = 8;
+pub const AIM_COMMENTS: APPINFODATAFLAGS = 32768;
+pub const AIM_CONTACT: APPINFODATAFLAGS = 16384;
+pub const AIM_DISPLAYNAME: APPINFODATAFLAGS = 1;
+pub const AIM_HELPLINK: APPINFODATAFLAGS = 512;
+pub const AIM_IMAGE: APPINFODATAFLAGS = 131072;
+pub const AIM_INSTALLDATE: APPINFODATAFLAGS = 4096;
+pub const AIM_INSTALLLOCATION: APPINFODATAFLAGS = 1024;
+pub const AIM_INSTALLSOURCE: APPINFODATAFLAGS = 2048;
+pub const AIM_LANGUAGE: APPINFODATAFLAGS = 64;
+pub const AIM_PRODUCTID: APPINFODATAFLAGS = 8;
+pub const AIM_PUBLISHER: APPINFODATAFLAGS = 4;
+pub const AIM_READMEURL: APPINFODATAFLAGS = 262144;
+pub const AIM_REGISTEREDCOMPANY: APPINFODATAFLAGS = 32;
+pub const AIM_REGISTEREDOWNER: APPINFODATAFLAGS = 16;
+pub const AIM_SUPPORTTELEPHONE: APPINFODATAFLAGS = 256;
+pub const AIM_SUPPORTURL: APPINFODATAFLAGS = 128;
+pub const AIM_UPDATEINFOURL: APPINFODATAFLAGS = 524288;
+pub const AIM_VERSION: APPINFODATAFLAGS = 2;
+pub const AL_EFFECTIVE: ASSOCIATIONLEVEL = 1;
+pub const AL_MACHINE: ASSOCIATIONLEVEL = 0;
+pub const AL_USER: ASSOCIATIONLEVEL = 2;
+pub const AO_DESIGNMODE: ACTIVATEOPTIONS = 1;
+pub const AO_NOERRORUI: ACTIVATEOPTIONS = 2;
+pub const AO_NONE: ACTIVATEOPTIONS = 0;
+pub const AO_NOSPLASHSCREEN: ACTIVATEOPTIONS = 4;
+pub const AO_PRELAUNCH: ACTIVATEOPTIONS = 33554432;
 pub type APPACTIONFLAGS = i32;
-pub const APPACTION_ADDLATER: APPACTIONFLAGS = 256i32;
-pub const APPACTION_CANGETSIZE: APPACTIONFLAGS = 32i32;
-pub const APPACTION_INSTALL: APPACTIONFLAGS = 1i32;
-pub const APPACTION_MODIFY: APPACTIONFLAGS = 4i32;
-pub const APPACTION_MODIFYREMOVE: APPACTIONFLAGS = 128i32;
-pub const APPACTION_REPAIR: APPACTIONFLAGS = 8i32;
-pub const APPACTION_UNINSTALL: APPACTIONFLAGS = 2i32;
-pub const APPACTION_UNSCHEDULE: APPACTIONFLAGS = 512i32;
-pub const APPACTION_UPGRADE: APPACTIONFLAGS = 16i32;
+pub const APPACTION_ADDLATER: APPACTIONFLAGS = 256;
+pub const APPACTION_CANGETSIZE: APPACTIONFLAGS = 32;
+pub const APPACTION_INSTALL: APPACTIONFLAGS = 1;
+pub const APPACTION_MODIFY: APPACTIONFLAGS = 4;
+pub const APPACTION_MODIFYREMOVE: APPACTIONFLAGS = 128;
+pub const APPACTION_REPAIR: APPACTIONFLAGS = 8;
+pub const APPACTION_UNINSTALL: APPACTIONFLAGS = 2;
+pub const APPACTION_UNSCHEDULE: APPACTIONFLAGS = 512;
+pub const APPACTION_UPGRADE: APPACTIONFLAGS = 16;
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct APPBARDATA {
     pub cbSize: u32,
@@ -1048,6 +1150,7 @@ pub struct APPBARDATA {
     pub lParam: super::super::Foundation::LPARAM,
 }
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for APPBARDATA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -1055,6 +1158,7 @@ impl Default for APPBARDATA {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct APPBARDATA {
     pub cbSize: u32,
@@ -1065,6 +1169,7 @@ pub struct APPBARDATA {
     pub lParam: super::super::Foundation::LPARAM,
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for APPBARDATA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -1124,78 +1229,79 @@ impl Default for APPINFODATA {
     }
 }
 pub type APPINFODATAFLAGS = i32;
+#[cfg(feature = "Win32_Foundation")]
 pub type APPLET_PROC = Option<unsafe extern "system" fn(hwndcpl: super::super::Foundation::HWND, msg: u32, lparam1: super::super::Foundation::LPARAM, lparam2: super::super::Foundation::LPARAM) -> i32>;
 pub type APPLICATION_VIEW_MIN_WIDTH = i32;
 pub type APPLICATION_VIEW_ORIENTATION = i32;
 pub type APPLICATION_VIEW_SIZE_PREFERENCE = i32;
 pub type APPLICATION_VIEW_STATE = i32;
-pub const APPNAMEBUFFERLEN: u32 = 40u32;
-pub const ARCONTENT_AUDIOCD: u32 = 4u32;
-pub const ARCONTENT_AUTOPLAYMUSIC: u32 = 256u32;
-pub const ARCONTENT_AUTOPLAYPIX: u32 = 128u32;
-pub const ARCONTENT_AUTOPLAYVIDEO: u32 = 512u32;
-pub const ARCONTENT_AUTORUNINF: u32 = 2u32;
-pub const ARCONTENT_BLANKBD: u32 = 8192u32;
-pub const ARCONTENT_BLANKCD: u32 = 16u32;
-pub const ARCONTENT_BLANKDVD: u32 = 32u32;
-pub const ARCONTENT_BLURAY: u32 = 16384u32;
-pub const ARCONTENT_CAMERASTORAGE: u32 = 32768u32;
-pub const ARCONTENT_CUSTOMEVENT: u32 = 65536u32;
-pub const ARCONTENT_DVDAUDIO: u32 = 4096u32;
-pub const ARCONTENT_DVDMOVIE: u32 = 8u32;
-pub const ARCONTENT_MASK: u32 = 131070u32;
-pub const ARCONTENT_NONE: u32 = 0u32;
-pub const ARCONTENT_PHASE_FINAL: u32 = 1073741824u32;
-pub const ARCONTENT_PHASE_MASK: u32 = 1879048192u32;
-pub const ARCONTENT_PHASE_PRESNIFF: u32 = 268435456u32;
-pub const ARCONTENT_PHASE_SNIFFING: u32 = 536870912u32;
-pub const ARCONTENT_PHASE_UNKNOWN: u32 = 0u32;
-pub const ARCONTENT_SVCD: u32 = 2048u32;
-pub const ARCONTENT_UNKNOWNCONTENT: u32 = 64u32;
-pub const ARCONTENT_VCD: u32 = 1024u32;
+pub const APPNAMEBUFFERLEN: u32 = 40;
+pub const ARCONTENT_AUDIOCD: u32 = 4;
+pub const ARCONTENT_AUTOPLAYMUSIC: u32 = 256;
+pub const ARCONTENT_AUTOPLAYPIX: u32 = 128;
+pub const ARCONTENT_AUTOPLAYVIDEO: u32 = 512;
+pub const ARCONTENT_AUTORUNINF: u32 = 2;
+pub const ARCONTENT_BLANKBD: u32 = 8192;
+pub const ARCONTENT_BLANKCD: u32 = 16;
+pub const ARCONTENT_BLANKDVD: u32 = 32;
+pub const ARCONTENT_BLURAY: u32 = 16384;
+pub const ARCONTENT_CAMERASTORAGE: u32 = 32768;
+pub const ARCONTENT_CUSTOMEVENT: u32 = 65536;
+pub const ARCONTENT_DVDAUDIO: u32 = 4096;
+pub const ARCONTENT_DVDMOVIE: u32 = 8;
+pub const ARCONTENT_MASK: u32 = 131070;
+pub const ARCONTENT_NONE: u32 = 0;
+pub const ARCONTENT_PHASE_FINAL: u32 = 1073741824;
+pub const ARCONTENT_PHASE_MASK: u32 = 1879048192;
+pub const ARCONTENT_PHASE_PRESNIFF: u32 = 268435456;
+pub const ARCONTENT_PHASE_SNIFFING: u32 = 536870912;
+pub const ARCONTENT_PHASE_UNKNOWN: u32 = 0;
+pub const ARCONTENT_SVCD: u32 = 2048;
+pub const ARCONTENT_UNKNOWNCONTENT: u32 = 64;
+pub const ARCONTENT_VCD: u32 = 1024;
 pub type ASSOCCLASS = i32;
-pub const ASSOCCLASS_APP_KEY: ASSOCCLASS = 5i32;
-pub const ASSOCCLASS_APP_STR: ASSOCCLASS = 6i32;
-pub const ASSOCCLASS_CLSID_KEY: ASSOCCLASS = 3i32;
-pub const ASSOCCLASS_CLSID_STR: ASSOCCLASS = 4i32;
-pub const ASSOCCLASS_FIXED_PROGID_STR: ASSOCCLASS = 10i32;
-pub const ASSOCCLASS_FOLDER: ASSOCCLASS = 8i32;
-pub const ASSOCCLASS_PROGID_KEY: ASSOCCLASS = 1i32;
-pub const ASSOCCLASS_PROGID_STR: ASSOCCLASS = 2i32;
-pub const ASSOCCLASS_PROTOCOL_STR: ASSOCCLASS = 11i32;
-pub const ASSOCCLASS_SHELL_KEY: ASSOCCLASS = 0i32;
-pub const ASSOCCLASS_STAR: ASSOCCLASS = 9i32;
-pub const ASSOCCLASS_SYSTEM_STR: ASSOCCLASS = 7i32;
+pub const ASSOCCLASS_APP_KEY: ASSOCCLASS = 5;
+pub const ASSOCCLASS_APP_STR: ASSOCCLASS = 6;
+pub const ASSOCCLASS_CLSID_KEY: ASSOCCLASS = 3;
+pub const ASSOCCLASS_CLSID_STR: ASSOCCLASS = 4;
+pub const ASSOCCLASS_FIXED_PROGID_STR: ASSOCCLASS = 10;
+pub const ASSOCCLASS_FOLDER: ASSOCCLASS = 8;
+pub const ASSOCCLASS_PROGID_KEY: ASSOCCLASS = 1;
+pub const ASSOCCLASS_PROGID_STR: ASSOCCLASS = 2;
+pub const ASSOCCLASS_PROTOCOL_STR: ASSOCCLASS = 11;
+pub const ASSOCCLASS_SHELL_KEY: ASSOCCLASS = 0;
+pub const ASSOCCLASS_STAR: ASSOCCLASS = 9;
+pub const ASSOCCLASS_SYSTEM_STR: ASSOCCLASS = 7;
 pub type ASSOCDATA = i32;
-pub const ASSOCDATA_EDITFLAGS: ASSOCDATA = 5i32;
-pub const ASSOCDATA_HASPERUSERASSOC: ASSOCDATA = 4i32;
-pub const ASSOCDATA_MAX: ASSOCDATA = 7i32;
-pub const ASSOCDATA_MSIDESCRIPTOR: ASSOCDATA = 1i32;
-pub const ASSOCDATA_NOACTIVATEHANDLER: ASSOCDATA = 2i32;
-pub const ASSOCDATA_UNUSED1: ASSOCDATA = 3i32;
-pub const ASSOCDATA_VALUE: ASSOCDATA = 6i32;
+pub const ASSOCDATA_EDITFLAGS: ASSOCDATA = 5;
+pub const ASSOCDATA_HASPERUSERASSOC: ASSOCDATA = 4;
+pub const ASSOCDATA_MAX: ASSOCDATA = 7;
+pub const ASSOCDATA_MSIDESCRIPTOR: ASSOCDATA = 1;
+pub const ASSOCDATA_NOACTIVATEHANDLER: ASSOCDATA = 2;
+pub const ASSOCDATA_UNUSED1: ASSOCDATA = 3;
+pub const ASSOCDATA_VALUE: ASSOCDATA = 6;
 pub type ASSOCENUM = i32;
-pub const ASSOCENUM_NONE: ASSOCENUM = 0i32;
+pub const ASSOCENUM_NONE: ASSOCENUM = 0;
 pub type ASSOCF = u32;
-pub const ASSOCF_APP_TO_APP: ASSOCF = 65536u32;
-pub const ASSOCF_IGNOREBASECLASS: ASSOCF = 512u32;
-pub const ASSOCF_INIT_BYEXENAME: ASSOCF = 2u32;
-pub const ASSOCF_INIT_DEFAULTTOFOLDER: ASSOCF = 8u32;
-pub const ASSOCF_INIT_DEFAULTTOSTAR: ASSOCF = 4u32;
-pub const ASSOCF_INIT_FIXED_PROGID: ASSOCF = 2048u32;
-pub const ASSOCF_INIT_FOR_FILE: ASSOCF = 8192u32;
-pub const ASSOCF_INIT_IGNOREUNKNOWN: ASSOCF = 1024u32;
-pub const ASSOCF_INIT_NOREMAPCLSID: ASSOCF = 1u32;
-pub const ASSOCF_IS_FULL_URI: ASSOCF = 16384u32;
-pub const ASSOCF_IS_PROTOCOL: ASSOCF = 4096u32;
-pub const ASSOCF_NOFIXUPS: ASSOCF = 256u32;
-pub const ASSOCF_NONE: ASSOCF = 0u32;
-pub const ASSOCF_NOTRUNCATE: ASSOCF = 32u32;
-pub const ASSOCF_NOUSERSETTINGS: ASSOCF = 16u32;
-pub const ASSOCF_OPEN_BYEXENAME: ASSOCF = 2u32;
-pub const ASSOCF_PER_MACHINE_ONLY: ASSOCF = 32768u32;
-pub const ASSOCF_REMAPRUNDLL: ASSOCF = 128u32;
-pub const ASSOCF_VERIFY: ASSOCF = 64u32;
+pub const ASSOCF_APP_TO_APP: ASSOCF = 65536;
+pub const ASSOCF_IGNOREBASECLASS: ASSOCF = 512;
+pub const ASSOCF_INIT_BYEXENAME: ASSOCF = 2;
+pub const ASSOCF_INIT_DEFAULTTOFOLDER: ASSOCF = 8;
+pub const ASSOCF_INIT_DEFAULTTOSTAR: ASSOCF = 4;
+pub const ASSOCF_INIT_FIXED_PROGID: ASSOCF = 2048;
+pub const ASSOCF_INIT_FOR_FILE: ASSOCF = 8192;
+pub const ASSOCF_INIT_IGNOREUNKNOWN: ASSOCF = 1024;
+pub const ASSOCF_INIT_NOREMAPCLSID: ASSOCF = 1;
+pub const ASSOCF_IS_FULL_URI: ASSOCF = 16384;
+pub const ASSOCF_IS_PROTOCOL: ASSOCF = 4096;
+pub const ASSOCF_NOFIXUPS: ASSOCF = 256;
+pub const ASSOCF_NONE: ASSOCF = 0;
+pub const ASSOCF_NOTRUNCATE: ASSOCF = 32;
+pub const ASSOCF_NOUSERSETTINGS: ASSOCF = 16;
+pub const ASSOCF_OPEN_BYEXENAME: ASSOCF = 2;
+pub const ASSOCF_PER_MACHINE_ONLY: ASSOCF = 32768;
+pub const ASSOCF_REMAPRUNDLL: ASSOCF = 128;
+pub const ASSOCF_VERIFY: ASSOCF = 64;
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
 #[cfg(feature = "Win32_System_Registry")]
@@ -1231,55 +1337,56 @@ impl Default for ASSOCIATIONELEMENT {
 pub type ASSOCIATIONLEVEL = i32;
 pub type ASSOCIATIONTYPE = i32;
 pub type ASSOCKEY = i32;
-pub const ASSOCKEY_APP: ASSOCKEY = 2i32;
-pub const ASSOCKEY_BASECLASS: ASSOCKEY = 4i32;
-pub const ASSOCKEY_CLASS: ASSOCKEY = 3i32;
-pub const ASSOCKEY_MAX: ASSOCKEY = 5i32;
-pub const ASSOCKEY_SHELLEXECCLASS: ASSOCKEY = 1i32;
+pub const ASSOCKEY_APP: ASSOCKEY = 2;
+pub const ASSOCKEY_BASECLASS: ASSOCKEY = 4;
+pub const ASSOCKEY_CLASS: ASSOCKEY = 3;
+pub const ASSOCKEY_MAX: ASSOCKEY = 5;
+pub const ASSOCKEY_SHELLEXECCLASS: ASSOCKEY = 1;
 pub type ASSOCSTR = i32;
-pub const ASSOCSTR_APPICONREFERENCE: ASSOCSTR = 23i32;
-pub const ASSOCSTR_APPID: ASSOCSTR = 21i32;
-pub const ASSOCSTR_APPPUBLISHER: ASSOCSTR = 22i32;
-pub const ASSOCSTR_COMMAND: ASSOCSTR = 1i32;
-pub const ASSOCSTR_CONTENTTYPE: ASSOCSTR = 14i32;
-pub const ASSOCSTR_DDEAPPLICATION: ASSOCSTR = 9i32;
-pub const ASSOCSTR_DDECOMMAND: ASSOCSTR = 7i32;
-pub const ASSOCSTR_DDEIFEXEC: ASSOCSTR = 8i32;
-pub const ASSOCSTR_DDETOPIC: ASSOCSTR = 10i32;
-pub const ASSOCSTR_DEFAULTICON: ASSOCSTR = 15i32;
-pub const ASSOCSTR_DELEGATEEXECUTE: ASSOCSTR = 18i32;
-pub const ASSOCSTR_DROPTARGET: ASSOCSTR = 17i32;
-pub const ASSOCSTR_EXECUTABLE: ASSOCSTR = 2i32;
-pub const ASSOCSTR_FRIENDLYAPPNAME: ASSOCSTR = 4i32;
-pub const ASSOCSTR_FRIENDLYDOCNAME: ASSOCSTR = 3i32;
-pub const ASSOCSTR_INFOTIP: ASSOCSTR = 11i32;
-pub const ASSOCSTR_MAX: ASSOCSTR = 24i32;
-pub const ASSOCSTR_NOOPEN: ASSOCSTR = 5i32;
-pub const ASSOCSTR_PROGID: ASSOCSTR = 20i32;
-pub const ASSOCSTR_QUICKTIP: ASSOCSTR = 12i32;
-pub const ASSOCSTR_SHELLEXTENSION: ASSOCSTR = 16i32;
-pub const ASSOCSTR_SHELLNEWVALUE: ASSOCSTR = 6i32;
-pub const ASSOCSTR_SUPPORTED_URI_PROTOCOLS: ASSOCSTR = 19i32;
-pub const ASSOCSTR_TILEINFO: ASSOCSTR = 13i32;
+pub const ASSOCSTR_APPICONREFERENCE: ASSOCSTR = 23;
+pub const ASSOCSTR_APPID: ASSOCSTR = 21;
+pub const ASSOCSTR_APPPUBLISHER: ASSOCSTR = 22;
+pub const ASSOCSTR_COMMAND: ASSOCSTR = 1;
+pub const ASSOCSTR_CONTENTTYPE: ASSOCSTR = 14;
+pub const ASSOCSTR_DDEAPPLICATION: ASSOCSTR = 9;
+pub const ASSOCSTR_DDECOMMAND: ASSOCSTR = 7;
+pub const ASSOCSTR_DDEIFEXEC: ASSOCSTR = 8;
+pub const ASSOCSTR_DDETOPIC: ASSOCSTR = 10;
+pub const ASSOCSTR_DEFAULTICON: ASSOCSTR = 15;
+pub const ASSOCSTR_DELEGATEEXECUTE: ASSOCSTR = 18;
+pub const ASSOCSTR_DROPTARGET: ASSOCSTR = 17;
+pub const ASSOCSTR_EXECUTABLE: ASSOCSTR = 2;
+pub const ASSOCSTR_FRIENDLYAPPNAME: ASSOCSTR = 4;
+pub const ASSOCSTR_FRIENDLYDOCNAME: ASSOCSTR = 3;
+pub const ASSOCSTR_INFOTIP: ASSOCSTR = 11;
+pub const ASSOCSTR_MAX: ASSOCSTR = 24;
+pub const ASSOCSTR_NOOPEN: ASSOCSTR = 5;
+pub const ASSOCSTR_PROGID: ASSOCSTR = 20;
+pub const ASSOCSTR_QUICKTIP: ASSOCSTR = 12;
+pub const ASSOCSTR_SHELLEXTENSION: ASSOCSTR = 16;
+pub const ASSOCSTR_SHELLNEWVALUE: ASSOCSTR = 6;
+pub const ASSOCSTR_SUPPORTED_URI_PROTOCOLS: ASSOCSTR = 19;
+pub const ASSOCSTR_TILEINFO: ASSOCSTR = 13;
 pub type ASSOC_FILTER = i32;
-pub const ASSOC_FILTER_NONE: ASSOC_FILTER = 0i32;
-pub const ASSOC_FILTER_RECOMMENDED: ASSOC_FILTER = 1i32;
+pub const ASSOC_FILTER_NONE: ASSOC_FILTER = 0;
+pub const ASSOC_FILTER_RECOMMENDED: ASSOC_FILTER = 1;
 pub type ATTACHMENT_ACTION = i32;
-pub const ATTACHMENT_ACTION_CANCEL: ATTACHMENT_ACTION = 0i32;
-pub const ATTACHMENT_ACTION_EXEC: ATTACHMENT_ACTION = 2i32;
-pub const ATTACHMENT_ACTION_SAVE: ATTACHMENT_ACTION = 1i32;
+pub const ATTACHMENT_ACTION_CANCEL: ATTACHMENT_ACTION = 0;
+pub const ATTACHMENT_ACTION_EXEC: ATTACHMENT_ACTION = 2;
+pub const ATTACHMENT_ACTION_SAVE: ATTACHMENT_ACTION = 1;
 pub type ATTACHMENT_PROMPT = i32;
-pub const ATTACHMENT_PROMPT_EXEC: ATTACHMENT_PROMPT = 2i32;
-pub const ATTACHMENT_PROMPT_EXEC_OR_SAVE: ATTACHMENT_PROMPT = 3i32;
-pub const ATTACHMENT_PROMPT_NONE: ATTACHMENT_PROMPT = 0i32;
-pub const ATTACHMENT_PROMPT_SAVE: ATTACHMENT_PROMPT = 1i32;
-pub const AT_FILEEXTENSION: ASSOCIATIONTYPE = 0i32;
-pub const AT_MIMETYPE: ASSOCIATIONTYPE = 3i32;
-pub const AT_STARTMENUCLIENT: ASSOCIATIONTYPE = 2i32;
-pub const AT_URLPROTOCOL: ASSOCIATIONTYPE = 1i32;
+pub const ATTACHMENT_PROMPT_EXEC: ATTACHMENT_PROMPT = 2;
+pub const ATTACHMENT_PROMPT_EXEC_OR_SAVE: ATTACHMENT_PROMPT = 3;
+pub const ATTACHMENT_PROMPT_NONE: ATTACHMENT_PROMPT = 0;
+pub const ATTACHMENT_PROMPT_SAVE: ATTACHMENT_PROMPT = 1;
+pub const AT_FILEEXTENSION: ASSOCIATIONTYPE = 0;
+pub const AT_MIMETYPE: ASSOCIATIONTYPE = 3;
+pub const AT_STARTMENUCLIENT: ASSOCIATIONTYPE = 2;
+pub const AT_URLPROTOCOL: ASSOCIATIONTYPE = 1;
 pub type AUTOCOMPLETELISTOPTIONS = i32;
 pub type AUTOCOMPLETEOPTIONS = i32;
 #[repr(C, packed(1))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct AUTO_SCROLL_DATA {
     pub iNextSample: i32,
@@ -1288,29 +1395,30 @@ pub struct AUTO_SCROLL_DATA {
     pub pts: [super::super::Foundation::POINT; 3],
     pub dwTimes: [u32; 3],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for AUTO_SCROLL_DATA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const AVMW_320: APPLICATION_VIEW_MIN_WIDTH = 1i32;
-pub const AVMW_500: APPLICATION_VIEW_MIN_WIDTH = 2i32;
-pub const AVMW_DEFAULT: APPLICATION_VIEW_MIN_WIDTH = 0i32;
-pub const AVO_LANDSCAPE: APPLICATION_VIEW_ORIENTATION = 0i32;
-pub const AVO_PORTRAIT: APPLICATION_VIEW_ORIENTATION = 1i32;
-pub const AVSP_CUSTOM: APPLICATION_VIEW_SIZE_PREFERENCE = 6i32;
-pub const AVSP_DEFAULT: APPLICATION_VIEW_SIZE_PREFERENCE = 0i32;
-pub const AVSP_USE_HALF: APPLICATION_VIEW_SIZE_PREFERENCE = 2i32;
-pub const AVSP_USE_LESS: APPLICATION_VIEW_SIZE_PREFERENCE = 1i32;
-pub const AVSP_USE_MINIMUM: APPLICATION_VIEW_SIZE_PREFERENCE = 4i32;
-pub const AVSP_USE_MORE: APPLICATION_VIEW_SIZE_PREFERENCE = 3i32;
-pub const AVSP_USE_NONE: APPLICATION_VIEW_SIZE_PREFERENCE = 5i32;
-pub const AVS_FILLED: APPLICATION_VIEW_STATE = 1i32;
-pub const AVS_FULLSCREEN_LANDSCAPE: APPLICATION_VIEW_STATE = 0i32;
-pub const AVS_FULLSCREEN_PORTRAIT: APPLICATION_VIEW_STATE = 3i32;
-pub const AVS_SNAPPED: APPLICATION_VIEW_STATE = 2i32;
+pub const AVMW_320: APPLICATION_VIEW_MIN_WIDTH = 1;
+pub const AVMW_500: APPLICATION_VIEW_MIN_WIDTH = 2;
+pub const AVMW_DEFAULT: APPLICATION_VIEW_MIN_WIDTH = 0;
+pub const AVO_LANDSCAPE: APPLICATION_VIEW_ORIENTATION = 0;
+pub const AVO_PORTRAIT: APPLICATION_VIEW_ORIENTATION = 1;
+pub const AVSP_CUSTOM: APPLICATION_VIEW_SIZE_PREFERENCE = 6;
+pub const AVSP_DEFAULT: APPLICATION_VIEW_SIZE_PREFERENCE = 0;
+pub const AVSP_USE_HALF: APPLICATION_VIEW_SIZE_PREFERENCE = 2;
+pub const AVSP_USE_LESS: APPLICATION_VIEW_SIZE_PREFERENCE = 1;
+pub const AVSP_USE_MINIMUM: APPLICATION_VIEW_SIZE_PREFERENCE = 4;
+pub const AVSP_USE_MORE: APPLICATION_VIEW_SIZE_PREFERENCE = 3;
+pub const AVSP_USE_NONE: APPLICATION_VIEW_SIZE_PREFERENCE = 5;
+pub const AVS_FILLED: APPLICATION_VIEW_STATE = 1;
+pub const AVS_FULLSCREEN_LANDSCAPE: APPLICATION_VIEW_STATE = 0;
+pub const AVS_FULLSCREEN_PORTRAIT: APPLICATION_VIEW_STATE = 3;
+pub const AVS_SNAPPED: APPLICATION_VIEW_STATE = 2;
 pub const AccessibilityDockingService: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x29ce1d46_b481_4aa0_a08a_d3ebc8aca402);
-pub const AllowSmallerSize: ThumbnailStreamCacheOptions = 4i32;
+pub const AllowSmallerSize: ThumbnailStreamCacheOptions = 4;
 pub const AlphabeticalCategorizer: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x3c2654c6_7372_4f6b_b310_55d6128f49d2);
 pub const AppShellVerbHandler: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x4ed3a719_cea8_4bd9_910d_e252f997afc2);
 pub const AppStartupLink: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x273eb5e7_88b0_4843_bfef_e2c81d43aae5);
@@ -1323,7 +1431,7 @@ pub const ApplicationDestinations: windows_sys::core::GUID = windows_sys::core::
 pub const ApplicationDocumentLists: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x86bec222_30f2_47e0_9f25_60d11cd75c28);
 pub const AttachmentServices: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x4125dd96_e03a_4103_8f70_e0597d803b9c);
 #[repr(C)]
-#[cfg(feature = "Win32_UI_Shell_Common")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Shell_Common"))]
 #[derive(Clone, Copy)]
 pub struct BANDINFOSFB {
     pub dwMask: u32,
@@ -1337,7 +1445,7 @@ pub struct BANDINFOSFB {
     pub psf: *mut core::ffi::c_void,
     pub pidl: *mut Common::ITEMIDLIST,
 }
-#[cfg(feature = "Win32_UI_Shell_Common")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Shell_Common"))]
 impl Default for BANDINFOSFB {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -1365,7 +1473,7 @@ impl Default for BANNER_NOTIFICATION {
 }
 pub type BANNER_NOTIFICATION_EVENT = i32;
 #[repr(C)]
-#[cfg(all(feature = "Win32_System_Com", feature = "Win32_System_Ole", feature = "Win32_UI_Shell_Common"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com", feature = "Win32_System_Ole", feature = "Win32_UI_Shell_Common"))]
 #[derive(Clone, Copy)]
 pub struct BASEBROWSERDATALH {
     pub _hwnd: super::super::Foundation::HWND,
@@ -1396,14 +1504,14 @@ pub struct BASEBROWSERDATALH {
     pub _hwndFrame: super::super::Foundation::HWND,
     pub _lPhishingFilterStatus: i32,
 }
-#[cfg(all(feature = "Win32_System_Com", feature = "Win32_System_Ole", feature = "Win32_UI_Shell_Common"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com", feature = "Win32_System_Ole", feature = "Win32_UI_Shell_Common"))]
 impl Default for BASEBROWSERDATALH {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
-#[cfg(all(feature = "Win32_System_Com", feature = "Win32_System_Ole", feature = "Win32_UI_Shell_Common"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com", feature = "Win32_System_Ole", feature = "Win32_UI_Shell_Common"))]
 #[derive(Clone, Copy)]
 pub struct BASEBROWSERDATAXP {
     pub _hwnd: super::super::Foundation::HWND,
@@ -1433,47 +1541,48 @@ pub struct BASEBROWSERDATAXP {
     pub _clsidViewPending: windows_sys::core::GUID,
     pub _hwndFrame: super::super::Foundation::HWND,
 }
-#[cfg(all(feature = "Win32_System_Com", feature = "Win32_System_Ole", feature = "Win32_UI_Shell_Common"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com", feature = "Win32_System_Ole", feature = "Win32_UI_Shell_Common"))]
 impl Default for BASEBROWSERDATAXP {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
+#[cfg(feature = "Win32_Foundation")]
 pub type BFFCALLBACK = Option<unsafe extern "system" fn(hwnd: super::super::Foundation::HWND, umsg: u32, lparam: super::super::Foundation::LPARAM, lpdata: super::super::Foundation::LPARAM) -> i32>;
-pub const BFFM_ENABLEOK: u32 = 1125u32;
-pub const BFFM_INITIALIZED: u32 = 1u32;
-pub const BFFM_IUNKNOWN: u32 = 5u32;
-pub const BFFM_SELCHANGED: u32 = 2u32;
-pub const BFFM_SETEXPANDED: u32 = 1130u32;
-pub const BFFM_SETOKTEXT: u32 = 1129u32;
-pub const BFFM_SETSELECTION: u32 = 1127u32;
-pub const BFFM_SETSELECTIONA: u32 = 1126u32;
-pub const BFFM_SETSELECTIONW: u32 = 1127u32;
-pub const BFFM_SETSTATUSTEXT: u32 = 1128u32;
-pub const BFFM_SETSTATUSTEXTA: u32 = 1124u32;
-pub const BFFM_SETSTATUSTEXTW: u32 = 1128u32;
-pub const BFFM_VALIDATEFAILED: u32 = 4u32;
-pub const BFFM_VALIDATEFAILEDA: u32 = 3u32;
-pub const BFFM_VALIDATEFAILEDW: u32 = 4u32;
-pub const BFO_ADD_IE_TOCAPTIONBAR: _BROWSERFRAMEOPTIONS = 512i32;
-pub const BFO_BOTH_OPTIONS: _BROWSERFRAMEOPTIONS = 4i32;
-pub const BFO_BROWSER_PERSIST_SETTINGS: _BROWSERFRAMEOPTIONS = 1i32;
-pub const BFO_BROWSE_NO_IN_NEW_PROCESS: _BROWSERFRAMEOPTIONS = 16i32;
-pub const BFO_ENABLE_HYPERLINK_TRACKING: _BROWSERFRAMEOPTIONS = 32i32;
-pub const BFO_GO_HOME_PAGE: _BROWSERFRAMEOPTIONS = 16384i32;
-pub const BFO_NONE: _BROWSERFRAMEOPTIONS = 0i32;
-pub const BFO_NO_PARENT_FOLDER_SUPPORT: _BROWSERFRAMEOPTIONS = 4096i32;
-pub const BFO_NO_REOPEN_NEXT_RESTART: _BROWSERFRAMEOPTIONS = 8192i32;
-pub const BFO_PREFER_IEPROCESS: _BROWSERFRAMEOPTIONS = 32768i32;
-pub const BFO_QUERY_ALL: _BROWSERFRAMEOPTIONS = -1i32;
-pub const BFO_RENAME_FOLDER_OPTIONS_TOINTERNET: _BROWSERFRAMEOPTIONS = 2i32;
-pub const BFO_SHOW_NAVIGATION_CANCELLED: _BROWSERFRAMEOPTIONS = 65536i32;
-pub const BFO_SUBSTITUE_INTERNET_START_PAGE: _BROWSERFRAMEOPTIONS = 128i32;
-pub const BFO_USE_DIALUP_REF: _BROWSERFRAMEOPTIONS = 1024i32;
-pub const BFO_USE_IE_LOGOBANDING: _BROWSERFRAMEOPTIONS = 256i32;
-pub const BFO_USE_IE_OFFLINE_SUPPORT: _BROWSERFRAMEOPTIONS = 64i32;
-pub const BFO_USE_IE_STATUSBAR: _BROWSERFRAMEOPTIONS = 131072i32;
-pub const BFO_USE_IE_TOOLBAR: _BROWSERFRAMEOPTIONS = 2048i32;
+pub const BFFM_ENABLEOK: u32 = 1125;
+pub const BFFM_INITIALIZED: u32 = 1;
+pub const BFFM_IUNKNOWN: u32 = 5;
+pub const BFFM_SELCHANGED: u32 = 2;
+pub const BFFM_SETEXPANDED: u32 = 1130;
+pub const BFFM_SETOKTEXT: u32 = 1129;
+pub const BFFM_SETSELECTION: u32 = 1127;
+pub const BFFM_SETSELECTIONA: u32 = 1126;
+pub const BFFM_SETSELECTIONW: u32 = 1127;
+pub const BFFM_SETSTATUSTEXT: u32 = 1128;
+pub const BFFM_SETSTATUSTEXTA: u32 = 1124;
+pub const BFFM_SETSTATUSTEXTW: u32 = 1128;
+pub const BFFM_VALIDATEFAILED: u32 = 4;
+pub const BFFM_VALIDATEFAILEDA: u32 = 3;
+pub const BFFM_VALIDATEFAILEDW: u32 = 4;
+pub const BFO_ADD_IE_TOCAPTIONBAR: _BROWSERFRAMEOPTIONS = 512;
+pub const BFO_BOTH_OPTIONS: _BROWSERFRAMEOPTIONS = 4;
+pub const BFO_BROWSER_PERSIST_SETTINGS: _BROWSERFRAMEOPTIONS = 1;
+pub const BFO_BROWSE_NO_IN_NEW_PROCESS: _BROWSERFRAMEOPTIONS = 16;
+pub const BFO_ENABLE_HYPERLINK_TRACKING: _BROWSERFRAMEOPTIONS = 32;
+pub const BFO_GO_HOME_PAGE: _BROWSERFRAMEOPTIONS = 16384;
+pub const BFO_NONE: _BROWSERFRAMEOPTIONS = 0;
+pub const BFO_NO_PARENT_FOLDER_SUPPORT: _BROWSERFRAMEOPTIONS = 4096;
+pub const BFO_NO_REOPEN_NEXT_RESTART: _BROWSERFRAMEOPTIONS = 8192;
+pub const BFO_PREFER_IEPROCESS: _BROWSERFRAMEOPTIONS = 32768;
+pub const BFO_QUERY_ALL: _BROWSERFRAMEOPTIONS = -1;
+pub const BFO_RENAME_FOLDER_OPTIONS_TOINTERNET: _BROWSERFRAMEOPTIONS = 2;
+pub const BFO_SHOW_NAVIGATION_CANCELLED: _BROWSERFRAMEOPTIONS = 65536;
+pub const BFO_SUBSTITUE_INTERNET_START_PAGE: _BROWSERFRAMEOPTIONS = 128;
+pub const BFO_USE_DIALUP_REF: _BROWSERFRAMEOPTIONS = 1024;
+pub const BFO_USE_IE_LOGOBANDING: _BROWSERFRAMEOPTIONS = 256;
+pub const BFO_USE_IE_OFFLINE_SUPPORT: _BROWSERFRAMEOPTIONS = 64;
+pub const BFO_USE_IE_STATUSBAR: _BROWSERFRAMEOPTIONS = 131072;
+pub const BFO_USE_IE_TOOLBAR: _BROWSERFRAMEOPTIONS = 2048;
 pub const BHID_AssociationArray: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xbea9ef17_82f1_4f60_9284_4f8db75c3be9);
 pub const BHID_DataObject: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xb8c0bd9f_ed24_455c_83e6_d5390c4fe8c4);
 pub const BHID_EnumAssocHandlers: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xb8ab0b9c_c2ec_4f7a_918d_314900e6280a);
@@ -1492,38 +1601,38 @@ pub const BHID_StorageItem: windows_sys::core::GUID = windows_sys::core::GUID::f
 pub const BHID_Stream: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x1cebb3ab_7c10_499a_a417_92ca16c4cb83);
 pub const BHID_ThumbnailHandler: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x7b2e650a_8e20_4f4a_b09e_6597afc72fb0);
 pub const BHID_Transfer: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xd5e346a1_f753_4932_b403_4574800e2498);
-pub const BIF_BROWSEFILEJUNCTIONS: u32 = 65536u32;
-pub const BIF_BROWSEFORCOMPUTER: u32 = 4096u32;
-pub const BIF_BROWSEFORPRINTER: u32 = 8192u32;
-pub const BIF_BROWSEINCLUDEFILES: u32 = 16384u32;
-pub const BIF_BROWSEINCLUDEURLS: u32 = 128u32;
-pub const BIF_DONTGOBELOWDOMAIN: u32 = 2u32;
-pub const BIF_EDITBOX: u32 = 16u32;
-pub const BIF_NEWDIALOGSTYLE: u32 = 64u32;
-pub const BIF_NONEWFOLDERBUTTON: u32 = 512u32;
-pub const BIF_NOTRANSLATETARGETS: u32 = 1024u32;
-pub const BIF_PREFER_INTERNET_SHORTCUT: _BROWSERFRAMEOPTIONS = 8i32;
-pub const BIF_RETURNFSANCESTORS: u32 = 8u32;
-pub const BIF_RETURNONLYFSDIRS: u32 = 1u32;
-pub const BIF_SHAREABLE: u32 = 32768u32;
-pub const BIF_STATUSTEXT: u32 = 4u32;
-pub const BIF_UAHINT: u32 = 256u32;
-pub const BIF_VALIDATE: u32 = 32u32;
-pub const BIND_INTERRUPTABLE: u32 = 4294967295u32;
-pub const BMICON_LARGE: i32 = 0i32;
-pub const BMICON_SMALL: i32 = 1i32;
-pub const BNE_Button1Clicked: BANNER_NOTIFICATION_EVENT = 4i32;
-pub const BNE_Button2Clicked: BANNER_NOTIFICATION_EVENT = 5i32;
-pub const BNE_Closed: BANNER_NOTIFICATION_EVENT = 2i32;
-pub const BNE_Dismissed: BANNER_NOTIFICATION_EVENT = 3i32;
-pub const BNE_Hovered: BANNER_NOTIFICATION_EVENT = 1i32;
-pub const BNE_Rendered: BANNER_NOTIFICATION_EVENT = 0i32;
+pub const BIF_BROWSEFILEJUNCTIONS: u32 = 65536;
+pub const BIF_BROWSEFORCOMPUTER: u32 = 4096;
+pub const BIF_BROWSEFORPRINTER: u32 = 8192;
+pub const BIF_BROWSEINCLUDEFILES: u32 = 16384;
+pub const BIF_BROWSEINCLUDEURLS: u32 = 128;
+pub const BIF_DONTGOBELOWDOMAIN: u32 = 2;
+pub const BIF_EDITBOX: u32 = 16;
+pub const BIF_NEWDIALOGSTYLE: u32 = 64;
+pub const BIF_NONEWFOLDERBUTTON: u32 = 512;
+pub const BIF_NOTRANSLATETARGETS: u32 = 1024;
+pub const BIF_PREFER_INTERNET_SHORTCUT: _BROWSERFRAMEOPTIONS = 8;
+pub const BIF_RETURNFSANCESTORS: u32 = 8;
+pub const BIF_RETURNONLYFSDIRS: u32 = 1;
+pub const BIF_SHAREABLE: u32 = 32768;
+pub const BIF_STATUSTEXT: u32 = 4;
+pub const BIF_UAHINT: u32 = 256;
+pub const BIF_VALIDATE: u32 = 32;
+pub const BIND_INTERRUPTABLE: u32 = 4294967295;
+pub const BMICON_LARGE: i32 = 0;
+pub const BMICON_SMALL: i32 = 1;
+pub const BNE_Button1Clicked: BANNER_NOTIFICATION_EVENT = 4;
+pub const BNE_Button2Clicked: BANNER_NOTIFICATION_EVENT = 5;
+pub const BNE_Closed: BANNER_NOTIFICATION_EVENT = 2;
+pub const BNE_Dismissed: BANNER_NOTIFICATION_EVENT = 3;
+pub const BNE_Hovered: BANNER_NOTIFICATION_EVENT = 1;
+pub const BNE_Rendered: BANNER_NOTIFICATION_EVENT = 0;
 pub type BNSTATE = i32;
-pub const BNS_BEGIN_NAVIGATE: BNSTATE = 1i32;
-pub const BNS_NAVIGATE: BNSTATE = 2i32;
-pub const BNS_NORMAL: BNSTATE = 0i32;
+pub const BNS_BEGIN_NAVIGATE: BNSTATE = 1;
+pub const BNS_NAVIGATE: BNSTATE = 2;
+pub const BNS_NORMAL: BNSTATE = 0;
 #[repr(C)]
-#[cfg(feature = "Win32_UI_Shell_Common")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Shell_Common"))]
 #[derive(Clone, Copy)]
 pub struct BROWSEINFOA {
     pub hwndOwner: super::super::Foundation::HWND,
@@ -1535,14 +1644,14 @@ pub struct BROWSEINFOA {
     pub lParam: super::super::Foundation::LPARAM,
     pub iImage: i32,
 }
-#[cfg(feature = "Win32_UI_Shell_Common")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Shell_Common"))]
 impl Default for BROWSEINFOA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_UI_Shell_Common")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Shell_Common"))]
 #[derive(Clone, Copy)]
 pub struct BROWSEINFOW {
     pub hwndOwner: super::super::Foundation::HWND,
@@ -1554,48 +1663,48 @@ pub struct BROWSEINFOW {
     pub lParam: super::super::Foundation::LPARAM,
     pub iImage: i32,
 }
-#[cfg(feature = "Win32_UI_Shell_Common")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Shell_Common"))]
 impl Default for BROWSEINFOW {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const BSF_CANMAXIMIZE: u32 = 1024u32;
-pub const BSF_DELEGATEDNAVIGATION: u32 = 65536u32;
-pub const BSF_DONTSHOWNAVCANCELPAGE: u32 = 16384u32;
-pub const BSF_FEEDNAVIGATION: u32 = 524288u32;
-pub const BSF_FEEDSUBSCRIBED: u32 = 1048576u32;
-pub const BSF_HTMLNAVCANCELED: u32 = 8192u32;
-pub const BSF_MERGEDMENUS: u32 = 262144u32;
-pub const BSF_NAVNOHISTORY: u32 = 4096u32;
-pub const BSF_NOLOCALFILEWARNING: u32 = 16u32;
-pub const BSF_REGISTERASDROPTARGET: u32 = 1u32;
-pub const BSF_RESIZABLE: u32 = 512u32;
-pub const BSF_SETNAVIGATABLECODEPAGE: u32 = 32768u32;
-pub const BSF_THEATERMODE: u32 = 2u32;
-pub const BSF_TOPBROWSER: u32 = 2048u32;
-pub const BSF_TRUSTEDFORACTIVEX: u32 = 131072u32;
-pub const BSF_UISETBYAUTOMATION: u32 = 256u32;
-pub const BSID_BANDADDED: BANDSITECID = 0i32;
-pub const BSID_BANDREMOVED: BANDSITECID = 1i32;
-pub const BSIM_STATE: u32 = 1u32;
-pub const BSIM_STYLE: u32 = 2u32;
-pub const BSIS_ALWAYSGRIPPER: u32 = 2u32;
-pub const BSIS_AUTOGRIPPER: u32 = 0u32;
-pub const BSIS_FIXEDORDER: u32 = 1024u32;
-pub const BSIS_LEFTALIGN: u32 = 4u32;
-pub const BSIS_LOCKED: u32 = 256u32;
-pub const BSIS_NOCAPTION: u32 = 64u32;
-pub const BSIS_NOCONTEXTMENU: u32 = 16u32;
-pub const BSIS_NODROPTARGET: u32 = 32u32;
-pub const BSIS_NOGRIPPER: u32 = 1u32;
-pub const BSIS_PREFERNOLINEBREAK: u32 = 128u32;
-pub const BSIS_PRESERVEORDERDURINGLAYOUT: u32 = 512u32;
-pub const BSIS_SINGLECLICK: u32 = 8u32;
-pub const BSSF_NOTITLE: u32 = 2u32;
-pub const BSSF_UNDELETEABLE: u32 = 4096u32;
-pub const BSSF_VISIBLE: u32 = 1u32;
-pub const BUFFLEN: u32 = 255u32;
+pub const BSF_CANMAXIMIZE: u32 = 1024;
+pub const BSF_DELEGATEDNAVIGATION: u32 = 65536;
+pub const BSF_DONTSHOWNAVCANCELPAGE: u32 = 16384;
+pub const BSF_FEEDNAVIGATION: u32 = 524288;
+pub const BSF_FEEDSUBSCRIBED: u32 = 1048576;
+pub const BSF_HTMLNAVCANCELED: u32 = 8192;
+pub const BSF_MERGEDMENUS: u32 = 262144;
+pub const BSF_NAVNOHISTORY: u32 = 4096;
+pub const BSF_NOLOCALFILEWARNING: u32 = 16;
+pub const BSF_REGISTERASDROPTARGET: u32 = 1;
+pub const BSF_RESIZABLE: u32 = 512;
+pub const BSF_SETNAVIGATABLECODEPAGE: u32 = 32768;
+pub const BSF_THEATERMODE: u32 = 2;
+pub const BSF_TOPBROWSER: u32 = 2048;
+pub const BSF_TRUSTEDFORACTIVEX: u32 = 131072;
+pub const BSF_UISETBYAUTOMATION: u32 = 256;
+pub const BSID_BANDADDED: BANDSITECID = 0;
+pub const BSID_BANDREMOVED: BANDSITECID = 1;
+pub const BSIM_STATE: u32 = 1;
+pub const BSIM_STYLE: u32 = 2;
+pub const BSIS_ALWAYSGRIPPER: u32 = 2;
+pub const BSIS_AUTOGRIPPER: u32 = 0;
+pub const BSIS_FIXEDORDER: u32 = 1024;
+pub const BSIS_LEFTALIGN: u32 = 4;
+pub const BSIS_LOCKED: u32 = 256;
+pub const BSIS_NOCAPTION: u32 = 64;
+pub const BSIS_NOCONTEXTMENU: u32 = 16;
+pub const BSIS_NODROPTARGET: u32 = 32;
+pub const BSIS_NOGRIPPER: u32 = 1;
+pub const BSIS_PREFERNOLINEBREAK: u32 = 128;
+pub const BSIS_PRESERVEORDERDURINGLAYOUT: u32 = 512;
+pub const BSIS_SINGLECLICK: u32 = 8;
+pub const BSSF_NOTITLE: u32 = 2;
+pub const BSSF_UNDELETEABLE: u32 = 4096;
+pub const BSSF_VISIBLE: u32 = 1;
+pub const BUFFLEN: u32 = 255;
 pub type BrowserNavConstants = i32;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy, Default)]
@@ -1605,7 +1714,7 @@ pub struct CABINETSTATE {
     pub _bitfield: i32,
     pub fMenuEnumFilter: u32,
 }
-pub const CABINETSTATE_VERSION: u32 = 2u32;
+pub const CABINETSTATE_VERSION: u32 = 2;
 pub const CAMERAROLL_E_NO_DOWNSAMPLING_REQUIRED: windows_sys::core::HRESULT = 0x80270120_u32 as _;
 pub type CATEGORYINFO_FLAGS = i32;
 #[repr(C)]
@@ -1628,46 +1737,46 @@ pub const CATID_InfoBand: windows_sys::core::GUID = windows_sys::core::GUID::fro
 pub const CATID_LocationFactory: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x965c4d51_8b76_4e57_80b7_564d2ea4b55e);
 pub const CATID_LocationProvider: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x1b3ca474_2614_414b_b813_1aceca3e3dd8);
 pub const CATID_SearchableApplication: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x366c292a_d9b3_4dbf_bb70_e62ec3d0bbbf);
-pub const CATINFO_COLLAPSED: CATEGORYINFO_FLAGS = 1i32;
-pub const CATINFO_EXPANDED: CATEGORYINFO_FLAGS = 4i32;
-pub const CATINFO_HIDDEN: CATEGORYINFO_FLAGS = 2i32;
-pub const CATINFO_NOHEADER: CATEGORYINFO_FLAGS = 8i32;
-pub const CATINFO_NOHEADERCOUNT: CATEGORYINFO_FLAGS = 32i32;
-pub const CATINFO_NORMAL: CATEGORYINFO_FLAGS = 0i32;
-pub const CATINFO_NOTCOLLAPSIBLE: CATEGORYINFO_FLAGS = 16i32;
-pub const CATINFO_SEPARATE_IMAGES: CATEGORYINFO_FLAGS = 128i32;
-pub const CATINFO_SHOWEMPTY: CATEGORYINFO_FLAGS = 256i32;
-pub const CATINFO_SUBSETTED: CATEGORYINFO_FLAGS = 64i32;
-pub const CATSORT_DEFAULT: CATSORT_FLAGS = 0i32;
+pub const CATINFO_COLLAPSED: CATEGORYINFO_FLAGS = 1;
+pub const CATINFO_EXPANDED: CATEGORYINFO_FLAGS = 4;
+pub const CATINFO_HIDDEN: CATEGORYINFO_FLAGS = 2;
+pub const CATINFO_NOHEADER: CATEGORYINFO_FLAGS = 8;
+pub const CATINFO_NOHEADERCOUNT: CATEGORYINFO_FLAGS = 32;
+pub const CATINFO_NORMAL: CATEGORYINFO_FLAGS = 0;
+pub const CATINFO_NOTCOLLAPSIBLE: CATEGORYINFO_FLAGS = 16;
+pub const CATINFO_SEPARATE_IMAGES: CATEGORYINFO_FLAGS = 128;
+pub const CATINFO_SHOWEMPTY: CATEGORYINFO_FLAGS = 256;
+pub const CATINFO_SUBSETTED: CATEGORYINFO_FLAGS = 64;
+pub const CATSORT_DEFAULT: CATSORT_FLAGS = 0;
 pub type CATSORT_FLAGS = i32;
-pub const CATSORT_NAME: CATSORT_FLAGS = 1i32;
-pub const CDB2GVF_ADDSHIELD: u32 = 64u32;
-pub const CDB2GVF_ALLOWPREVIEWPANE: u32 = 4u32;
-pub const CDB2GVF_ISFILESAVE: u32 = 2u32;
-pub const CDB2GVF_ISFOLDERPICKER: u32 = 32u32;
-pub const CDB2GVF_NOINCLUDEITEM: u32 = 16u32;
-pub const CDB2GVF_NOSELECTVERB: u32 = 8u32;
-pub const CDB2GVF_SHOWALLFILES: u32 = 1u32;
-pub const CDB2N_CONTEXTMENU_DONE: u32 = 1u32;
-pub const CDB2N_CONTEXTMENU_START: u32 = 2u32;
-pub const CDBE_RET_DEFAULT: CDBURNINGEXTENSIONRET = 0i32;
-pub const CDBE_RET_DONTRUNOTHEREXTS: CDBURNINGEXTENSIONRET = 1i32;
-pub const CDBE_RET_STOPWIZARD: CDBURNINGEXTENSIONRET = 2i32;
-pub const CDBE_TYPE_ALL: _CDBE_ACTIONS = -1i32;
-pub const CDBE_TYPE_DATA: _CDBE_ACTIONS = 2i32;
-pub const CDBE_TYPE_MUSIC: _CDBE_ACTIONS = 1i32;
-pub const CDBOSC_KILLFOCUS: u32 = 1u32;
-pub const CDBOSC_RENAME: u32 = 3u32;
-pub const CDBOSC_SELCHANGE: u32 = 2u32;
-pub const CDBOSC_SETFOCUS: u32 = 0u32;
-pub const CDBOSC_STATECHANGE: u32 = 4u32;
+pub const CATSORT_NAME: CATSORT_FLAGS = 1;
+pub const CDB2GVF_ADDSHIELD: u32 = 64;
+pub const CDB2GVF_ALLOWPREVIEWPANE: u32 = 4;
+pub const CDB2GVF_ISFILESAVE: u32 = 2;
+pub const CDB2GVF_ISFOLDERPICKER: u32 = 32;
+pub const CDB2GVF_NOINCLUDEITEM: u32 = 16;
+pub const CDB2GVF_NOSELECTVERB: u32 = 8;
+pub const CDB2GVF_SHOWALLFILES: u32 = 1;
+pub const CDB2N_CONTEXTMENU_DONE: u32 = 1;
+pub const CDB2N_CONTEXTMENU_START: u32 = 2;
+pub const CDBE_RET_DEFAULT: CDBURNINGEXTENSIONRET = 0;
+pub const CDBE_RET_DONTRUNOTHEREXTS: CDBURNINGEXTENSIONRET = 1;
+pub const CDBE_RET_STOPWIZARD: CDBURNINGEXTENSIONRET = 2;
+pub const CDBE_TYPE_ALL: _CDBE_ACTIONS = -1;
+pub const CDBE_TYPE_DATA: _CDBE_ACTIONS = 2;
+pub const CDBE_TYPE_MUSIC: _CDBE_ACTIONS = 1;
+pub const CDBOSC_KILLFOCUS: u32 = 1;
+pub const CDBOSC_RENAME: u32 = 3;
+pub const CDBOSC_SELCHANGE: u32 = 2;
+pub const CDBOSC_SETFOCUS: u32 = 0;
+pub const CDBOSC_STATECHANGE: u32 = 4;
 pub type CDBURNINGEXTENSIONRET = i32;
 pub const CDBurn: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xfbeb8a05_beee_4442_804e_409d6c4515e9);
 pub type CDCONTROLSTATEF = i32;
-pub const CDCS_ENABLED: CDCONTROLSTATEF = 1i32;
-pub const CDCS_ENABLEDVISIBLE: CDCONTROLSTATEF = 3i32;
-pub const CDCS_INACTIVE: CDCONTROLSTATEF = 0i32;
-pub const CDCS_VISIBLE: CDCONTROLSTATEF = 2i32;
+pub const CDCS_ENABLED: CDCONTROLSTATEF = 1;
+pub const CDCS_ENABLEDVISIBLE: CDCONTROLSTATEF = 3;
+pub const CDCS_INACTIVE: CDCONTROLSTATEF = 0;
+pub const CDCS_VISIBLE: CDCONTROLSTATEF = 2;
 pub const CFSTR_AUTOPLAY_SHELLIDLISTS: windows_sys::core::PCWSTR = windows_sys::core::w!("Autoplay Enumerated IDList Array");
 pub const CFSTR_DROPDESCRIPTION: windows_sys::core::PCWSTR = windows_sys::core::w!("DropDescription");
 pub const CFSTR_FILECONTENTS: windows_sys::core::PCWSTR = windows_sys::core::w!("FileContents");
@@ -1719,8 +1828,8 @@ impl Default for CIDA {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const CLOSEPROPS_DISCARD: u32 = 1u32;
-pub const CLOSEPROPS_NONE: u32 = 0u32;
+pub const CLOSEPROPS_DISCARD: u32 = 1;
+pub const CLOSEPROPS_NONE: u32 = 0;
 pub const CLSID_ACLCustomMRU: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x6935db93_21e8_4ccc_beb9_9fe3c77a297a);
 pub const CLSID_ACLHistory: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x00bb2764_6a77_11d0_a535_00c04fd7d062);
 pub const CLSID_ACLMRU: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x6756a641_de71_11d0_831b_00aa005b4383);
@@ -1766,7 +1875,7 @@ pub const CLSID_RecycleBin: windows_sys::core::GUID = windows_sys::core::GUID::f
 pub const CLSID_ShellFldSetExt: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x6d5313c0_8c62_11d1_b2cd_006097df8c11);
 pub const CLSID_ShellThumbnailDiskCache: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x1ebdcf80_a200_11d0_a3a4_00c04fd706ec);
 pub const CLSID_ToolbarExtButtons: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x2ce4b5d8_a28f_11d2_86c5_00c04f8eea99);
-pub const CMDID_INTSHORTCUTCREATE: i32 = 1i32;
+pub const CMDID_INTSHORTCUTCREATE: i32 = 1;
 pub const CMDSTR_NEWFOLDER: windows_sys::core::PCWSTR = windows_sys::core::w!("NewFolder");
 pub const CMDSTR_NEWFOLDERA: windows_sys::core::PCSTR = windows_sys::core::s!("NewFolder");
 pub const CMDSTR_NEWFOLDERW: windows_sys::core::PCWSTR = windows_sys::core::w!("NewFolder");
@@ -1776,26 +1885,27 @@ pub const CMDSTR_VIEWDETAILSW: windows_sys::core::PCWSTR = windows_sys::core::w!
 pub const CMDSTR_VIEWLIST: windows_sys::core::PCWSTR = windows_sys::core::w!("ViewList");
 pub const CMDSTR_VIEWLISTA: windows_sys::core::PCSTR = windows_sys::core::s!("ViewList");
 pub const CMDSTR_VIEWLISTW: windows_sys::core::PCWSTR = windows_sys::core::w!("ViewList");
-pub const CMF_ASYNCVERBSTATE: u32 = 1024u32;
-pub const CMF_CANRENAME: u32 = 16u32;
-pub const CMF_DEFAULTONLY: u32 = 1u32;
-pub const CMF_DISABLEDVERBS: u32 = 512u32;
-pub const CMF_DONOTPICKDEFAULT: u32 = 8192u32;
-pub const CMF_EXPLORE: u32 = 4u32;
-pub const CMF_EXTENDEDVERBS: u32 = 256u32;
-pub const CMF_INCLUDESTATIC: u32 = 64u32;
-pub const CMF_ITEMMENU: u32 = 128u32;
-pub const CMF_NODEFAULT: u32 = 32u32;
-pub const CMF_NORMAL: u32 = 0u32;
-pub const CMF_NOVERBS: u32 = 8u32;
-pub const CMF_OPTIMIZEFORINVOKE: u32 = 2048u32;
-pub const CMF_RESERVED: u32 = 4294901760u32;
-pub const CMF_SYNCCASCADEMENU: u32 = 4096u32;
-pub const CMF_VERBSONLY: u32 = 2u32;
-pub const CMIC_MASK_CONTROL_DOWN: u32 = 1073741824u32;
-pub const CMIC_MASK_PTINVOKE: u32 = 536870912u32;
-pub const CMIC_MASK_SHIFT_DOWN: u32 = 268435456u32;
+pub const CMF_ASYNCVERBSTATE: u32 = 1024;
+pub const CMF_CANRENAME: u32 = 16;
+pub const CMF_DEFAULTONLY: u32 = 1;
+pub const CMF_DISABLEDVERBS: u32 = 512;
+pub const CMF_DONOTPICKDEFAULT: u32 = 8192;
+pub const CMF_EXPLORE: u32 = 4;
+pub const CMF_EXTENDEDVERBS: u32 = 256;
+pub const CMF_INCLUDESTATIC: u32 = 64;
+pub const CMF_ITEMMENU: u32 = 128;
+pub const CMF_NODEFAULT: u32 = 32;
+pub const CMF_NORMAL: u32 = 0;
+pub const CMF_NOVERBS: u32 = 8;
+pub const CMF_OPTIMIZEFORINVOKE: u32 = 2048;
+pub const CMF_RESERVED: u32 = 4294901760;
+pub const CMF_SYNCCASCADEMENU: u32 = 4096;
+pub const CMF_VERBSONLY: u32 = 2;
+pub const CMIC_MASK_CONTROL_DOWN: u32 = 1073741824;
+pub const CMIC_MASK_PTINVOKE: u32 = 536870912;
+pub const CMIC_MASK_SHIFT_DOWN: u32 = 268435456;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct CMINVOKECOMMANDINFO {
     pub cbSize: u32,
@@ -1808,12 +1918,14 @@ pub struct CMINVOKECOMMANDINFO {
     pub dwHotKey: u32,
     pub hIcon: super::super::Foundation::HANDLE,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for CMINVOKECOMMANDINFO {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct CMINVOKECOMMANDINFOEX {
     pub cbSize: u32,
@@ -1832,12 +1944,14 @@ pub struct CMINVOKECOMMANDINFOEX {
     pub lpTitleW: windows_sys::core::PCWSTR,
     pub ptInvoke: super::super::Foundation::POINT,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for CMINVOKECOMMANDINFOEX {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct CMINVOKECOMMANDINFOEX_REMOTE {
     pub cbSize: u32,
@@ -1857,6 +1971,7 @@ pub struct CMINVOKECOMMANDINFOEX_REMOTE {
     pub lpVerbInt: u32,
     pub lpVerbWInt: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for CMINVOKECOMMANDINFOEX_REMOTE {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -1878,48 +1993,48 @@ impl Default for CM_COLUMNINFO {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const CM_ENUM_ALL: CM_ENUM_FLAGS = 1i32;
+pub const CM_ENUM_ALL: CM_ENUM_FLAGS = 1;
 pub type CM_ENUM_FLAGS = i32;
-pub const CM_ENUM_VISIBLE: CM_ENUM_FLAGS = 2i32;
+pub const CM_ENUM_VISIBLE: CM_ENUM_FLAGS = 2;
 pub type CM_MASK = i32;
-pub const CM_MASK_DEFAULTWIDTH: CM_MASK = 2i32;
-pub const CM_MASK_IDEALWIDTH: CM_MASK = 4i32;
-pub const CM_MASK_NAME: CM_MASK = 8i32;
-pub const CM_MASK_STATE: CM_MASK = 16i32;
-pub const CM_MASK_WIDTH: CM_MASK = 1i32;
+pub const CM_MASK_DEFAULTWIDTH: CM_MASK = 2;
+pub const CM_MASK_IDEALWIDTH: CM_MASK = 4;
+pub const CM_MASK_NAME: CM_MASK = 8;
+pub const CM_MASK_STATE: CM_MASK = 16;
+pub const CM_MASK_WIDTH: CM_MASK = 1;
 pub type CM_SET_WIDTH_VALUE = i32;
 pub type CM_STATE = i32;
-pub const CM_STATE_ALWAYSVISIBLE: CM_STATE = 8i32;
-pub const CM_STATE_FIXEDWIDTH: CM_STATE = 2i32;
-pub const CM_STATE_NONE: CM_STATE = 0i32;
-pub const CM_STATE_NOSORTBYFOLDERNESS: CM_STATE = 4i32;
-pub const CM_STATE_VISIBLE: CM_STATE = 1i32;
-pub const CM_WIDTH_AUTOSIZE: CM_SET_WIDTH_VALUE = -2i32;
-pub const CM_WIDTH_USEDEFAULT: CM_SET_WIDTH_VALUE = -1i32;
-pub const COMPONENT_DEFAULT_LEFT: u32 = 65535u32;
-pub const COMPONENT_DEFAULT_TOP: u32 = 65535u32;
-pub const COMPONENT_TOP: u32 = 1073741823u32;
-pub const COMP_ELEM_CHECKED: u32 = 2u32;
-pub const COMP_ELEM_CURITEMSTATE: u32 = 16384u32;
-pub const COMP_ELEM_DIRTY: u32 = 4u32;
-pub const COMP_ELEM_FRIENDLYNAME: u32 = 1024u32;
-pub const COMP_ELEM_NOSCROLL: u32 = 8u32;
-pub const COMP_ELEM_ORIGINAL_CSI: u32 = 4096u32;
-pub const COMP_ELEM_POS_LEFT: u32 = 16u32;
-pub const COMP_ELEM_POS_TOP: u32 = 32u32;
-pub const COMP_ELEM_POS_ZINDEX: u32 = 256u32;
-pub const COMP_ELEM_RESTORED_CSI: u32 = 8192u32;
-pub const COMP_ELEM_SIZE_HEIGHT: u32 = 128u32;
-pub const COMP_ELEM_SIZE_WIDTH: u32 = 64u32;
-pub const COMP_ELEM_SOURCE: u32 = 512u32;
-pub const COMP_ELEM_SUBSCRIBEDURL: u32 = 2048u32;
-pub const COMP_ELEM_TYPE: u32 = 1u32;
-pub const COMP_TYPE_CFHTML: u32 = 4u32;
-pub const COMP_TYPE_CONTROL: u32 = 3u32;
-pub const COMP_TYPE_HTMLDOC: u32 = 0u32;
-pub const COMP_TYPE_MAX: u32 = 4u32;
-pub const COMP_TYPE_PICTURE: u32 = 1u32;
-pub const COMP_TYPE_WEBSITE: u32 = 2u32;
+pub const CM_STATE_ALWAYSVISIBLE: CM_STATE = 8;
+pub const CM_STATE_FIXEDWIDTH: CM_STATE = 2;
+pub const CM_STATE_NONE: CM_STATE = 0;
+pub const CM_STATE_NOSORTBYFOLDERNESS: CM_STATE = 4;
+pub const CM_STATE_VISIBLE: CM_STATE = 1;
+pub const CM_WIDTH_AUTOSIZE: CM_SET_WIDTH_VALUE = -2;
+pub const CM_WIDTH_USEDEFAULT: CM_SET_WIDTH_VALUE = -1;
+pub const COMPONENT_DEFAULT_LEFT: u32 = 65535;
+pub const COMPONENT_DEFAULT_TOP: u32 = 65535;
+pub const COMPONENT_TOP: u32 = 1073741823;
+pub const COMP_ELEM_CHECKED: u32 = 2;
+pub const COMP_ELEM_CURITEMSTATE: u32 = 16384;
+pub const COMP_ELEM_DIRTY: u32 = 4;
+pub const COMP_ELEM_FRIENDLYNAME: u32 = 1024;
+pub const COMP_ELEM_NOSCROLL: u32 = 8;
+pub const COMP_ELEM_ORIGINAL_CSI: u32 = 4096;
+pub const COMP_ELEM_POS_LEFT: u32 = 16;
+pub const COMP_ELEM_POS_TOP: u32 = 32;
+pub const COMP_ELEM_POS_ZINDEX: u32 = 256;
+pub const COMP_ELEM_RESTORED_CSI: u32 = 8192;
+pub const COMP_ELEM_SIZE_HEIGHT: u32 = 128;
+pub const COMP_ELEM_SIZE_WIDTH: u32 = 64;
+pub const COMP_ELEM_SOURCE: u32 = 512;
+pub const COMP_ELEM_SUBSCRIBEDURL: u32 = 2048;
+pub const COMP_ELEM_TYPE: u32 = 1;
+pub const COMP_TYPE_CFHTML: u32 = 4;
+pub const COMP_TYPE_CONTROL: u32 = 3;
+pub const COMP_TYPE_HTMLDOC: u32 = 0;
+pub const COMP_TYPE_MAX: u32 = 4;
+pub const COMP_TYPE_PICTURE: u32 = 1;
+pub const COMP_TYPE_WEBSITE: u32 = 2;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct CONFIRM_CONFLICT_ITEM {
@@ -2037,15 +2152,15 @@ pub const COPYENGINE_S_PROGRESS_PAUSE: windows_sys::core::HRESULT = 0x27000F_u32
 pub const COPYENGINE_S_USER_IGNORED: windows_sys::core::HRESULT = 0x270005_u32 as _;
 pub const COPYENGINE_S_USER_RETRY: windows_sys::core::HRESULT = 0x270004_u32 as _;
 pub const COPYENGINE_S_YES: windows_sys::core::HRESULT = 0x270001_u32 as _;
-pub const CPAO_EMPTY_CONNECTED: CREDENTIAL_PROVIDER_ACCOUNT_OPTIONS = 2i32;
-pub const CPAO_EMPTY_LOCAL: CREDENTIAL_PROVIDER_ACCOUNT_OPTIONS = 1i32;
-pub const CPAO_NONE: CREDENTIAL_PROVIDER_ACCOUNT_OPTIONS = 0i32;
-pub const CPCFO_ENABLE_PASSWORD_REVEAL: CREDENTIAL_PROVIDER_CREDENTIAL_FIELD_OPTIONS = 1i32;
-pub const CPCFO_ENABLE_TOUCH_KEYBOARD_AUTO_INVOKE: CREDENTIAL_PROVIDER_CREDENTIAL_FIELD_OPTIONS = 4i32;
-pub const CPCFO_IS_EMAIL_ADDRESS: CREDENTIAL_PROVIDER_CREDENTIAL_FIELD_OPTIONS = 2i32;
-pub const CPCFO_NONE: CREDENTIAL_PROVIDER_CREDENTIAL_FIELD_OPTIONS = 0i32;
-pub const CPCFO_NUMBERS_ONLY: CREDENTIAL_PROVIDER_CREDENTIAL_FIELD_OPTIONS = 8i32;
-pub const CPCFO_SHOW_ENGLISH_KEYBOARD: CREDENTIAL_PROVIDER_CREDENTIAL_FIELD_OPTIONS = 16i32;
+pub const CPAO_EMPTY_CONNECTED: CREDENTIAL_PROVIDER_ACCOUNT_OPTIONS = 2;
+pub const CPAO_EMPTY_LOCAL: CREDENTIAL_PROVIDER_ACCOUNT_OPTIONS = 1;
+pub const CPAO_NONE: CREDENTIAL_PROVIDER_ACCOUNT_OPTIONS = 0;
+pub const CPCFO_ENABLE_PASSWORD_REVEAL: CREDENTIAL_PROVIDER_CREDENTIAL_FIELD_OPTIONS = 1;
+pub const CPCFO_ENABLE_TOUCH_KEYBOARD_AUTO_INVOKE: CREDENTIAL_PROVIDER_CREDENTIAL_FIELD_OPTIONS = 4;
+pub const CPCFO_IS_EMAIL_ADDRESS: CREDENTIAL_PROVIDER_CREDENTIAL_FIELD_OPTIONS = 2;
+pub const CPCFO_NONE: CREDENTIAL_PROVIDER_CREDENTIAL_FIELD_OPTIONS = 0;
+pub const CPCFO_NUMBERS_ONLY: CREDENTIAL_PROVIDER_CREDENTIAL_FIELD_OPTIONS = 8;
+pub const CPCFO_SHOW_ENGLISH_KEYBOARD: CREDENTIAL_PROVIDER_CREDENTIAL_FIELD_OPTIONS = 16;
 pub const CPFG_CREDENTIAL_PROVIDER_LABEL: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x286bbff3_bad4_438f_b007_79b7267c3d48);
 pub const CPFG_CREDENTIAL_PROVIDER_LOGO: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x2d837775_f6cd_464e_a745_482fd0b47493);
 pub const CPFG_LOGON_PASSWORD: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x60624cfa_a477_47b1_8a8e_3a4a19981827);
@@ -2054,28 +2169,28 @@ pub const CPFG_SMARTCARD_PIN: windows_sys::core::GUID = windows_sys::core::GUID:
 pub const CPFG_SMARTCARD_USERNAME: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x3e1ecf69_568c_4d96_9d59_46444174e2d6);
 pub const CPFG_STANDALONE_SUBMIT_BUTTON: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x0b7b0ad8_cc36_4d59_802b_82f714fa7022);
 pub const CPFG_STYLE_LINK_AS_BUTTON: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x088fa508_94a6_4430_a4cb_6fc6e3c0b9e2);
-pub const CPFIS_DISABLED: CREDENTIAL_PROVIDER_FIELD_INTERACTIVE_STATE = 2i32;
-pub const CPFIS_FOCUSED: CREDENTIAL_PROVIDER_FIELD_INTERACTIVE_STATE = 3i32;
-pub const CPFIS_NONE: CREDENTIAL_PROVIDER_FIELD_INTERACTIVE_STATE = 0i32;
-pub const CPFIS_READONLY: CREDENTIAL_PROVIDER_FIELD_INTERACTIVE_STATE = 1i32;
-pub const CPFS_DISPLAY_IN_BOTH: CREDENTIAL_PROVIDER_FIELD_STATE = 3i32;
-pub const CPFS_DISPLAY_IN_DESELECTED_TILE: CREDENTIAL_PROVIDER_FIELD_STATE = 2i32;
-pub const CPFS_DISPLAY_IN_SELECTED_TILE: CREDENTIAL_PROVIDER_FIELD_STATE = 1i32;
-pub const CPFS_HIDDEN: CREDENTIAL_PROVIDER_FIELD_STATE = 0i32;
-pub const CPFT_CHECKBOX: CREDENTIAL_PROVIDER_FIELD_TYPE = 7i32;
-pub const CPFT_COMBOBOX: CREDENTIAL_PROVIDER_FIELD_TYPE = 8i32;
-pub const CPFT_COMMAND_LINK: CREDENTIAL_PROVIDER_FIELD_TYPE = 3i32;
-pub const CPFT_EDIT_TEXT: CREDENTIAL_PROVIDER_FIELD_TYPE = 4i32;
-pub const CPFT_INVALID: CREDENTIAL_PROVIDER_FIELD_TYPE = 0i32;
-pub const CPFT_LARGE_TEXT: CREDENTIAL_PROVIDER_FIELD_TYPE = 1i32;
-pub const CPFT_PASSWORD_TEXT: CREDENTIAL_PROVIDER_FIELD_TYPE = 5i32;
-pub const CPFT_SMALL_TEXT: CREDENTIAL_PROVIDER_FIELD_TYPE = 2i32;
-pub const CPFT_SUBMIT_BUTTON: CREDENTIAL_PROVIDER_FIELD_TYPE = 9i32;
-pub const CPFT_TILE_IMAGE: CREDENTIAL_PROVIDER_FIELD_TYPE = 6i32;
-pub const CPGSR_NO_CREDENTIAL_FINISHED: CREDENTIAL_PROVIDER_GET_SERIALIZATION_RESPONSE = 1i32;
-pub const CPGSR_NO_CREDENTIAL_NOT_FINISHED: CREDENTIAL_PROVIDER_GET_SERIALIZATION_RESPONSE = 0i32;
-pub const CPGSR_RETURN_CREDENTIAL_FINISHED: CREDENTIAL_PROVIDER_GET_SERIALIZATION_RESPONSE = 2i32;
-pub const CPGSR_RETURN_NO_CREDENTIAL_FINISHED: CREDENTIAL_PROVIDER_GET_SERIALIZATION_RESPONSE = 3i32;
+pub const CPFIS_DISABLED: CREDENTIAL_PROVIDER_FIELD_INTERACTIVE_STATE = 2;
+pub const CPFIS_FOCUSED: CREDENTIAL_PROVIDER_FIELD_INTERACTIVE_STATE = 3;
+pub const CPFIS_NONE: CREDENTIAL_PROVIDER_FIELD_INTERACTIVE_STATE = 0;
+pub const CPFIS_READONLY: CREDENTIAL_PROVIDER_FIELD_INTERACTIVE_STATE = 1;
+pub const CPFS_DISPLAY_IN_BOTH: CREDENTIAL_PROVIDER_FIELD_STATE = 3;
+pub const CPFS_DISPLAY_IN_DESELECTED_TILE: CREDENTIAL_PROVIDER_FIELD_STATE = 2;
+pub const CPFS_DISPLAY_IN_SELECTED_TILE: CREDENTIAL_PROVIDER_FIELD_STATE = 1;
+pub const CPFS_HIDDEN: CREDENTIAL_PROVIDER_FIELD_STATE = 0;
+pub const CPFT_CHECKBOX: CREDENTIAL_PROVIDER_FIELD_TYPE = 7;
+pub const CPFT_COMBOBOX: CREDENTIAL_PROVIDER_FIELD_TYPE = 8;
+pub const CPFT_COMMAND_LINK: CREDENTIAL_PROVIDER_FIELD_TYPE = 3;
+pub const CPFT_EDIT_TEXT: CREDENTIAL_PROVIDER_FIELD_TYPE = 4;
+pub const CPFT_INVALID: CREDENTIAL_PROVIDER_FIELD_TYPE = 0;
+pub const CPFT_LARGE_TEXT: CREDENTIAL_PROVIDER_FIELD_TYPE = 1;
+pub const CPFT_PASSWORD_TEXT: CREDENTIAL_PROVIDER_FIELD_TYPE = 5;
+pub const CPFT_SMALL_TEXT: CREDENTIAL_PROVIDER_FIELD_TYPE = 2;
+pub const CPFT_SUBMIT_BUTTON: CREDENTIAL_PROVIDER_FIELD_TYPE = 9;
+pub const CPFT_TILE_IMAGE: CREDENTIAL_PROVIDER_FIELD_TYPE = 6;
+pub const CPGSR_NO_CREDENTIAL_FINISHED: CREDENTIAL_PROVIDER_GET_SERIALIZATION_RESPONSE = 1;
+pub const CPGSR_NO_CREDENTIAL_NOT_FINISHED: CREDENTIAL_PROVIDER_GET_SERIALIZATION_RESPONSE = 0;
+pub const CPGSR_RETURN_CREDENTIAL_FINISHED: CREDENTIAL_PROVIDER_GET_SERIALIZATION_RESPONSE = 2;
+pub const CPGSR_RETURN_NO_CREDENTIAL_FINISHED: CREDENTIAL_PROVIDER_GET_SERIALIZATION_RESPONSE = 3;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy, Default)]
 pub struct CPLINFO {
@@ -2084,39 +2199,39 @@ pub struct CPLINFO {
     pub idInfo: i32,
     pub lData: isize,
 }
-pub const CPLPAGE_DISPLAY_BACKGROUND: u32 = 1u32;
-pub const CPLPAGE_KEYBOARD_SPEED: u32 = 1u32;
-pub const CPLPAGE_MOUSE_BUTTONS: u32 = 1u32;
-pub const CPLPAGE_MOUSE_PTRMOTION: u32 = 2u32;
-pub const CPLPAGE_MOUSE_WHEEL: u32 = 3u32;
-pub const CPL_DBLCLK: u32 = 5u32;
-pub const CPL_DYNAMIC_RES: u32 = 0u32;
-pub const CPL_EXIT: u32 = 7u32;
-pub const CPL_GETCOUNT: u32 = 2u32;
-pub const CPL_INIT: u32 = 1u32;
-pub const CPL_INQUIRE: u32 = 3u32;
-pub const CPL_NEWINQUIRE: u32 = 8u32;
-pub const CPL_SELECT: u32 = 4u32;
-pub const CPL_SETUP: u32 = 200u32;
-pub const CPL_STARTWPARMS: u32 = 10u32;
-pub const CPL_STARTWPARMSA: u32 = 9u32;
-pub const CPL_STARTWPARMSW: u32 = 10u32;
-pub const CPL_STOP: u32 = 6u32;
-pub const CPSI_ERROR: CREDENTIAL_PROVIDER_STATUS_ICON = 1i32;
-pub const CPSI_NONE: CREDENTIAL_PROVIDER_STATUS_ICON = 0i32;
-pub const CPSI_SUCCESS: CREDENTIAL_PROVIDER_STATUS_ICON = 3i32;
-pub const CPSI_WARNING: CREDENTIAL_PROVIDER_STATUS_ICON = 2i32;
-pub const CPUS_CHANGE_PASSWORD: CREDENTIAL_PROVIDER_USAGE_SCENARIO = 3i32;
-pub const CPUS_CREDUI: CREDENTIAL_PROVIDER_USAGE_SCENARIO = 4i32;
-pub const CPUS_INVALID: CREDENTIAL_PROVIDER_USAGE_SCENARIO = 0i32;
-pub const CPUS_LOGON: CREDENTIAL_PROVIDER_USAGE_SCENARIO = 1i32;
-pub const CPUS_PLAP: CREDENTIAL_PROVIDER_USAGE_SCENARIO = 5i32;
-pub const CPUS_UNLOCK_WORKSTATION: CREDENTIAL_PROVIDER_USAGE_SCENARIO = 2i32;
+pub const CPLPAGE_DISPLAY_BACKGROUND: u32 = 1;
+pub const CPLPAGE_KEYBOARD_SPEED: u32 = 1;
+pub const CPLPAGE_MOUSE_BUTTONS: u32 = 1;
+pub const CPLPAGE_MOUSE_PTRMOTION: u32 = 2;
+pub const CPLPAGE_MOUSE_WHEEL: u32 = 3;
+pub const CPL_DBLCLK: u32 = 5;
+pub const CPL_DYNAMIC_RES: u32 = 0;
+pub const CPL_EXIT: u32 = 7;
+pub const CPL_GETCOUNT: u32 = 2;
+pub const CPL_INIT: u32 = 1;
+pub const CPL_INQUIRE: u32 = 3;
+pub const CPL_NEWINQUIRE: u32 = 8;
+pub const CPL_SELECT: u32 = 4;
+pub const CPL_SETUP: u32 = 200;
+pub const CPL_STARTWPARMS: u32 = 10;
+pub const CPL_STARTWPARMSA: u32 = 9;
+pub const CPL_STARTWPARMSW: u32 = 10;
+pub const CPL_STOP: u32 = 6;
+pub const CPSI_ERROR: CREDENTIAL_PROVIDER_STATUS_ICON = 1;
+pub const CPSI_NONE: CREDENTIAL_PROVIDER_STATUS_ICON = 0;
+pub const CPSI_SUCCESS: CREDENTIAL_PROVIDER_STATUS_ICON = 3;
+pub const CPSI_WARNING: CREDENTIAL_PROVIDER_STATUS_ICON = 2;
+pub const CPUS_CHANGE_PASSWORD: CREDENTIAL_PROVIDER_USAGE_SCENARIO = 3;
+pub const CPUS_CREDUI: CREDENTIAL_PROVIDER_USAGE_SCENARIO = 4;
+pub const CPUS_INVALID: CREDENTIAL_PROVIDER_USAGE_SCENARIO = 0;
+pub const CPUS_LOGON: CREDENTIAL_PROVIDER_USAGE_SCENARIO = 1;
+pub const CPUS_PLAP: CREDENTIAL_PROVIDER_USAGE_SCENARIO = 5;
+pub const CPUS_UNLOCK_WORKSTATION: CREDENTIAL_PROVIDER_USAGE_SCENARIO = 2;
 pub type CPVIEW = i32;
-pub const CPVIEW_ALLITEMS: CPVIEW = 0i32;
-pub const CPVIEW_CATEGORY: CPVIEW = 1i32;
-pub const CPVIEW_CLASSIC: CPVIEW = 0i32;
-pub const CPVIEW_HOME: CPVIEW = 1i32;
+pub const CPVIEW_ALLITEMS: CPVIEW = 0;
+pub const CPVIEW_CATEGORY: CPVIEW = 1;
+pub const CPVIEW_CLASSIC: CPVIEW = 0;
+pub const CPVIEW_HOME: CPVIEW = 1;
 pub type CREDENTIAL_PROVIDER_ACCOUNT_OPTIONS = i32;
 pub type CREDENTIAL_PROVIDER_CREDENTIAL_FIELD_OPTIONS = i32;
 #[repr(C)]
@@ -2149,14 +2264,14 @@ pub type CREDENTIAL_PROVIDER_FIELD_INTERACTIVE_STATE = i32;
 pub type CREDENTIAL_PROVIDER_FIELD_STATE = i32;
 pub type CREDENTIAL_PROVIDER_FIELD_TYPE = i32;
 pub type CREDENTIAL_PROVIDER_GET_SERIALIZATION_RESPONSE = i32;
-pub const CREDENTIAL_PROVIDER_NO_DEFAULT: u32 = 4294967295u32;
+pub const CREDENTIAL_PROVIDER_NO_DEFAULT: u32 = 4294967295;
 pub type CREDENTIAL_PROVIDER_STATUS_ICON = i32;
 pub type CREDENTIAL_PROVIDER_USAGE_SCENARIO = i32;
-pub const CSC_NAVIGATEBACK: CommandStateChangeConstants = 2i32;
-pub const CSC_NAVIGATEFORWARD: CommandStateChangeConstants = 1i32;
-pub const CSC_UPDATECOMMANDS: CommandStateChangeConstants = -1i32;
+pub const CSC_NAVIGATEBACK: CommandStateChangeConstants = 2;
+pub const CSC_NAVIGATEFORWARD: CommandStateChangeConstants = 1;
+pub const CSC_UPDATECOMMANDS: CommandStateChangeConstants = -1;
 #[repr(C)]
-#[cfg(all(feature = "Win32_System_Ole", feature = "Win32_UI_Shell_Common"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Ole", feature = "Win32_UI_Shell_Common"))]
 #[derive(Clone, Copy)]
 pub struct CSFV {
     pub cbSize: u32,
@@ -2167,92 +2282,92 @@ pub struct CSFV {
     pub pfnCallback: LPFNVIEWCALLBACK,
     pub fvm: FOLDERVIEWMODE,
 }
-#[cfg(all(feature = "Win32_System_Ole", feature = "Win32_UI_Shell_Common"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Ole", feature = "Win32_UI_Shell_Common"))]
 impl Default for CSFV {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const CSIDL_ADMINTOOLS: u32 = 48u32;
-pub const CSIDL_ALTSTARTUP: u32 = 29u32;
-pub const CSIDL_APPDATA: u32 = 26u32;
-pub const CSIDL_BITBUCKET: u32 = 10u32;
-pub const CSIDL_CDBURN_AREA: u32 = 59u32;
-pub const CSIDL_COMMON_ADMINTOOLS: u32 = 47u32;
-pub const CSIDL_COMMON_ALTSTARTUP: u32 = 30u32;
-pub const CSIDL_COMMON_APPDATA: u32 = 35u32;
-pub const CSIDL_COMMON_DESKTOPDIRECTORY: u32 = 25u32;
-pub const CSIDL_COMMON_DOCUMENTS: u32 = 46u32;
-pub const CSIDL_COMMON_FAVORITES: u32 = 31u32;
-pub const CSIDL_COMMON_MUSIC: u32 = 53u32;
-pub const CSIDL_COMMON_OEM_LINKS: u32 = 58u32;
-pub const CSIDL_COMMON_PICTURES: u32 = 54u32;
-pub const CSIDL_COMMON_PROGRAMS: u32 = 23u32;
-pub const CSIDL_COMMON_STARTMENU: u32 = 22u32;
-pub const CSIDL_COMMON_STARTUP: u32 = 24u32;
-pub const CSIDL_COMMON_TEMPLATES: u32 = 45u32;
-pub const CSIDL_COMMON_VIDEO: u32 = 55u32;
-pub const CSIDL_COMPUTERSNEARME: u32 = 61u32;
-pub const CSIDL_CONNECTIONS: u32 = 49u32;
-pub const CSIDL_CONTROLS: u32 = 3u32;
-pub const CSIDL_COOKIES: u32 = 33u32;
-pub const CSIDL_DESKTOP: u32 = 0u32;
-pub const CSIDL_DESKTOPDIRECTORY: u32 = 16u32;
-pub const CSIDL_DRIVES: u32 = 17u32;
-pub const CSIDL_FAVORITES: u32 = 6u32;
-pub const CSIDL_FLAG_CREATE: u32 = 32768u32;
-pub const CSIDL_FLAG_DONT_UNEXPAND: u32 = 8192u32;
-pub const CSIDL_FLAG_DONT_VERIFY: u32 = 16384u32;
-pub const CSIDL_FLAG_MASK: u32 = 65280u32;
-pub const CSIDL_FLAG_NO_ALIAS: u32 = 4096u32;
-pub const CSIDL_FLAG_PER_USER_INIT: u32 = 2048u32;
-pub const CSIDL_FLAG_PFTI_TRACKTARGET: u32 = 16384u32;
-pub const CSIDL_FONTS: u32 = 20u32;
-pub const CSIDL_HISTORY: u32 = 34u32;
-pub const CSIDL_INTERNET: u32 = 1u32;
-pub const CSIDL_INTERNET_CACHE: u32 = 32u32;
-pub const CSIDL_LOCAL_APPDATA: u32 = 28u32;
-pub const CSIDL_MYDOCUMENTS: u32 = 5u32;
-pub const CSIDL_MYMUSIC: u32 = 13u32;
-pub const CSIDL_MYPICTURES: u32 = 39u32;
-pub const CSIDL_MYVIDEO: u32 = 14u32;
-pub const CSIDL_NETHOOD: u32 = 19u32;
-pub const CSIDL_NETWORK: u32 = 18u32;
-pub const CSIDL_PERSONAL: u32 = 5u32;
-pub const CSIDL_PRINTERS: u32 = 4u32;
-pub const CSIDL_PRINTHOOD: u32 = 27u32;
-pub const CSIDL_PROFILE: u32 = 40u32;
-pub const CSIDL_PROGRAMS: u32 = 2u32;
-pub const CSIDL_PROGRAM_FILES: u32 = 38u32;
-pub const CSIDL_PROGRAM_FILESX86: u32 = 42u32;
-pub const CSIDL_PROGRAM_FILES_COMMON: u32 = 43u32;
-pub const CSIDL_PROGRAM_FILES_COMMONX86: u32 = 44u32;
-pub const CSIDL_RECENT: u32 = 8u32;
-pub const CSIDL_RESOURCES: u32 = 56u32;
-pub const CSIDL_RESOURCES_LOCALIZED: u32 = 57u32;
-pub const CSIDL_SENDTO: u32 = 9u32;
-pub const CSIDL_STARTMENU: u32 = 11u32;
-pub const CSIDL_STARTUP: u32 = 7u32;
-pub const CSIDL_SYSTEM: u32 = 37u32;
-pub const CSIDL_SYSTEMX86: u32 = 41u32;
-pub const CSIDL_TEMPLATES: u32 = 21u32;
-pub const CSIDL_WINDOWS: u32 = 36u32;
+pub const CSIDL_ADMINTOOLS: u32 = 48;
+pub const CSIDL_ALTSTARTUP: u32 = 29;
+pub const CSIDL_APPDATA: u32 = 26;
+pub const CSIDL_BITBUCKET: u32 = 10;
+pub const CSIDL_CDBURN_AREA: u32 = 59;
+pub const CSIDL_COMMON_ADMINTOOLS: u32 = 47;
+pub const CSIDL_COMMON_ALTSTARTUP: u32 = 30;
+pub const CSIDL_COMMON_APPDATA: u32 = 35;
+pub const CSIDL_COMMON_DESKTOPDIRECTORY: u32 = 25;
+pub const CSIDL_COMMON_DOCUMENTS: u32 = 46;
+pub const CSIDL_COMMON_FAVORITES: u32 = 31;
+pub const CSIDL_COMMON_MUSIC: u32 = 53;
+pub const CSIDL_COMMON_OEM_LINKS: u32 = 58;
+pub const CSIDL_COMMON_PICTURES: u32 = 54;
+pub const CSIDL_COMMON_PROGRAMS: u32 = 23;
+pub const CSIDL_COMMON_STARTMENU: u32 = 22;
+pub const CSIDL_COMMON_STARTUP: u32 = 24;
+pub const CSIDL_COMMON_TEMPLATES: u32 = 45;
+pub const CSIDL_COMMON_VIDEO: u32 = 55;
+pub const CSIDL_COMPUTERSNEARME: u32 = 61;
+pub const CSIDL_CONNECTIONS: u32 = 49;
+pub const CSIDL_CONTROLS: u32 = 3;
+pub const CSIDL_COOKIES: u32 = 33;
+pub const CSIDL_DESKTOP: u32 = 0;
+pub const CSIDL_DESKTOPDIRECTORY: u32 = 16;
+pub const CSIDL_DRIVES: u32 = 17;
+pub const CSIDL_FAVORITES: u32 = 6;
+pub const CSIDL_FLAG_CREATE: u32 = 32768;
+pub const CSIDL_FLAG_DONT_UNEXPAND: u32 = 8192;
+pub const CSIDL_FLAG_DONT_VERIFY: u32 = 16384;
+pub const CSIDL_FLAG_MASK: u32 = 65280;
+pub const CSIDL_FLAG_NO_ALIAS: u32 = 4096;
+pub const CSIDL_FLAG_PER_USER_INIT: u32 = 2048;
+pub const CSIDL_FLAG_PFTI_TRACKTARGET: u32 = 16384;
+pub const CSIDL_FONTS: u32 = 20;
+pub const CSIDL_HISTORY: u32 = 34;
+pub const CSIDL_INTERNET: u32 = 1;
+pub const CSIDL_INTERNET_CACHE: u32 = 32;
+pub const CSIDL_LOCAL_APPDATA: u32 = 28;
+pub const CSIDL_MYDOCUMENTS: u32 = 5;
+pub const CSIDL_MYMUSIC: u32 = 13;
+pub const CSIDL_MYPICTURES: u32 = 39;
+pub const CSIDL_MYVIDEO: u32 = 14;
+pub const CSIDL_NETHOOD: u32 = 19;
+pub const CSIDL_NETWORK: u32 = 18;
+pub const CSIDL_PERSONAL: u32 = 5;
+pub const CSIDL_PRINTERS: u32 = 4;
+pub const CSIDL_PRINTHOOD: u32 = 27;
+pub const CSIDL_PROFILE: u32 = 40;
+pub const CSIDL_PROGRAMS: u32 = 2;
+pub const CSIDL_PROGRAM_FILES: u32 = 38;
+pub const CSIDL_PROGRAM_FILESX86: u32 = 42;
+pub const CSIDL_PROGRAM_FILES_COMMON: u32 = 43;
+pub const CSIDL_PROGRAM_FILES_COMMONX86: u32 = 44;
+pub const CSIDL_RECENT: u32 = 8;
+pub const CSIDL_RESOURCES: u32 = 56;
+pub const CSIDL_RESOURCES_LOCALIZED: u32 = 57;
+pub const CSIDL_SENDTO: u32 = 9;
+pub const CSIDL_STARTMENU: u32 = 11;
+pub const CSIDL_STARTUP: u32 = 7;
+pub const CSIDL_SYSTEM: u32 = 37;
+pub const CSIDL_SYSTEMX86: u32 = 41;
+pub const CSIDL_TEMPLATES: u32 = 21;
+pub const CSIDL_WINDOWS: u32 = 36;
 pub const CScriptErrorList: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xefd01300_160f_11d2_bb2e_00805ff7efca);
-pub const CTF_COINIT: i32 = 8i32;
-pub const CTF_COINIT_MTA: i32 = 4096i32;
-pub const CTF_COINIT_STA: i32 = 8i32;
-pub const CTF_FREELIBANDEXIT: i32 = 16i32;
-pub const CTF_INHERITWOW64: i32 = 256i32;
-pub const CTF_INSIST: i32 = 1i32;
-pub const CTF_KEYBOARD_LOCALE: i32 = 1024i32;
-pub const CTF_NOADDREFLIB: i32 = 8192i32;
-pub const CTF_OLEINITIALIZE: i32 = 2048i32;
-pub const CTF_PROCESS_REF: i32 = 4i32;
-pub const CTF_REF_COUNTED: i32 = 32i32;
-pub const CTF_THREAD_REF: i32 = 2i32;
-pub const CTF_UNUSED: i32 = 128i32;
-pub const CTF_WAIT_ALLOWCOM: i32 = 64i32;
-pub const CTF_WAIT_NO_REENTRANCY: i32 = 512i32;
+pub const CTF_COINIT: i32 = 8;
+pub const CTF_COINIT_MTA: i32 = 4096;
+pub const CTF_COINIT_STA: i32 = 8;
+pub const CTF_FREELIBANDEXIT: i32 = 16;
+pub const CTF_INHERITWOW64: i32 = 256;
+pub const CTF_INSIST: i32 = 1;
+pub const CTF_KEYBOARD_LOCALE: i32 = 1024;
+pub const CTF_NOADDREFLIB: i32 = 8192;
+pub const CTF_OLEINITIALIZE: i32 = 2048;
+pub const CTF_PROCESS_REF: i32 = 4;
+pub const CTF_REF_COUNTED: i32 = 32;
+pub const CTF_THREAD_REF: i32 = 2;
+pub const CTF_UNUSED: i32 = 128;
+pub const CTF_WAIT_ALLOWCOM: i32 = 64;
+pub const CTF_WAIT_NO_REENTRANCY: i32 = 512;
 pub type CommandStateChangeConstants = i32;
 pub const ConflictFolder: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x289978ac_a101_4341_a817_21eba7fd046d);
 #[repr(C, packed(1))]
@@ -2262,55 +2377,55 @@ pub struct DATABLOCK_HEADER {
     pub dwSignature: u32,
 }
 pub type DATAOBJ_GET_ITEM_FLAGS = i32;
-pub const DBCID_CLSIDOFBAR: i32 = 2i32;
-pub const DBCID_EMPTY: i32 = 0i32;
-pub const DBCID_GETBAR: i32 = 4i32;
-pub const DBCID_ONDRAG: i32 = 1i32;
-pub const DBCID_RESIZE: i32 = 3i32;
-pub const DBCID_UPDATESIZE: i32 = 5i32;
-pub const DBC_GS_IDEAL: u32 = 0u32;
-pub const DBC_GS_SIZEDOWN: u32 = 1u32;
-pub const DBC_HIDE: u32 = 0u32;
-pub const DBC_SHOW: u32 = 1u32;
-pub const DBC_SHOWOBSCURE: u32 = 2u32;
-pub const DBID_BANDINFOCHANGED: DESKBANDCID = 0i32;
-pub const DBID_DELAYINIT: DESKBANDCID = 4i32;
-pub const DBID_FINISHINIT: DESKBANDCID = 5i32;
-pub const DBID_MAXIMIZEBAND: DESKBANDCID = 2i32;
-pub const DBID_PERMITAUTOHIDE: DESKBANDCID = 7i32;
-pub const DBID_PUSHCHEVRON: DESKBANDCID = 3i32;
-pub const DBID_SETWINDOWTHEME: DESKBANDCID = 6i32;
-pub const DBID_SHOWONLY: DESKBANDCID = 1i32;
-pub const DBIF_VIEWMODE_FLOATING: u32 = 2u32;
-pub const DBIF_VIEWMODE_NORMAL: u32 = 0u32;
-pub const DBIF_VIEWMODE_TRANSPARENT: u32 = 4u32;
-pub const DBIF_VIEWMODE_VERTICAL: u32 = 1u32;
-pub const DBIMF_ADDTOFRONT: u32 = 512u32;
-pub const DBIMF_ALWAYSGRIPPER: u32 = 4096u32;
-pub const DBIMF_BKCOLOR: u32 = 64u32;
-pub const DBIMF_BREAK: u32 = 256u32;
-pub const DBIMF_DEBOSSED: u32 = 32u32;
-pub const DBIMF_FIXED: u32 = 1u32;
-pub const DBIMF_FIXEDBMP: u32 = 4u32;
-pub const DBIMF_NOGRIPPER: u32 = 2048u32;
-pub const DBIMF_NOMARGINS: u32 = 8192u32;
-pub const DBIMF_NORMAL: u32 = 0u32;
-pub const DBIMF_TOPALIGN: u32 = 1024u32;
-pub const DBIMF_UNDELETEABLE: u32 = 16u32;
-pub const DBIMF_USECHEVRON: u32 = 128u32;
-pub const DBIMF_VARIABLEHEIGHT: u32 = 8u32;
-pub const DBIM_ACTUAL: u32 = 8u32;
-pub const DBIM_BKCOLOR: u32 = 64u32;
-pub const DBIM_INTEGRAL: u32 = 4u32;
-pub const DBIM_MAXSIZE: u32 = 2u32;
-pub const DBIM_MINSIZE: u32 = 1u32;
-pub const DBIM_MODEFLAGS: u32 = 32u32;
-pub const DBIM_TITLE: u32 = 16u32;
-pub const DBPC_SELECTFIRST: u32 = 4294967295u32;
+pub const DBCID_CLSIDOFBAR: i32 = 2;
+pub const DBCID_EMPTY: i32 = 0;
+pub const DBCID_GETBAR: i32 = 4;
+pub const DBCID_ONDRAG: i32 = 1;
+pub const DBCID_RESIZE: i32 = 3;
+pub const DBCID_UPDATESIZE: i32 = 5;
+pub const DBC_GS_IDEAL: u32 = 0;
+pub const DBC_GS_SIZEDOWN: u32 = 1;
+pub const DBC_HIDE: u32 = 0;
+pub const DBC_SHOW: u32 = 1;
+pub const DBC_SHOWOBSCURE: u32 = 2;
+pub const DBID_BANDINFOCHANGED: DESKBANDCID = 0;
+pub const DBID_DELAYINIT: DESKBANDCID = 4;
+pub const DBID_FINISHINIT: DESKBANDCID = 5;
+pub const DBID_MAXIMIZEBAND: DESKBANDCID = 2;
+pub const DBID_PERMITAUTOHIDE: DESKBANDCID = 7;
+pub const DBID_PUSHCHEVRON: DESKBANDCID = 3;
+pub const DBID_SETWINDOWTHEME: DESKBANDCID = 6;
+pub const DBID_SHOWONLY: DESKBANDCID = 1;
+pub const DBIF_VIEWMODE_FLOATING: u32 = 2;
+pub const DBIF_VIEWMODE_NORMAL: u32 = 0;
+pub const DBIF_VIEWMODE_TRANSPARENT: u32 = 4;
+pub const DBIF_VIEWMODE_VERTICAL: u32 = 1;
+pub const DBIMF_ADDTOFRONT: u32 = 512;
+pub const DBIMF_ALWAYSGRIPPER: u32 = 4096;
+pub const DBIMF_BKCOLOR: u32 = 64;
+pub const DBIMF_BREAK: u32 = 256;
+pub const DBIMF_DEBOSSED: u32 = 32;
+pub const DBIMF_FIXED: u32 = 1;
+pub const DBIMF_FIXEDBMP: u32 = 4;
+pub const DBIMF_NOGRIPPER: u32 = 2048;
+pub const DBIMF_NOMARGINS: u32 = 8192;
+pub const DBIMF_NORMAL: u32 = 0;
+pub const DBIMF_TOPALIGN: u32 = 1024;
+pub const DBIMF_UNDELETEABLE: u32 = 16;
+pub const DBIMF_USECHEVRON: u32 = 128;
+pub const DBIMF_VARIABLEHEIGHT: u32 = 8;
+pub const DBIM_ACTUAL: u32 = 8;
+pub const DBIM_BKCOLOR: u32 = 64;
+pub const DBIM_INTEGRAL: u32 = 4;
+pub const DBIM_MAXSIZE: u32 = 2;
+pub const DBIM_MINSIZE: u32 = 1;
+pub const DBIM_MODEFLAGS: u32 = 32;
+pub const DBIM_TITLE: u32 = 16;
+pub const DBPC_SELECTFIRST: u32 = 4294967295;
 pub type DEFAULTSAVEFOLDERTYPE = i32;
 pub type DEFAULT_FOLDER_MENU_RESTRICTIONS = i32;
 #[repr(C)]
-#[cfg(all(feature = "Win32_System_Registry", feature = "Win32_UI_Shell_Common"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry", feature = "Win32_UI_Shell_Common"))]
 #[derive(Clone, Copy)]
 pub struct DEFCONTEXTMENU {
     pub hwnd: super::super::Foundation::HWND,
@@ -2323,14 +2438,14 @@ pub struct DEFCONTEXTMENU {
     pub cKeys: u32,
     pub aKeys: *const super::super::System::Registry::HKEY,
 }
-#[cfg(all(feature = "Win32_System_Registry", feature = "Win32_UI_Shell_Common"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry", feature = "Win32_UI_Shell_Common"))]
 impl Default for DEFCONTEXTMENU {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const DEFSHAREID_PUBLIC: DEF_SHARE_ID = 2i32;
-pub const DEFSHAREID_USERS: DEF_SHARE_ID = 1i32;
+pub const DEFSHAREID_PUBLIC: DEF_SHARE_ID = 2;
+pub const DEFSHAREID_USERS: DEF_SHARE_ID = 1;
 pub type DEF_SHARE_ID = i32;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy)]
@@ -2347,6 +2462,7 @@ impl Default for DELEGATEITEMID {
 }
 pub type DESKBANDCID = i32;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct DESKBANDINFO {
     pub dwMask: u32,
@@ -2358,6 +2474,7 @@ pub struct DESKBANDINFO {
     pub dwModeFlags: u32,
     pub crBkgnd: super::super::Foundation::COLORREF,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for DESKBANDINFO {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -2383,9 +2500,10 @@ impl Default for DETAILSINFO {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const DEVICE_IMMERSIVE: DISPLAY_DEVICE_TYPE = 1i32;
-pub const DEVICE_PRIMARY: DISPLAY_DEVICE_TYPE = 0i32;
+pub const DEVICE_IMMERSIVE: DISPLAY_DEVICE_TYPE = 1;
+pub const DEVICE_PRIMARY: DISPLAY_DEVICE_TYPE = 0;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct DFMICS {
     pub cbSize: u32,
@@ -2396,95 +2514,96 @@ pub struct DFMICS {
     pub pici: *mut CMINVOKECOMMANDINFO,
     pub punkSite: *mut core::ffi::c_void,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for DFMICS {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const DFMR_DEFAULT: DEFAULT_FOLDER_MENU_RESTRICTIONS = 0i32;
-pub const DFMR_NO_ASYNC_VERBS: DEFAULT_FOLDER_MENU_RESTRICTIONS = 1024i32;
-pub const DFMR_NO_NATIVECPU_VERBS: DEFAULT_FOLDER_MENU_RESTRICTIONS = 2048i32;
-pub const DFMR_NO_NONWOW_VERBS: DEFAULT_FOLDER_MENU_RESTRICTIONS = 4096i32;
-pub const DFMR_NO_RESOURCE_VERBS: DEFAULT_FOLDER_MENU_RESTRICTIONS = 32i32;
-pub const DFMR_NO_STATIC_VERBS: DEFAULT_FOLDER_MENU_RESTRICTIONS = 8i32;
-pub const DFMR_OPTIN_HANDLERS_ONLY: DEFAULT_FOLDER_MENU_RESTRICTIONS = 64i32;
-pub const DFMR_RESOURCE_AND_FOLDER_VERBS_ONLY: DEFAULT_FOLDER_MENU_RESTRICTIONS = 128i32;
-pub const DFMR_STATIC_VERBS_ONLY: DEFAULT_FOLDER_MENU_RESTRICTIONS = 16i32;
-pub const DFMR_USE_SPECIFIED_HANDLERS: DEFAULT_FOLDER_MENU_RESTRICTIONS = 256i32;
-pub const DFMR_USE_SPECIFIED_VERBS: DEFAULT_FOLDER_MENU_RESTRICTIONS = 512i32;
+pub const DFMR_DEFAULT: DEFAULT_FOLDER_MENU_RESTRICTIONS = 0;
+pub const DFMR_NO_ASYNC_VERBS: DEFAULT_FOLDER_MENU_RESTRICTIONS = 1024;
+pub const DFMR_NO_NATIVECPU_VERBS: DEFAULT_FOLDER_MENU_RESTRICTIONS = 2048;
+pub const DFMR_NO_NONWOW_VERBS: DEFAULT_FOLDER_MENU_RESTRICTIONS = 4096;
+pub const DFMR_NO_RESOURCE_VERBS: DEFAULT_FOLDER_MENU_RESTRICTIONS = 32;
+pub const DFMR_NO_STATIC_VERBS: DEFAULT_FOLDER_MENU_RESTRICTIONS = 8;
+pub const DFMR_OPTIN_HANDLERS_ONLY: DEFAULT_FOLDER_MENU_RESTRICTIONS = 64;
+pub const DFMR_RESOURCE_AND_FOLDER_VERBS_ONLY: DEFAULT_FOLDER_MENU_RESTRICTIONS = 128;
+pub const DFMR_STATIC_VERBS_ONLY: DEFAULT_FOLDER_MENU_RESTRICTIONS = 16;
+pub const DFMR_USE_SPECIFIED_HANDLERS: DEFAULT_FOLDER_MENU_RESTRICTIONS = 256;
+pub const DFMR_USE_SPECIFIED_VERBS: DEFAULT_FOLDER_MENU_RESTRICTIONS = 512;
 pub type DFM_CMD = i32;
-pub const DFM_CMD_COPY: DFM_CMD = -3i32;
-pub const DFM_CMD_DELETE: DFM_CMD = -1i32;
-pub const DFM_CMD_LINK: DFM_CMD = -4i32;
-pub const DFM_CMD_MODALPROP: DFM_CMD = -12i32;
-pub const DFM_CMD_MOVE: DFM_CMD = -2i32;
-pub const DFM_CMD_NEWFOLDER: DFM_CMD = -6i32;
-pub const DFM_CMD_PASTE: DFM_CMD = -7i32;
-pub const DFM_CMD_PASTELINK: DFM_CMD = -10i32;
-pub const DFM_CMD_PASTESPECIAL: DFM_CMD = -11i32;
-pub const DFM_CMD_PROPERTIES: DFM_CMD = -5i32;
-pub const DFM_CMD_RENAME: DFM_CMD = -13i32;
-pub const DFM_CMD_VIEWDETAILS: DFM_CMD = -9i32;
-pub const DFM_CMD_VIEWLIST: DFM_CMD = -8i32;
-pub const DFM_GETDEFSTATICID: DFM_MESSAGE_ID = 14i32;
-pub const DFM_GETHELPTEXT: DFM_MESSAGE_ID = 5i32;
-pub const DFM_GETHELPTEXTW: DFM_MESSAGE_ID = 11i32;
-pub const DFM_GETVERBA: DFM_MESSAGE_ID = 16i32;
-pub const DFM_GETVERBW: DFM_MESSAGE_ID = 15i32;
-pub const DFM_INVOKECOMMAND: DFM_MESSAGE_ID = 2i32;
-pub const DFM_INVOKECOMMANDEX: DFM_MESSAGE_ID = 12i32;
-pub const DFM_MAPCOMMANDNAME: DFM_MESSAGE_ID = 13i32;
-pub const DFM_MERGECONTEXTMENU: DFM_MESSAGE_ID = 1i32;
-pub const DFM_MERGECONTEXTMENU_BOTTOM: DFM_MESSAGE_ID = 17i32;
-pub const DFM_MERGECONTEXTMENU_TOP: DFM_MESSAGE_ID = 10i32;
+pub const DFM_CMD_COPY: DFM_CMD = -3;
+pub const DFM_CMD_DELETE: DFM_CMD = -1;
+pub const DFM_CMD_LINK: DFM_CMD = -4;
+pub const DFM_CMD_MODALPROP: DFM_CMD = -12;
+pub const DFM_CMD_MOVE: DFM_CMD = -2;
+pub const DFM_CMD_NEWFOLDER: DFM_CMD = -6;
+pub const DFM_CMD_PASTE: DFM_CMD = -7;
+pub const DFM_CMD_PASTELINK: DFM_CMD = -10;
+pub const DFM_CMD_PASTESPECIAL: DFM_CMD = -11;
+pub const DFM_CMD_PROPERTIES: DFM_CMD = -5;
+pub const DFM_CMD_RENAME: DFM_CMD = -13;
+pub const DFM_CMD_VIEWDETAILS: DFM_CMD = -9;
+pub const DFM_CMD_VIEWLIST: DFM_CMD = -8;
+pub const DFM_GETDEFSTATICID: DFM_MESSAGE_ID = 14;
+pub const DFM_GETHELPTEXT: DFM_MESSAGE_ID = 5;
+pub const DFM_GETHELPTEXTW: DFM_MESSAGE_ID = 11;
+pub const DFM_GETVERBA: DFM_MESSAGE_ID = 16;
+pub const DFM_GETVERBW: DFM_MESSAGE_ID = 15;
+pub const DFM_INVOKECOMMAND: DFM_MESSAGE_ID = 2;
+pub const DFM_INVOKECOMMANDEX: DFM_MESSAGE_ID = 12;
+pub const DFM_MAPCOMMANDNAME: DFM_MESSAGE_ID = 13;
+pub const DFM_MERGECONTEXTMENU: DFM_MESSAGE_ID = 1;
+pub const DFM_MERGECONTEXTMENU_BOTTOM: DFM_MESSAGE_ID = 17;
+pub const DFM_MERGECONTEXTMENU_TOP: DFM_MESSAGE_ID = 10;
 pub type DFM_MESSAGE_ID = i32;
-pub const DFM_MODIFYQCMFLAGS: DFM_MESSAGE_ID = 18i32;
-pub const DFM_VALIDATECMD: DFM_MESSAGE_ID = 9i32;
-pub const DFM_WM_DRAWITEM: DFM_MESSAGE_ID = 7i32;
-pub const DFM_WM_INITMENUPOPUP: DFM_MESSAGE_ID = 8i32;
-pub const DFM_WM_MEASUREITEM: DFM_MESSAGE_ID = 6i32;
-pub const DISPID_BEGINDRAG: u32 = 204u32;
-pub const DISPID_CHECKSTATECHANGED: u32 = 209u32;
-pub const DISPID_COLUMNSCHANGED: u32 = 212u32;
-pub const DISPID_CONTENTSCHANGED: u32 = 207u32;
-pub const DISPID_CTRLMOUSEWHEEL: u32 = 213u32;
-pub const DISPID_DEFAULTVERBINVOKED: u32 = 203u32;
-pub const DISPID_ENTERPRESSED: u32 = 200u32;
-pub const DISPID_ENTERPRISEIDCHANGED: u32 = 224u32;
-pub const DISPID_EXPLORERWINDOWREADY: u32 = 221u32;
-pub const DISPID_FILELISTENUMDONE: u32 = 201u32;
-pub const DISPID_FILTERINVOKED: u32 = 218u32;
-pub const DISPID_FOCUSCHANGED: u32 = 208u32;
-pub const DISPID_FOLDERCHANGED: u32 = 217u32;
-pub const DISPID_IADCCTL_DEFAULTCAT: u32 = 262u32;
-pub const DISPID_IADCCTL_DIRTY: u32 = 256u32;
-pub const DISPID_IADCCTL_FORCEX86: u32 = 259u32;
-pub const DISPID_IADCCTL_ONDOMAIN: u32 = 261u32;
-pub const DISPID_IADCCTL_PUBCAT: u32 = 257u32;
-pub const DISPID_IADCCTL_SHOWPOSTSETUP: u32 = 260u32;
-pub const DISPID_IADCCTL_SORT: u32 = 258u32;
-pub const DISPID_ICONSIZECHANGED: u32 = 215u32;
-pub const DISPID_INITIALENUMERATIONDONE: u32 = 223u32;
-pub const DISPID_NOITEMSTATE_CHANGED: u32 = 206u32;
-pub const DISPID_ORDERCHANGED: u32 = 210u32;
-pub const DISPID_SEARCHCOMMAND_ABORT: u32 = 3u32;
-pub const DISPID_SEARCHCOMMAND_COMPLETE: u32 = 2u32;
-pub const DISPID_SEARCHCOMMAND_ERROR: u32 = 6u32;
-pub const DISPID_SEARCHCOMMAND_PROGRESSTEXT: u32 = 5u32;
-pub const DISPID_SEARCHCOMMAND_RESTORE: u32 = 7u32;
-pub const DISPID_SEARCHCOMMAND_START: u32 = 1u32;
-pub const DISPID_SEARCHCOMMAND_UPDATE: u32 = 4u32;
-pub const DISPID_SELECTEDITEMCHANGED: u32 = 220u32;
-pub const DISPID_SELECTIONCHANGED: u32 = 200u32;
-pub const DISPID_SORTDONE: u32 = 214u32;
-pub const DISPID_UPDATEIMAGE: u32 = 222u32;
-pub const DISPID_VERBINVOKED: u32 = 202u32;
-pub const DISPID_VIEWMODECHANGED: u32 = 205u32;
-pub const DISPID_VIEWPAINTDONE: u32 = 211u32;
-pub const DISPID_WORDWHEELEDITED: u32 = 219u32;
+pub const DFM_MODIFYQCMFLAGS: DFM_MESSAGE_ID = 18;
+pub const DFM_VALIDATECMD: DFM_MESSAGE_ID = 9;
+pub const DFM_WM_DRAWITEM: DFM_MESSAGE_ID = 7;
+pub const DFM_WM_INITMENUPOPUP: DFM_MESSAGE_ID = 8;
+pub const DFM_WM_MEASUREITEM: DFM_MESSAGE_ID = 6;
+pub const DISPID_BEGINDRAG: u32 = 204;
+pub const DISPID_CHECKSTATECHANGED: u32 = 209;
+pub const DISPID_COLUMNSCHANGED: u32 = 212;
+pub const DISPID_CONTENTSCHANGED: u32 = 207;
+pub const DISPID_CTRLMOUSEWHEEL: u32 = 213;
+pub const DISPID_DEFAULTVERBINVOKED: u32 = 203;
+pub const DISPID_ENTERPRESSED: u32 = 200;
+pub const DISPID_ENTERPRISEIDCHANGED: u32 = 224;
+pub const DISPID_EXPLORERWINDOWREADY: u32 = 221;
+pub const DISPID_FILELISTENUMDONE: u32 = 201;
+pub const DISPID_FILTERINVOKED: u32 = 218;
+pub const DISPID_FOCUSCHANGED: u32 = 208;
+pub const DISPID_FOLDERCHANGED: u32 = 217;
+pub const DISPID_IADCCTL_DEFAULTCAT: u32 = 262;
+pub const DISPID_IADCCTL_DIRTY: u32 = 256;
+pub const DISPID_IADCCTL_FORCEX86: u32 = 259;
+pub const DISPID_IADCCTL_ONDOMAIN: u32 = 261;
+pub const DISPID_IADCCTL_PUBCAT: u32 = 257;
+pub const DISPID_IADCCTL_SHOWPOSTSETUP: u32 = 260;
+pub const DISPID_IADCCTL_SORT: u32 = 258;
+pub const DISPID_ICONSIZECHANGED: u32 = 215;
+pub const DISPID_INITIALENUMERATIONDONE: u32 = 223;
+pub const DISPID_NOITEMSTATE_CHANGED: u32 = 206;
+pub const DISPID_ORDERCHANGED: u32 = 210;
+pub const DISPID_SEARCHCOMMAND_ABORT: u32 = 3;
+pub const DISPID_SEARCHCOMMAND_COMPLETE: u32 = 2;
+pub const DISPID_SEARCHCOMMAND_ERROR: u32 = 6;
+pub const DISPID_SEARCHCOMMAND_PROGRESSTEXT: u32 = 5;
+pub const DISPID_SEARCHCOMMAND_RESTORE: u32 = 7;
+pub const DISPID_SEARCHCOMMAND_START: u32 = 1;
+pub const DISPID_SEARCHCOMMAND_UPDATE: u32 = 4;
+pub const DISPID_SELECTEDITEMCHANGED: u32 = 220;
+pub const DISPID_SELECTIONCHANGED: u32 = 200;
+pub const DISPID_SORTDONE: u32 = 214;
+pub const DISPID_UPDATEIMAGE: u32 = 222;
+pub const DISPID_VERBINVOKED: u32 = 202;
+pub const DISPID_VIEWMODECHANGED: u32 = 205;
+pub const DISPID_VIEWPAINTDONE: u32 = 211;
+pub const DISPID_WORDWHEELEDITED: u32 = 219;
 pub type DISPLAY_DEVICE_TYPE = i32;
 pub const DI_GETDRAGIMAGE: windows_sys::core::PCWSTR = windows_sys::core::w!("ShellGetDragImage");
-pub const DLG_SCRNSAVECONFIGURE: u32 = 2003u32;
+pub const DLG_SCRNSAVECONFIGURE: u32 = 2003;
 pub type DLLGETVERSIONPROC = Option<unsafe extern "system" fn(param0: *mut DLLVERSIONINFO) -> windows_sys::core::HRESULT>;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
@@ -2502,19 +2621,20 @@ pub struct DLLVERSIONINFO2 {
     pub dwFlags: u32,
     pub ullVersion: u64,
 }
-pub const DLLVER_BUILD_MASK: u64 = 4294901760u64;
-pub const DLLVER_MAJOR_MASK: u64 = 18446462598732840960u64;
-pub const DLLVER_MINOR_MASK: u64 = 281470681743360u64;
-pub const DLLVER_PLATFORM_NT: u32 = 2u32;
-pub const DLLVER_PLATFORM_WINDOWS: u32 = 1u32;
-pub const DLLVER_QFE_MASK: u64 = 65535u64;
-pub const DOGIF_DEFAULT: DATAOBJ_GET_ITEM_FLAGS = 0i32;
-pub const DOGIF_NO_HDROP: DATAOBJ_GET_ITEM_FLAGS = 2i32;
-pub const DOGIF_NO_URL: DATAOBJ_GET_ITEM_FLAGS = 4i32;
-pub const DOGIF_ONLY_IF_ONE: DATAOBJ_GET_ITEM_FLAGS = 8i32;
-pub const DOGIF_TRAVERSE_LINK: DATAOBJ_GET_ITEM_FLAGS = 1i32;
+pub const DLLVER_BUILD_MASK: u64 = 4294901760;
+pub const DLLVER_MAJOR_MASK: u64 = 18446462598732840960;
+pub const DLLVER_MINOR_MASK: u64 = 281470681743360;
+pub const DLLVER_PLATFORM_NT: u32 = 2;
+pub const DLLVER_PLATFORM_WINDOWS: u32 = 1;
+pub const DLLVER_QFE_MASK: u64 = 65535;
+pub const DOGIF_DEFAULT: DATAOBJ_GET_ITEM_FLAGS = 0;
+pub const DOGIF_NO_HDROP: DATAOBJ_GET_ITEM_FLAGS = 2;
+pub const DOGIF_NO_URL: DATAOBJ_GET_ITEM_FLAGS = 4;
+pub const DOGIF_ONLY_IF_ONE: DATAOBJ_GET_ITEM_FLAGS = 8;
+pub const DOGIF_TRAVERSE_LINK: DATAOBJ_GET_ITEM_FLAGS = 1;
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct DRAGINFOA {
     pub uSize: u32,
@@ -2524,6 +2644,7 @@ pub struct DRAGINFOA {
     pub grfKeyState: u32,
 }
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for DRAGINFOA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -2531,6 +2652,7 @@ impl Default for DRAGINFOA {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct DRAGINFOA {
     pub uSize: u32,
@@ -2540,6 +2662,7 @@ pub struct DRAGINFOA {
     pub grfKeyState: u32,
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for DRAGINFOA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -2547,6 +2670,7 @@ impl Default for DRAGINFOA {
 }
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct DRAGINFOW {
     pub uSize: u32,
@@ -2556,6 +2680,7 @@ pub struct DRAGINFOW {
     pub grfKeyState: u32,
 }
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for DRAGINFOW {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -2563,6 +2688,7 @@ impl Default for DRAGINFOW {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct DRAGINFOW {
     pub uSize: u32,
@@ -2572,6 +2698,7 @@ pub struct DRAGINFOW {
     pub grfKeyState: u32,
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for DRAGINFOW {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -2590,6 +2717,7 @@ impl Default for DROPDESCRIPTION {
     }
 }
 #[repr(C, packed(1))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct DROPFILES {
     pub pFiles: u32,
@@ -2598,40 +2726,40 @@ pub struct DROPFILES {
     pub fWide: windows_sys::core::BOOL,
 }
 pub type DROPIMAGETYPE = i32;
-pub const DROPIMAGE_COPY: DROPIMAGETYPE = 1i32;
-pub const DROPIMAGE_INVALID: DROPIMAGETYPE = -1i32;
-pub const DROPIMAGE_LABEL: DROPIMAGETYPE = 6i32;
-pub const DROPIMAGE_LINK: DROPIMAGETYPE = 4i32;
-pub const DROPIMAGE_MOVE: DROPIMAGETYPE = 2i32;
-pub const DROPIMAGE_NOIMAGE: DROPIMAGETYPE = 8i32;
-pub const DROPIMAGE_NONE: DROPIMAGETYPE = 0i32;
-pub const DROPIMAGE_WARNING: DROPIMAGETYPE = 7i32;
-pub const DSD_BACKWARD: DESKTOP_SLIDESHOW_DIRECTION = 1i32;
-pub const DSD_FORWARD: DESKTOP_SLIDESHOW_DIRECTION = 0i32;
-pub const DSFT_DETECT: DEFAULTSAVEFOLDERTYPE = 1i32;
-pub const DSFT_PRIVATE: DEFAULTSAVEFOLDERTYPE = 2i32;
-pub const DSFT_PUBLIC: DEFAULTSAVEFOLDERTYPE = 3i32;
-pub const DSH_ALLOWDROPDESCRIPTIONTEXT: DSH_FLAGS = 1i32;
+pub const DROPIMAGE_COPY: DROPIMAGETYPE = 1;
+pub const DROPIMAGE_INVALID: DROPIMAGETYPE = -1;
+pub const DROPIMAGE_LABEL: DROPIMAGETYPE = 6;
+pub const DROPIMAGE_LINK: DROPIMAGETYPE = 4;
+pub const DROPIMAGE_MOVE: DROPIMAGETYPE = 2;
+pub const DROPIMAGE_NOIMAGE: DROPIMAGETYPE = 8;
+pub const DROPIMAGE_NONE: DROPIMAGETYPE = 0;
+pub const DROPIMAGE_WARNING: DROPIMAGETYPE = 7;
+pub const DSD_BACKWARD: DESKTOP_SLIDESHOW_DIRECTION = 1;
+pub const DSD_FORWARD: DESKTOP_SLIDESHOW_DIRECTION = 0;
+pub const DSFT_DETECT: DEFAULTSAVEFOLDERTYPE = 1;
+pub const DSFT_PRIVATE: DEFAULTSAVEFOLDERTYPE = 2;
+pub const DSFT_PUBLIC: DEFAULTSAVEFOLDERTYPE = 3;
+pub const DSH_ALLOWDROPDESCRIPTIONTEXT: DSH_FLAGS = 1;
 pub type DSH_FLAGS = i32;
-pub const DSO_SHUFFLEIMAGES: DESKTOP_SLIDESHOW_OPTIONS = 1i32;
-pub const DSS_DISABLED_BY_REMOTE_SESSION: DESKTOP_SLIDESHOW_STATE = 4i32;
-pub const DSS_ENABLED: DESKTOP_SLIDESHOW_STATE = 1i32;
-pub const DSS_SLIDESHOW: DESKTOP_SLIDESHOW_STATE = 2i32;
-pub const DVASPECT_COPY: u32 = 3u32;
-pub const DVASPECT_LINK: u32 = 4u32;
-pub const DVASPECT_SHORTNAME: u32 = 2u32;
-pub const DWFAF_AUTOHIDE: u32 = 16u32;
-pub const DWFAF_GROUP1: u32 = 2u32;
-pub const DWFAF_GROUP2: u32 = 4u32;
-pub const DWFAF_HIDDEN: u32 = 1u32;
-pub const DWFRF_DELETECONFIGDATA: u32 = 1u32;
-pub const DWFRF_NORMAL: u32 = 0u32;
-pub const DWPOS_CENTER: DESKTOP_WALLPAPER_POSITION = 0i32;
-pub const DWPOS_FILL: DESKTOP_WALLPAPER_POSITION = 4i32;
-pub const DWPOS_FIT: DESKTOP_WALLPAPER_POSITION = 3i32;
-pub const DWPOS_SPAN: DESKTOP_WALLPAPER_POSITION = 5i32;
-pub const DWPOS_STRETCH: DESKTOP_WALLPAPER_POSITION = 2i32;
-pub const DWPOS_TILE: DESKTOP_WALLPAPER_POSITION = 1i32;
+pub const DSO_SHUFFLEIMAGES: DESKTOP_SLIDESHOW_OPTIONS = 1;
+pub const DSS_DISABLED_BY_REMOTE_SESSION: DESKTOP_SLIDESHOW_STATE = 4;
+pub const DSS_ENABLED: DESKTOP_SLIDESHOW_STATE = 1;
+pub const DSS_SLIDESHOW: DESKTOP_SLIDESHOW_STATE = 2;
+pub const DVASPECT_COPY: u32 = 3;
+pub const DVASPECT_LINK: u32 = 4;
+pub const DVASPECT_SHORTNAME: u32 = 2;
+pub const DWFAF_AUTOHIDE: u32 = 16;
+pub const DWFAF_GROUP1: u32 = 2;
+pub const DWFAF_GROUP2: u32 = 4;
+pub const DWFAF_HIDDEN: u32 = 1;
+pub const DWFRF_DELETECONFIGDATA: u32 = 1;
+pub const DWFRF_NORMAL: u32 = 0;
+pub const DWPOS_CENTER: DESKTOP_WALLPAPER_POSITION = 0;
+pub const DWPOS_FILL: DESKTOP_WALLPAPER_POSITION = 4;
+pub const DWPOS_FIT: DESKTOP_WALLPAPER_POSITION = 3;
+pub const DWPOS_SPAN: DESKTOP_WALLPAPER_POSITION = 5;
+pub const DWPOS_STRETCH: DESKTOP_WALLPAPER_POSITION = 2;
+pub const DWPOS_TILE: DESKTOP_WALLPAPER_POSITION = 1;
 pub const DefFolderMenu: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xc63382be_7933_48d0_9ac8_85fb46be2fdd);
 pub const DesktopGadget: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x924ccc1b_6562_4c85_8657_d177925222b6);
 pub const DesktopWallpaper: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xc2cf3110_460e_4fc1_b9d0_8a1c0c9cc4bd);
@@ -2639,49 +2767,49 @@ pub const DestinationList: windows_sys::core::GUID = windows_sys::core::GUID::fr
 pub const DocPropShellExtension: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x883373c3_bf89_11d1_be35_080036b11a03);
 pub const DriveSizeCategorizer: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x94357b53_ca29_4b78_83ae_e8fe7409134f);
 pub const DriveTypeCategorizer: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xb0a8f3cf_4333_4bab_8873_1ccb1cada48b);
-pub const EBF_NODROPTARGET: EXPLORER_BROWSER_FILL_FLAGS = 512i32;
-pub const EBF_NONE: EXPLORER_BROWSER_FILL_FLAGS = 0i32;
-pub const EBF_SELECTFROMDATAOBJECT: EXPLORER_BROWSER_FILL_FLAGS = 256i32;
-pub const EBO_ALWAYSNAVIGATE: EXPLORER_BROWSER_OPTIONS = 4i32;
-pub const EBO_HTMLSHAREPOINTVIEW: EXPLORER_BROWSER_OPTIONS = 32i32;
-pub const EBO_NAVIGATEONCE: EXPLORER_BROWSER_OPTIONS = 1i32;
-pub const EBO_NOBORDER: EXPLORER_BROWSER_OPTIONS = 64i32;
-pub const EBO_NONE: EXPLORER_BROWSER_OPTIONS = 0i32;
-pub const EBO_NOPERSISTVIEWSTATE: EXPLORER_BROWSER_OPTIONS = 128i32;
-pub const EBO_NOTRAVELLOG: EXPLORER_BROWSER_OPTIONS = 8i32;
-pub const EBO_NOWRAPPERWINDOW: EXPLORER_BROWSER_OPTIONS = 16i32;
-pub const EBO_SHOWFRAMES: EXPLORER_BROWSER_OPTIONS = 2i32;
-pub const ECF_AUTOMENUICONS: _EXPCMDFLAGS = 512i32;
-pub const ECF_DEFAULT: _EXPCMDFLAGS = 0i32;
-pub const ECF_HASLUASHIELD: _EXPCMDFLAGS = 16i32;
-pub const ECF_HASSPLITBUTTON: _EXPCMDFLAGS = 2i32;
-pub const ECF_HASSUBCOMMANDS: _EXPCMDFLAGS = 1i32;
-pub const ECF_HIDELABEL: _EXPCMDFLAGS = 4i32;
-pub const ECF_ISDROPDOWN: _EXPCMDFLAGS = 128i32;
-pub const ECF_ISSEPARATOR: _EXPCMDFLAGS = 8i32;
-pub const ECF_SEPARATORAFTER: _EXPCMDFLAGS = 64i32;
-pub const ECF_SEPARATORBEFORE: _EXPCMDFLAGS = 32i32;
-pub const ECF_TOGGLEABLE: _EXPCMDFLAGS = 256i32;
-pub const ECHUIM_DESKTOP: EC_HOST_UI_MODE = 0i32;
-pub const ECHUIM_IMMERSIVE: EC_HOST_UI_MODE = 1i32;
-pub const ECHUIM_SYSTEM_LAUNCHER: EC_HOST_UI_MODE = 2i32;
-pub const ECS_CHECKBOX: _EXPCMDSTATE = 4i32;
-pub const ECS_CHECKED: _EXPCMDSTATE = 8i32;
-pub const ECS_DISABLED: _EXPCMDSTATE = 1i32;
-pub const ECS_ENABLED: _EXPCMDSTATE = 0i32;
-pub const ECS_HIDDEN: _EXPCMDSTATE = 2i32;
-pub const ECS_RADIOCHECK: _EXPCMDSTATE = 16i32;
+pub const EBF_NODROPTARGET: EXPLORER_BROWSER_FILL_FLAGS = 512;
+pub const EBF_NONE: EXPLORER_BROWSER_FILL_FLAGS = 0;
+pub const EBF_SELECTFROMDATAOBJECT: EXPLORER_BROWSER_FILL_FLAGS = 256;
+pub const EBO_ALWAYSNAVIGATE: EXPLORER_BROWSER_OPTIONS = 4;
+pub const EBO_HTMLSHAREPOINTVIEW: EXPLORER_BROWSER_OPTIONS = 32;
+pub const EBO_NAVIGATEONCE: EXPLORER_BROWSER_OPTIONS = 1;
+pub const EBO_NOBORDER: EXPLORER_BROWSER_OPTIONS = 64;
+pub const EBO_NONE: EXPLORER_BROWSER_OPTIONS = 0;
+pub const EBO_NOPERSISTVIEWSTATE: EXPLORER_BROWSER_OPTIONS = 128;
+pub const EBO_NOTRAVELLOG: EXPLORER_BROWSER_OPTIONS = 8;
+pub const EBO_NOWRAPPERWINDOW: EXPLORER_BROWSER_OPTIONS = 16;
+pub const EBO_SHOWFRAMES: EXPLORER_BROWSER_OPTIONS = 2;
+pub const ECF_AUTOMENUICONS: _EXPCMDFLAGS = 512;
+pub const ECF_DEFAULT: _EXPCMDFLAGS = 0;
+pub const ECF_HASLUASHIELD: _EXPCMDFLAGS = 16;
+pub const ECF_HASSPLITBUTTON: _EXPCMDFLAGS = 2;
+pub const ECF_HASSUBCOMMANDS: _EXPCMDFLAGS = 1;
+pub const ECF_HIDELABEL: _EXPCMDFLAGS = 4;
+pub const ECF_ISDROPDOWN: _EXPCMDFLAGS = 128;
+pub const ECF_ISSEPARATOR: _EXPCMDFLAGS = 8;
+pub const ECF_SEPARATORAFTER: _EXPCMDFLAGS = 64;
+pub const ECF_SEPARATORBEFORE: _EXPCMDFLAGS = 32;
+pub const ECF_TOGGLEABLE: _EXPCMDFLAGS = 256;
+pub const ECHUIM_DESKTOP: EC_HOST_UI_MODE = 0;
+pub const ECHUIM_IMMERSIVE: EC_HOST_UI_MODE = 1;
+pub const ECHUIM_SYSTEM_LAUNCHER: EC_HOST_UI_MODE = 2;
+pub const ECS_CHECKBOX: _EXPCMDSTATE = 4;
+pub const ECS_CHECKED: _EXPCMDSTATE = 8;
+pub const ECS_DISABLED: _EXPCMDSTATE = 1;
+pub const ECS_ENABLED: _EXPCMDSTATE = 0;
+pub const ECS_HIDDEN: _EXPCMDSTATE = 2;
+pub const ECS_RADIOCHECK: _EXPCMDSTATE = 16;
 pub type EC_HOST_UI_MODE = i32;
 pub type EDGE_GESTURE_KIND = i32;
-pub const EGK_KEYBOARD: EDGE_GESTURE_KIND = 1i32;
-pub const EGK_MOUSE: EDGE_GESTURE_KIND = 2i32;
-pub const EGK_TOUCH: EDGE_GESTURE_KIND = 0i32;
-pub const EPS_DEFAULT_OFF: _EXPLORERPANESTATE = 2i32;
-pub const EPS_DEFAULT_ON: _EXPLORERPANESTATE = 1i32;
-pub const EPS_DONTCARE: _EXPLORERPANESTATE = 0i32;
-pub const EPS_FORCE: _EXPLORERPANESTATE = 131072i32;
-pub const EPS_INITIALSTATE: _EXPLORERPANESTATE = 65536i32;
-pub const EPS_STATEMASK: _EXPLORERPANESTATE = 65535i32;
+pub const EGK_KEYBOARD: EDGE_GESTURE_KIND = 1;
+pub const EGK_MOUSE: EDGE_GESTURE_KIND = 2;
+pub const EGK_TOUCH: EDGE_GESTURE_KIND = 0;
+pub const EPS_DEFAULT_OFF: _EXPLORERPANESTATE = 2;
+pub const EPS_DEFAULT_ON: _EXPLORERPANESTATE = 1;
+pub const EPS_DONTCARE: _EXPLORERPANESTATE = 0;
+pub const EPS_FORCE: _EXPLORERPANESTATE = 131072;
+pub const EPS_INITIALSTATE: _EXPLORERPANESTATE = 65536;
+pub const EPS_STATEMASK: _EXPLORERPANESTATE = 65535;
 pub const EP_AdvQueryPane: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xb4e9db8b_34ba_4c39_b5cc_16a1bd2c411c);
 pub const EP_Commands: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xd9745868_ca5f_4a76_91cd_f5a129fbb076);
 pub const EP_Commands_Organize: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x72e81700_e3ec_4660_bf24_3c3b7b648806);
@@ -2695,8 +2823,8 @@ pub const EP_StatusBar: windows_sys::core::GUID = windows_sys::core::GUID::from_
 pub const EXECUTE_E_LAUNCH_APPLICATION: windows_sys::core::HRESULT = 0x80270101_u32 as _;
 pub type EXPLORER_BROWSER_FILL_FLAGS = i32;
 pub type EXPLORER_BROWSER_OPTIONS = i32;
-pub const EXPPS_FILETYPES: _EXPPS = 1i32;
-pub const EXP_DARWIN_ID_SIG: u32 = 2684354566u32;
+pub const EXPPS_FILETYPES: _EXPPS = 1;
+pub const EXP_DARWIN_ID_SIG: u32 = 2684354566;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy)]
 pub struct EXP_DARWIN_LINK {
@@ -2721,7 +2849,7 @@ impl Default for EXP_PROPERTYSTORAGE {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const EXP_PROPERTYSTORAGE_SIG: u32 = 2684354569u32;
+pub const EXP_PROPERTYSTORAGE_SIG: u32 = 2684354569;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy, Default)]
 pub struct EXP_SPECIAL_FOLDER {
@@ -2730,8 +2858,8 @@ pub struct EXP_SPECIAL_FOLDER {
     pub idSpecialFolder: u32,
     pub cbOffset: u32,
 }
-pub const EXP_SPECIAL_FOLDER_SIG: u32 = 2684354565u32;
-pub const EXP_SZ_ICON_SIG: u32 = 2684354567u32;
+pub const EXP_SPECIAL_FOLDER_SIG: u32 = 2684354565;
+pub const EXP_SZ_ICON_SIG: u32 = 2684354567;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy)]
 pub struct EXP_SZ_LINK {
@@ -2745,7 +2873,7 @@ impl Default for EXP_SZ_LINK {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const EXP_SZ_LINK_SIG: u32 = 2684354561u32;
+pub const EXP_SZ_LINK_SIG: u32 = 2684354561;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct EXTRASEARCH {
@@ -2785,79 +2913,80 @@ pub const EnumerableObjectCollection: windows_sys::core::GUID = windows_sys::cor
 pub const ExecuteFolder: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x11dbb47c_a525_400b_9e80_a54615a090c0);
 pub const ExecuteUnknown: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xe44e9428_bdbc_4987_a099_40dc8fd255e7);
 pub const ExplorerBrowser: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x71f96385_ddd6_48d3_a0c1_ae06e8b055fb);
-pub const ExtractIfNotCached: ThumbnailStreamCacheOptions = 0i32;
-pub const FCIDM_BROWSERFIRST: u32 = 40960u32;
-pub const FCIDM_BROWSERLAST: u32 = 48896u32;
-pub const FCIDM_GLOBALFIRST: u32 = 32768u32;
-pub const FCIDM_GLOBALLAST: u32 = 40959u32;
-pub const FCIDM_MENU_EDIT: u32 = 32832u32;
-pub const FCIDM_MENU_EXPLORE: u32 = 33104u32;
-pub const FCIDM_MENU_FAVORITES: u32 = 33136u32;
-pub const FCIDM_MENU_FILE: u32 = 32768u32;
-pub const FCIDM_MENU_FIND: u32 = 33088u32;
-pub const FCIDM_MENU_HELP: u32 = 33024u32;
-pub const FCIDM_MENU_TOOLS: u32 = 32960u32;
-pub const FCIDM_MENU_TOOLS_SEP_GOTO: u32 = 32961u32;
-pub const FCIDM_MENU_VIEW: u32 = 32896u32;
-pub const FCIDM_MENU_VIEW_SEP_OPTIONS: u32 = 32897u32;
-pub const FCIDM_SHVIEWFIRST: u32 = 0u32;
-pub const FCIDM_SHVIEWLAST: u32 = 32767u32;
-pub const FCIDM_STATUS: u32 = 40961u32;
-pub const FCIDM_TOOLBAR: u32 = 40960u32;
-pub const FCSM_CLSID: u32 = 8u32;
-pub const FCSM_FLAGS: u32 = 64u32;
-pub const FCSM_ICONFILE: u32 = 16u32;
-pub const FCSM_INFOTIP: u32 = 4u32;
-pub const FCSM_LOGO: u32 = 32u32;
-pub const FCSM_VIEWID: u32 = 1u32;
-pub const FCSM_WEBVIEWTEMPLATE: u32 = 2u32;
-pub const FCS_FLAG_DRAGDROP: u32 = 2u32;
-pub const FCS_FORCEWRITE: u32 = 2u32;
-pub const FCS_READ: u32 = 1u32;
-pub const FCT_ADDTOEND: u32 = 4u32;
-pub const FCT_CONFIGABLE: u32 = 2u32;
-pub const FCT_MERGE: u32 = 1u32;
-pub const FCW_INTERNETBAR: u32 = 6u32;
-pub const FCW_PROGRESS: u32 = 8u32;
-pub const FCW_STATUS: u32 = 1u32;
-pub const FCW_TOOLBAR: u32 = 2u32;
-pub const FCW_TREE: u32 = 3u32;
+pub const ExtractIfNotCached: ThumbnailStreamCacheOptions = 0;
+pub const FCIDM_BROWSERFIRST: u32 = 40960;
+pub const FCIDM_BROWSERLAST: u32 = 48896;
+pub const FCIDM_GLOBALFIRST: u32 = 32768;
+pub const FCIDM_GLOBALLAST: u32 = 40959;
+pub const FCIDM_MENU_EDIT: u32 = 32832;
+pub const FCIDM_MENU_EXPLORE: u32 = 33104;
+pub const FCIDM_MENU_FAVORITES: u32 = 33136;
+pub const FCIDM_MENU_FILE: u32 = 32768;
+pub const FCIDM_MENU_FIND: u32 = 33088;
+pub const FCIDM_MENU_HELP: u32 = 33024;
+pub const FCIDM_MENU_TOOLS: u32 = 32960;
+pub const FCIDM_MENU_TOOLS_SEP_GOTO: u32 = 32961;
+pub const FCIDM_MENU_VIEW: u32 = 32896;
+pub const FCIDM_MENU_VIEW_SEP_OPTIONS: u32 = 32897;
+pub const FCIDM_SHVIEWFIRST: u32 = 0;
+pub const FCIDM_SHVIEWLAST: u32 = 32767;
+pub const FCIDM_STATUS: u32 = 40961;
+pub const FCIDM_TOOLBAR: u32 = 40960;
+pub const FCSM_CLSID: u32 = 8;
+pub const FCSM_FLAGS: u32 = 64;
+pub const FCSM_ICONFILE: u32 = 16;
+pub const FCSM_INFOTIP: u32 = 4;
+pub const FCSM_LOGO: u32 = 32;
+pub const FCSM_VIEWID: u32 = 1;
+pub const FCSM_WEBVIEWTEMPLATE: u32 = 2;
+pub const FCS_FLAG_DRAGDROP: u32 = 2;
+pub const FCS_FORCEWRITE: u32 = 2;
+pub const FCS_READ: u32 = 1;
+pub const FCT_ADDTOEND: u32 = 4;
+pub const FCT_CONFIGABLE: u32 = 2;
+pub const FCT_MERGE: u32 = 1;
+pub const FCW_INTERNETBAR: u32 = 6;
+pub const FCW_PROGRESS: u32 = 8;
+pub const FCW_STATUS: u32 = 1;
+pub const FCW_TOOLBAR: u32 = 2;
+pub const FCW_TREE: u32 = 3;
 pub type FDAP = i32;
-pub const FDAP_BOTTOM: FDAP = 0i32;
-pub const FDAP_TOP: FDAP = 1i32;
-pub const FDEOR_ACCEPT: FDE_OVERWRITE_RESPONSE = 1i32;
-pub const FDEOR_DEFAULT: FDE_OVERWRITE_RESPONSE = 0i32;
-pub const FDEOR_REFUSE: FDE_OVERWRITE_RESPONSE = 2i32;
-pub const FDESVR_ACCEPT: FDE_SHAREVIOLATION_RESPONSE = 1i32;
-pub const FDESVR_DEFAULT: FDE_SHAREVIOLATION_RESPONSE = 0i32;
-pub const FDESVR_REFUSE: FDE_SHAREVIOLATION_RESPONSE = 2i32;
+pub const FDAP_BOTTOM: FDAP = 0;
+pub const FDAP_TOP: FDAP = 1;
+pub const FDEOR_ACCEPT: FDE_OVERWRITE_RESPONSE = 1;
+pub const FDEOR_DEFAULT: FDE_OVERWRITE_RESPONSE = 0;
+pub const FDEOR_REFUSE: FDE_OVERWRITE_RESPONSE = 2;
+pub const FDESVR_ACCEPT: FDE_SHAREVIOLATION_RESPONSE = 1;
+pub const FDESVR_DEFAULT: FDE_SHAREVIOLATION_RESPONSE = 0;
+pub const FDESVR_REFUSE: FDE_SHAREVIOLATION_RESPONSE = 2;
 pub type FDE_OVERWRITE_RESPONSE = i32;
 pub type FDE_SHAREVIOLATION_RESPONSE = i32;
-pub const FDTF_LONGDATE: u32 = 4u32;
-pub const FDTF_LONGTIME: u32 = 8u32;
-pub const FDTF_LTRDATE: u32 = 256u32;
-pub const FDTF_NOAUTOREADINGORDER: u32 = 1024u32;
-pub const FDTF_RELATIVE: u32 = 16u32;
-pub const FDTF_RTLDATE: u32 = 512u32;
-pub const FDTF_SHORTDATE: u32 = 2u32;
-pub const FDTF_SHORTTIME: u32 = 1u32;
-pub const FD_ACCESSTIME: FD_FLAGS = 16i32;
-pub const FD_ATTRIBUTES: FD_FLAGS = 4i32;
-pub const FD_CLSID: FD_FLAGS = 1i32;
-pub const FD_CREATETIME: FD_FLAGS = 8i32;
-pub const FD_FILESIZE: FD_FLAGS = 64i32;
+pub const FDTF_LONGDATE: u32 = 4;
+pub const FDTF_LONGTIME: u32 = 8;
+pub const FDTF_LTRDATE: u32 = 256;
+pub const FDTF_NOAUTOREADINGORDER: u32 = 1024;
+pub const FDTF_RELATIVE: u32 = 16;
+pub const FDTF_RTLDATE: u32 = 512;
+pub const FDTF_SHORTDATE: u32 = 2;
+pub const FDTF_SHORTTIME: u32 = 1;
+pub const FD_ACCESSTIME: FD_FLAGS = 16;
+pub const FD_ATTRIBUTES: FD_FLAGS = 4;
+pub const FD_CLSID: FD_FLAGS = 1;
+pub const FD_CREATETIME: FD_FLAGS = 8;
+pub const FD_FILESIZE: FD_FLAGS = 64;
 pub type FD_FLAGS = i32;
-pub const FD_LINKUI: FD_FLAGS = 32768i32;
-pub const FD_PROGRESSUI: FD_FLAGS = 16384i32;
-pub const FD_SIZEPOINT: FD_FLAGS = 2i32;
-pub const FD_UNICODE: FD_FLAGS = -2147483648i32;
-pub const FD_WRITESTIME: FD_FLAGS = 32i32;
-pub const FEM_NAVIGATION: FOLDER_ENUM_MODE = 1i32;
-pub const FEM_VIEWRESULT: FOLDER_ENUM_MODE = 0i32;
-pub const FFFP_EXACTMATCH: FFFP_MODE = 0i32;
+pub const FD_LINKUI: FD_FLAGS = 32768;
+pub const FD_PROGRESSUI: FD_FLAGS = 16384;
+pub const FD_SIZEPOINT: FD_FLAGS = 2;
+pub const FD_UNICODE: FD_FLAGS = -2147483648;
+pub const FD_WRITESTIME: FD_FLAGS = 32;
+pub const FEM_NAVIGATION: FOLDER_ENUM_MODE = 1;
+pub const FEM_VIEWRESULT: FOLDER_ENUM_MODE = 0;
+pub const FFFP_EXACTMATCH: FFFP_MODE = 0;
 pub type FFFP_MODE = i32;
-pub const FFFP_NEARESTPARENTMATCH: FFFP_MODE = 1i32;
+pub const FFFP_NEARESTPARENTMATCH: FFFP_MODE = 1;
 #[repr(C, packed(1))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct FILEDESCRIPTORA {
     pub dwFlags: u32,
@@ -2872,12 +3001,14 @@ pub struct FILEDESCRIPTORA {
     pub nFileSizeLow: u32,
     pub cFileName: [i8; 260],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for FILEDESCRIPTORA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C, packed(1))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct FILEDESCRIPTORW {
     pub dwFlags: u32,
@@ -2892,28 +3023,33 @@ pub struct FILEDESCRIPTORW {
     pub nFileSizeLow: u32,
     pub cFileName: [u16; 260],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for FILEDESCRIPTORW {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C, packed(1))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct FILEGROUPDESCRIPTORA {
     pub cItems: u32,
     pub fgd: [FILEDESCRIPTORA; 1],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for FILEGROUPDESCRIPTORA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C, packed(1))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct FILEGROUPDESCRIPTORW {
     pub cItems: u32,
     pub fgd: [FILEDESCRIPTORW; 1],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for FILEGROUPDESCRIPTORW {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -2937,14 +3073,14 @@ impl Default for FILE_ATTRIBUTES_ARRAY {
 }
 pub type FILE_OPERATION_FLAGS2 = i32;
 pub type FILE_USAGE_TYPE = i32;
-pub const FLVM_CONTENT: FOLDERLOGICALVIEWMODE = 5i32;
-pub const FLVM_DETAILS: FOLDERLOGICALVIEWMODE = 1i32;
-pub const FLVM_FIRST: FOLDERLOGICALVIEWMODE = 1i32;
-pub const FLVM_ICONS: FOLDERLOGICALVIEWMODE = 3i32;
-pub const FLVM_LAST: FOLDERLOGICALVIEWMODE = 5i32;
-pub const FLVM_LIST: FOLDERLOGICALVIEWMODE = 4i32;
-pub const FLVM_TILES: FOLDERLOGICALVIEWMODE = 2i32;
-pub const FLVM_UNSPECIFIED: FOLDERLOGICALVIEWMODE = -1i32;
+pub const FLVM_CONTENT: FOLDERLOGICALVIEWMODE = 5;
+pub const FLVM_DETAILS: FOLDERLOGICALVIEWMODE = 1;
+pub const FLVM_FIRST: FOLDERLOGICALVIEWMODE = 1;
+pub const FLVM_ICONS: FOLDERLOGICALVIEWMODE = 3;
+pub const FLVM_LAST: FOLDERLOGICALVIEWMODE = 5;
+pub const FLVM_LIST: FOLDERLOGICALVIEWMODE = 4;
+pub const FLVM_TILES: FOLDERLOGICALVIEWMODE = 2;
+pub const FLVM_UNSPECIFIED: FOLDERLOGICALVIEWMODE = -1;
 pub type FLYOUT_PLACEMENT = i32;
 pub const FMTID_Briefcase: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x328d8b21_7729_4bfc_954c_902b329d56b0);
 pub const FMTID_CustomImageProperties: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x7ecd8b0e_c136_4a9b_9411_4ebd6673ccc3);
@@ -2961,41 +3097,41 @@ pub const FMTID_ShellDetails: windows_sys::core::GUID = windows_sys::core::GUID:
 pub const FMTID_Storage: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xb725f130_47ef_101a_a5f1_02608c9eebac);
 pub const FMTID_Volume: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x9b174b35_40ff_11d2_a27e_00c04fc30871);
 pub const FMTID_WebView: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xf2275480_f782_4291_bd94_f13693513aec);
-pub const FOF2_MERGEFOLDERSONCOLLISION: FILE_OPERATION_FLAGS2 = 1i32;
-pub const FOF2_NONE: FILE_OPERATION_FLAGS2 = 0i32;
-pub const FOFX_ADDUNDORECORD: FILEOPERATION_FLAGS = 536870912u32;
-pub const FOFX_COPYASDOWNLOAD: FILEOPERATION_FLAGS = 1073741824u32;
-pub const FOFX_DONTDISPLAYDESTPATH: FILEOPERATION_FLAGS = 134217728u32;
-pub const FOFX_DONTDISPLAYLOCATIONS: FILEOPERATION_FLAGS = 2147483648u32;
-pub const FOFX_DONTDISPLAYSOURCEPATH: FILEOPERATION_FLAGS = 67108864u32;
-pub const FOFX_EARLYFAILURE: FILEOPERATION_FLAGS = 1048576u32;
-pub const FOFX_KEEPNEWERFILE: FILEOPERATION_FLAGS = 4194304u32;
-pub const FOFX_MOVEACLSACROSSVOLUMES: FILEOPERATION_FLAGS = 33554432u32;
-pub const FOFX_NOCOPYHOOKS: FILEOPERATION_FLAGS = 8388608u32;
-pub const FOFX_NOMINIMIZEBOX: FILEOPERATION_FLAGS = 16777216u32;
-pub const FOFX_NOSKIPJUNCTIONS: FILEOPERATION_FLAGS = 65536u32;
-pub const FOFX_PREFERHARDLINK: FILEOPERATION_FLAGS = 131072u32;
-pub const FOFX_PRESERVEFILEEXTENSIONS: FILEOPERATION_FLAGS = 2097152u32;
-pub const FOFX_RECYCLEONDELETE: FILEOPERATION_FLAGS = 524288u32;
-pub const FOFX_REQUIREELEVATION: FILEOPERATION_FLAGS = 268435456u32;
-pub const FOFX_SHOWELEVATIONPROMPT: FILEOPERATION_FLAGS = 262144u32;
-pub const FOF_ALLOWUNDO: FILEOPERATION_FLAGS = 64u32;
-pub const FOF_CONFIRMMOUSE: FILEOPERATION_FLAGS = 2u32;
-pub const FOF_FILESONLY: FILEOPERATION_FLAGS = 128u32;
-pub const FOF_MULTIDESTFILES: FILEOPERATION_FLAGS = 1u32;
-pub const FOF_NOCONFIRMATION: FILEOPERATION_FLAGS = 16u32;
-pub const FOF_NOCONFIRMMKDIR: FILEOPERATION_FLAGS = 512u32;
-pub const FOF_NOCOPYSECURITYATTRIBS: FILEOPERATION_FLAGS = 2048u32;
-pub const FOF_NOERRORUI: FILEOPERATION_FLAGS = 1024u32;
-pub const FOF_NORECURSEREPARSE: FILEOPERATION_FLAGS = 32768u32;
-pub const FOF_NORECURSION: FILEOPERATION_FLAGS = 4096u32;
-pub const FOF_NO_CONNECTED_ELEMENTS: FILEOPERATION_FLAGS = 8192u32;
-pub const FOF_NO_UI: FILEOPERATION_FLAGS = 1556u32;
-pub const FOF_RENAMEONCOLLISION: FILEOPERATION_FLAGS = 8u32;
-pub const FOF_SILENT: FILEOPERATION_FLAGS = 4u32;
-pub const FOF_SIMPLEPROGRESS: FILEOPERATION_FLAGS = 256u32;
-pub const FOF_WANTMAPPINGHANDLE: FILEOPERATION_FLAGS = 32u32;
-pub const FOF_WANTNUKEWARNING: FILEOPERATION_FLAGS = 16384u32;
+pub const FOF2_MERGEFOLDERSONCOLLISION: FILE_OPERATION_FLAGS2 = 1;
+pub const FOF2_NONE: FILE_OPERATION_FLAGS2 = 0;
+pub const FOFX_ADDUNDORECORD: FILEOPERATION_FLAGS = 536870912;
+pub const FOFX_COPYASDOWNLOAD: FILEOPERATION_FLAGS = 1073741824;
+pub const FOFX_DONTDISPLAYDESTPATH: FILEOPERATION_FLAGS = 134217728;
+pub const FOFX_DONTDISPLAYLOCATIONS: FILEOPERATION_FLAGS = 2147483648;
+pub const FOFX_DONTDISPLAYSOURCEPATH: FILEOPERATION_FLAGS = 67108864;
+pub const FOFX_EARLYFAILURE: FILEOPERATION_FLAGS = 1048576;
+pub const FOFX_KEEPNEWERFILE: FILEOPERATION_FLAGS = 4194304;
+pub const FOFX_MOVEACLSACROSSVOLUMES: FILEOPERATION_FLAGS = 33554432;
+pub const FOFX_NOCOPYHOOKS: FILEOPERATION_FLAGS = 8388608;
+pub const FOFX_NOMINIMIZEBOX: FILEOPERATION_FLAGS = 16777216;
+pub const FOFX_NOSKIPJUNCTIONS: FILEOPERATION_FLAGS = 65536;
+pub const FOFX_PREFERHARDLINK: FILEOPERATION_FLAGS = 131072;
+pub const FOFX_PRESERVEFILEEXTENSIONS: FILEOPERATION_FLAGS = 2097152;
+pub const FOFX_RECYCLEONDELETE: FILEOPERATION_FLAGS = 524288;
+pub const FOFX_REQUIREELEVATION: FILEOPERATION_FLAGS = 268435456;
+pub const FOFX_SHOWELEVATIONPROMPT: FILEOPERATION_FLAGS = 262144;
+pub const FOF_ALLOWUNDO: FILEOPERATION_FLAGS = 64;
+pub const FOF_CONFIRMMOUSE: FILEOPERATION_FLAGS = 2;
+pub const FOF_FILESONLY: FILEOPERATION_FLAGS = 128;
+pub const FOF_MULTIDESTFILES: FILEOPERATION_FLAGS = 1;
+pub const FOF_NOCONFIRMATION: FILEOPERATION_FLAGS = 16;
+pub const FOF_NOCONFIRMMKDIR: FILEOPERATION_FLAGS = 512;
+pub const FOF_NOCOPYSECURITYATTRIBS: FILEOPERATION_FLAGS = 2048;
+pub const FOF_NOERRORUI: FILEOPERATION_FLAGS = 1024;
+pub const FOF_NORECURSEREPARSE: FILEOPERATION_FLAGS = 32768;
+pub const FOF_NORECURSION: FILEOPERATION_FLAGS = 4096;
+pub const FOF_NO_CONNECTED_ELEMENTS: FILEOPERATION_FLAGS = 8192;
+pub const FOF_NO_UI: FILEOPERATION_FLAGS = 1556;
+pub const FOF_RENAMEONCOLLISION: FILEOPERATION_FLAGS = 8;
+pub const FOF_SILENT: FILEOPERATION_FLAGS = 4;
+pub const FOF_SIMPLEPROGRESS: FILEOPERATION_FLAGS = 256;
+pub const FOF_WANTMAPPINGHANDLE: FILEOPERATION_FLAGS = 32;
+pub const FOF_WANTNUKEWARNING: FILEOPERATION_FLAGS = 16384;
 pub type FOLDERFLAGS = i32;
 pub const FOLDERID_AccountPictures: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x008ca0b1_55b4_4c56_b8a8_4de4b299d3be);
 pub const FOLDERID_AddNewPrograms: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xde61d971_5ebc_4f02_a3a9_6c82895e5c04);
@@ -3192,121 +3328,121 @@ pub const FOLDERTYPEID_Videos: windows_sys::core::GUID = windows_sys::core::GUID
 pub type FOLDERVIEWMODE = i32;
 pub type FOLDERVIEWOPTIONS = i32;
 pub type FOLDER_ENUM_MODE = i32;
-pub const FOS_ALLNONSTORAGEITEMS: FILEOPENDIALOGOPTIONS = 128u32;
-pub const FOS_ALLOWMULTISELECT: FILEOPENDIALOGOPTIONS = 512u32;
-pub const FOS_CREATEPROMPT: FILEOPENDIALOGOPTIONS = 8192u32;
-pub const FOS_DEFAULTNOMINIMODE: FILEOPENDIALOGOPTIONS = 536870912u32;
-pub const FOS_DONTADDTORECENT: FILEOPENDIALOGOPTIONS = 33554432u32;
-pub const FOS_FILEMUSTEXIST: FILEOPENDIALOGOPTIONS = 4096u32;
-pub const FOS_FORCEFILESYSTEM: FILEOPENDIALOGOPTIONS = 64u32;
-pub const FOS_FORCEPREVIEWPANEON: FILEOPENDIALOGOPTIONS = 1073741824u32;
-pub const FOS_FORCESHOWHIDDEN: FILEOPENDIALOGOPTIONS = 268435456u32;
-pub const FOS_HIDEMRUPLACES: FILEOPENDIALOGOPTIONS = 131072u32;
-pub const FOS_HIDEPINNEDPLACES: FILEOPENDIALOGOPTIONS = 262144u32;
-pub const FOS_NOCHANGEDIR: FILEOPENDIALOGOPTIONS = 8u32;
-pub const FOS_NODEREFERENCELINKS: FILEOPENDIALOGOPTIONS = 1048576u32;
-pub const FOS_NOREADONLYRETURN: FILEOPENDIALOGOPTIONS = 32768u32;
-pub const FOS_NOTESTFILECREATE: FILEOPENDIALOGOPTIONS = 65536u32;
-pub const FOS_NOVALIDATE: FILEOPENDIALOGOPTIONS = 256u32;
-pub const FOS_OKBUTTONNEEDSINTERACTION: FILEOPENDIALOGOPTIONS = 2097152u32;
-pub const FOS_OVERWRITEPROMPT: FILEOPENDIALOGOPTIONS = 2u32;
-pub const FOS_PATHMUSTEXIST: FILEOPENDIALOGOPTIONS = 2048u32;
-pub const FOS_PICKFOLDERS: FILEOPENDIALOGOPTIONS = 32u32;
-pub const FOS_SHAREAWARE: FILEOPENDIALOGOPTIONS = 16384u32;
-pub const FOS_STRICTFILETYPES: FILEOPENDIALOGOPTIONS = 4u32;
-pub const FOS_SUPPORTSTREAMABLEITEMS: FILEOPENDIALOGOPTIONS = 2147483648u32;
-pub const FO_COPY: u32 = 2u32;
-pub const FO_DELETE: u32 = 3u32;
-pub const FO_MOVE: u32 = 1u32;
-pub const FO_RENAME: u32 = 4u32;
-pub const FP_ABOVE: FLYOUT_PLACEMENT = 1i32;
-pub const FP_BELOW: FLYOUT_PLACEMENT = 2i32;
-pub const FP_DEFAULT: FLYOUT_PLACEMENT = 0i32;
-pub const FP_LEFT: FLYOUT_PLACEMENT = 3i32;
-pub const FP_RIGHT: FLYOUT_PLACEMENT = 4i32;
+pub const FOS_ALLNONSTORAGEITEMS: FILEOPENDIALOGOPTIONS = 128;
+pub const FOS_ALLOWMULTISELECT: FILEOPENDIALOGOPTIONS = 512;
+pub const FOS_CREATEPROMPT: FILEOPENDIALOGOPTIONS = 8192;
+pub const FOS_DEFAULTNOMINIMODE: FILEOPENDIALOGOPTIONS = 536870912;
+pub const FOS_DONTADDTORECENT: FILEOPENDIALOGOPTIONS = 33554432;
+pub const FOS_FILEMUSTEXIST: FILEOPENDIALOGOPTIONS = 4096;
+pub const FOS_FORCEFILESYSTEM: FILEOPENDIALOGOPTIONS = 64;
+pub const FOS_FORCEPREVIEWPANEON: FILEOPENDIALOGOPTIONS = 1073741824;
+pub const FOS_FORCESHOWHIDDEN: FILEOPENDIALOGOPTIONS = 268435456;
+pub const FOS_HIDEMRUPLACES: FILEOPENDIALOGOPTIONS = 131072;
+pub const FOS_HIDEPINNEDPLACES: FILEOPENDIALOGOPTIONS = 262144;
+pub const FOS_NOCHANGEDIR: FILEOPENDIALOGOPTIONS = 8;
+pub const FOS_NODEREFERENCELINKS: FILEOPENDIALOGOPTIONS = 1048576;
+pub const FOS_NOREADONLYRETURN: FILEOPENDIALOGOPTIONS = 32768;
+pub const FOS_NOTESTFILECREATE: FILEOPENDIALOGOPTIONS = 65536;
+pub const FOS_NOVALIDATE: FILEOPENDIALOGOPTIONS = 256;
+pub const FOS_OKBUTTONNEEDSINTERACTION: FILEOPENDIALOGOPTIONS = 2097152;
+pub const FOS_OVERWRITEPROMPT: FILEOPENDIALOGOPTIONS = 2;
+pub const FOS_PATHMUSTEXIST: FILEOPENDIALOGOPTIONS = 2048;
+pub const FOS_PICKFOLDERS: FILEOPENDIALOGOPTIONS = 32;
+pub const FOS_SHAREAWARE: FILEOPENDIALOGOPTIONS = 16384;
+pub const FOS_STRICTFILETYPES: FILEOPENDIALOGOPTIONS = 4;
+pub const FOS_SUPPORTSTREAMABLEITEMS: FILEOPENDIALOGOPTIONS = 2147483648;
+pub const FO_COPY: u32 = 2;
+pub const FO_DELETE: u32 = 3;
+pub const FO_MOVE: u32 = 1;
+pub const FO_RENAME: u32 = 4;
+pub const FP_ABOVE: FLYOUT_PLACEMENT = 1;
+pub const FP_BELOW: FLYOUT_PLACEMENT = 2;
+pub const FP_DEFAULT: FLYOUT_PLACEMENT = 0;
+pub const FP_LEFT: FLYOUT_PLACEMENT = 3;
+pub const FP_RIGHT: FLYOUT_PLACEMENT = 4;
 pub const FSCopyHandler: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xd197380a_0a79_4dc8_a033_ed882c2fa14b);
-pub const FTA_AlwaysUnsafe: FILETYPEATTRIBUTEFLAGS = 131072i32;
-pub const FTA_AlwaysUseDirectInvoke: FILETYPEATTRIBUTEFLAGS = 4194304i32;
-pub const FTA_Exclude: FILETYPEATTRIBUTEFLAGS = 1i32;
-pub const FTA_HasExtension: FILETYPEATTRIBUTEFLAGS = 4i32;
-pub const FTA_NoDDE: FILETYPEATTRIBUTEFLAGS = 8192i32;
-pub const FTA_NoEdit: FILETYPEATTRIBUTEFLAGS = 8i32;
-pub const FTA_NoEditDesc: FILETYPEATTRIBUTEFLAGS = 256i32;
-pub const FTA_NoEditDflt: FILETYPEATTRIBUTEFLAGS = 1024i32;
-pub const FTA_NoEditIcon: FILETYPEATTRIBUTEFLAGS = 512i32;
-pub const FTA_NoEditMIME: FILETYPEATTRIBUTEFLAGS = 32768i32;
-pub const FTA_NoEditVerb: FILETYPEATTRIBUTEFLAGS = 64i32;
-pub const FTA_NoEditVerbCmd: FILETYPEATTRIBUTEFLAGS = 2048i32;
-pub const FTA_NoEditVerbExe: FILETYPEATTRIBUTEFLAGS = 4096i32;
-pub const FTA_NoNewVerb: FILETYPEATTRIBUTEFLAGS = 32i32;
-pub const FTA_NoRecentDocs: FILETYPEATTRIBUTEFLAGS = 1048576i32;
-pub const FTA_NoRemove: FILETYPEATTRIBUTEFLAGS = 16i32;
-pub const FTA_NoRemoveVerb: FILETYPEATTRIBUTEFLAGS = 128i32;
-pub const FTA_None: FILETYPEATTRIBUTEFLAGS = 0i32;
-pub const FTA_OpenIsSafe: FILETYPEATTRIBUTEFLAGS = 65536i32;
-pub const FTA_SafeForElevation: FILETYPEATTRIBUTEFLAGS = 2097152i32;
-pub const FTA_Show: FILETYPEATTRIBUTEFLAGS = 2i32;
-pub const FUT_EDITING: FILE_USAGE_TYPE = 1i32;
-pub const FUT_GENERIC: FILE_USAGE_TYPE = 2i32;
-pub const FUT_PLAYING: FILE_USAGE_TYPE = 0i32;
-pub const FVM_AUTO: FOLDERVIEWMODE = -1i32;
-pub const FVM_CONTENT: FOLDERVIEWMODE = 8i32;
-pub const FVM_DETAILS: FOLDERVIEWMODE = 4i32;
-pub const FVM_FIRST: FOLDERVIEWMODE = 1i32;
-pub const FVM_ICON: FOLDERVIEWMODE = 1i32;
-pub const FVM_LAST: FOLDERVIEWMODE = 8i32;
-pub const FVM_LIST: FOLDERVIEWMODE = 3i32;
-pub const FVM_SMALLICON: FOLDERVIEWMODE = 2i32;
-pub const FVM_THUMBNAIL: FOLDERVIEWMODE = 5i32;
-pub const FVM_THUMBSTRIP: FOLDERVIEWMODE = 7i32;
-pub const FVM_TILE: FOLDERVIEWMODE = 6i32;
-pub const FVO_CUSTOMORDERING: FOLDERVIEWOPTIONS = 4i32;
-pub const FVO_CUSTOMPOSITION: FOLDERVIEWOPTIONS = 2i32;
-pub const FVO_DEFAULT: FOLDERVIEWOPTIONS = 0i32;
-pub const FVO_NOANIMATIONS: FOLDERVIEWOPTIONS = 16i32;
-pub const FVO_NOSCROLLTIPS: FOLDERVIEWOPTIONS = 32i32;
-pub const FVO_SUPPORTHYPERLINKS: FOLDERVIEWOPTIONS = 8i32;
-pub const FVO_VISTALAYOUT: FOLDERVIEWOPTIONS = 1i32;
-pub const FVSIF_CANVIEWIT: u32 = 1073741824u32;
-pub const FVSIF_NEWFAILED: u32 = 134217728u32;
-pub const FVSIF_NEWFILE: u32 = 2147483648u32;
-pub const FVSIF_PINNED: u32 = 2u32;
-pub const FVSIF_RECT: u32 = 1u32;
-pub const FVST_EMPTYTEXT: FVTEXTTYPE = 0i32;
+pub const FTA_AlwaysUnsafe: FILETYPEATTRIBUTEFLAGS = 131072;
+pub const FTA_AlwaysUseDirectInvoke: FILETYPEATTRIBUTEFLAGS = 4194304;
+pub const FTA_Exclude: FILETYPEATTRIBUTEFLAGS = 1;
+pub const FTA_HasExtension: FILETYPEATTRIBUTEFLAGS = 4;
+pub const FTA_NoDDE: FILETYPEATTRIBUTEFLAGS = 8192;
+pub const FTA_NoEdit: FILETYPEATTRIBUTEFLAGS = 8;
+pub const FTA_NoEditDesc: FILETYPEATTRIBUTEFLAGS = 256;
+pub const FTA_NoEditDflt: FILETYPEATTRIBUTEFLAGS = 1024;
+pub const FTA_NoEditIcon: FILETYPEATTRIBUTEFLAGS = 512;
+pub const FTA_NoEditMIME: FILETYPEATTRIBUTEFLAGS = 32768;
+pub const FTA_NoEditVerb: FILETYPEATTRIBUTEFLAGS = 64;
+pub const FTA_NoEditVerbCmd: FILETYPEATTRIBUTEFLAGS = 2048;
+pub const FTA_NoEditVerbExe: FILETYPEATTRIBUTEFLAGS = 4096;
+pub const FTA_NoNewVerb: FILETYPEATTRIBUTEFLAGS = 32;
+pub const FTA_NoRecentDocs: FILETYPEATTRIBUTEFLAGS = 1048576;
+pub const FTA_NoRemove: FILETYPEATTRIBUTEFLAGS = 16;
+pub const FTA_NoRemoveVerb: FILETYPEATTRIBUTEFLAGS = 128;
+pub const FTA_None: FILETYPEATTRIBUTEFLAGS = 0;
+pub const FTA_OpenIsSafe: FILETYPEATTRIBUTEFLAGS = 65536;
+pub const FTA_SafeForElevation: FILETYPEATTRIBUTEFLAGS = 2097152;
+pub const FTA_Show: FILETYPEATTRIBUTEFLAGS = 2;
+pub const FUT_EDITING: FILE_USAGE_TYPE = 1;
+pub const FUT_GENERIC: FILE_USAGE_TYPE = 2;
+pub const FUT_PLAYING: FILE_USAGE_TYPE = 0;
+pub const FVM_AUTO: FOLDERVIEWMODE = -1;
+pub const FVM_CONTENT: FOLDERVIEWMODE = 8;
+pub const FVM_DETAILS: FOLDERVIEWMODE = 4;
+pub const FVM_FIRST: FOLDERVIEWMODE = 1;
+pub const FVM_ICON: FOLDERVIEWMODE = 1;
+pub const FVM_LAST: FOLDERVIEWMODE = 8;
+pub const FVM_LIST: FOLDERVIEWMODE = 3;
+pub const FVM_SMALLICON: FOLDERVIEWMODE = 2;
+pub const FVM_THUMBNAIL: FOLDERVIEWMODE = 5;
+pub const FVM_THUMBSTRIP: FOLDERVIEWMODE = 7;
+pub const FVM_TILE: FOLDERVIEWMODE = 6;
+pub const FVO_CUSTOMORDERING: FOLDERVIEWOPTIONS = 4;
+pub const FVO_CUSTOMPOSITION: FOLDERVIEWOPTIONS = 2;
+pub const FVO_DEFAULT: FOLDERVIEWOPTIONS = 0;
+pub const FVO_NOANIMATIONS: FOLDERVIEWOPTIONS = 16;
+pub const FVO_NOSCROLLTIPS: FOLDERVIEWOPTIONS = 32;
+pub const FVO_SUPPORTHYPERLINKS: FOLDERVIEWOPTIONS = 8;
+pub const FVO_VISTALAYOUT: FOLDERVIEWOPTIONS = 1;
+pub const FVSIF_CANVIEWIT: u32 = 1073741824;
+pub const FVSIF_NEWFAILED: u32 = 134217728;
+pub const FVSIF_NEWFILE: u32 = 2147483648;
+pub const FVSIF_PINNED: u32 = 2;
+pub const FVSIF_RECT: u32 = 1;
+pub const FVST_EMPTYTEXT: FVTEXTTYPE = 0;
 pub type FVTEXTTYPE = i32;
-pub const FWF_ABBREVIATEDNAMES: FOLDERFLAGS = 2i32;
-pub const FWF_ALIGNLEFT: FOLDERFLAGS = 2048i32;
-pub const FWF_ALLOWRTLREADING: FOLDERFLAGS = -2147483648i32;
-pub const FWF_AUTOARRANGE: FOLDERFLAGS = 1i32;
-pub const FWF_AUTOCHECKSELECT: FOLDERFLAGS = 134217728i32;
-pub const FWF_BESTFITWINDOW: FOLDERFLAGS = 16i32;
-pub const FWF_CHECKSELECT: FOLDERFLAGS = 262144i32;
-pub const FWF_DESKTOP: FOLDERFLAGS = 32i32;
-pub const FWF_EXTENDEDTILES: FOLDERFLAGS = 33554432i32;
-pub const FWF_FULLROWSELECT: FOLDERFLAGS = 2097152i32;
-pub const FWF_HIDEFILENAMES: FOLDERFLAGS = 131072i32;
-pub const FWF_NOBROWSERVIEWSTATE: FOLDERFLAGS = 268435456i32;
-pub const FWF_NOCLIENTEDGE: FOLDERFLAGS = 512i32;
-pub const FWF_NOCOLUMNHEADER: FOLDERFLAGS = 8388608i32;
-pub const FWF_NOENUMREFRESH: FOLDERFLAGS = 524288i32;
-pub const FWF_NOFILTERS: FOLDERFLAGS = 4194304i32;
-pub const FWF_NOGROUPING: FOLDERFLAGS = 1048576i32;
-pub const FWF_NOHEADERINALLVIEWS: FOLDERFLAGS = 16777216i32;
-pub const FWF_NOICONS: FOLDERFLAGS = 4096i32;
-pub const FWF_NONE: FOLDERFLAGS = 0i32;
-pub const FWF_NOSCROLL: FOLDERFLAGS = 1024i32;
-pub const FWF_NOSUBFOLDERS: FOLDERFLAGS = 128i32;
-pub const FWF_NOVISIBLE: FOLDERFLAGS = 16384i32;
-pub const FWF_NOWEBVIEW: FOLDERFLAGS = 65536i32;
-pub const FWF_OWNERDATA: FOLDERFLAGS = 8i32;
-pub const FWF_SHOWSELALWAYS: FOLDERFLAGS = 8192i32;
-pub const FWF_SINGLECLICKACTIVATE: FOLDERFLAGS = 32768i32;
-pub const FWF_SINGLESEL: FOLDERFLAGS = 64i32;
-pub const FWF_SNAPTOGRID: FOLDERFLAGS = 4i32;
-pub const FWF_SUBSETGROUPS: FOLDERFLAGS = 536870912i32;
-pub const FWF_TRANSPARENT: FOLDERFLAGS = 256i32;
-pub const FWF_TRICHECKSELECT: FOLDERFLAGS = 67108864i32;
-pub const FWF_USESEARCHFOLDER: FOLDERFLAGS = 1073741824i32;
+pub const FWF_ABBREVIATEDNAMES: FOLDERFLAGS = 2;
+pub const FWF_ALIGNLEFT: FOLDERFLAGS = 2048;
+pub const FWF_ALLOWRTLREADING: FOLDERFLAGS = -2147483648;
+pub const FWF_AUTOARRANGE: FOLDERFLAGS = 1;
+pub const FWF_AUTOCHECKSELECT: FOLDERFLAGS = 134217728;
+pub const FWF_BESTFITWINDOW: FOLDERFLAGS = 16;
+pub const FWF_CHECKSELECT: FOLDERFLAGS = 262144;
+pub const FWF_DESKTOP: FOLDERFLAGS = 32;
+pub const FWF_EXTENDEDTILES: FOLDERFLAGS = 33554432;
+pub const FWF_FULLROWSELECT: FOLDERFLAGS = 2097152;
+pub const FWF_HIDEFILENAMES: FOLDERFLAGS = 131072;
+pub const FWF_NOBROWSERVIEWSTATE: FOLDERFLAGS = 268435456;
+pub const FWF_NOCLIENTEDGE: FOLDERFLAGS = 512;
+pub const FWF_NOCOLUMNHEADER: FOLDERFLAGS = 8388608;
+pub const FWF_NOENUMREFRESH: FOLDERFLAGS = 524288;
+pub const FWF_NOFILTERS: FOLDERFLAGS = 4194304;
+pub const FWF_NOGROUPING: FOLDERFLAGS = 1048576;
+pub const FWF_NOHEADERINALLVIEWS: FOLDERFLAGS = 16777216;
+pub const FWF_NOICONS: FOLDERFLAGS = 4096;
+pub const FWF_NONE: FOLDERFLAGS = 0;
+pub const FWF_NOSCROLL: FOLDERFLAGS = 1024;
+pub const FWF_NOSUBFOLDERS: FOLDERFLAGS = 128;
+pub const FWF_NOVISIBLE: FOLDERFLAGS = 16384;
+pub const FWF_NOWEBVIEW: FOLDERFLAGS = 65536;
+pub const FWF_OWNERDATA: FOLDERFLAGS = 8;
+pub const FWF_SHOWSELALWAYS: FOLDERFLAGS = 8192;
+pub const FWF_SINGLECLICKACTIVATE: FOLDERFLAGS = 32768;
+pub const FWF_SINGLESEL: FOLDERFLAGS = 64;
+pub const FWF_SNAPTOGRID: FOLDERFLAGS = 4;
+pub const FWF_SUBSETGROUPS: FOLDERFLAGS = 536870912;
+pub const FWF_TRANSPARENT: FOLDERFLAGS = 256;
+pub const FWF_TRICHECKSELECT: FOLDERFLAGS = 67108864;
+pub const FWF_USESEARCHFOLDER: FOLDERFLAGS = 1073741824;
 pub const FileOpenDialog: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xdc1c5a9c_e88a_4dde_a5a1_60f82a20aef7);
 pub const FileOperation: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x3ad05575_8857_4850_9277_11b85bdb8e09);
 pub const FileSaveDialog: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xc0b4e2f3_ba21_4773_8dba_335ec946eb8b);
@@ -3314,101 +3450,102 @@ pub const FileSearchBand: windows_sys::core::GUID = windows_sys::core::GUID::fro
 pub const FolderViewHost: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x20b1cb23_6968_4eb9_b7d4_a66d00d07cee);
 pub const FrameworkInputPane: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xd5120aa3_46ba_44c5_822d_ca8092c1fc72);
 pub const FreeSpaceCategorizer: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xb5607793_24ac_44c7_82e2_831726aa6cb7);
-pub const GADOF_DIRTY: u32 = 1u32;
-pub const GCS_HELPTEXT: u32 = 5u32;
-pub const GCS_HELPTEXTA: u32 = 1u32;
-pub const GCS_HELPTEXTW: u32 = 5u32;
-pub const GCS_UNICODE: u32 = 4u32;
-pub const GCS_VALIDATE: u32 = 6u32;
-pub const GCS_VALIDATEA: u32 = 2u32;
-pub const GCS_VALIDATEW: u32 = 6u32;
-pub const GCS_VERB: u32 = 4u32;
-pub const GCS_VERBA: u32 = 0u32;
-pub const GCS_VERBICONW: u32 = 20u32;
-pub const GCS_VERBW: u32 = 4u32;
-pub const GCT_INVALID: u32 = 0u32;
-pub const GCT_LFNCHAR: u32 = 1u32;
-pub const GCT_SEPARATOR: u32 = 8u32;
-pub const GCT_SHORTCHAR: u32 = 2u32;
-pub const GCT_WILD: u32 = 4u32;
-pub const GETPROPS_NONE: u32 = 0u32;
-pub const GIL_ASYNC: u32 = 32u32;
-pub const GIL_CHECKSHIELD: u32 = 512u32;
-pub const GIL_DEFAULTICON: u32 = 64u32;
-pub const GIL_DONTCACHE: u32 = 16u32;
-pub const GIL_FORCENOSHIELD: u32 = 1024u32;
-pub const GIL_FORSHELL: u32 = 2u32;
-pub const GIL_FORSHORTCUT: u32 = 128u32;
-pub const GIL_NOTFILENAME: u32 = 8u32;
-pub const GIL_OPENICON: u32 = 1u32;
-pub const GIL_PERCLASS: u32 = 4u32;
-pub const GIL_PERINSTANCE: u32 = 2u32;
-pub const GIL_SHIELD: u32 = 512u32;
-pub const GIL_SIMULATEDOC: u32 = 1u32;
-pub const GLOBALCOUNTER_APPLICATION_DESTINATIONS: SHGLOBALCOUNTER = 12i32;
-pub const GLOBALCOUNTER_APPROVEDSITES: SHGLOBALCOUNTER = 4i32;
-pub const GLOBALCOUNTER_APPSFOLDER_FILETYPEASSOCIATION_COUNTER: SHGLOBALCOUNTER = 55i32;
-pub const GLOBALCOUNTER_APP_ITEMS_STATE_STORE_CACHE: SHGLOBALCOUNTER = 53i32;
-pub const GLOBALCOUNTER_ASSOCCHANGED: SHGLOBALCOUNTER = 52i32;
-pub const GLOBALCOUNTER_BANNERS_DATAMODEL_CACHE_MACHINEWIDE: SHGLOBALCOUNTER = 58i32;
-pub const GLOBALCOUNTER_BITBUCKETNUMDELETERS: SHGLOBALCOUNTER = 14i32;
-pub const GLOBALCOUNTER_COMMONPLACES_LIST_CACHE: SHGLOBALCOUNTER = 50i32;
-pub const GLOBALCOUNTER_FOLDERDEFINITION_CACHE: SHGLOBALCOUNTER = 49i32;
-pub const GLOBALCOUNTER_FOLDERSETTINGSCHANGE: SHGLOBALCOUNTER = 2i32;
-pub const GLOBALCOUNTER_IEONLY_SESSIONS: SHGLOBALCOUNTER = 11i32;
-pub const GLOBALCOUNTER_IESESSIONS: SHGLOBALCOUNTER = 10i32;
-pub const GLOBALCOUNTER_INTERNETTOOLBAR_LAYOUT: SHGLOBALCOUNTER = 48i32;
-pub const GLOBALCOUNTER_MAXIMUMVALUE: SHGLOBALCOUNTER = 59i32;
-pub const GLOBALCOUNTER_OVERLAYMANAGER: SHGLOBALCOUNTER = 8i32;
-pub const GLOBALCOUNTER_PRIVATE_PROFILE_CACHE: SHGLOBALCOUNTER = 47i32;
-pub const GLOBALCOUNTER_PRIVATE_PROFILE_CACHE_MACHINEWIDE: SHGLOBALCOUNTER = 51i32;
-pub const GLOBALCOUNTER_QUERYASSOCIATIONS: SHGLOBALCOUNTER = 9i32;
-pub const GLOBALCOUNTER_RATINGS: SHGLOBALCOUNTER = 3i32;
-pub const GLOBALCOUNTER_RATINGS_STATECOUNTER: SHGLOBALCOUNTER = 46i32;
-pub const GLOBALCOUNTER_RECYCLEBINCORRUPTED: SHGLOBALCOUNTER = 45i32;
-pub const GLOBALCOUNTER_RECYCLEBINENUM: SHGLOBALCOUNTER = 44i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_A: SHGLOBALCOUNTER = 16i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_B: SHGLOBALCOUNTER = 17i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_C: SHGLOBALCOUNTER = 18i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_D: SHGLOBALCOUNTER = 19i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_E: SHGLOBALCOUNTER = 20i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_F: SHGLOBALCOUNTER = 21i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_G: SHGLOBALCOUNTER = 22i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_H: SHGLOBALCOUNTER = 23i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_I: SHGLOBALCOUNTER = 24i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_J: SHGLOBALCOUNTER = 25i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_K: SHGLOBALCOUNTER = 26i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_L: SHGLOBALCOUNTER = 27i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_M: SHGLOBALCOUNTER = 28i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_N: SHGLOBALCOUNTER = 29i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_O: SHGLOBALCOUNTER = 30i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_P: SHGLOBALCOUNTER = 31i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_Q: SHGLOBALCOUNTER = 32i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_R: SHGLOBALCOUNTER = 33i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_S: SHGLOBALCOUNTER = 34i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_T: SHGLOBALCOUNTER = 35i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_U: SHGLOBALCOUNTER = 36i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_V: SHGLOBALCOUNTER = 37i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_W: SHGLOBALCOUNTER = 38i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_X: SHGLOBALCOUNTER = 39i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_Y: SHGLOBALCOUNTER = 40i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_Z: SHGLOBALCOUNTER = 41i32;
-pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_SHARES: SHGLOBALCOUNTER = 15i32;
-pub const GLOBALCOUNTER_RESTRICTIONS: SHGLOBALCOUNTER = 5i32;
-pub const GLOBALCOUNTER_SEARCHMANAGER: SHGLOBALCOUNTER = 0i32;
-pub const GLOBALCOUNTER_SEARCHOPTIONS: SHGLOBALCOUNTER = 1i32;
-pub const GLOBALCOUNTER_SETTINGSYNC_ENABLED: SHGLOBALCOUNTER = 54i32;
-pub const GLOBALCOUNTER_SHELLSETTINGSCHANGED: SHGLOBALCOUNTER = 6i32;
-pub const GLOBALCOUNTER_SYNC_ENGINE_INFORMATION_CACHE_MACHINEWIDE: SHGLOBALCOUNTER = 57i32;
-pub const GLOBALCOUNTER_SYSTEMPIDLCHANGE: SHGLOBALCOUNTER = 7i32;
-pub const GLOBALCOUNTER_USERINFOCHANGED: SHGLOBALCOUNTER = 56i32;
-pub const GPFIDL_ALTNAME: GPFIDL_FLAGS = 1u32;
-pub const GPFIDL_DEFAULT: GPFIDL_FLAGS = 0u32;
+pub const GADOF_DIRTY: u32 = 1;
+pub const GCS_HELPTEXT: u32 = 5;
+pub const GCS_HELPTEXTA: u32 = 1;
+pub const GCS_HELPTEXTW: u32 = 5;
+pub const GCS_UNICODE: u32 = 4;
+pub const GCS_VALIDATE: u32 = 6;
+pub const GCS_VALIDATEA: u32 = 2;
+pub const GCS_VALIDATEW: u32 = 6;
+pub const GCS_VERB: u32 = 4;
+pub const GCS_VERBA: u32 = 0;
+pub const GCS_VERBICONW: u32 = 20;
+pub const GCS_VERBW: u32 = 4;
+pub const GCT_INVALID: u32 = 0;
+pub const GCT_LFNCHAR: u32 = 1;
+pub const GCT_SEPARATOR: u32 = 8;
+pub const GCT_SHORTCHAR: u32 = 2;
+pub const GCT_WILD: u32 = 4;
+pub const GETPROPS_NONE: u32 = 0;
+pub const GIL_ASYNC: u32 = 32;
+pub const GIL_CHECKSHIELD: u32 = 512;
+pub const GIL_DEFAULTICON: u32 = 64;
+pub const GIL_DONTCACHE: u32 = 16;
+pub const GIL_FORCENOSHIELD: u32 = 1024;
+pub const GIL_FORSHELL: u32 = 2;
+pub const GIL_FORSHORTCUT: u32 = 128;
+pub const GIL_NOTFILENAME: u32 = 8;
+pub const GIL_OPENICON: u32 = 1;
+pub const GIL_PERCLASS: u32 = 4;
+pub const GIL_PERINSTANCE: u32 = 2;
+pub const GIL_SHIELD: u32 = 512;
+pub const GIL_SIMULATEDOC: u32 = 1;
+pub const GLOBALCOUNTER_APPLICATION_DESTINATIONS: SHGLOBALCOUNTER = 12;
+pub const GLOBALCOUNTER_APPROVEDSITES: SHGLOBALCOUNTER = 4;
+pub const GLOBALCOUNTER_APPSFOLDER_FILETYPEASSOCIATION_COUNTER: SHGLOBALCOUNTER = 55;
+pub const GLOBALCOUNTER_APP_ITEMS_STATE_STORE_CACHE: SHGLOBALCOUNTER = 53;
+pub const GLOBALCOUNTER_ASSOCCHANGED: SHGLOBALCOUNTER = 52;
+pub const GLOBALCOUNTER_BANNERS_DATAMODEL_CACHE_MACHINEWIDE: SHGLOBALCOUNTER = 58;
+pub const GLOBALCOUNTER_BITBUCKETNUMDELETERS: SHGLOBALCOUNTER = 14;
+pub const GLOBALCOUNTER_COMMONPLACES_LIST_CACHE: SHGLOBALCOUNTER = 50;
+pub const GLOBALCOUNTER_FOLDERDEFINITION_CACHE: SHGLOBALCOUNTER = 49;
+pub const GLOBALCOUNTER_FOLDERSETTINGSCHANGE: SHGLOBALCOUNTER = 2;
+pub const GLOBALCOUNTER_IEONLY_SESSIONS: SHGLOBALCOUNTER = 11;
+pub const GLOBALCOUNTER_IESESSIONS: SHGLOBALCOUNTER = 10;
+pub const GLOBALCOUNTER_INTERNETTOOLBAR_LAYOUT: SHGLOBALCOUNTER = 48;
+pub const GLOBALCOUNTER_MAXIMUMVALUE: SHGLOBALCOUNTER = 59;
+pub const GLOBALCOUNTER_OVERLAYMANAGER: SHGLOBALCOUNTER = 8;
+pub const GLOBALCOUNTER_PRIVATE_PROFILE_CACHE: SHGLOBALCOUNTER = 47;
+pub const GLOBALCOUNTER_PRIVATE_PROFILE_CACHE_MACHINEWIDE: SHGLOBALCOUNTER = 51;
+pub const GLOBALCOUNTER_QUERYASSOCIATIONS: SHGLOBALCOUNTER = 9;
+pub const GLOBALCOUNTER_RATINGS: SHGLOBALCOUNTER = 3;
+pub const GLOBALCOUNTER_RATINGS_STATECOUNTER: SHGLOBALCOUNTER = 46;
+pub const GLOBALCOUNTER_RECYCLEBINCORRUPTED: SHGLOBALCOUNTER = 45;
+pub const GLOBALCOUNTER_RECYCLEBINENUM: SHGLOBALCOUNTER = 44;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_A: SHGLOBALCOUNTER = 16;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_B: SHGLOBALCOUNTER = 17;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_C: SHGLOBALCOUNTER = 18;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_D: SHGLOBALCOUNTER = 19;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_E: SHGLOBALCOUNTER = 20;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_F: SHGLOBALCOUNTER = 21;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_G: SHGLOBALCOUNTER = 22;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_H: SHGLOBALCOUNTER = 23;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_I: SHGLOBALCOUNTER = 24;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_J: SHGLOBALCOUNTER = 25;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_K: SHGLOBALCOUNTER = 26;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_L: SHGLOBALCOUNTER = 27;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_M: SHGLOBALCOUNTER = 28;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_N: SHGLOBALCOUNTER = 29;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_O: SHGLOBALCOUNTER = 30;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_P: SHGLOBALCOUNTER = 31;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_Q: SHGLOBALCOUNTER = 32;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_R: SHGLOBALCOUNTER = 33;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_S: SHGLOBALCOUNTER = 34;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_T: SHGLOBALCOUNTER = 35;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_U: SHGLOBALCOUNTER = 36;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_V: SHGLOBALCOUNTER = 37;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_W: SHGLOBALCOUNTER = 38;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_X: SHGLOBALCOUNTER = 39;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_Y: SHGLOBALCOUNTER = 40;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_Z: SHGLOBALCOUNTER = 41;
+pub const GLOBALCOUNTER_RECYCLEDIRTYCOUNT_SHARES: SHGLOBALCOUNTER = 15;
+pub const GLOBALCOUNTER_RESTRICTIONS: SHGLOBALCOUNTER = 5;
+pub const GLOBALCOUNTER_SEARCHMANAGER: SHGLOBALCOUNTER = 0;
+pub const GLOBALCOUNTER_SEARCHOPTIONS: SHGLOBALCOUNTER = 1;
+pub const GLOBALCOUNTER_SETTINGSYNC_ENABLED: SHGLOBALCOUNTER = 54;
+pub const GLOBALCOUNTER_SHELLSETTINGSCHANGED: SHGLOBALCOUNTER = 6;
+pub const GLOBALCOUNTER_SYNC_ENGINE_INFORMATION_CACHE_MACHINEWIDE: SHGLOBALCOUNTER = 57;
+pub const GLOBALCOUNTER_SYSTEMPIDLCHANGE: SHGLOBALCOUNTER = 7;
+pub const GLOBALCOUNTER_USERINFOCHANGED: SHGLOBALCOUNTER = 56;
+pub const GPFIDL_ALTNAME: GPFIDL_FLAGS = 1;
+pub const GPFIDL_DEFAULT: GPFIDL_FLAGS = 0;
 pub type GPFIDL_FLAGS = u32;
-pub const GPFIDL_UNCPRINTER: GPFIDL_FLAGS = 2u32;
+pub const GPFIDL_UNCPRINTER: GPFIDL_FLAGS = 2;
 pub const GenericCredentialProvider: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x25cbb996_92ed_457e_b28c_4774084bd562);
 pub type HDROP = *mut core::ffi::c_void;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct HELPINFO {
     pub cbSize: u32,
@@ -3418,13 +3555,14 @@ pub struct HELPINFO {
     pub dwContextId: usize,
     pub MousePos: super::super::Foundation::POINT,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for HELPINFO {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const HELPINFO_MENUITEM: HELP_INFO_TYPE = 2i32;
-pub const HELPINFO_WINDOW: HELP_INFO_TYPE = 1i32;
+pub const HELPINFO_MENUITEM: HELP_INFO_TYPE = 2;
+pub const HELPINFO_WINDOW: HELP_INFO_TYPE = 1;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct HELPWININFOA {
@@ -3458,20 +3596,21 @@ impl Default for HELPWININFOW {
     }
 }
 pub type HELP_INFO_TYPE = i32;
-pub const HGSC_DOCUMENTSLIBRARY: HOMEGROUPSHARINGCHOICES = 8i32;
-pub const HGSC_MUSICLIBRARY: HOMEGROUPSHARINGCHOICES = 1i32;
-pub const HGSC_NONE: HOMEGROUPSHARINGCHOICES = 0i32;
-pub const HGSC_PICTURESLIBRARY: HOMEGROUPSHARINGCHOICES = 2i32;
-pub const HGSC_PRINTERS: HOMEGROUPSHARINGCHOICES = 16i32;
-pub const HGSC_VIDEOSLIBRARY: HOMEGROUPSHARINGCHOICES = 4i32;
-pub const HLBWIF_DOCWNDMAXIMIZED: HLBWIF_FLAGS = 8i32;
+pub const HGSC_DOCUMENTSLIBRARY: HOMEGROUPSHARINGCHOICES = 8;
+pub const HGSC_MUSICLIBRARY: HOMEGROUPSHARINGCHOICES = 1;
+pub const HGSC_NONE: HOMEGROUPSHARINGCHOICES = 0;
+pub const HGSC_PICTURESLIBRARY: HOMEGROUPSHARINGCHOICES = 2;
+pub const HGSC_PRINTERS: HOMEGROUPSHARINGCHOICES = 16;
+pub const HGSC_VIDEOSLIBRARY: HOMEGROUPSHARINGCHOICES = 4;
+pub const HLBWIF_DOCWNDMAXIMIZED: HLBWIF_FLAGS = 8;
 pub type HLBWIF_FLAGS = i32;
-pub const HLBWIF_FRAMEWNDMAXIMIZED: HLBWIF_FLAGS = 4i32;
-pub const HLBWIF_HASDOCWNDINFO: HLBWIF_FLAGS = 2i32;
-pub const HLBWIF_HASFRAMEWNDINFO: HLBWIF_FLAGS = 1i32;
-pub const HLBWIF_HASWEBTOOLBARINFO: HLBWIF_FLAGS = 16i32;
-pub const HLBWIF_WEBTOOLBARHIDDEN: HLBWIF_FLAGS = 32i32;
+pub const HLBWIF_FRAMEWNDMAXIMIZED: HLBWIF_FLAGS = 4;
+pub const HLBWIF_HASDOCWNDINFO: HLBWIF_FLAGS = 2;
+pub const HLBWIF_HASFRAMEWNDINFO: HLBWIF_FLAGS = 1;
+pub const HLBWIF_HASWEBTOOLBARINFO: HLBWIF_FLAGS = 16;
+pub const HLBWIF_WEBTOOLBARHIDDEN: HLBWIF_FLAGS = 32;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct HLBWINFO {
     pub cbSize: u32,
@@ -3481,32 +3620,32 @@ pub struct HLBWINFO {
     pub hltbinfo: HLTBINFO,
 }
 pub type HLFNAMEF = i32;
-pub const HLFNAMEF_DEFAULT: HLFNAMEF = 0i32;
-pub const HLFNAMEF_TRYCACHE: HLFNAMEF = 1i32;
-pub const HLFNAMEF_TRYFULLTARGET: HLFNAMEF = 4i32;
-pub const HLFNAMEF_TRYPRETTYTARGET: HLFNAMEF = 2i32;
-pub const HLFNAMEF_TRYWIN95SHORTCUT: HLFNAMEF = 8i32;
-pub const HLID_CURRENT: HLID_INFO = 4294967293u32;
+pub const HLFNAMEF_DEFAULT: HLFNAMEF = 0;
+pub const HLFNAMEF_TRYCACHE: HLFNAMEF = 1;
+pub const HLFNAMEF_TRYFULLTARGET: HLFNAMEF = 4;
+pub const HLFNAMEF_TRYPRETTYTARGET: HLFNAMEF = 2;
+pub const HLFNAMEF_TRYWIN95SHORTCUT: HLFNAMEF = 8;
+pub const HLID_CURRENT: HLID_INFO = 4294967293;
 pub type HLID_INFO = u32;
-pub const HLID_INVALID: HLID_INFO = 0u32;
-pub const HLID_NEXT: HLID_INFO = 4294967294u32;
-pub const HLID_PREVIOUS: HLID_INFO = 4294967295u32;
-pub const HLID_STACKBOTTOM: HLID_INFO = 4294967292u32;
-pub const HLID_STACKTOP: HLID_INFO = 4294967291u32;
+pub const HLID_INVALID: HLID_INFO = 0;
+pub const HLID_NEXT: HLID_INFO = 4294967294;
+pub const HLID_PREVIOUS: HLID_INFO = 4294967295;
+pub const HLID_STACKBOTTOM: HLID_INFO = 4294967292;
+pub const HLID_STACKTOP: HLID_INFO = 4294967291;
 pub type HLINKGETREF = i32;
-pub const HLINKGETREF_ABSOLUTE: HLINKGETREF = 1i32;
-pub const HLINKGETREF_DEFAULT: HLINKGETREF = 0i32;
-pub const HLINKGETREF_RELATIVE: HLINKGETREF = 2i32;
+pub const HLINKGETREF_ABSOLUTE: HLINKGETREF = 1;
+pub const HLINKGETREF_DEFAULT: HLINKGETREF = 0;
+pub const HLINKGETREF_RELATIVE: HLINKGETREF = 2;
 pub type HLINKMISC = i32;
-pub const HLINKMISC_RELATIVE: HLINKMISC = 1i32;
+pub const HLINKMISC_RELATIVE: HLINKMISC = 1;
 pub type HLINKSETF = i32;
-pub const HLINKSETF_LOCATION: HLINKSETF = 2i32;
-pub const HLINKSETF_TARGET: HLINKSETF = 1i32;
+pub const HLINKSETF_LOCATION: HLINKSETF = 2;
+pub const HLINKSETF_TARGET: HLINKSETF = 1;
 pub type HLINKWHICHMK = i32;
-pub const HLINKWHICHMK_BASE: HLINKWHICHMK = 2i32;
-pub const HLINKWHICHMK_CONTAINER: HLINKWHICHMK = 1i32;
+pub const HLINKWHICHMK_BASE: HLINKWHICHMK = 2;
+pub const HLINKWHICHMK_CONTAINER: HLINKWHICHMK = 1;
 pub const HLINK_E_FIRST: windows_sys::core::HRESULT = 0x80040100_u32 as _;
-pub const HLINK_S_DONTHIDE: i32 = 262400i32;
+pub const HLINK_S_DONTHIDE: i32 = 262400;
 pub const HLINK_S_FIRST: windows_sys::core::HRESULT = 0x40100_u32 as _;
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3520,126 +3659,127 @@ impl Default for HLITEM {
     }
 }
 pub type HLNF = u32;
-pub const HLNF_ALLOW_AUTONAVIGATE: u32 = 536870912u32;
-pub const HLNF_CALLERUNTRUSTED: u32 = 2097152u32;
-pub const HLNF_CREATENOHISTORY: HLNF = 32u32;
-pub const HLNF_DISABLEWINDOWRESTRICTIONS: u32 = 8388608u32;
-pub const HLNF_EXTERNALNAVIGATE: u32 = 268435456u32;
-pub const HLNF_INTERNALJUMP: HLNF = 1u32;
-pub const HLNF_NAVIGATINGBACK: HLNF = 4u32;
-pub const HLNF_NAVIGATINGFORWARD: HLNF = 8u32;
-pub const HLNF_NAVIGATINGTOSTACKITEM: HLNF = 16u32;
-pub const HLNF_NEWWINDOWSMANAGED: u32 = 2147483648u32;
-pub const HLNF_OPENINNEWWINDOW: HLNF = 2u32;
-pub const HLNF_TRUSTEDFORACTIVEX: u32 = 4194304u32;
-pub const HLNF_TRUSTFIRSTDOWNLOAD: u32 = 16777216u32;
-pub const HLNF_UNTRUSTEDFORDOWNLOAD: u32 = 33554432u32;
+pub const HLNF_ALLOW_AUTONAVIGATE: u32 = 536870912;
+pub const HLNF_CALLERUNTRUSTED: u32 = 2097152;
+pub const HLNF_CREATENOHISTORY: HLNF = 32;
+pub const HLNF_DISABLEWINDOWRESTRICTIONS: u32 = 8388608;
+pub const HLNF_EXTERNALNAVIGATE: u32 = 268435456;
+pub const HLNF_INTERNALJUMP: HLNF = 1;
+pub const HLNF_NAVIGATINGBACK: HLNF = 4;
+pub const HLNF_NAVIGATINGFORWARD: HLNF = 8;
+pub const HLNF_NAVIGATINGTOSTACKITEM: HLNF = 16;
+pub const HLNF_NEWWINDOWSMANAGED: u32 = 2147483648;
+pub const HLNF_OPENINNEWWINDOW: HLNF = 2;
+pub const HLNF_TRUSTEDFORACTIVEX: u32 = 4194304;
+pub const HLNF_TRUSTFIRSTDOWNLOAD: u32 = 16777216;
+pub const HLNF_UNTRUSTEDFORDOWNLOAD: u32 = 33554432;
 pub type HLQF_INFO = i32;
-pub const HLQF_ISCURRENT: HLQF_INFO = 2i32;
-pub const HLQF_ISVALID: HLQF_INFO = 1i32;
+pub const HLQF_ISCURRENT: HLQF_INFO = 2;
+pub const HLQF_ISVALID: HLQF_INFO = 1;
 pub type HLSHORTCUTF = i32;
-pub const HLSHORTCUTF_DEFAULT: HLSHORTCUTF = 0i32;
-pub const HLSHORTCUTF_DONTACTUALLYCREATE: HLSHORTCUTF = 1i32;
-pub const HLSHORTCUTF_MAYUSEEXISTINGSHORTCUT: HLSHORTCUTF = 8i32;
-pub const HLSHORTCUTF_USEFILENAMEFROMFRIENDLYNAME: HLSHORTCUTF = 2i32;
-pub const HLSHORTCUTF_USEUNIQUEFILENAME: HLSHORTCUTF = 4i32;
+pub const HLSHORTCUTF_DEFAULT: HLSHORTCUTF = 0;
+pub const HLSHORTCUTF_DONTACTUALLYCREATE: HLSHORTCUTF = 1;
+pub const HLSHORTCUTF_MAYUSEEXISTINGSHORTCUT: HLSHORTCUTF = 8;
+pub const HLSHORTCUTF_USEFILENAMEFROMFRIENDLYNAME: HLSHORTCUTF = 2;
+pub const HLSHORTCUTF_USEUNIQUEFILENAME: HLSHORTCUTF = 4;
 pub type HLSR = i32;
-pub const HLSR_HISTORYFOLDER: HLSR = 2i32;
-pub const HLSR_HOME: HLSR = 0i32;
-pub const HLSR_SEARCHPAGE: HLSR = 1i32;
+pub const HLSR_HISTORYFOLDER: HLSR = 2;
+pub const HLSR_HOME: HLSR = 0;
+pub const HLSR_SEARCHPAGE: HLSR = 1;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct HLTBINFO {
     pub uDockType: u32,
     pub rcTbPos: super::super::Foundation::RECT,
 }
-pub const HLTB_DOCKEDBOTTOM: HLTB_INFO = 3i32;
-pub const HLTB_DOCKEDLEFT: HLTB_INFO = 0i32;
-pub const HLTB_DOCKEDRIGHT: HLTB_INFO = 2i32;
-pub const HLTB_DOCKEDTOP: HLTB_INFO = 1i32;
-pub const HLTB_FLOATING: HLTB_INFO = 4i32;
+pub const HLTB_DOCKEDBOTTOM: HLTB_INFO = 3;
+pub const HLTB_DOCKEDLEFT: HLTB_INFO = 0;
+pub const HLTB_DOCKEDRIGHT: HLTB_INFO = 2;
+pub const HLTB_DOCKEDTOP: HLTB_INFO = 1;
+pub const HLTB_FLOATING: HLTB_INFO = 4;
 pub type HLTB_INFO = i32;
 pub type HLTRANSLATEF = i32;
-pub const HLTRANSLATEF_DEFAULT: HLTRANSLATEF = 0i32;
-pub const HLTRANSLATEF_DONTAPPLYDEFAULTPREFIX: HLTRANSLATEF = 1i32;
+pub const HLTRANSLATEF_DEFAULT: HLTRANSLATEF = 0;
+pub const HLTRANSLATEF_DONTAPPLYDEFAULTPREFIX: HLTRANSLATEF = 1;
 pub type HOMEGROUPSHARINGCHOICES = i32;
 pub const HOMEGROUP_SECURITY_GROUP: windows_sys::core::PCWSTR = windows_sys::core::w!("HomeUsers");
 pub const HOMEGROUP_SECURITY_GROUP_MULTI: windows_sys::core::PCWSTR = windows_sys::core::w!("HUG");
 pub type HPSXA = *mut core::ffi::c_void;
 pub const HideInputPaneAnimationCoordinator: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x384742b1_2a77_4cb3_8cf8_1136f5e17e59);
 pub const HomeGroup: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xde77ba04_3c92_4d11_a1a5_42352a53e0e3);
-pub const IDC_OFFLINE_HAND: u32 = 103u32;
-pub const IDC_PANTOOL_HAND_CLOSED: u32 = 105u32;
-pub const IDC_PANTOOL_HAND_OPEN: u32 = 104u32;
-pub const IDD_WIZEXTN_FIRST: u32 = 20480u32;
-pub const IDD_WIZEXTN_LAST: u32 = 20736u32;
-pub const IDO_SHGIOI_DEFAULT: u64 = 4294967292u64;
-pub const IDO_SHGIOI_LINK: u32 = 268435454u32;
-pub const IDO_SHGIOI_SHARE: u32 = 268435455u32;
-pub const IDO_SHGIOI_SLOWFILE: u64 = 4294967293u64;
-pub const IDS_DESCRIPTION: u32 = 1u32;
-pub const ID_APP: u32 = 100u32;
-pub const IEIFLAG_ASPECT: u32 = 4u32;
-pub const IEIFLAG_ASYNC: u32 = 1u32;
-pub const IEIFLAG_CACHE: u32 = 2u32;
-pub const IEIFLAG_GLEAM: u32 = 16u32;
-pub const IEIFLAG_NOBORDER: u32 = 256u32;
-pub const IEIFLAG_NOSTAMP: u32 = 128u32;
-pub const IEIFLAG_OFFLINE: u32 = 8u32;
-pub const IEIFLAG_ORIGSIZE: u32 = 64u32;
-pub const IEIFLAG_QUALITY: u32 = 512u32;
-pub const IEIFLAG_REFRESH: u32 = 1024u32;
-pub const IEIFLAG_SCREEN: u32 = 32u32;
-pub const IEIT_PRIORITY_NORMAL: u32 = 268435456u32;
-pub const IEI_PRIORITY_MAX: u32 = 2147483647u32;
-pub const IEI_PRIORITY_MIN: u32 = 0u32;
+pub const IDC_OFFLINE_HAND: u32 = 103;
+pub const IDC_PANTOOL_HAND_CLOSED: u32 = 105;
+pub const IDC_PANTOOL_HAND_OPEN: u32 = 104;
+pub const IDD_WIZEXTN_FIRST: u32 = 20480;
+pub const IDD_WIZEXTN_LAST: u32 = 20736;
+pub const IDO_SHGIOI_DEFAULT: u64 = 4294967292;
+pub const IDO_SHGIOI_LINK: u32 = 268435454;
+pub const IDO_SHGIOI_SHARE: u32 = 268435455;
+pub const IDO_SHGIOI_SLOWFILE: u64 = 4294967293;
+pub const IDS_DESCRIPTION: u32 = 1;
+pub const ID_APP: u32 = 100;
+pub const IEIFLAG_ASPECT: u32 = 4;
+pub const IEIFLAG_ASYNC: u32 = 1;
+pub const IEIFLAG_CACHE: u32 = 2;
+pub const IEIFLAG_GLEAM: u32 = 16;
+pub const IEIFLAG_NOBORDER: u32 = 256;
+pub const IEIFLAG_NOSTAMP: u32 = 128;
+pub const IEIFLAG_OFFLINE: u32 = 8;
+pub const IEIFLAG_ORIGSIZE: u32 = 64;
+pub const IEIFLAG_QUALITY: u32 = 512;
+pub const IEIFLAG_REFRESH: u32 = 1024;
+pub const IEIFLAG_SCREEN: u32 = 32;
+pub const IEIT_PRIORITY_NORMAL: u32 = 268435456;
+pub const IEI_PRIORITY_MAX: u32 = 2147483647;
+pub const IEI_PRIORITY_MIN: u32 = 0;
 pub const IENamespaceTreeControl: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xace52d03_e5cd_4b20_82ff_e71b11beae1d);
 pub type IEPDNFLAGS = i32;
-pub const IEPDN_BINDINGUI: IEPDNFLAGS = 1i32;
+pub const IEPDN_BINDINGUI: IEPDNFLAGS = 1;
 pub type IESHORTCUTFLAGS = i32;
-pub const IESHORTCUT_BACKGROUNDTAB: IESHORTCUTFLAGS = 8i32;
-pub const IESHORTCUT_FORCENAVIGATE: IESHORTCUTFLAGS = 4i32;
-pub const IESHORTCUT_NEWBROWSER: IESHORTCUTFLAGS = 1i32;
-pub const IESHORTCUT_OPENNEWTAB: IESHORTCUTFLAGS = 2i32;
-pub const ILMM_IE4: u32 = 0u32;
+pub const IESHORTCUT_BACKGROUNDTAB: IESHORTCUTFLAGS = 8;
+pub const IESHORTCUT_FORCENAVIGATE: IESHORTCUTFLAGS = 4;
+pub const IESHORTCUT_NEWBROWSER: IESHORTCUTFLAGS = 1;
+pub const IESHORTCUT_OPENNEWTAB: IESHORTCUTFLAGS = 2;
+pub const ILMM_IE4: u32 = 0;
 pub const IMM_ACC_DOCKING_E_DOCKOCCUPIED: windows_sys::core::HRESULT = 0x80270231_u32 as _;
 pub const IMM_ACC_DOCKING_E_INSUFFICIENTHEIGHT: windows_sys::core::HRESULT = 0x80270230_u32 as _;
 pub const IMSC_E_SHELL_COMPONENT_STARTUP_FAILURE: windows_sys::core::HRESULT = 0x80270233_u32 as _;
-pub const INTERNET_MAX_PATH_LENGTH: u32 = 2048u32;
-pub const INTERNET_MAX_SCHEME_LENGTH: u32 = 32u32;
-pub const IRTIR_TASK_FINISHED: u32 = 4u32;
-pub const IRTIR_TASK_NOT_RUNNING: u32 = 0u32;
-pub const IRTIR_TASK_PENDING: u32 = 3u32;
-pub const IRTIR_TASK_RUNNING: u32 = 1u32;
-pub const IRTIR_TASK_SUSPENDED: u32 = 2u32;
-pub const ISFBVIEWMODE_LARGEICONS: u32 = 2u32;
-pub const ISFBVIEWMODE_LOGOS: u32 = 3u32;
-pub const ISFBVIEWMODE_SMALLICONS: u32 = 1u32;
-pub const ISFB_MASK_BKCOLOR: u32 = 2u32;
-pub const ISFB_MASK_COLORS: u32 = 32u32;
-pub const ISFB_MASK_IDLIST: u32 = 16u32;
-pub const ISFB_MASK_SHELLFOLDER: u32 = 8u32;
-pub const ISFB_MASK_STATE: u32 = 1u32;
-pub const ISFB_MASK_VIEWMODE: u32 = 4u32;
-pub const ISFB_STATE_ALLOWRENAME: u32 = 2u32;
-pub const ISFB_STATE_BTNMINSIZE: u32 = 256u32;
-pub const ISFB_STATE_CHANNELBAR: u32 = 16u32;
-pub const ISFB_STATE_DEBOSSED: u32 = 1u32;
-pub const ISFB_STATE_DEFAULT: u32 = 0u32;
-pub const ISFB_STATE_FULLOPEN: u32 = 64u32;
-pub const ISFB_STATE_NONAMESORT: u32 = 128u32;
-pub const ISFB_STATE_NOSHOWTEXT: u32 = 4u32;
-pub const ISFB_STATE_QLINKSMODE: u32 = 32u32;
-pub const ISHCUTCMDID_COMMITHISTORY: i32 = 2i32;
-pub const ISHCUTCMDID_DOWNLOADICON: i32 = 0i32;
-pub const ISHCUTCMDID_INTSHORTCUTCREATE: i32 = 1i32;
-pub const ISHCUTCMDID_SETUSERAWURL: i32 = 3i32;
-pub const ISIOI_ICONFILE: u32 = 1u32;
-pub const ISIOI_ICONINDEX: u32 = 2u32;
+pub const INTERNET_MAX_PATH_LENGTH: u32 = 2048;
+pub const INTERNET_MAX_SCHEME_LENGTH: u32 = 32;
+pub const IRTIR_TASK_FINISHED: u32 = 4;
+pub const IRTIR_TASK_NOT_RUNNING: u32 = 0;
+pub const IRTIR_TASK_PENDING: u32 = 3;
+pub const IRTIR_TASK_RUNNING: u32 = 1;
+pub const IRTIR_TASK_SUSPENDED: u32 = 2;
+pub const ISFBVIEWMODE_LARGEICONS: u32 = 2;
+pub const ISFBVIEWMODE_LOGOS: u32 = 3;
+pub const ISFBVIEWMODE_SMALLICONS: u32 = 1;
+pub const ISFB_MASK_BKCOLOR: u32 = 2;
+pub const ISFB_MASK_COLORS: u32 = 32;
+pub const ISFB_MASK_IDLIST: u32 = 16;
+pub const ISFB_MASK_SHELLFOLDER: u32 = 8;
+pub const ISFB_MASK_STATE: u32 = 1;
+pub const ISFB_MASK_VIEWMODE: u32 = 4;
+pub const ISFB_STATE_ALLOWRENAME: u32 = 2;
+pub const ISFB_STATE_BTNMINSIZE: u32 = 256;
+pub const ISFB_STATE_CHANNELBAR: u32 = 16;
+pub const ISFB_STATE_DEBOSSED: u32 = 1;
+pub const ISFB_STATE_DEFAULT: u32 = 0;
+pub const ISFB_STATE_FULLOPEN: u32 = 64;
+pub const ISFB_STATE_NONAMESORT: u32 = 128;
+pub const ISFB_STATE_NOSHOWTEXT: u32 = 4;
+pub const ISFB_STATE_QLINKSMODE: u32 = 32;
+pub const ISHCUTCMDID_COMMITHISTORY: i32 = 2;
+pub const ISHCUTCMDID_DOWNLOADICON: i32 = 0;
+pub const ISHCUTCMDID_INTSHORTCUTCREATE: i32 = 1;
+pub const ISHCUTCMDID_SETUSERAWURL: i32 = 3;
+pub const ISIOI_ICONFILE: u32 = 1;
+pub const ISIOI_ICONINDEX: u32 = 2;
 pub const IS_E_EXEC_FAILED: windows_sys::core::HRESULT = 0x80042002_u32 as _;
-pub const IS_FULLSCREEN: u32 = 2u32;
-pub const IS_NORMAL: u32 = 1u32;
-pub const IS_SPLIT: u32 = 4u32;
+pub const IS_FULLSCREEN: u32 = 2;
+pub const IS_NORMAL: u32 = 1;
+pub const IS_SPLIT: u32 = 4;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct ITEMSPACING {
@@ -3648,22 +3788,22 @@ pub struct ITEMSPACING {
     pub cxLarge: i32,
     pub cyLarge: i32,
 }
-pub const ITSAT_DEFAULT_PRIORITY: u32 = 268435456u32;
-pub const ITSAT_MAX_PRIORITY: u32 = 2147483647u32;
-pub const ITSAT_MIN_PRIORITY: u32 = 0u32;
-pub const ITSSFLAG_COMPLETE_ON_DESTROY: u32 = 0u32;
-pub const ITSSFLAG_FLAGS_MASK: u32 = 3u32;
-pub const ITSSFLAG_KILL_ON_DESTROY: u32 = 1u32;
-pub const ITSS_THREAD_TIMEOUT_NO_CHANGE: u32 = 4294967294u32;
+pub const ITSAT_DEFAULT_PRIORITY: u32 = 268435456;
+pub const ITSAT_MAX_PRIORITY: u32 = 2147483647;
+pub const ITSAT_MIN_PRIORITY: u32 = 0;
+pub const ITSSFLAG_COMPLETE_ON_DESTROY: u32 = 0;
+pub const ITSSFLAG_FLAGS_MASK: u32 = 3;
+pub const ITSSFLAG_KILL_ON_DESTROY: u32 = 1;
+pub const ITSS_THREAD_TIMEOUT_NO_CHANGE: u32 = 4294967294;
 pub type IURL_INVOKECOMMAND_FLAGS = i32;
-pub const IURL_INVOKECOMMAND_FL_ALLOW_UI: IURL_INVOKECOMMAND_FLAGS = 1i32;
-pub const IURL_INVOKECOMMAND_FL_ASYNCOK: IURL_INVOKECOMMAND_FLAGS = 8i32;
-pub const IURL_INVOKECOMMAND_FL_DDEWAIT: IURL_INVOKECOMMAND_FLAGS = 4i32;
-pub const IURL_INVOKECOMMAND_FL_LOG_USAGE: IURL_INVOKECOMMAND_FLAGS = 16i32;
-pub const IURL_INVOKECOMMAND_FL_USE_DEFAULT_VERB: IURL_INVOKECOMMAND_FLAGS = 2i32;
+pub const IURL_INVOKECOMMAND_FL_ALLOW_UI: IURL_INVOKECOMMAND_FLAGS = 1;
+pub const IURL_INVOKECOMMAND_FL_ASYNCOK: IURL_INVOKECOMMAND_FLAGS = 8;
+pub const IURL_INVOKECOMMAND_FL_DDEWAIT: IURL_INVOKECOMMAND_FLAGS = 4;
+pub const IURL_INVOKECOMMAND_FL_LOG_USAGE: IURL_INVOKECOMMAND_FLAGS = 16;
+pub const IURL_INVOKECOMMAND_FL_USE_DEFAULT_VERB: IURL_INVOKECOMMAND_FLAGS = 2;
 pub type IURL_SETURL_FLAGS = i32;
-pub const IURL_SETURL_FL_GUESS_PROTOCOL: IURL_SETURL_FLAGS = 1i32;
-pub const IURL_SETURL_FL_USE_DEFAULT_PROTOCOL: IURL_SETURL_FLAGS = 2i32;
+pub const IURL_SETURL_FL_GUESS_PROTOCOL: IURL_SETURL_FLAGS = 1;
+pub const IURL_SETURL_FL_USE_DEFAULT_PROTOCOL: IURL_SETURL_FLAGS = 2;
 pub const Identity_LocalUserProvider: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xa198529b_730f_4089_b646_a12557f5665e);
 pub const ImageProperties: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x7ab770c7_0e23_4d7a_8aa2_19bfad479829);
 pub const ImageRecompress: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x6e33091c_d2f8_4740_b55e_2e11d1477a2c);
@@ -3674,52 +3814,52 @@ pub const InternetExplorerMedium: windows_sys::core::GUID = windows_sys::core::G
 pub const InternetPrintOrdering: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xadd36aa8_751a_4579_a266_d66f5202ccbb);
 pub const ItemCount_Property_GUID: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xabbf5c45_5ccc_47b7_bb4e_87cb87bbd162);
 pub const ItemIndex_Property_GUID: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x92a053da_2969_4021_bf27_514cfc2e4a69);
-pub const KDC_FREQUENT: KNOWNDESTCATEGORY = 1i32;
-pub const KDC_RECENT: KNOWNDESTCATEGORY = 2i32;
-pub const KFDF_LOCAL_REDIRECT_ONLY: _KF_DEFINITION_FLAGS = 2i32;
-pub const KFDF_NO_REDIRECT_UI: _KF_DEFINITION_FLAGS = 64i32;
-pub const KFDF_PRECREATE: _KF_DEFINITION_FLAGS = 8i32;
-pub const KFDF_PUBLISHEXPANDEDPATH: _KF_DEFINITION_FLAGS = 32i32;
-pub const KFDF_ROAMABLE: _KF_DEFINITION_FLAGS = 4i32;
-pub const KFDF_STREAM: _KF_DEFINITION_FLAGS = 16i32;
+pub const KDC_FREQUENT: KNOWNDESTCATEGORY = 1;
+pub const KDC_RECENT: KNOWNDESTCATEGORY = 2;
+pub const KFDF_LOCAL_REDIRECT_ONLY: _KF_DEFINITION_FLAGS = 2;
+pub const KFDF_NO_REDIRECT_UI: _KF_DEFINITION_FLAGS = 64;
+pub const KFDF_PRECREATE: _KF_DEFINITION_FLAGS = 8;
+pub const KFDF_PUBLISHEXPANDEDPATH: _KF_DEFINITION_FLAGS = 32;
+pub const KFDF_ROAMABLE: _KF_DEFINITION_FLAGS = 4;
+pub const KFDF_STREAM: _KF_DEFINITION_FLAGS = 16;
 pub type KF_CATEGORY = i32;
-pub const KF_CATEGORY_COMMON: KF_CATEGORY = 3i32;
-pub const KF_CATEGORY_FIXED: KF_CATEGORY = 2i32;
-pub const KF_CATEGORY_PERUSER: KF_CATEGORY = 4i32;
-pub const KF_CATEGORY_VIRTUAL: KF_CATEGORY = 1i32;
-pub const KF_FLAG_ALIAS_ONLY: KNOWN_FOLDER_FLAG = -2147483648i32;
-pub const KF_FLAG_CREATE: KNOWN_FOLDER_FLAG = 32768i32;
-pub const KF_FLAG_DEFAULT: KNOWN_FOLDER_FLAG = 0i32;
-pub const KF_FLAG_DEFAULT_PATH: KNOWN_FOLDER_FLAG = 1024i32;
-pub const KF_FLAG_DONT_UNEXPAND: KNOWN_FOLDER_FLAG = 8192i32;
-pub const KF_FLAG_DONT_VERIFY: KNOWN_FOLDER_FLAG = 16384i32;
-pub const KF_FLAG_FORCE_APPCONTAINER_REDIRECTION: KNOWN_FOLDER_FLAG = 131072i32;
-pub const KF_FLAG_FORCE_APP_DATA_REDIRECTION: KNOWN_FOLDER_FLAG = 524288i32;
-pub const KF_FLAG_FORCE_PACKAGE_REDIRECTION: KNOWN_FOLDER_FLAG = 131072i32;
-pub const KF_FLAG_INIT: KNOWN_FOLDER_FLAG = 2048i32;
-pub const KF_FLAG_NOT_PARENT_RELATIVE: KNOWN_FOLDER_FLAG = 512i32;
-pub const KF_FLAG_NO_ALIAS: KNOWN_FOLDER_FLAG = 4096i32;
-pub const KF_FLAG_NO_APPCONTAINER_REDIRECTION: KNOWN_FOLDER_FLAG = 65536i32;
-pub const KF_FLAG_NO_PACKAGE_REDIRECTION: KNOWN_FOLDER_FLAG = 65536i32;
-pub const KF_FLAG_RETURN_FILTER_REDIRECTION_TARGET: KNOWN_FOLDER_FLAG = 262144i32;
-pub const KF_FLAG_SIMPLE_IDLIST: KNOWN_FOLDER_FLAG = 256i32;
-pub const KF_REDIRECTION_CAPABILITIES_ALLOW_ALL: _KF_REDIRECTION_CAPABILITIES = 255i32;
-pub const KF_REDIRECTION_CAPABILITIES_DENY_ALL: _KF_REDIRECTION_CAPABILITIES = 1048320i32;
-pub const KF_REDIRECTION_CAPABILITIES_DENY_PERMISSIONS: _KF_REDIRECTION_CAPABILITIES = 1024i32;
-pub const KF_REDIRECTION_CAPABILITIES_DENY_POLICY: _KF_REDIRECTION_CAPABILITIES = 512i32;
-pub const KF_REDIRECTION_CAPABILITIES_DENY_POLICY_REDIRECTED: _KF_REDIRECTION_CAPABILITIES = 256i32;
-pub const KF_REDIRECTION_CAPABILITIES_REDIRECTABLE: _KF_REDIRECTION_CAPABILITIES = 1i32;
-pub const KF_REDIRECT_CHECK_ONLY: _KF_REDIRECT_FLAGS = 16i32;
-pub const KF_REDIRECT_COPY_CONTENTS: _KF_REDIRECT_FLAGS = 512i32;
-pub const KF_REDIRECT_COPY_SOURCE_DACL: _KF_REDIRECT_FLAGS = 2i32;
-pub const KF_REDIRECT_DEL_SOURCE_CONTENTS: _KF_REDIRECT_FLAGS = 1024i32;
-pub const KF_REDIRECT_EXCLUDE_ALL_KNOWN_SUBFOLDERS: _KF_REDIRECT_FLAGS = 2048i32;
-pub const KF_REDIRECT_OWNER_USER: _KF_REDIRECT_FLAGS = 4i32;
-pub const KF_REDIRECT_PIN: _KF_REDIRECT_FLAGS = 128i32;
-pub const KF_REDIRECT_SET_OWNER_EXPLICIT: _KF_REDIRECT_FLAGS = 8i32;
-pub const KF_REDIRECT_UNPIN: _KF_REDIRECT_FLAGS = 64i32;
-pub const KF_REDIRECT_USER_EXCLUSIVE: _KF_REDIRECT_FLAGS = 1i32;
-pub const KF_REDIRECT_WITH_UI: _KF_REDIRECT_FLAGS = 32i32;
+pub const KF_CATEGORY_COMMON: KF_CATEGORY = 3;
+pub const KF_CATEGORY_FIXED: KF_CATEGORY = 2;
+pub const KF_CATEGORY_PERUSER: KF_CATEGORY = 4;
+pub const KF_CATEGORY_VIRTUAL: KF_CATEGORY = 1;
+pub const KF_FLAG_ALIAS_ONLY: KNOWN_FOLDER_FLAG = -2147483648;
+pub const KF_FLAG_CREATE: KNOWN_FOLDER_FLAG = 32768;
+pub const KF_FLAG_DEFAULT: KNOWN_FOLDER_FLAG = 0;
+pub const KF_FLAG_DEFAULT_PATH: KNOWN_FOLDER_FLAG = 1024;
+pub const KF_FLAG_DONT_UNEXPAND: KNOWN_FOLDER_FLAG = 8192;
+pub const KF_FLAG_DONT_VERIFY: KNOWN_FOLDER_FLAG = 16384;
+pub const KF_FLAG_FORCE_APPCONTAINER_REDIRECTION: KNOWN_FOLDER_FLAG = 131072;
+pub const KF_FLAG_FORCE_APP_DATA_REDIRECTION: KNOWN_FOLDER_FLAG = 524288;
+pub const KF_FLAG_FORCE_PACKAGE_REDIRECTION: KNOWN_FOLDER_FLAG = 131072;
+pub const KF_FLAG_INIT: KNOWN_FOLDER_FLAG = 2048;
+pub const KF_FLAG_NOT_PARENT_RELATIVE: KNOWN_FOLDER_FLAG = 512;
+pub const KF_FLAG_NO_ALIAS: KNOWN_FOLDER_FLAG = 4096;
+pub const KF_FLAG_NO_APPCONTAINER_REDIRECTION: KNOWN_FOLDER_FLAG = 65536;
+pub const KF_FLAG_NO_PACKAGE_REDIRECTION: KNOWN_FOLDER_FLAG = 65536;
+pub const KF_FLAG_RETURN_FILTER_REDIRECTION_TARGET: KNOWN_FOLDER_FLAG = 262144;
+pub const KF_FLAG_SIMPLE_IDLIST: KNOWN_FOLDER_FLAG = 256;
+pub const KF_REDIRECTION_CAPABILITIES_ALLOW_ALL: _KF_REDIRECTION_CAPABILITIES = 255;
+pub const KF_REDIRECTION_CAPABILITIES_DENY_ALL: _KF_REDIRECTION_CAPABILITIES = 1048320;
+pub const KF_REDIRECTION_CAPABILITIES_DENY_PERMISSIONS: _KF_REDIRECTION_CAPABILITIES = 1024;
+pub const KF_REDIRECTION_CAPABILITIES_DENY_POLICY: _KF_REDIRECTION_CAPABILITIES = 512;
+pub const KF_REDIRECTION_CAPABILITIES_DENY_POLICY_REDIRECTED: _KF_REDIRECTION_CAPABILITIES = 256;
+pub const KF_REDIRECTION_CAPABILITIES_REDIRECTABLE: _KF_REDIRECTION_CAPABILITIES = 1;
+pub const KF_REDIRECT_CHECK_ONLY: _KF_REDIRECT_FLAGS = 16;
+pub const KF_REDIRECT_COPY_CONTENTS: _KF_REDIRECT_FLAGS = 512;
+pub const KF_REDIRECT_COPY_SOURCE_DACL: _KF_REDIRECT_FLAGS = 2;
+pub const KF_REDIRECT_DEL_SOURCE_CONTENTS: _KF_REDIRECT_FLAGS = 1024;
+pub const KF_REDIRECT_EXCLUDE_ALL_KNOWN_SUBFOLDERS: _KF_REDIRECT_FLAGS = 2048;
+pub const KF_REDIRECT_OWNER_USER: _KF_REDIRECT_FLAGS = 4;
+pub const KF_REDIRECT_PIN: _KF_REDIRECT_FLAGS = 128;
+pub const KF_REDIRECT_SET_OWNER_EXPLICIT: _KF_REDIRECT_FLAGS = 8;
+pub const KF_REDIRECT_UNPIN: _KF_REDIRECT_FLAGS = 64;
+pub const KF_REDIRECT_USER_EXCLUSIVE: _KF_REDIRECT_FLAGS = 1;
+pub const KF_REDIRECT_WITH_UI: _KF_REDIRECT_FLAGS = 32;
 pub type KNOWNDESTCATEGORY = i32;
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3745,9 +3885,9 @@ impl Default for KNOWNFOLDER_DEFINITION {
 }
 pub type KNOWN_FOLDER_FLAG = i32;
 pub const KnownFolderManager: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x4df0c730_df9d_4ae3_9153_aa6b82e9795a);
-pub const LFF_ALLITEMS: LIBRARYFOLDERFILTER = 3i32;
-pub const LFF_FORCEFILESYSTEM: LIBRARYFOLDERFILTER = 1i32;
-pub const LFF_STORAGEITEMS: LIBRARYFOLDERFILTER = 2i32;
+pub const LFF_ALLITEMS: LIBRARYFOLDERFILTER = 3;
+pub const LFF_FORCEFILESYSTEM: LIBRARYFOLDERFILTER = 1;
+pub const LFF_STORAGEITEMS: LIBRARYFOLDERFILTER = 2;
 pub type LIBRARYFOLDERFILTER = i32;
 pub type LIBRARYMANAGEDIALOGOPTIONS = i32;
 pub type LIBRARYOPTIONFLAGS = i32;
@@ -3755,62 +3895,62 @@ pub type LIBRARYSAVEFLAGS = i32;
 pub const LIBRARY_E_NO_ACCESSIBLE_LOCATION: windows_sys::core::HRESULT = 0x80270201_u32 as _;
 pub const LIBRARY_E_NO_SAVE_LOCATION: windows_sys::core::HRESULT = 0x80270200_u32 as _;
 pub const LINK_E_DELETE: windows_sys::core::HRESULT = 0x80270103_u32 as _;
-pub const LMD_ALLOWUNINDEXABLENETWORKLOCATIONS: LIBRARYMANAGEDIALOGOPTIONS = 1i32;
-pub const LMD_DEFAULT: LIBRARYMANAGEDIALOGOPTIONS = 0i32;
-pub const LOF_DEFAULT: LIBRARYOPTIONFLAGS = 0i32;
-pub const LOF_MASK_ALL: LIBRARYOPTIONFLAGS = 1i32;
-pub const LOF_PINNEDTONAVPANE: LIBRARYOPTIONFLAGS = 1i32;
-#[cfg(feature = "Win32_System_Com")]
+pub const LMD_ALLOWUNINDEXABLENETWORKLOCATIONS: LIBRARYMANAGEDIALOGOPTIONS = 1;
+pub const LMD_DEFAULT: LIBRARYMANAGEDIALOGOPTIONS = 0;
+pub const LOF_DEFAULT: LIBRARYOPTIONFLAGS = 0;
+pub const LOF_MASK_ALL: LIBRARYOPTIONFLAGS = 1;
+pub const LOF_PINNEDTONAVPANE: LIBRARYOPTIONFLAGS = 1;
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 pub type LPFNDFMCALLBACK = Option<unsafe extern "system" fn(psf: *mut core::ffi::c_void, hwnd: super::super::Foundation::HWND, pdtobj: *mut core::ffi::c_void, umsg: u32, wparam: super::super::Foundation::WPARAM, lparam: super::super::Foundation::LPARAM) -> windows_sys::core::HRESULT>;
-#[cfg(feature = "Win32_System_Ole")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Ole"))]
 pub type LPFNVIEWCALLBACK = Option<unsafe extern "system" fn(psvouter: *mut core::ffi::c_void, psf: *mut core::ffi::c_void, hwndmain: super::super::Foundation::HWND, umsg: u32, wparam: super::super::Foundation::WPARAM, lparam: super::super::Foundation::LPARAM) -> windows_sys::core::HRESULT>;
-pub const LSF_FAILIFTHERE: LIBRARYSAVEFLAGS = 0i32;
-pub const LSF_MAKEUNIQUENAME: LIBRARYSAVEFLAGS = 2i32;
-pub const LSF_OVERRIDEEXISTING: LIBRARYSAVEFLAGS = 1i32;
+pub const LSF_FAILIFTHERE: LIBRARYSAVEFLAGS = 0;
+pub const LSF_MAKEUNIQUENAME: LIBRARYSAVEFLAGS = 2;
+pub const LSF_OVERRIDEEXISTING: LIBRARYSAVEFLAGS = 1;
 pub const LocalThumbnailCache: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x50ef4544_ac9f_4a8e_b21b_8a26180db13f);
-pub const MAV_APP_VISIBLE: MONITOR_APP_VISIBILITY = 2i32;
-pub const MAV_NO_APP_VISIBLE: MONITOR_APP_VISIBILITY = 1i32;
-pub const MAV_UNKNOWN: MONITOR_APP_VISIBILITY = 0i32;
-pub const MAXFILELEN: u32 = 13u32;
-pub const MAX_COLUMN_DESC_LEN: u32 = 128u32;
-pub const MAX_COLUMN_NAME_LEN: u32 = 80u32;
-pub const MAX_SYNCMGRHANDLERNAME: u32 = 32u32;
-pub const MAX_SYNCMGRITEMNAME: u32 = 128u32;
-pub const MAX_SYNCMGR_ID: u32 = 64u32;
-pub const MAX_SYNCMGR_NAME: u32 = 128u32;
-pub const MAX_SYNCMGR_PROGRESSTEXT: u32 = 260u32;
-pub const MBHANDCID_PIDLSELECT: MENUBANDHANDLERCID = 0i32;
+pub const MAV_APP_VISIBLE: MONITOR_APP_VISIBILITY = 2;
+pub const MAV_NO_APP_VISIBLE: MONITOR_APP_VISIBILITY = 1;
+pub const MAV_UNKNOWN: MONITOR_APP_VISIBILITY = 0;
+pub const MAXFILELEN: u32 = 13;
+pub const MAX_COLUMN_DESC_LEN: u32 = 128;
+pub const MAX_COLUMN_NAME_LEN: u32 = 80;
+pub const MAX_SYNCMGRHANDLERNAME: u32 = 32;
+pub const MAX_SYNCMGRITEMNAME: u32 = 128;
+pub const MAX_SYNCMGR_ID: u32 = 64;
+pub const MAX_SYNCMGR_NAME: u32 = 128;
+pub const MAX_SYNCMGR_PROGRESSTEXT: u32 = 260;
+pub const MBHANDCID_PIDLSELECT: MENUBANDHANDLERCID = 0;
 pub type MENUBANDHANDLERCID = i32;
 pub type MENUPOPUPPOPUPFLAGS = i32;
 pub type MENUPOPUPSELECT = i32;
 pub type MERGE_UPDATE_STATUS = i32;
-pub const MIMEASSOCDLG_FL_REGISTER_ASSOC: MIMEASSOCIATIONDIALOG_IN_FLAGS = 1i32;
+pub const MIMEASSOCDLG_FL_REGISTER_ASSOC: MIMEASSOCIATIONDIALOG_IN_FLAGS = 1;
 pub type MIMEASSOCIATIONDIALOG_IN_FLAGS = i32;
-pub const MM_ADDSEPARATOR: MM_FLAGS = 1u32;
-pub const MM_DONTREMOVESEPS: MM_FLAGS = 4u32;
+pub const MM_ADDSEPARATOR: MM_FLAGS = 1;
+pub const MM_DONTREMOVESEPS: MM_FLAGS = 4;
 pub type MM_FLAGS = u32;
-pub const MM_SUBMENUSHAVEIDS: MM_FLAGS = 2u32;
+pub const MM_SUBMENUSHAVEIDS: MM_FLAGS = 2;
 pub type MONITOR_APP_VISIBILITY = i32;
-pub const MPOS_CANCELLEVEL: MENUPOPUPSELECT = 2i32;
-pub const MPOS_CHILDTRACKING: MENUPOPUPSELECT = 5i32;
-pub const MPOS_EXECUTE: MENUPOPUPSELECT = 0i32;
-pub const MPOS_FULLCANCEL: MENUPOPUPSELECT = 1i32;
-pub const MPOS_SELECTLEFT: MENUPOPUPSELECT = 3i32;
-pub const MPOS_SELECTRIGHT: MENUPOPUPSELECT = 4i32;
-pub const MPPF_ALIGN_LEFT: MENUPOPUPPOPUPFLAGS = 33554432i32;
-pub const MPPF_ALIGN_RIGHT: MENUPOPUPPOPUPFLAGS = 67108864i32;
-pub const MPPF_BOTTOM: MENUPOPUPPOPUPFLAGS = -2147483648i32;
-pub const MPPF_FINALSELECT: MENUPOPUPPOPUPFLAGS = 128i32;
-pub const MPPF_FORCEZORDER: MENUPOPUPPOPUPFLAGS = 64i32;
-pub const MPPF_INITIALSELECT: MENUPOPUPPOPUPFLAGS = 2i32;
-pub const MPPF_KEYBOARD: MENUPOPUPPOPUPFLAGS = 16i32;
-pub const MPPF_LEFT: MENUPOPUPPOPUPFLAGS = 1073741824i32;
-pub const MPPF_NOANIMATE: MENUPOPUPPOPUPFLAGS = 4i32;
-pub const MPPF_POS_MASK: MENUPOPUPPOPUPFLAGS = -536870912i32;
-pub const MPPF_REPOSITION: MENUPOPUPPOPUPFLAGS = 32i32;
-pub const MPPF_RIGHT: MENUPOPUPPOPUPFLAGS = 1610612736i32;
-pub const MPPF_SETFOCUS: MENUPOPUPPOPUPFLAGS = 1i32;
-pub const MPPF_TOP: MENUPOPUPPOPUPFLAGS = 536870912i32;
+pub const MPOS_CANCELLEVEL: MENUPOPUPSELECT = 2;
+pub const MPOS_CHILDTRACKING: MENUPOPUPSELECT = 5;
+pub const MPOS_EXECUTE: MENUPOPUPSELECT = 0;
+pub const MPOS_FULLCANCEL: MENUPOPUPSELECT = 1;
+pub const MPOS_SELECTLEFT: MENUPOPUPSELECT = 3;
+pub const MPOS_SELECTRIGHT: MENUPOPUPSELECT = 4;
+pub const MPPF_ALIGN_LEFT: MENUPOPUPPOPUPFLAGS = 33554432;
+pub const MPPF_ALIGN_RIGHT: MENUPOPUPPOPUPFLAGS = 67108864;
+pub const MPPF_BOTTOM: MENUPOPUPPOPUPFLAGS = -2147483648;
+pub const MPPF_FINALSELECT: MENUPOPUPPOPUPFLAGS = 128;
+pub const MPPF_FORCEZORDER: MENUPOPUPPOPUPFLAGS = 64;
+pub const MPPF_INITIALSELECT: MENUPOPUPPOPUPFLAGS = 2;
+pub const MPPF_KEYBOARD: MENUPOPUPPOPUPFLAGS = 16;
+pub const MPPF_LEFT: MENUPOPUPPOPUPFLAGS = 1073741824;
+pub const MPPF_NOANIMATE: MENUPOPUPPOPUPFLAGS = 4;
+pub const MPPF_POS_MASK: MENUPOPUPPOPUPFLAGS = -536870912;
+pub const MPPF_REPOSITION: MENUPOPUPPOPUPFLAGS = 32;
+pub const MPPF_RIGHT: MENUPOPUPPOPUPFLAGS = 1610612736;
+pub const MPPF_SETFOCUS: MENUPOPUPPOPUPFLAGS = 1;
+pub const MPPF_TOP: MENUPOPUPPOPUPFLAGS = 536870912;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct MULTIKEYHELPA {
@@ -3835,17 +3975,17 @@ impl Default for MULTIKEYHELPW {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const MUS_COMPLETE: MERGE_UPDATE_STATUS = 0i32;
-pub const MUS_FAILED: MERGE_UPDATE_STATUS = 2i32;
-pub const MUS_USERINPUTNEEDED: MERGE_UPDATE_STATUS = 1i32;
+pub const MUS_COMPLETE: MERGE_UPDATE_STATUS = 0;
+pub const MUS_FAILED: MERGE_UPDATE_STATUS = 2;
+pub const MUS_USERINPUTNEEDED: MERGE_UPDATE_STATUS = 1;
 pub const MailRecipient: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x9e56be60_c50f_11cf_9a2c_00a0c90a90ce);
 pub const MergedCategorizer: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x8e827c11_33e7_4bc1_b242_8cd9a1c2b304);
 pub type NAMESPACEWALKFLAG = i32;
 pub type NATIVE_DISPLAY_ORIENTATION = i32;
-pub const NCM_DISPLAYERRORTIP: u32 = 1028u32;
-pub const NCM_GETADDRESS: u32 = 1025u32;
-pub const NCM_GETALLOWTYPE: u32 = 1027u32;
-pub const NCM_SETALLOWTYPE: u32 = 1026u32;
+pub const NCM_DISPLAYERRORTIP: u32 = 1028;
+pub const NCM_GETADDRESS: u32 = 1025;
+pub const NCM_GETALLOWTYPE: u32 = 1027;
+pub const NCM_SETALLOWTYPE: u32 = 1026;
 #[repr(C)]
 #[cfg(all(feature = "Win32_NetworkManagement_IpHelper", feature = "Win32_Networking_WinSock"))]
 #[derive(Clone, Copy)]
@@ -3860,8 +4000,8 @@ impl Default for NC_ADDRESS {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const NDO_LANDSCAPE: NATIVE_DISPLAY_ORIENTATION = 0i32;
-pub const NDO_PORTRAIT: NATIVE_DISPLAY_ORIENTATION = 1i32;
+pub const NDO_LANDSCAPE: NATIVE_DISPLAY_ORIENTATION = 0;
+pub const NDO_PORTRAIT: NATIVE_DISPLAY_ORIENTATION = 1;
 pub const NETCACHE_E_NEGATIVE_CACHE: windows_sys::core::HRESULT = 0x80270100_u32 as _;
 #[repr(C, packed(1))]
 #[cfg(feature = "Win32_UI_WindowsAndMessaging")]
@@ -3901,46 +4041,46 @@ impl Default for NEWCPLINFOW {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const NIF_GUID: NOTIFY_ICON_DATA_FLAGS = 32u32;
-pub const NIF_ICON: NOTIFY_ICON_DATA_FLAGS = 2u32;
-pub const NIF_INFO: NOTIFY_ICON_DATA_FLAGS = 16u32;
-pub const NIF_MESSAGE: NOTIFY_ICON_DATA_FLAGS = 1u32;
-pub const NIF_REALTIME: NOTIFY_ICON_DATA_FLAGS = 64u32;
-pub const NIF_SHOWTIP: NOTIFY_ICON_DATA_FLAGS = 128u32;
-pub const NIF_STATE: NOTIFY_ICON_DATA_FLAGS = 8u32;
-pub const NIF_TIP: NOTIFY_ICON_DATA_FLAGS = 4u32;
-pub const NIIF_ERROR: NOTIFY_ICON_INFOTIP_FLAGS = 3u32;
-pub const NIIF_ICON_MASK: NOTIFY_ICON_INFOTIP_FLAGS = 15u32;
-pub const NIIF_INFO: NOTIFY_ICON_INFOTIP_FLAGS = 1u32;
-pub const NIIF_LARGE_ICON: NOTIFY_ICON_INFOTIP_FLAGS = 32u32;
-pub const NIIF_NONE: NOTIFY_ICON_INFOTIP_FLAGS = 0u32;
-pub const NIIF_NOSOUND: NOTIFY_ICON_INFOTIP_FLAGS = 16u32;
-pub const NIIF_RESPECT_QUIET_TIME: NOTIFY_ICON_INFOTIP_FLAGS = 128u32;
-pub const NIIF_USER: NOTIFY_ICON_INFOTIP_FLAGS = 4u32;
-pub const NIIF_WARNING: NOTIFY_ICON_INFOTIP_FLAGS = 2u32;
-pub const NIM_ADD: NOTIFY_ICON_MESSAGE = 0u32;
-pub const NIM_DELETE: NOTIFY_ICON_MESSAGE = 2u32;
-pub const NIM_MODIFY: NOTIFY_ICON_MESSAGE = 1u32;
-pub const NIM_SETFOCUS: NOTIFY_ICON_MESSAGE = 3u32;
-pub const NIM_SETVERSION: NOTIFY_ICON_MESSAGE = 4u32;
-pub const NINF_KEY: u32 = 1u32;
-pub const NIN_BALLOONHIDE: u32 = 1027u32;
-pub const NIN_BALLOONSHOW: u32 = 1026u32;
-pub const NIN_BALLOONTIMEOUT: u32 = 1028u32;
-pub const NIN_BALLOONUSERCLICK: u32 = 1029u32;
-pub const NIN_POPUPCLOSE: u32 = 1031u32;
-pub const NIN_POPUPOPEN: u32 = 1030u32;
-pub const NIN_SELECT: u32 = 1024u32;
-pub const NIS_HIDDEN: NOTIFY_ICON_STATE = 1u32;
-pub const NIS_SHAREDICON: NOTIFY_ICON_STATE = 2u32;
-pub const NMCII_FOLDERS: _NMCII_FLAGS = 2i32;
-pub const NMCII_ITEMS: _NMCII_FLAGS = 1i32;
-pub const NMCII_NONE: _NMCII_FLAGS = 0i32;
-pub const NMCSAEI_EDIT: _NMCSAEI_FLAGS = 1i32;
-pub const NMCSAEI_SELECT: _NMCSAEI_FLAGS = 0i32;
+pub const NIF_GUID: NOTIFY_ICON_DATA_FLAGS = 32;
+pub const NIF_ICON: NOTIFY_ICON_DATA_FLAGS = 2;
+pub const NIF_INFO: NOTIFY_ICON_DATA_FLAGS = 16;
+pub const NIF_MESSAGE: NOTIFY_ICON_DATA_FLAGS = 1;
+pub const NIF_REALTIME: NOTIFY_ICON_DATA_FLAGS = 64;
+pub const NIF_SHOWTIP: NOTIFY_ICON_DATA_FLAGS = 128;
+pub const NIF_STATE: NOTIFY_ICON_DATA_FLAGS = 8;
+pub const NIF_TIP: NOTIFY_ICON_DATA_FLAGS = 4;
+pub const NIIF_ERROR: NOTIFY_ICON_INFOTIP_FLAGS = 3;
+pub const NIIF_ICON_MASK: NOTIFY_ICON_INFOTIP_FLAGS = 15;
+pub const NIIF_INFO: NOTIFY_ICON_INFOTIP_FLAGS = 1;
+pub const NIIF_LARGE_ICON: NOTIFY_ICON_INFOTIP_FLAGS = 32;
+pub const NIIF_NONE: NOTIFY_ICON_INFOTIP_FLAGS = 0;
+pub const NIIF_NOSOUND: NOTIFY_ICON_INFOTIP_FLAGS = 16;
+pub const NIIF_RESPECT_QUIET_TIME: NOTIFY_ICON_INFOTIP_FLAGS = 128;
+pub const NIIF_USER: NOTIFY_ICON_INFOTIP_FLAGS = 4;
+pub const NIIF_WARNING: NOTIFY_ICON_INFOTIP_FLAGS = 2;
+pub const NIM_ADD: NOTIFY_ICON_MESSAGE = 0;
+pub const NIM_DELETE: NOTIFY_ICON_MESSAGE = 2;
+pub const NIM_MODIFY: NOTIFY_ICON_MESSAGE = 1;
+pub const NIM_SETFOCUS: NOTIFY_ICON_MESSAGE = 3;
+pub const NIM_SETVERSION: NOTIFY_ICON_MESSAGE = 4;
+pub const NINF_KEY: u32 = 1;
+pub const NIN_BALLOONHIDE: u32 = 1027;
+pub const NIN_BALLOONSHOW: u32 = 1026;
+pub const NIN_BALLOONTIMEOUT: u32 = 1028;
+pub const NIN_BALLOONUSERCLICK: u32 = 1029;
+pub const NIN_POPUPCLOSE: u32 = 1031;
+pub const NIN_POPUPOPEN: u32 = 1030;
+pub const NIN_SELECT: u32 = 1024;
+pub const NIS_HIDDEN: NOTIFY_ICON_STATE = 1;
+pub const NIS_SHAREDICON: NOTIFY_ICON_STATE = 2;
+pub const NMCII_FOLDERS: _NMCII_FLAGS = 2;
+pub const NMCII_ITEMS: _NMCII_FLAGS = 1;
+pub const NMCII_NONE: _NMCII_FLAGS = 0;
+pub const NMCSAEI_EDIT: _NMCSAEI_FLAGS = 1;
+pub const NMCSAEI_SELECT: _NMCSAEI_FLAGS = 0;
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
 #[derive(Clone, Copy)]
 pub struct NOTIFYICONDATAA {
     pub cbSize: u32,
@@ -3960,7 +4100,7 @@ pub struct NOTIFYICONDATAA {
     pub hBalloonIcon: super::WindowsAndMessaging::HICON,
 }
 #[cfg(target_arch = "x86")]
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
 impl Default for NOTIFYICONDATAA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3968,14 +4108,14 @@ impl Default for NOTIFYICONDATAA {
 }
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
 #[derive(Clone, Copy)]
 pub union NOTIFYICONDATAA_0 {
     pub uTimeout: u32,
     pub uVersion: u32,
 }
 #[cfg(target_arch = "x86")]
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
 impl Default for NOTIFYICONDATAA_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3983,7 +4123,7 @@ impl Default for NOTIFYICONDATAA_0 {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
 #[derive(Clone, Copy)]
 pub struct NOTIFYICONDATAA {
     pub cbSize: u32,
@@ -4003,7 +4143,7 @@ pub struct NOTIFYICONDATAA {
     pub hBalloonIcon: super::WindowsAndMessaging::HICON,
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
 impl Default for NOTIFYICONDATAA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -4011,14 +4151,14 @@ impl Default for NOTIFYICONDATAA {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
 #[derive(Clone, Copy)]
 pub union NOTIFYICONDATAA_0 {
     pub uTimeout: u32,
     pub uVersion: u32,
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
 impl Default for NOTIFYICONDATAA_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -4026,7 +4166,7 @@ impl Default for NOTIFYICONDATAA_0 {
 }
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
 #[derive(Clone, Copy)]
 pub struct NOTIFYICONDATAW {
     pub cbSize: u32,
@@ -4046,7 +4186,7 @@ pub struct NOTIFYICONDATAW {
     pub hBalloonIcon: super::WindowsAndMessaging::HICON,
 }
 #[cfg(target_arch = "x86")]
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
 impl Default for NOTIFYICONDATAW {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -4054,14 +4194,14 @@ impl Default for NOTIFYICONDATAW {
 }
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
 #[derive(Clone, Copy)]
 pub union NOTIFYICONDATAW_0 {
     pub uTimeout: u32,
     pub uVersion: u32,
 }
 #[cfg(target_arch = "x86")]
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
 impl Default for NOTIFYICONDATAW_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -4069,7 +4209,7 @@ impl Default for NOTIFYICONDATAW_0 {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
 #[derive(Clone, Copy)]
 pub struct NOTIFYICONDATAW {
     pub cbSize: u32,
@@ -4089,7 +4229,7 @@ pub struct NOTIFYICONDATAW {
     pub hBalloonIcon: super::WindowsAndMessaging::HICON,
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
 impl Default for NOTIFYICONDATAW {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -4097,14 +4237,14 @@ impl Default for NOTIFYICONDATAW {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
 #[derive(Clone, Copy)]
 pub union NOTIFYICONDATAW_0 {
     pub uTimeout: u32,
     pub uVersion: u32,
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
 impl Default for NOTIFYICONDATAW_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -4112,6 +4252,7 @@ impl Default for NOTIFYICONDATAW_0 {
 }
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct NOTIFYICONIDENTIFIER {
     pub cbSize: u32,
@@ -4120,6 +4261,7 @@ pub struct NOTIFYICONIDENTIFIER {
     pub guidItem: windows_sys::core::GUID,
 }
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for NOTIFYICONIDENTIFIER {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -4127,6 +4269,7 @@ impl Default for NOTIFYICONIDENTIFIER {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct NOTIFYICONIDENTIFIER {
     pub cbSize: u32,
@@ -4135,13 +4278,14 @@ pub struct NOTIFYICONIDENTIFIER {
     pub guidItem: windows_sys::core::GUID,
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for NOTIFYICONIDENTIFIER {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const NOTIFYICON_VERSION: u32 = 3u32;
-pub const NOTIFYICON_VERSION_4: u32 = 4u32;
+pub const NOTIFYICON_VERSION: u32 = 3;
+pub const NOTIFYICON_VERSION_4: u32 = 4;
 pub type NOTIFY_ICON_DATA_FLAGS = u32;
 pub type NOTIFY_ICON_INFOTIP_FLAGS = u32;
 pub type NOTIFY_ICON_MESSAGE = u32;
@@ -4179,100 +4323,100 @@ impl Default for NSTCCUSTOMDRAW {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const NSTCDHPOS_ONTOP: i32 = -1i32;
-pub const NSTCECT_BUTTON: _NSTCECLICKTYPE = 3i32;
-pub const NSTCECT_DBLCLICK: _NSTCECLICKTYPE = 4i32;
-pub const NSTCECT_LBUTTON: _NSTCECLICKTYPE = 1i32;
-pub const NSTCECT_MBUTTON: _NSTCECLICKTYPE = 2i32;
-pub const NSTCECT_RBUTTON: _NSTCECLICKTYPE = 3i32;
-pub const NSTCEHT_NOWHERE: _NSTCEHITTEST = 1i32;
-pub const NSTCEHT_ONITEM: _NSTCEHITTEST = 70i32;
-pub const NSTCEHT_ONITEMBUTTON: _NSTCEHITTEST = 16i32;
-pub const NSTCEHT_ONITEMICON: _NSTCEHITTEST = 2i32;
-pub const NSTCEHT_ONITEMINDENT: _NSTCEHITTEST = 8i32;
-pub const NSTCEHT_ONITEMLABEL: _NSTCEHITTEST = 4i32;
-pub const NSTCEHT_ONITEMRIGHT: _NSTCEHITTEST = 32i32;
-pub const NSTCEHT_ONITEMSTATEICON: _NSTCEHITTEST = 64i32;
-pub const NSTCEHT_ONITEMTABBUTTON: _NSTCEHITTEST = 4096i32;
-pub const NSTCFC_DELAY_REGISTER_NOTIFY: NSTCFOLDERCAPABILITIES = 2i32;
-pub const NSTCFC_NONE: NSTCFOLDERCAPABILITIES = 0i32;
-pub const NSTCFC_PINNEDITEMFILTERING: NSTCFOLDERCAPABILITIES = 1i32;
+pub const NSTCDHPOS_ONTOP: i32 = -1;
+pub const NSTCECT_BUTTON: _NSTCECLICKTYPE = 3;
+pub const NSTCECT_DBLCLICK: _NSTCECLICKTYPE = 4;
+pub const NSTCECT_LBUTTON: _NSTCECLICKTYPE = 1;
+pub const NSTCECT_MBUTTON: _NSTCECLICKTYPE = 2;
+pub const NSTCECT_RBUTTON: _NSTCECLICKTYPE = 3;
+pub const NSTCEHT_NOWHERE: _NSTCEHITTEST = 1;
+pub const NSTCEHT_ONITEM: _NSTCEHITTEST = 70;
+pub const NSTCEHT_ONITEMBUTTON: _NSTCEHITTEST = 16;
+pub const NSTCEHT_ONITEMICON: _NSTCEHITTEST = 2;
+pub const NSTCEHT_ONITEMINDENT: _NSTCEHITTEST = 8;
+pub const NSTCEHT_ONITEMLABEL: _NSTCEHITTEST = 4;
+pub const NSTCEHT_ONITEMRIGHT: _NSTCEHITTEST = 32;
+pub const NSTCEHT_ONITEMSTATEICON: _NSTCEHITTEST = 64;
+pub const NSTCEHT_ONITEMTABBUTTON: _NSTCEHITTEST = 4096;
+pub const NSTCFC_DELAY_REGISTER_NOTIFY: NSTCFOLDERCAPABILITIES = 2;
+pub const NSTCFC_NONE: NSTCFOLDERCAPABILITIES = 0;
+pub const NSTCFC_PINNEDITEMFILTERING: NSTCFOLDERCAPABILITIES = 1;
 pub type NSTCFOLDERCAPABILITIES = i32;
 pub type NSTCGNI = i32;
-pub const NSTCGNI_CHILD: NSTCGNI = 5i32;
-pub const NSTCGNI_FIRSTVISIBLE: NSTCGNI = 6i32;
-pub const NSTCGNI_LASTVISIBLE: NSTCGNI = 7i32;
-pub const NSTCGNI_NEXT: NSTCGNI = 0i32;
-pub const NSTCGNI_NEXTVISIBLE: NSTCGNI = 1i32;
-pub const NSTCGNI_PARENT: NSTCGNI = 4i32;
-pub const NSTCGNI_PREV: NSTCGNI = 2i32;
-pub const NSTCGNI_PREVVISIBLE: NSTCGNI = 3i32;
-pub const NSTCIS_BOLD: _NSTCITEMSTATE = 4i32;
-pub const NSTCIS_DISABLED: _NSTCITEMSTATE = 8i32;
-pub const NSTCIS_EXPANDED: _NSTCITEMSTATE = 2i32;
-pub const NSTCIS_NONE: _NSTCITEMSTATE = 0i32;
-pub const NSTCIS_SELECTED: _NSTCITEMSTATE = 1i32;
-pub const NSTCIS_SELECTEDNOEXPAND: _NSTCITEMSTATE = 16i32;
-pub const NSTCRS_EXPANDED: _NSTCROOTSTYLE = 2i32;
-pub const NSTCRS_HIDDEN: _NSTCROOTSTYLE = 1i32;
-pub const NSTCRS_VISIBLE: _NSTCROOTSTYLE = 0i32;
-pub const NSTCS2_DEFAULT: NSTCSTYLE2 = 0i32;
-pub const NSTCS2_DISPLAYPADDING: NSTCSTYLE2 = 4i32;
-pub const NSTCS2_DISPLAYPINNEDONLY: NSTCSTYLE2 = 8i32;
-pub const NSTCS2_INTERRUPTNOTIFICATIONS: NSTCSTYLE2 = 1i32;
-pub const NSTCS2_SHOWNULLSPACEMENU: NSTCSTYLE2 = 2i32;
+pub const NSTCGNI_CHILD: NSTCGNI = 5;
+pub const NSTCGNI_FIRSTVISIBLE: NSTCGNI = 6;
+pub const NSTCGNI_LASTVISIBLE: NSTCGNI = 7;
+pub const NSTCGNI_NEXT: NSTCGNI = 0;
+pub const NSTCGNI_NEXTVISIBLE: NSTCGNI = 1;
+pub const NSTCGNI_PARENT: NSTCGNI = 4;
+pub const NSTCGNI_PREV: NSTCGNI = 2;
+pub const NSTCGNI_PREVVISIBLE: NSTCGNI = 3;
+pub const NSTCIS_BOLD: _NSTCITEMSTATE = 4;
+pub const NSTCIS_DISABLED: _NSTCITEMSTATE = 8;
+pub const NSTCIS_EXPANDED: _NSTCITEMSTATE = 2;
+pub const NSTCIS_NONE: _NSTCITEMSTATE = 0;
+pub const NSTCIS_SELECTED: _NSTCITEMSTATE = 1;
+pub const NSTCIS_SELECTEDNOEXPAND: _NSTCITEMSTATE = 16;
+pub const NSTCRS_EXPANDED: _NSTCROOTSTYLE = 2;
+pub const NSTCRS_HIDDEN: _NSTCROOTSTYLE = 1;
+pub const NSTCRS_VISIBLE: _NSTCROOTSTYLE = 0;
+pub const NSTCS2_DEFAULT: NSTCSTYLE2 = 0;
+pub const NSTCS2_DISPLAYPADDING: NSTCSTYLE2 = 4;
+pub const NSTCS2_DISPLAYPINNEDONLY: NSTCSTYLE2 = 8;
+pub const NSTCS2_INTERRUPTNOTIFICATIONS: NSTCSTYLE2 = 1;
+pub const NSTCS2_SHOWNULLSPACEMENU: NSTCSTYLE2 = 2;
 pub type NSTCSTYLE2 = i32;
-pub const NSTCS_ALLOWJUNCTIONS: _NSTCSTYLE = 268435456i32;
-pub const NSTCS_AUTOHSCROLL: _NSTCSTYLE = 1048576i32;
-pub const NSTCS_BORDER: _NSTCSTYLE = 32768i32;
-pub const NSTCS_CHECKBOXES: _NSTCSTYLE = 8388608i32;
-pub const NSTCS_DIMMEDCHECKBOXES: _NSTCSTYLE = 67108864i32;
-pub const NSTCS_DISABLEDRAGDROP: _NSTCSTYLE = 4096i32;
-pub const NSTCS_EMPTYTEXT: _NSTCSTYLE = 4194304i32;
-pub const NSTCS_EVENHEIGHT: _NSTCSTYLE = 1024i32;
-pub const NSTCS_EXCLUSIONCHECKBOXES: _NSTCSTYLE = 33554432i32;
-pub const NSTCS_FADEINOUTEXPANDOS: _NSTCSTYLE = 2097152i32;
-pub const NSTCS_FAVORITESMODE: _NSTCSTYLE = 524288i32;
-pub const NSTCS_FULLROWSELECT: _NSTCSTYLE = 8i32;
-pub const NSTCS_HASEXPANDOS: _NSTCSTYLE = 1i32;
-pub const NSTCS_HASLINES: _NSTCSTYLE = 2i32;
-pub const NSTCS_HORIZONTALSCROLL: _NSTCSTYLE = 32i32;
-pub const NSTCS_NOEDITLABELS: _NSTCSTYLE = 65536i32;
-pub const NSTCS_NOINDENTCHECKS: _NSTCSTYLE = 134217728i32;
-pub const NSTCS_NOINFOTIP: _NSTCSTYLE = 512i32;
-pub const NSTCS_NOORDERSTREAM: _NSTCSTYLE = 8192i32;
-pub const NSTCS_NOREPLACEOPEN: _NSTCSTYLE = 2048i32;
-pub const NSTCS_PARTIALCHECKBOXES: _NSTCSTYLE = 16777216i32;
-pub const NSTCS_RICHTOOLTIP: _NSTCSTYLE = 16384i32;
-pub const NSTCS_ROOTHASEXPANDO: _NSTCSTYLE = 64i32;
-pub const NSTCS_SHOWDELETEBUTTON: _NSTCSTYLE = 1073741824i32;
-pub const NSTCS_SHOWREFRESHBUTTON: _NSTCSTYLE = -2147483648i32;
-pub const NSTCS_SHOWSELECTIONALWAYS: _NSTCSTYLE = 128i32;
-pub const NSTCS_SHOWTABSBUTTON: _NSTCSTYLE = 536870912i32;
-pub const NSTCS_SINGLECLICKEXPAND: _NSTCSTYLE = 4i32;
-pub const NSTCS_SPRINGEXPAND: _NSTCSTYLE = 16i32;
-pub const NSTCS_TABSTOP: _NSTCSTYLE = 131072i32;
-pub const NSWF_ACCUMULATE_FOLDERS: NAMESPACEWALKFLAG = 2048i32;
-pub const NSWF_ANY_IMPLIES_ALL: NAMESPACEWALKFLAG = 32768i32;
-pub const NSWF_ASYNC: NAMESPACEWALKFLAG = 512i32;
-pub const NSWF_DEFAULT: NAMESPACEWALKFLAG = 0i32;
-pub const NSWF_DONT_ACCUMULATE_RESULT: NAMESPACEWALKFLAG = 8i32;
-pub const NSWF_DONT_RESOLVE_LINKS: NAMESPACEWALKFLAG = 1024i32;
-pub const NSWF_DONT_SORT: NAMESPACEWALKFLAG = 4096i32;
-pub const NSWF_DONT_TRAVERSE_LINKS: NAMESPACEWALKFLAG = 4i32;
-pub const NSWF_DONT_TRAVERSE_STREAM_JUNCTIONS: NAMESPACEWALKFLAG = 16384i32;
-pub const NSWF_FILESYSTEM_ONLY: NAMESPACEWALKFLAG = 32i32;
-pub const NSWF_FLAG_VIEWORDER: NAMESPACEWALKFLAG = 128i32;
-pub const NSWF_IGNORE_AUTOPLAY_HIDA: NAMESPACEWALKFLAG = 256i32;
-pub const NSWF_NONE_IMPLIES_ALL: NAMESPACEWALKFLAG = 1i32;
-pub const NSWF_ONE_IMPLIES_ALL: NAMESPACEWALKFLAG = 2i32;
-pub const NSWF_SHOW_PROGRESS: NAMESPACEWALKFLAG = 64i32;
-pub const NSWF_TRAVERSE_STREAM_JUNCTIONS: NAMESPACEWALKFLAG = 16i32;
-pub const NSWF_USE_TRANSFER_MEDIUM: NAMESPACEWALKFLAG = 8192i32;
-pub const NTSCS2_NEVERINSERTNONENUMERATED: NSTCSTYLE2 = 32i32;
-pub const NTSCS2_NOSINGLETONAUTOEXPAND: NSTCSTYLE2 = 16i32;
+pub const NSTCS_ALLOWJUNCTIONS: _NSTCSTYLE = 268435456;
+pub const NSTCS_AUTOHSCROLL: _NSTCSTYLE = 1048576;
+pub const NSTCS_BORDER: _NSTCSTYLE = 32768;
+pub const NSTCS_CHECKBOXES: _NSTCSTYLE = 8388608;
+pub const NSTCS_DIMMEDCHECKBOXES: _NSTCSTYLE = 67108864;
+pub const NSTCS_DISABLEDRAGDROP: _NSTCSTYLE = 4096;
+pub const NSTCS_EMPTYTEXT: _NSTCSTYLE = 4194304;
+pub const NSTCS_EVENHEIGHT: _NSTCSTYLE = 1024;
+pub const NSTCS_EXCLUSIONCHECKBOXES: _NSTCSTYLE = 33554432;
+pub const NSTCS_FADEINOUTEXPANDOS: _NSTCSTYLE = 2097152;
+pub const NSTCS_FAVORITESMODE: _NSTCSTYLE = 524288;
+pub const NSTCS_FULLROWSELECT: _NSTCSTYLE = 8;
+pub const NSTCS_HASEXPANDOS: _NSTCSTYLE = 1;
+pub const NSTCS_HASLINES: _NSTCSTYLE = 2;
+pub const NSTCS_HORIZONTALSCROLL: _NSTCSTYLE = 32;
+pub const NSTCS_NOEDITLABELS: _NSTCSTYLE = 65536;
+pub const NSTCS_NOINDENTCHECKS: _NSTCSTYLE = 134217728;
+pub const NSTCS_NOINFOTIP: _NSTCSTYLE = 512;
+pub const NSTCS_NOORDERSTREAM: _NSTCSTYLE = 8192;
+pub const NSTCS_NOREPLACEOPEN: _NSTCSTYLE = 2048;
+pub const NSTCS_PARTIALCHECKBOXES: _NSTCSTYLE = 16777216;
+pub const NSTCS_RICHTOOLTIP: _NSTCSTYLE = 16384;
+pub const NSTCS_ROOTHASEXPANDO: _NSTCSTYLE = 64;
+pub const NSTCS_SHOWDELETEBUTTON: _NSTCSTYLE = 1073741824;
+pub const NSTCS_SHOWREFRESHBUTTON: _NSTCSTYLE = -2147483648;
+pub const NSTCS_SHOWSELECTIONALWAYS: _NSTCSTYLE = 128;
+pub const NSTCS_SHOWTABSBUTTON: _NSTCSTYLE = 536870912;
+pub const NSTCS_SINGLECLICKEXPAND: _NSTCSTYLE = 4;
+pub const NSTCS_SPRINGEXPAND: _NSTCSTYLE = 16;
+pub const NSTCS_TABSTOP: _NSTCSTYLE = 131072;
+pub const NSWF_ACCUMULATE_FOLDERS: NAMESPACEWALKFLAG = 2048;
+pub const NSWF_ANY_IMPLIES_ALL: NAMESPACEWALKFLAG = 32768;
+pub const NSWF_ASYNC: NAMESPACEWALKFLAG = 512;
+pub const NSWF_DEFAULT: NAMESPACEWALKFLAG = 0;
+pub const NSWF_DONT_ACCUMULATE_RESULT: NAMESPACEWALKFLAG = 8;
+pub const NSWF_DONT_RESOLVE_LINKS: NAMESPACEWALKFLAG = 1024;
+pub const NSWF_DONT_SORT: NAMESPACEWALKFLAG = 4096;
+pub const NSWF_DONT_TRAVERSE_LINKS: NAMESPACEWALKFLAG = 4;
+pub const NSWF_DONT_TRAVERSE_STREAM_JUNCTIONS: NAMESPACEWALKFLAG = 16384;
+pub const NSWF_FILESYSTEM_ONLY: NAMESPACEWALKFLAG = 32;
+pub const NSWF_FLAG_VIEWORDER: NAMESPACEWALKFLAG = 128;
+pub const NSWF_IGNORE_AUTOPLAY_HIDA: NAMESPACEWALKFLAG = 256;
+pub const NSWF_NONE_IMPLIES_ALL: NAMESPACEWALKFLAG = 1;
+pub const NSWF_ONE_IMPLIES_ALL: NAMESPACEWALKFLAG = 2;
+pub const NSWF_SHOW_PROGRESS: NAMESPACEWALKFLAG = 64;
+pub const NSWF_TRAVERSE_STREAM_JUNCTIONS: NAMESPACEWALKFLAG = 16;
+pub const NSWF_USE_TRANSFER_MEDIUM: NAMESPACEWALKFLAG = 8192;
+pub const NTSCS2_NEVERINSERTNONENUMERATED: NSTCSTYLE2 = 32;
+pub const NTSCS2_NOSINGLETONAUTOEXPAND: NSTCSTYLE2 = 16;
 #[repr(C, packed(1))]
-#[cfg(feature = "Win32_System_Console")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Console"))]
 #[derive(Clone, Copy)]
 pub struct NT_CONSOLE_PROPS {
     pub dbh: DATABLOCK_HEADER,
@@ -4297,63 +4441,63 @@ pub struct NT_CONSOLE_PROPS {
     pub bHistoryNoDup: windows_sys::core::BOOL,
     pub ColorTable: [super::super::Foundation::COLORREF; 16],
 }
-#[cfg(feature = "Win32_System_Console")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Console"))]
 impl Default for NT_CONSOLE_PROPS {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const NT_CONSOLE_PROPS_SIG: u32 = 2684354562u32;
+pub const NT_CONSOLE_PROPS_SIG: u32 = 2684354562;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy, Default)]
 pub struct NT_FE_CONSOLE_PROPS {
     pub dbh: DATABLOCK_HEADER,
     pub uCodePage: u32,
 }
-pub const NT_FE_CONSOLE_PROPS_SIG: u32 = 2684354564u32;
-pub const NUM_POINTS: u32 = 3u32;
+pub const NT_FE_CONSOLE_PROPS_SIG: u32 = 2684354564;
+pub const NUM_POINTS: u32 = 3;
 pub type NWMF = i32;
-pub const NWMF_FIRST: NWMF = 4i32;
-pub const NWMF_FORCETAB: NWMF = 131072i32;
-pub const NWMF_FORCEWINDOW: NWMF = 65536i32;
-pub const NWMF_FROMDIALOGCHILD: NWMF = 64i32;
-pub const NWMF_HTMLDIALOG: NWMF = 32i32;
-pub const NWMF_INACTIVETAB: NWMF = 1048576i32;
-pub const NWMF_OVERRIDEKEY: NWMF = 8i32;
-pub const NWMF_SHOWHELP: NWMF = 16i32;
-pub const NWMF_SUGGESTTAB: NWMF = 524288i32;
-pub const NWMF_SUGGESTWINDOW: NWMF = 262144i32;
-pub const NWMF_UNLOADING: NWMF = 1i32;
-pub const NWMF_USERALLOWED: NWMF = 256i32;
-pub const NWMF_USERINITED: NWMF = 2i32;
-pub const NWMF_USERREQUESTED: NWMF = 128i32;
+pub const NWMF_FIRST: NWMF = 4;
+pub const NWMF_FORCETAB: NWMF = 131072;
+pub const NWMF_FORCEWINDOW: NWMF = 65536;
+pub const NWMF_FROMDIALOGCHILD: NWMF = 64;
+pub const NWMF_HTMLDIALOG: NWMF = 32;
+pub const NWMF_INACTIVETAB: NWMF = 1048576;
+pub const NWMF_OVERRIDEKEY: NWMF = 8;
+pub const NWMF_SHOWHELP: NWMF = 16;
+pub const NWMF_SUGGESTTAB: NWMF = 524288;
+pub const NWMF_SUGGESTWINDOW: NWMF = 262144;
+pub const NWMF_UNLOADING: NWMF = 1;
+pub const NWMF_USERALLOWED: NWMF = 256;
+pub const NWMF_USERINITED: NWMF = 2;
+pub const NWMF_USERREQUESTED: NWMF = 128;
 pub const NamespaceTreeControl: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xae054212_3535_4430_83ed_d501aa6680e6);
 pub const NamespaceWalker: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x72eb61e0_8672_4303_9175_f2e4c68b2e7c);
 pub const NetworkConnections: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x7007acc7_3202_11d1_aad2_00805fc1270e);
 pub const NetworkExplorerFolder: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xf02c1a0d_be21_4350_88b0_7367fc96ef3c);
 pub const NetworkPlaces: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x208d2c60_3aea_1069_a2d7_08002b30309d);
 pub type NewProcessCauseConstants = i32;
-pub const OAIF_ALLOW_REGISTRATION: OPEN_AS_INFO_FLAGS = 1i32;
-pub const OAIF_EXEC: OPEN_AS_INFO_FLAGS = 4i32;
-pub const OAIF_FILE_IS_URI: OPEN_AS_INFO_FLAGS = 128i32;
-pub const OAIF_FORCE_REGISTRATION: OPEN_AS_INFO_FLAGS = 8i32;
-pub const OAIF_HIDE_REGISTRATION: OPEN_AS_INFO_FLAGS = 32i32;
-pub const OAIF_REGISTER_EXT: OPEN_AS_INFO_FLAGS = 2i32;
-pub const OAIF_URL_PROTOCOL: OPEN_AS_INFO_FLAGS = 64i32;
-pub const OFASI_EDIT: u32 = 1u32;
-pub const OFASI_OPENDESKTOP: u32 = 2u32;
-pub const OFFLINE_STATUS_INCOMPLETE: u32 = 4u32;
-pub const OFFLINE_STATUS_LOCAL: u32 = 1u32;
-pub const OFFLINE_STATUS_REMOTE: u32 = 2u32;
-pub const OFS_DIRTYCACHE: OfflineFolderStatus = 3i32;
-pub const OFS_INACTIVE: OfflineFolderStatus = -1i32;
-pub const OFS_OFFLINE: OfflineFolderStatus = 1i32;
-pub const OFS_ONLINE: OfflineFolderStatus = 0i32;
-pub const OFS_SERVERBACK: OfflineFolderStatus = 2i32;
-pub const OF_CAP_CANCLOSE: u32 = 2u32;
-pub const OF_CAP_CANSWITCHTO: u32 = 1u32;
-pub const OI_ASYNC: u32 = 4294962926u32;
-pub const OI_DEFAULT: u32 = 0u32;
+pub const OAIF_ALLOW_REGISTRATION: OPEN_AS_INFO_FLAGS = 1;
+pub const OAIF_EXEC: OPEN_AS_INFO_FLAGS = 4;
+pub const OAIF_FILE_IS_URI: OPEN_AS_INFO_FLAGS = 128;
+pub const OAIF_FORCE_REGISTRATION: OPEN_AS_INFO_FLAGS = 8;
+pub const OAIF_HIDE_REGISTRATION: OPEN_AS_INFO_FLAGS = 32;
+pub const OAIF_REGISTER_EXT: OPEN_AS_INFO_FLAGS = 2;
+pub const OAIF_URL_PROTOCOL: OPEN_AS_INFO_FLAGS = 64;
+pub const OFASI_EDIT: u32 = 1;
+pub const OFASI_OPENDESKTOP: u32 = 2;
+pub const OFFLINE_STATUS_INCOMPLETE: u32 = 4;
+pub const OFFLINE_STATUS_LOCAL: u32 = 1;
+pub const OFFLINE_STATUS_REMOTE: u32 = 2;
+pub const OFS_DIRTYCACHE: OfflineFolderStatus = 3;
+pub const OFS_INACTIVE: OfflineFolderStatus = -1;
+pub const OFS_OFFLINE: OfflineFolderStatus = 1;
+pub const OFS_ONLINE: OfflineFolderStatus = 0;
+pub const OFS_SERVERBACK: OfflineFolderStatus = 2;
+pub const OF_CAP_CANCLOSE: u32 = 2;
+pub const OF_CAP_CANSWITCHTO: u32 = 1;
+pub const OI_ASYNC: u32 = 4294962926;
+pub const OI_DEFAULT: u32 = 0;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct OPENASINFO {
@@ -4366,8 +4510,8 @@ impl Default for OPENASINFO {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const OPENPROPS_INHIBITPIF: u32 = 32768u32;
-pub const OPENPROPS_NONE: u32 = 0u32;
+pub const OPENPROPS_INHIBITPIF: u32 = 32768;
+pub const OPENPROPS_NONE: u32 = 0;
 pub type OPEN_AS_INFO_FLAGS = i32;
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
@@ -4433,71 +4577,71 @@ impl Default for OPEN_PRINTER_PROPS_INFOW {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const OPPROGDLG_ALLOWUNDO: _OPPROGDLGF = 256i32;
-pub const OPPROGDLG_DEFAULT: _OPPROGDLGF = 0i32;
-pub const OPPROGDLG_DONTDISPLAYDESTPATH: _OPPROGDLGF = 1024i32;
-pub const OPPROGDLG_DONTDISPLAYLOCATIONS: _OPPROGDLGF = 4096i32;
-pub const OPPROGDLG_DONTDISPLAYSOURCEPATH: _OPPROGDLGF = 512i32;
-pub const OPPROGDLG_ENABLEPAUSE: _OPPROGDLGF = 128i32;
-pub const OPPROGDLG_NOMULTIDAYESTIMATES: _OPPROGDLGF = 2048i32;
+pub const OPPROGDLG_ALLOWUNDO: _OPPROGDLGF = 256;
+pub const OPPROGDLG_DEFAULT: _OPPROGDLGF = 0;
+pub const OPPROGDLG_DONTDISPLAYDESTPATH: _OPPROGDLGF = 1024;
+pub const OPPROGDLG_DONTDISPLAYLOCATIONS: _OPPROGDLGF = 4096;
+pub const OPPROGDLG_DONTDISPLAYSOURCEPATH: _OPPROGDLGF = 512;
+pub const OPPROGDLG_ENABLEPAUSE: _OPPROGDLGF = 128;
+pub const OPPROGDLG_NOMULTIDAYESTIMATES: _OPPROGDLGF = 2048;
 pub type OS = u32;
-pub const OS_ADVSERVER: OS = 22u32;
-pub const OS_ANYSERVER: OS = 29u32;
-pub const OS_APPLIANCE: OS = 36u32;
-pub const OS_DATACENTER: OS = 21u32;
-pub const OS_DOMAINMEMBER: OS = 28u32;
-pub const OS_EMBEDDED: OS = 13u32;
-pub const OS_FASTUSERSWITCHING: OS = 26u32;
-pub const OS_HOME: OS = 19u32;
-pub const OS_MEDIACENTER: OS = 35u32;
-pub const OS_MEORGREATER: OS = 17u32;
-pub const OS_NT: OS = 1u32;
-pub const OS_NT4ORGREATER: OS = 3u32;
-pub const OS_PERSONALTERMINALSERVER: OS = 25u32;
-pub const OS_PROFESSIONAL: OS = 20u32;
-pub const OS_SERVER: OS = 23u32;
-pub const OS_SERVERADMINUI: OS = 34u32;
-pub const OS_SMALLBUSINESSSERVER: OS = 32u32;
-pub const OS_TABLETPC: OS = 33u32;
-pub const OS_TERMINALCLIENT: OS = 14u32;
-pub const OS_TERMINALREMOTEADMIN: OS = 15u32;
-pub const OS_TERMINALSERVER: OS = 24u32;
-pub const OS_WEBSERVER: OS = 31u32;
-pub const OS_WELCOMELOGONUI: OS = 27u32;
-pub const OS_WIN2000ADVSERVER: OS = 10u32;
-pub const OS_WIN2000DATACENTER: OS = 11u32;
-pub const OS_WIN2000ORGREATER: OS = 7u32;
-pub const OS_WIN2000PRO: OS = 8u32;
-pub const OS_WIN2000SERVER: OS = 9u32;
-pub const OS_WIN2000TERMINAL: OS = 12u32;
-pub const OS_WIN95ORGREATER: OS = 2u32;
-pub const OS_WIN95_GOLD: OS = 16u32;
-pub const OS_WIN98ORGREATER: OS = 5u32;
-pub const OS_WIN98_GOLD: OS = 6u32;
-pub const OS_WINDOWS: OS = 0u32;
-pub const OS_WOW6432: OS = 30u32;
-pub const OS_XPORGREATER: OS = 18u32;
+pub const OS_ADVSERVER: OS = 22;
+pub const OS_ANYSERVER: OS = 29;
+pub const OS_APPLIANCE: OS = 36;
+pub const OS_DATACENTER: OS = 21;
+pub const OS_DOMAINMEMBER: OS = 28;
+pub const OS_EMBEDDED: OS = 13;
+pub const OS_FASTUSERSWITCHING: OS = 26;
+pub const OS_HOME: OS = 19;
+pub const OS_MEDIACENTER: OS = 35;
+pub const OS_MEORGREATER: OS = 17;
+pub const OS_NT: OS = 1;
+pub const OS_NT4ORGREATER: OS = 3;
+pub const OS_PERSONALTERMINALSERVER: OS = 25;
+pub const OS_PROFESSIONAL: OS = 20;
+pub const OS_SERVER: OS = 23;
+pub const OS_SERVERADMINUI: OS = 34;
+pub const OS_SMALLBUSINESSSERVER: OS = 32;
+pub const OS_TABLETPC: OS = 33;
+pub const OS_TERMINALCLIENT: OS = 14;
+pub const OS_TERMINALREMOTEADMIN: OS = 15;
+pub const OS_TERMINALSERVER: OS = 24;
+pub const OS_WEBSERVER: OS = 31;
+pub const OS_WELCOMELOGONUI: OS = 27;
+pub const OS_WIN2000ADVSERVER: OS = 10;
+pub const OS_WIN2000DATACENTER: OS = 11;
+pub const OS_WIN2000ORGREATER: OS = 7;
+pub const OS_WIN2000PRO: OS = 8;
+pub const OS_WIN2000SERVER: OS = 9;
+pub const OS_WIN2000TERMINAL: OS = 12;
+pub const OS_WIN95ORGREATER: OS = 2;
+pub const OS_WIN95_GOLD: OS = 16;
+pub const OS_WIN98ORGREATER: OS = 5;
+pub const OS_WIN98_GOLD: OS = 6;
+pub const OS_WINDOWS: OS = 0;
+pub const OS_WOW6432: OS = 30;
+pub const OS_XPORGREATER: OS = 18;
 pub type OfflineFolderStatus = i32;
 pub const OnexCredentialProvider: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x07aa0886_cc8d_4e19_a410_1c75af686e62);
 pub const OnexPlapSmartcardCredentialProvider: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x33c86cd6_705f_4ba1_9adb_67070b837775);
 pub const OpenControlPanel: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x06622d85_6856_4460_8de1_a81921b41c4b);
 pub type PACKAGE_EXECUTION_STATE = i32;
-pub const PAI_ASSIGNEDTIME: PUBAPPINFOFLAGS = 2i32;
-pub const PAI_EXPIRETIME: PUBAPPINFOFLAGS = 16i32;
-pub const PAI_PUBLISHEDTIME: PUBAPPINFOFLAGS = 4i32;
-pub const PAI_SCHEDULEDTIME: PUBAPPINFOFLAGS = 8i32;
-pub const PAI_SOURCE: PUBAPPINFOFLAGS = 1i32;
-pub const PANE_NAVIGATION: u32 = 5u32;
-pub const PANE_NONE: u32 = 4294967295u32;
-pub const PANE_OFFLINE: u32 = 2u32;
-pub const PANE_PRINTER: u32 = 3u32;
-pub const PANE_PRIVACY: u32 = 7u32;
-pub const PANE_PROGRESS: u32 = 6u32;
-pub const PANE_SSL: u32 = 4u32;
-pub const PANE_ZONE: u32 = 1u32;
-pub type PAPPCONSTRAIN_CHANGE_ROUTINE = Option<unsafe extern "system" fn(constrained: bool, context: *const core::ffi::c_void)>;
+pub const PAI_ASSIGNEDTIME: PUBAPPINFOFLAGS = 2;
+pub const PAI_EXPIRETIME: PUBAPPINFOFLAGS = 16;
+pub const PAI_PUBLISHEDTIME: PUBAPPINFOFLAGS = 4;
+pub const PAI_SCHEDULEDTIME: PUBAPPINFOFLAGS = 8;
+pub const PAI_SOURCE: PUBAPPINFOFLAGS = 1;
+pub const PANE_NAVIGATION: u32 = 5;
+pub const PANE_NONE: u32 = 4294967295;
+pub const PANE_OFFLINE: u32 = 2;
+pub const PANE_PRINTER: u32 = 3;
+pub const PANE_PRIVACY: u32 = 7;
+pub const PANE_PROGRESS: u32 = 6;
+pub const PANE_SSL: u32 = 4;
+pub const PANE_ZONE: u32 = 1;
+pub type PAPPCONSTRAIN_CHANGE_ROUTINE = Option<unsafe extern "system" fn(constrained: u8, context: *const core::ffi::c_void)>;
 pub type PAPPCONSTRAIN_REGISTRATION = isize;
-pub type PAPPSTATE_CHANGE_ROUTINE = Option<unsafe extern "system" fn(quiesced: bool, context: *const core::ffi::c_void)>;
+pub type PAPPSTATE_CHANGE_ROUTINE = Option<unsafe extern "system" fn(quiesced: u8, context: *const core::ffi::c_void)>;
 pub type PAPPSTATE_REGISTRATION = isize;
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4529,31 +4673,31 @@ impl Default for PARSEDURLW {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const PATHCCH_ALLOW_LONG_PATHS: PATHCCH_OPTIONS = 1u32;
-pub const PATHCCH_CANONICALIZE_SLASHES: PATHCCH_OPTIONS = 64u32;
-pub const PATHCCH_DO_NOT_NORMALIZE_SEGMENTS: PATHCCH_OPTIONS = 8u32;
-pub const PATHCCH_ENSURE_IS_EXTENDED_LENGTH_PATH: PATHCCH_OPTIONS = 16u32;
-pub const PATHCCH_ENSURE_TRAILING_SLASH: PATHCCH_OPTIONS = 32u32;
-pub const PATHCCH_FORCE_DISABLE_LONG_NAME_PROCESS: PATHCCH_OPTIONS = 4u32;
-pub const PATHCCH_FORCE_ENABLE_LONG_NAME_PROCESS: PATHCCH_OPTIONS = 2u32;
-pub const PATHCCH_MAX_CCH: u32 = 32768u32;
-pub const PATHCCH_NONE: PATHCCH_OPTIONS = 0u32;
+pub const PATHCCH_ALLOW_LONG_PATHS: PATHCCH_OPTIONS = 1;
+pub const PATHCCH_CANONICALIZE_SLASHES: PATHCCH_OPTIONS = 64;
+pub const PATHCCH_DO_NOT_NORMALIZE_SEGMENTS: PATHCCH_OPTIONS = 8;
+pub const PATHCCH_ENSURE_IS_EXTENDED_LENGTH_PATH: PATHCCH_OPTIONS = 16;
+pub const PATHCCH_ENSURE_TRAILING_SLASH: PATHCCH_OPTIONS = 32;
+pub const PATHCCH_FORCE_DISABLE_LONG_NAME_PROCESS: PATHCCH_OPTIONS = 4;
+pub const PATHCCH_FORCE_ENABLE_LONG_NAME_PROCESS: PATHCCH_OPTIONS = 2;
+pub const PATHCCH_MAX_CCH: u32 = 32768;
+pub const PATHCCH_NONE: PATHCCH_OPTIONS = 0;
 pub type PATHCCH_OPTIONS = u32;
-pub const PCS_FATAL: PCS_RET = 2147483648u32;
-pub const PCS_PATHTOOLONG: PCS_RET = 8u32;
-pub const PCS_REMOVEDCHAR: PCS_RET = 2u32;
-pub const PCS_REPLACEDCHAR: PCS_RET = 1u32;
+pub const PCS_FATAL: PCS_RET = 2147483648;
+pub const PCS_PATHTOOLONG: PCS_RET = 8;
+pub const PCS_REMOVEDCHAR: PCS_RET = 2;
+pub const PCS_REPLACEDCHAR: PCS_RET = 1;
 pub type PCS_RET = u32;
-pub const PCS_TRUNCATED: PCS_RET = 4u32;
-pub const PDM_DEFAULT: _PDMODE = 0i32;
-pub const PDM_ERRORSBLOCKING: _PDMODE = 8i32;
-pub const PDM_INDETERMINATE: _PDMODE = 16i32;
-pub const PDM_PREFLIGHT: _PDMODE = 2i32;
-pub const PDM_RUN: _PDMODE = 1i32;
-pub const PDM_UNDOING: _PDMODE = 4i32;
-pub const PDTIMER_PAUSE: u32 = 2u32;
-pub const PDTIMER_RESET: u32 = 1u32;
-pub const PDTIMER_RESUME: u32 = 3u32;
+pub const PCS_TRUNCATED: PCS_RET = 4;
+pub const PDM_DEFAULT: _PDMODE = 0;
+pub const PDM_ERRORSBLOCKING: _PDMODE = 8;
+pub const PDM_INDETERMINATE: _PDMODE = 16;
+pub const PDM_PREFLIGHT: _PDMODE = 2;
+pub const PDM_RUN: _PDMODE = 1;
+pub const PDM_UNDOING: _PDMODE = 4;
+pub const PDTIMER_PAUSE: u32 = 2;
+pub const PDTIMER_RESET: u32 = 1;
+pub const PDTIMER_RESUME: u32 = 3;
 #[repr(C)]
 #[cfg(feature = "Win32_UI_Shell_Common")]
 #[derive(Clone, Copy)]
@@ -4570,142 +4714,143 @@ impl Default for PERSIST_FOLDER_TARGET_INFO {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const PES_RUNNING: PACKAGE_EXECUTION_STATE = 1i32;
-pub const PES_SUSPENDED: PACKAGE_EXECUTION_STATE = 3i32;
-pub const PES_SUSPENDING: PACKAGE_EXECUTION_STATE = 2i32;
-pub const PES_TERMINATED: PACKAGE_EXECUTION_STATE = 4i32;
-pub const PES_UNKNOWN: PACKAGE_EXECUTION_STATE = 0i32;
+pub const PES_RUNNING: PACKAGE_EXECUTION_STATE = 1;
+pub const PES_SUSPENDED: PACKAGE_EXECUTION_STATE = 3;
+pub const PES_SUSPENDING: PACKAGE_EXECUTION_STATE = 2;
+pub const PES_TERMINATED: PACKAGE_EXECUTION_STATE = 4;
+pub const PES_UNKNOWN: PACKAGE_EXECUTION_STATE = 0;
 pub type PFNCANSHAREFOLDERW = Option<unsafe extern "system" fn(pszpath: windows_sys::core::PCWSTR) -> windows_sys::core::HRESULT>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFNSHOWSHAREFOLDERUIW = Option<unsafe extern "system" fn(hwndparent: super::super::Foundation::HWND, pszpath: windows_sys::core::PCWSTR) -> windows_sys::core::HRESULT>;
-pub const PIDASI_AVG_DATA_RATE: u32 = 4u32;
-pub const PIDASI_CHANNEL_COUNT: u32 = 7u32;
-pub const PIDASI_COMPRESSION: u32 = 10u32;
-pub const PIDASI_FORMAT: u32 = 2u32;
-pub const PIDASI_SAMPLE_RATE: u32 = 5u32;
-pub const PIDASI_SAMPLE_SIZE: u32 = 6u32;
-pub const PIDASI_STREAM_NAME: u32 = 9u32;
-pub const PIDASI_STREAM_NUMBER: u32 = 8u32;
-pub const PIDASI_TIMELENGTH: u32 = 3u32;
-pub const PIDDRSI_DESCRIPTION: u32 = 3u32;
-pub const PIDDRSI_PLAYCOUNT: u32 = 4u32;
-pub const PIDDRSI_PLAYEXPIRES: u32 = 6u32;
-pub const PIDDRSI_PLAYSTARTS: u32 = 5u32;
-pub const PIDDRSI_PROTECTED: u32 = 2u32;
-pub const PIDISF_CACHEDSTICKY: PIDISF_FLAGS = 2i32;
-pub const PIDISF_CACHEIMAGES: PIDISF_FLAGS = 16i32;
+pub const PIDASI_AVG_DATA_RATE: u32 = 4;
+pub const PIDASI_CHANNEL_COUNT: u32 = 7;
+pub const PIDASI_COMPRESSION: u32 = 10;
+pub const PIDASI_FORMAT: u32 = 2;
+pub const PIDASI_SAMPLE_RATE: u32 = 5;
+pub const PIDASI_SAMPLE_SIZE: u32 = 6;
+pub const PIDASI_STREAM_NAME: u32 = 9;
+pub const PIDASI_STREAM_NUMBER: u32 = 8;
+pub const PIDASI_TIMELENGTH: u32 = 3;
+pub const PIDDRSI_DESCRIPTION: u32 = 3;
+pub const PIDDRSI_PLAYCOUNT: u32 = 4;
+pub const PIDDRSI_PLAYEXPIRES: u32 = 6;
+pub const PIDDRSI_PLAYSTARTS: u32 = 5;
+pub const PIDDRSI_PROTECTED: u32 = 2;
+pub const PIDISF_CACHEDSTICKY: PIDISF_FLAGS = 2;
+pub const PIDISF_CACHEIMAGES: PIDISF_FLAGS = 16;
 pub type PIDISF_FLAGS = i32;
-pub const PIDISF_FOLLOWALLLINKS: PIDISF_FLAGS = 32i32;
-pub const PIDISF_RECENTLYCHANGED: PIDISF_FLAGS = 1i32;
-pub const PIDISM_DONTWATCH: PIDISM_OPTIONS = 2i32;
-pub const PIDISM_GLOBAL: PIDISM_OPTIONS = 0i32;
+pub const PIDISF_FOLLOWALLLINKS: PIDISF_FLAGS = 32;
+pub const PIDISF_RECENTLYCHANGED: PIDISF_FLAGS = 1;
+pub const PIDISM_DONTWATCH: PIDISM_OPTIONS = 2;
+pub const PIDISM_GLOBAL: PIDISM_OPTIONS = 0;
 pub type PIDISM_OPTIONS = i32;
-pub const PIDISM_WATCH: PIDISM_OPTIONS = 1i32;
+pub const PIDISM_WATCH: PIDISM_OPTIONS = 1;
 pub type PIDISR_INFO = i32;
-pub const PIDISR_NEEDS_ADD: PIDISR_INFO = 1i32;
-pub const PIDISR_NEEDS_DELETE: PIDISR_INFO = 3i32;
-pub const PIDISR_NEEDS_UPDATE: PIDISR_INFO = 2i32;
-pub const PIDISR_UP_TO_DATE: PIDISR_INFO = 0i32;
-pub const PIDSI_ALBUM: u32 = 4u32;
-pub const PIDSI_ARTIST: u32 = 2u32;
-pub const PIDSI_COMMENT: u32 = 6u32;
-pub const PIDSI_GENRE: u32 = 11u32;
-pub const PIDSI_LYRICS: u32 = 12u32;
-pub const PIDSI_SONGTITLE: u32 = 3u32;
-pub const PIDSI_TRACK: u32 = 7u32;
-pub const PIDSI_YEAR: u32 = 5u32;
-pub const PIDVSI_COMPRESSION: u32 = 10u32;
-pub const PIDVSI_DATA_RATE: u32 = 8u32;
-pub const PIDVSI_FRAME_COUNT: u32 = 5u32;
-pub const PIDVSI_FRAME_HEIGHT: u32 = 4u32;
-pub const PIDVSI_FRAME_RATE: u32 = 6u32;
-pub const PIDVSI_FRAME_WIDTH: u32 = 3u32;
-pub const PIDVSI_SAMPLE_SIZE: u32 = 9u32;
-pub const PIDVSI_STREAM_NAME: u32 = 2u32;
-pub const PIDVSI_STREAM_NUMBER: u32 = 11u32;
-pub const PIDVSI_TIMELENGTH: u32 = 7u32;
-pub const PID_COMPUTERNAME: u32 = 5u32;
-pub const PID_CONTROLPANEL_CATEGORY: u32 = 2u32;
-pub const PID_DESCRIPTIONID: u32 = 2u32;
-pub const PID_DISPLACED_DATE: u32 = 3u32;
-pub const PID_DISPLACED_FROM: u32 = 2u32;
-pub const PID_DISPLAY_PROPERTIES: u32 = 0u32;
-pub const PID_FINDDATA: u32 = 0u32;
-pub const PID_HTMLINFOTIPFILE: u32 = 5u32;
-pub const PID_INTROTEXT: u32 = 1u32;
+pub const PIDISR_NEEDS_ADD: PIDISR_INFO = 1;
+pub const PIDISR_NEEDS_DELETE: PIDISR_INFO = 3;
+pub const PIDISR_NEEDS_UPDATE: PIDISR_INFO = 2;
+pub const PIDISR_UP_TO_DATE: PIDISR_INFO = 0;
+pub const PIDSI_ALBUM: u32 = 4;
+pub const PIDSI_ARTIST: u32 = 2;
+pub const PIDSI_COMMENT: u32 = 6;
+pub const PIDSI_GENRE: u32 = 11;
+pub const PIDSI_LYRICS: u32 = 12;
+pub const PIDSI_SONGTITLE: u32 = 3;
+pub const PIDSI_TRACK: u32 = 7;
+pub const PIDSI_YEAR: u32 = 5;
+pub const PIDVSI_COMPRESSION: u32 = 10;
+pub const PIDVSI_DATA_RATE: u32 = 8;
+pub const PIDVSI_FRAME_COUNT: u32 = 5;
+pub const PIDVSI_FRAME_HEIGHT: u32 = 4;
+pub const PIDVSI_FRAME_RATE: u32 = 6;
+pub const PIDVSI_FRAME_WIDTH: u32 = 3;
+pub const PIDVSI_SAMPLE_SIZE: u32 = 9;
+pub const PIDVSI_STREAM_NAME: u32 = 2;
+pub const PIDVSI_STREAM_NUMBER: u32 = 11;
+pub const PIDVSI_TIMELENGTH: u32 = 7;
+pub const PID_COMPUTERNAME: u32 = 5;
+pub const PID_CONTROLPANEL_CATEGORY: u32 = 2;
+pub const PID_DESCRIPTIONID: u32 = 2;
+pub const PID_DISPLACED_DATE: u32 = 3;
+pub const PID_DISPLACED_FROM: u32 = 2;
+pub const PID_DISPLAY_PROPERTIES: u32 = 0;
+pub const PID_FINDDATA: u32 = 0;
+pub const PID_HTMLINFOTIPFILE: u32 = 5;
+pub const PID_INTROTEXT: u32 = 1;
 pub type PID_INTSITE = i32;
-pub const PID_INTSITE_AUTHOR: PID_INTSITE = 3i32;
-pub const PID_INTSITE_CODEPAGE: PID_INTSITE = 18i32;
-pub const PID_INTSITE_COMMENT: PID_INTSITE = 8i32;
-pub const PID_INTSITE_CONTENTCODE: PID_INTSITE = 11i32;
-pub const PID_INTSITE_CONTENTLEN: PID_INTSITE = 10i32;
-pub const PID_INTSITE_DESCRIPTION: PID_INTSITE = 7i32;
-pub const PID_INTSITE_FLAGS: PID_INTSITE = 9i32;
-pub const PID_INTSITE_ICONFILE: PID_INTSITE = 21i32;
-pub const PID_INTSITE_ICONINDEX: PID_INTSITE = 20i32;
-pub const PID_INTSITE_LASTMOD: PID_INTSITE = 5i32;
-pub const PID_INTSITE_LASTVISIT: PID_INTSITE = 4i32;
-pub const PID_INTSITE_RECURSE: PID_INTSITE = 12i32;
-pub const PID_INTSITE_ROAMED: PID_INTSITE = 34i32;
-pub const PID_INTSITE_SUBSCRIPTION: PID_INTSITE = 14i32;
-pub const PID_INTSITE_TITLE: PID_INTSITE = 16i32;
-pub const PID_INTSITE_TRACKING: PID_INTSITE = 19i32;
-pub const PID_INTSITE_URL: PID_INTSITE = 15i32;
-pub const PID_INTSITE_VISITCOUNT: PID_INTSITE = 6i32;
-pub const PID_INTSITE_WATCH: PID_INTSITE = 13i32;
-pub const PID_INTSITE_WHATSNEW: PID_INTSITE = 2i32;
+pub const PID_INTSITE_AUTHOR: PID_INTSITE = 3;
+pub const PID_INTSITE_CODEPAGE: PID_INTSITE = 18;
+pub const PID_INTSITE_COMMENT: PID_INTSITE = 8;
+pub const PID_INTSITE_CONTENTCODE: PID_INTSITE = 11;
+pub const PID_INTSITE_CONTENTLEN: PID_INTSITE = 10;
+pub const PID_INTSITE_DESCRIPTION: PID_INTSITE = 7;
+pub const PID_INTSITE_FLAGS: PID_INTSITE = 9;
+pub const PID_INTSITE_ICONFILE: PID_INTSITE = 21;
+pub const PID_INTSITE_ICONINDEX: PID_INTSITE = 20;
+pub const PID_INTSITE_LASTMOD: PID_INTSITE = 5;
+pub const PID_INTSITE_LASTVISIT: PID_INTSITE = 4;
+pub const PID_INTSITE_RECURSE: PID_INTSITE = 12;
+pub const PID_INTSITE_ROAMED: PID_INTSITE = 34;
+pub const PID_INTSITE_SUBSCRIPTION: PID_INTSITE = 14;
+pub const PID_INTSITE_TITLE: PID_INTSITE = 16;
+pub const PID_INTSITE_TRACKING: PID_INTSITE = 19;
+pub const PID_INTSITE_URL: PID_INTSITE = 15;
+pub const PID_INTSITE_VISITCOUNT: PID_INTSITE = 6;
+pub const PID_INTSITE_WATCH: PID_INTSITE = 13;
+pub const PID_INTSITE_WHATSNEW: PID_INTSITE = 2;
 pub type PID_IS = i32;
-pub const PID_IS_AUTHOR: PID_IS = 11i32;
-pub const PID_IS_COMMENT: PID_IS = 13i32;
-pub const PID_IS_DESCRIPTION: PID_IS = 12i32;
-pub const PID_IS_HOTKEY: PID_IS = 6i32;
-pub const PID_IS_ICONFILE: PID_IS = 9i32;
-pub const PID_IS_ICONINDEX: PID_IS = 8i32;
-pub const PID_IS_NAME: PID_IS = 4i32;
-pub const PID_IS_ROAMED: PID_IS = 15i32;
-pub const PID_IS_SHOWCMD: PID_IS = 7i32;
-pub const PID_IS_URL: PID_IS = 2i32;
-pub const PID_IS_WHATSNEW: PID_IS = 10i32;
-pub const PID_IS_WORKINGDIR: PID_IS = 5i32;
-pub const PID_LINK_TARGET: u32 = 2u32;
-pub const PID_LINK_TARGET_TYPE: u32 = 3u32;
-pub const PID_MISC_ACCESSCOUNT: u32 = 3u32;
-pub const PID_MISC_OWNER: u32 = 4u32;
-pub const PID_MISC_PICS: u32 = 6u32;
-pub const PID_MISC_STATUS: u32 = 2u32;
-pub const PID_NETRESOURCE: u32 = 1u32;
-pub const PID_NETWORKLOCATION: u32 = 4u32;
-pub const PID_QUERY_RANK: u32 = 2u32;
-pub const PID_SHARE_CSC_STATUS: u32 = 2u32;
-pub const PID_SYNC_COPY_IN: u32 = 2u32;
-pub const PID_VOLUME_CAPACITY: u32 = 3u32;
-pub const PID_VOLUME_FILESYSTEM: u32 = 4u32;
-pub const PID_VOLUME_FREE: u32 = 2u32;
-pub const PID_WHICHFOLDER: u32 = 3u32;
-pub const PIFDEFFILESIZE: u32 = 80u32;
-pub const PIFDEFPATHSIZE: u32 = 64u32;
-pub const PIFMAXFILEPATH: u32 = 260u32;
-pub const PIFNAMESIZE: u32 = 30u32;
-pub const PIFPARAMSSIZE: u32 = 64u32;
-pub const PIFSHDATASIZE: u32 = 64u32;
-pub const PIFSHPROGSIZE: u32 = 64u32;
-pub const PIFSTARTLOCSIZE: u32 = 63u32;
+pub const PID_IS_AUTHOR: PID_IS = 11;
+pub const PID_IS_COMMENT: PID_IS = 13;
+pub const PID_IS_DESCRIPTION: PID_IS = 12;
+pub const PID_IS_HOTKEY: PID_IS = 6;
+pub const PID_IS_ICONFILE: PID_IS = 9;
+pub const PID_IS_ICONINDEX: PID_IS = 8;
+pub const PID_IS_NAME: PID_IS = 4;
+pub const PID_IS_ROAMED: PID_IS = 15;
+pub const PID_IS_SHOWCMD: PID_IS = 7;
+pub const PID_IS_URL: PID_IS = 2;
+pub const PID_IS_WHATSNEW: PID_IS = 10;
+pub const PID_IS_WORKINGDIR: PID_IS = 5;
+pub const PID_LINK_TARGET: u32 = 2;
+pub const PID_LINK_TARGET_TYPE: u32 = 3;
+pub const PID_MISC_ACCESSCOUNT: u32 = 3;
+pub const PID_MISC_OWNER: u32 = 4;
+pub const PID_MISC_PICS: u32 = 6;
+pub const PID_MISC_STATUS: u32 = 2;
+pub const PID_NETRESOURCE: u32 = 1;
+pub const PID_NETWORKLOCATION: u32 = 4;
+pub const PID_QUERY_RANK: u32 = 2;
+pub const PID_SHARE_CSC_STATUS: u32 = 2;
+pub const PID_SYNC_COPY_IN: u32 = 2;
+pub const PID_VOLUME_CAPACITY: u32 = 3;
+pub const PID_VOLUME_FILESYSTEM: u32 = 4;
+pub const PID_VOLUME_FREE: u32 = 2;
+pub const PID_WHICHFOLDER: u32 = 3;
+pub const PIFDEFFILESIZE: u32 = 80;
+pub const PIFDEFPATHSIZE: u32 = 64;
+pub const PIFMAXFILEPATH: u32 = 260;
+pub const PIFNAMESIZE: u32 = 30;
+pub const PIFPARAMSSIZE: u32 = 64;
+pub const PIFSHDATASIZE: u32 = 64;
+pub const PIFSHPROGSIZE: u32 = 64;
+pub const PIFSTARTLOCSIZE: u32 = 63;
 pub const PINLogonCredentialProvider: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xcb82ea12_9f71_446d_89e1_8d0924e1256e);
-pub const PLATFORM_BROWSERONLY: u32 = 1u32;
-pub const PLATFORM_IE3: u32 = 1u32;
-pub const PLATFORM_INTEGRATED: u32 = 2u32;
-pub const PLATFORM_UNKNOWN: u32 = 0u32;
-pub const PMSF_DONT_STRIP_SPACES: u32 = 65536u32;
-pub const PMSF_MULTIPLE: u32 = 1u32;
-pub const PMSF_NORMAL: u32 = 0u32;
-pub const PO_DELETE: u32 = 19u32;
-pub const PO_PORTCHANGE: u32 = 32u32;
-pub const PO_RENAME: u32 = 20u32;
-pub const PO_REN_PORT: u32 = 52u32;
-pub const PPCF_ADDARGUMENTS: u32 = 3u32;
-pub const PPCF_ADDQUOTES: u32 = 1u32;
-pub const PPCF_FORCEQUALIFY: u32 = 64u32;
-pub const PPCF_LONGESTPOSSIBLE: u32 = 128u32;
-pub const PPCF_NODIRECTORIES: u32 = 16u32;
+pub const PLATFORM_BROWSERONLY: u32 = 1;
+pub const PLATFORM_IE3: u32 = 1;
+pub const PLATFORM_INTEGRATED: u32 = 2;
+pub const PLATFORM_UNKNOWN: u32 = 0;
+pub const PMSF_DONT_STRIP_SPACES: u32 = 65536;
+pub const PMSF_MULTIPLE: u32 = 1;
+pub const PMSF_NORMAL: u32 = 0;
+pub const PO_DELETE: u32 = 19;
+pub const PO_PORTCHANGE: u32 = 32;
+pub const PO_RENAME: u32 = 20;
+pub const PO_REN_PORT: u32 = 52;
+pub const PPCF_ADDARGUMENTS: u32 = 3;
+pub const PPCF_ADDQUOTES: u32 = 1;
+pub const PPCF_FORCEQUALIFY: u32 = 64;
+pub const PPCF_LONGESTPOSSIBLE: u32 = 128;
+pub const PPCF_NODIRECTORIES: u32 = 16;
 #[repr(C)]
 #[cfg(feature = "Win32_UI_WindowsAndMessaging")]
 #[derive(Clone, Copy)]
@@ -4719,22 +4864,23 @@ impl Default for PREVIEWHANDLERFRAMEINFO {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const PRF_DONTFINDLNK: PRF_FLAGS = 8i32;
-pub const PRF_FIRSTDIRDEF: PRF_FLAGS = 4i32;
+pub const PRF_DONTFINDLNK: PRF_FLAGS = 8;
+pub const PRF_FIRSTDIRDEF: PRF_FLAGS = 4;
 pub type PRF_FLAGS = i32;
-pub const PRF_REQUIREABSOLUTE: PRF_FLAGS = 16i32;
-pub const PRF_TRYPROGRAMEXTENSIONS: PRF_FLAGS = 3i32;
-pub const PRF_VERIFYEXISTS: PRF_FLAGS = 1i32;
-pub const PRINTACTION_DOCUMENTDEFAULTS: u32 = 6u32;
-pub const PRINTACTION_NETINSTALL: u32 = 2u32;
-pub const PRINTACTION_NETINSTALLLINK: u32 = 3u32;
-pub const PRINTACTION_OPEN: u32 = 0u32;
-pub const PRINTACTION_OPENNETPRN: u32 = 5u32;
-pub const PRINTACTION_PROPERTIES: u32 = 1u32;
-pub const PRINTACTION_SERVERPROPERTIES: u32 = 7u32;
-pub const PRINTACTION_TESTPAGE: u32 = 4u32;
-pub const PRINT_PROP_FORCE_NAME: u32 = 1u32;
+pub const PRF_REQUIREABSOLUTE: PRF_FLAGS = 16;
+pub const PRF_TRYPROGRAMEXTENSIONS: PRF_FLAGS = 3;
+pub const PRF_VERIFYEXISTS: PRF_FLAGS = 1;
+pub const PRINTACTION_DOCUMENTDEFAULTS: u32 = 6;
+pub const PRINTACTION_NETINSTALL: u32 = 2;
+pub const PRINTACTION_NETINSTALLLINK: u32 = 3;
+pub const PRINTACTION_OPEN: u32 = 0;
+pub const PRINTACTION_OPENNETPRN: u32 = 5;
+pub const PRINTACTION_PROPERTIES: u32 = 1;
+pub const PRINTACTION_SERVERPROPERTIES: u32 = 7;
+pub const PRINTACTION_TESTPAGE: u32 = 4;
+pub const PRINT_PROP_FORCE_NAME: u32 = 1;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct PROFILEINFOA {
     pub dwSize: u32,
@@ -4746,12 +4892,14 @@ pub struct PROFILEINFOA {
     pub lpPolicyPath: windows_sys::core::PSTR,
     pub hProfile: super::super::Foundation::HANDLE,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for PROFILEINFOA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct PROFILEINFOW {
     pub dwSize: u32,
@@ -4763,19 +4911,20 @@ pub struct PROFILEINFOW {
     pub lpPolicyPath: windows_sys::core::PWSTR,
     pub hProfile: super::super::Foundation::HANDLE,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for PROFILEINFOW {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const PROGDLG_AUTOTIME: u32 = 2u32;
-pub const PROGDLG_MARQUEEPROGRESS: u32 = 32u32;
-pub const PROGDLG_MODAL: u32 = 1u32;
-pub const PROGDLG_NOCANCEL: u32 = 64u32;
-pub const PROGDLG_NOMINIMIZE: u32 = 8u32;
-pub const PROGDLG_NOPROGRESSBAR: u32 = 16u32;
-pub const PROGDLG_NORMAL: u32 = 0u32;
-pub const PROGDLG_NOTIME: u32 = 4u32;
+pub const PROGDLG_AUTOTIME: u32 = 2;
+pub const PROGDLG_MARQUEEPROGRESS: u32 = 32;
+pub const PROGDLG_MODAL: u32 = 1;
+pub const PROGDLG_NOCANCEL: u32 = 64;
+pub const PROGDLG_NOMINIMIZE: u32 = 8;
+pub const PROGDLG_NOPROGRESSBAR: u32 = 16;
+pub const PROGDLG_NORMAL: u32 = 0;
+pub const PROGDLG_NOTIME: u32 = 4;
 pub const PROPSTR_EXTENSIONCOMPLETIONSTATE: windows_sys::core::PCWSTR = windows_sys::core::w!("ExtensionCompletionState");
 pub const PROP_CONTRACT_DELEGATE: windows_sys::core::PCWSTR = windows_sys::core::w!("ContractDelegate");
 pub const PSGUID_AUDIO: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x64440490_4c8b_11d1_8b70_080036b11a03);
@@ -4800,6 +4949,7 @@ pub const PSGUID_VIDEO: windows_sys::core::GUID = windows_sys::core::GUID::from_
 pub const PSGUID_VOLUME: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x9b174b35_40ff_11d2_a27e_00c04fc30871);
 pub const PSGUID_WEBVIEW: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xf2275480_f782_4291_bd94_f13693513aec);
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct PUBAPPINFO {
     pub cbSize: u32,
@@ -4810,6 +4960,7 @@ pub struct PUBAPPINFO {
     pub stScheduled: super::super::Foundation::SYSTEMTIME,
     pub stExpire: super::super::Foundation::SYSTEMTIME,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for PUBAPPINFO {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -4820,7 +4971,7 @@ pub const PackageDebugSettings: windows_sys::core::GUID = windows_sys::core::GUI
 pub const PasswordCredentialProvider: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x60b78e88_ead8_445c_9cfd_0b87f74ea6cd);
 pub const PreviousVersions: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x596ab062_b4d2_4215_9f74_e9109b0a8153);
 pub const PropertiesUI: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xd912f8cf_0396_4915_884e_fb425d32943b);
-pub const ProtectedModeRedirect: NewProcessCauseConstants = 1i32;
+pub const ProtectedModeRedirect: NewProcessCauseConstants = 1;
 pub const PublishDropTarget: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xcc6eeffb_43f6_46c5_9619_51d571967f7d);
 pub const PublishingWizard: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x6b33163c_76a5_4b6c_bf21_45de9cd503a1);
 #[repr(C)]
@@ -4856,10 +5007,10 @@ pub struct QCMINFO_IDMAP_PLACEMENT {
     pub id: u32,
     pub fFlags: u32,
 }
-pub const QCMINFO_PLACE_AFTER: u32 = 1u32;
-pub const QCMINFO_PLACE_BEFORE: u32 = 0u32;
-pub const QIF_CACHED: QITIPF_FLAGS = 1i32;
-pub const QIF_DONTEXPANDFOLDER: QITIPF_FLAGS = 2i32;
+pub const QCMINFO_PLACE_AFTER: u32 = 1;
+pub const QCMINFO_PLACE_BEFORE: u32 = 0;
+pub const QIF_CACHED: QITIPF_FLAGS = 1;
+pub const QIF_DONTEXPANDFOLDER: QITIPF_FLAGS = 2;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct QITAB {
@@ -4871,318 +5022,318 @@ impl Default for QITAB {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const QITIPF_DEFAULT: QITIPF_FLAGS = 0i32;
+pub const QITIPF_DEFAULT: QITIPF_FLAGS = 0;
 pub type QITIPF_FLAGS = i32;
-pub const QITIPF_LINKNOTARGET: QITIPF_FLAGS = 2i32;
-pub const QITIPF_LINKUSETARGET: QITIPF_FLAGS = 4i32;
-pub const QITIPF_SINGLELINE: QITIPF_FLAGS = 16i32;
-pub const QITIPF_USENAME: QITIPF_FLAGS = 1i32;
-pub const QITIPF_USESLOWTIP: QITIPF_FLAGS = 8i32;
+pub const QITIPF_LINKNOTARGET: QITIPF_FLAGS = 2;
+pub const QITIPF_LINKUSETARGET: QITIPF_FLAGS = 4;
+pub const QITIPF_SINGLELINE: QITIPF_FLAGS = 16;
+pub const QITIPF_USENAME: QITIPF_FLAGS = 1;
+pub const QITIPF_USESLOWTIP: QITIPF_FLAGS = 8;
 pub type QUERY_USER_NOTIFICATION_STATE = i32;
-pub const QUNS_ACCEPTS_NOTIFICATIONS: QUERY_USER_NOTIFICATION_STATE = 5i32;
-pub const QUNS_APP: QUERY_USER_NOTIFICATION_STATE = 7i32;
-pub const QUNS_BUSY: QUERY_USER_NOTIFICATION_STATE = 2i32;
-pub const QUNS_NOT_PRESENT: QUERY_USER_NOTIFICATION_STATE = 1i32;
-pub const QUNS_PRESENTATION_MODE: QUERY_USER_NOTIFICATION_STATE = 4i32;
-pub const QUNS_QUIET_TIME: QUERY_USER_NOTIFICATION_STATE = 6i32;
-pub const QUNS_RUNNING_D3D_FULL_SCREEN: QUERY_USER_NOTIFICATION_STATE = 3i32;
+pub const QUNS_ACCEPTS_NOTIFICATIONS: QUERY_USER_NOTIFICATION_STATE = 5;
+pub const QUNS_APP: QUERY_USER_NOTIFICATION_STATE = 7;
+pub const QUNS_BUSY: QUERY_USER_NOTIFICATION_STATE = 2;
+pub const QUNS_NOT_PRESENT: QUERY_USER_NOTIFICATION_STATE = 1;
+pub const QUNS_PRESENTATION_MODE: QUERY_USER_NOTIFICATION_STATE = 4;
+pub const QUNS_QUIET_TIME: QUERY_USER_NOTIFICATION_STATE = 6;
+pub const QUNS_RUNNING_D3D_FULL_SCREEN: QUERY_USER_NOTIFICATION_STATE = 3;
 pub const QueryCancelAutoPlay: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x331f1768_05a9_4ddd_b86e_dae34ddc998a);
 pub const RASProvider: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x5537e283_b1e7_4ef8_9c6e_7ab0afe5056d);
-pub const REFRESH_COMPLETELY: RefreshConstants = 3i32;
-pub const REFRESH_IFEXPIRED: RefreshConstants = 1i32;
-pub const REFRESH_NORMAL: RefreshConstants = 0i32;
+pub const REFRESH_COMPLETELY: RefreshConstants = 3;
+pub const REFRESH_IFEXPIRED: RefreshConstants = 1;
+pub const REFRESH_NORMAL: RefreshConstants = 0;
 pub type RESTRICTIONS = i32;
-pub const REST_ALLOWBITBUCKDRIVES: RESTRICTIONS = 1073741905i32;
-pub const REST_ALLOWCOMMENTTOGGLE: RESTRICTIONS = 1090519044i32;
-pub const REST_ALLOWFILECLSIDJUNCTIONS: RESTRICTIONS = 1073741980i32;
-pub const REST_ALLOWLEGACYWEBVIEW: RESTRICTIONS = 1073741955i32;
-pub const REST_ALLOWUNHASHEDWEBVIEW: RESTRICTIONS = 1073741954i32;
-pub const REST_ARP_DONTGROUPPATCHES: RESTRICTIONS = 1073741996i32;
-pub const REST_ARP_NOADDPAGE: RESTRICTIONS = 1073741867i32;
-pub const REST_ARP_NOARP: RESTRICTIONS = 1073741865i32;
-pub const REST_ARP_NOCHOOSEPROGRAMSPAGE: RESTRICTIONS = 1073741997i32;
-pub const REST_ARP_NOREMOVEPAGE: RESTRICTIONS = 1073741866i32;
-pub const REST_ARP_NOWINSETUPPAGE: RESTRICTIONS = 1073741868i32;
-pub const REST_ARP_ShowPostSetup: RESTRICTIONS = 1073741861i32;
-pub const REST_BITBUCKCONFIRMDELETE: RESTRICTIONS = 1073741941i32;
-pub const REST_BITBUCKNOPROP: RESTRICTIONS = 1073741942i32;
-pub const REST_BITBUCKNUKEONDELETE: RESTRICTIONS = 1073741940i32;
-pub const REST_CLASSICSHELL: RESTRICTIONS = 1073741832i32;
-pub const REST_CLEARRECENTDOCSONEXIT: RESTRICTIONS = 1073741831i32;
-pub const REST_DISALLOWCPL: RESTRICTIONS = 1073741889i32;
-pub const REST_DISALLOWRUN: RESTRICTIONS = 1073741886i32;
-pub const REST_DONTRETRYBADNETNAME: RESTRICTIONS = 1073741979i32;
-pub const REST_DONTSHOWSUPERHIDDEN: RESTRICTIONS = 1073741879i32;
-pub const REST_ENFORCESHELLEXTSECURITY: RESTRICTIONS = 1048576i32;
-pub const REST_ENUMWORKGROUP: RESTRICTIONS = 1073741864i32;
-pub const REST_FORCEACTIVEDESKTOPON: RESTRICTIONS = 1073741898i32;
-pub const REST_FORCECOPYACLWITHFILE: RESTRICTIONS = 1073741851i32;
-pub const REST_FORCESTARTMENULOGOFF: RESTRICTIONS = 1073741874i32;
-pub const REST_GREYMSIADS: RESTRICTIONS = 1073741869i32;
-pub const REST_HASFINDCOMPUTERS: RESTRICTIONS = 1073741858i32;
-pub const REST_HIDECLOCK: RESTRICTIONS = 1073741936i32;
-pub const REST_HIDERUNASVERB: RESTRICTIONS = 1073741948i32;
-pub const REST_INHERITCONSOLEHANDLES: RESTRICTIONS = 1073741958i32;
-pub const REST_INTELLIMENUS: RESTRICTIONS = 1073741859i32;
-pub const REST_LINKRESOLVEIGNORELINKINFO: RESTRICTIONS = 2097152i32;
-pub const REST_MYCOMPNOPROP: RESTRICTIONS = 1073741912i32;
-pub const REST_MYDOCSNOPROP: RESTRICTIONS = 1073741913i32;
-pub const REST_MYDOCSONNET: RESTRICTIONS = 262144i32;
-pub const REST_MaxRecentDocs: RESTRICTIONS = 1073741872i32;
-pub const REST_NOACTIVEDESKTOP: RESTRICTIONS = 1073741828i32;
-pub const REST_NOACTIVEDESKTOPCHANGES: RESTRICTIONS = 1073741829i32;
-pub const REST_NOADDDESKCOMP: RESTRICTIONS = 1073741843i32;
-pub const REST_NOAUTOTRAYNOTIFY: RESTRICTIONS = 1073741909i32;
-pub const REST_NOCDBURNING: RESTRICTIONS = 1073741911i32;
-pub const REST_NOCHANGEMAPPEDDRIVECOMMENT: RESTRICTIONS = 1073741871i32;
-pub const REST_NOCHANGEMAPPEDDRIVELABEL: RESTRICTIONS = 1073741870i32;
-pub const REST_NOCHANGESTARMENU: RESTRICTIONS = 1073741856i32;
-pub const REST_NOCHANGINGWALLPAPER: RESTRICTIONS = 1073741841i32;
-pub const REST_NOCLOSE: RESTRICTIONS = 2i32;
-pub const REST_NOCLOSEDESKCOMP: RESTRICTIONS = 1073741845i32;
-pub const REST_NOCLOSE_DRAGDROPBAND: RESTRICTIONS = 1073741846i32;
-pub const REST_NOCOLORCHOICE: RESTRICTIONS = 1073741919i32;
-pub const REST_NOCOMMONGROUPS: RESTRICTIONS = 4194304i32;
-pub const REST_NOCONTROLPANEL: RESTRICTIONS = 1073741863i32;
-pub const REST_NOCONTROLPANELBARRICADE: RESTRICTIONS = 1073741907i32;
-pub const REST_NOCSC: RESTRICTIONS = 1073741862i32;
-pub const REST_NOCURRENTUSERRUN: RESTRICTIONS = 1073741895i32;
-pub const REST_NOCURRENTUSERRUNONCE: RESTRICTIONS = 1073741897i32;
-pub const REST_NOCUSTOMIZETHISFOLDER: RESTRICTIONS = 1073741876i32;
-pub const REST_NOCUSTOMIZEWEBVIEW: RESTRICTIONS = 1073741833i32;
-pub const REST_NODELDESKCOMP: RESTRICTIONS = 1073741844i32;
-pub const REST_NODESKCOMP: RESTRICTIONS = 1073741842i32;
-pub const REST_NODESKTOP: RESTRICTIONS = 64i32;
-pub const REST_NODESKTOPCLEANUP: RESTRICTIONS = 1073741939i32;
-pub const REST_NODISCONNECT: RESTRICTIONS = 1090519041i32;
-pub const REST_NODISPBACKGROUND: RESTRICTIONS = 1073741943i32;
-pub const REST_NODISPLAYAPPEARANCEPAGE: RESTRICTIONS = 1073741915i32;
-pub const REST_NODISPLAYCPL: RESTRICTIONS = 1073741947i32;
-pub const REST_NODISPSCREENSAVEPG: RESTRICTIONS = 1073741944i32;
-pub const REST_NODISPSCREENSAVEPREVIEW: RESTRICTIONS = 1073741946i32;
-pub const REST_NODISPSETTINGSPG: RESTRICTIONS = 1073741945i32;
-pub const REST_NODRIVEAUTORUN: RESTRICTIONS = 512i32;
-pub const REST_NODRIVES: RESTRICTIONS = 256i32;
-pub const REST_NODRIVETYPEAUTORUN: RESTRICTIONS = 1024i32;
-pub const REST_NOEDITDESKCOMP: RESTRICTIONS = 1073741848i32;
-pub const REST_NOENCRYPTION: RESTRICTIONS = 1073741877i32;
-pub const REST_NOENCRYPTONMOVE: RESTRICTIONS = 1073741893i32;
-pub const REST_NOENTIRENETWORK: RESTRICTIONS = 1073741938i32;
-pub const REST_NOENUMENTIRENETWORK: RESTRICTIONS = 1073741971i32;
-pub const REST_NOEXITTODOS: RESTRICTIONS = 524288i32;
-pub const REST_NOFAVORITESMENU: RESTRICTIONS = 1073741830i32;
-pub const REST_NOFILEASSOCIATE: RESTRICTIONS = 1090519043i32;
-pub const REST_NOFILEMENU: RESTRICTIONS = 8i32;
-pub const REST_NOFIND: RESTRICTIONS = 128i32;
-pub const REST_NOFOLDEROPTIONS: RESTRICTIONS = 1073741857i32;
-pub const REST_NOFORGETSOFTWAREUPDATE: RESTRICTIONS = 1073741853i32;
-pub const REST_NOHARDWARETAB: RESTRICTIONS = 1073741881i32;
-pub const REST_NOHTMLWALLPAPER: RESTRICTIONS = 1073741840i32;
-pub const REST_NOINTERNETICON: RESTRICTIONS = 1073741825i32;
-pub const REST_NOINTERNETOPENWITH: RESTRICTIONS = 1073741973i32;
-pub const REST_NOLOCALMACHINERUN: RESTRICTIONS = 1073741894i32;
-pub const REST_NOLOCALMACHINERUNONCE: RESTRICTIONS = 1073741896i32;
-pub const REST_NOLOWDISKSPACECHECKS: RESTRICTIONS = 1073741937i32;
-pub const REST_NOMANAGEMYCOMPUTERVERB: RESTRICTIONS = 1073741884i32;
-pub const REST_NOMOVINGBAND: RESTRICTIONS = 1073741847i32;
-pub const REST_NOMYCOMPUTERICON: RESTRICTIONS = 1073741923i32;
-pub const REST_NONE: RESTRICTIONS = 0i32;
-pub const REST_NONETCONNECTDISCONNECT: RESTRICTIONS = 134217728i32;
-pub const REST_NONETCRAWL: RESTRICTIONS = 1073741901i32;
-pub const REST_NONETHOOD: RESTRICTIONS = 2048i32;
-pub const REST_NONETWORKCONNECTIONS: RESTRICTIONS = 1073741873i32;
-pub const REST_NONLEGACYSHELLMODE: RESTRICTIONS = 1073741906i32;
-pub const REST_NOONLINEPRINTSWIZARD: RESTRICTIONS = 1073741952i32;
-pub const REST_NOPRINTERADD: RESTRICTIONS = 65536i32;
-pub const REST_NOPRINTERDELETE: RESTRICTIONS = 32768i32;
-pub const REST_NOPRINTERTABS: RESTRICTIONS = 16384i32;
-pub const REST_NOPUBLISHWIZARD: RESTRICTIONS = 1073741951i32;
-pub const REST_NORECENTDOCSHISTORY: RESTRICTIONS = 1073741826i32;
-pub const REST_NORECENTDOCSMENU: RESTRICTIONS = 1073741827i32;
-pub const REST_NOREMOTECHANGENOTIFY: RESTRICTIONS = 1073741969i32;
-pub const REST_NOREMOTERECURSIVEEVENTS: RESTRICTIONS = 1073741961i32;
-pub const REST_NORESOLVESEARCH: RESTRICTIONS = 1073741849i32;
-pub const REST_NORESOLVETRACK: RESTRICTIONS = 1073741850i32;
-pub const REST_NORUN: RESTRICTIONS = 1i32;
-pub const REST_NORUNASINSTALLPROMPT: RESTRICTIONS = 1073741882i32;
-pub const REST_NOSAVESET: RESTRICTIONS = 4i32;
-pub const REST_NOSECURITY: RESTRICTIONS = 1090519042i32;
-pub const REST_NOSETACTIVEDESKTOP: RESTRICTIONS = 1073741854i32;
-pub const REST_NOSETFOLDERS: RESTRICTIONS = 16i32;
-pub const REST_NOSETTASKBAR: RESTRICTIONS = 32i32;
-pub const REST_NOSETTINGSASSIST: RESTRICTIONS = 536870912i32;
-pub const REST_NOSHAREDDOCUMENTS: RESTRICTIONS = 1073741902i32;
-pub const REST_NOSHELLSEARCHBUTTON: RESTRICTIONS = 1073741880i32;
-pub const REST_NOSIZECHOICE: RESTRICTIONS = 1073741918i32;
-pub const REST_NOSMBALLOONTIP: RESTRICTIONS = 1073741890i32;
-pub const REST_NOSMCONFIGUREPROGRAMS: RESTRICTIONS = 1073741935i32;
-pub const REST_NOSMEJECTPC: RESTRICTIONS = 1073741927i32;
-pub const REST_NOSMHELP: RESTRICTIONS = 1073741891i32;
-pub const REST_NOSMMFUPROGRAMS: RESTRICTIONS = 1073741929i32;
-pub const REST_NOSMMOREPROGRAMS: RESTRICTIONS = 1073741928i32;
-pub const REST_NOSMMYDOCS: RESTRICTIONS = 1073741903i32;
-pub const REST_NOSMMYMUSIC: RESTRICTIONS = 1073741926i32;
-pub const REST_NOSMMYPICS: RESTRICTIONS = 1073741904i32;
-pub const REST_NOSMNETWORKPLACES: RESTRICTIONS = 1073741924i32;
-pub const REST_NOSMPINNEDLIST: RESTRICTIONS = 1073741925i32;
-pub const REST_NOSTARTMENUSUBFOLDERS: RESTRICTIONS = 131072i32;
-pub const REST_NOSTARTPAGE: RESTRICTIONS = 1073741908i32;
-pub const REST_NOSTARTPANEL: RESTRICTIONS = 1073741914i32;
-pub const REST_NOSTRCMPLOGICAL: RESTRICTIONS = 1073741950i32;
-pub const REST_NOTASKGROUPING: RESTRICTIONS = 1073741910i32;
-pub const REST_NOTHEMESTAB: RESTRICTIONS = 1073741916i32;
-pub const REST_NOTHUMBNAILCACHE: RESTRICTIONS = 1073741949i32;
-pub const REST_NOTOOLBARSONTASKBAR: RESTRICTIONS = 1073741931i32;
-pub const REST_NOTRAYCONTEXTMENU: RESTRICTIONS = 33554432i32;
-pub const REST_NOTRAYITEMSDISPLAY: RESTRICTIONS = 1073741930i32;
-pub const REST_NOUPDATEWINDOWS: RESTRICTIONS = 1073741855i32;
-pub const REST_NOUPNPINSTALL: RESTRICTIONS = 1073741981i32;
-pub const REST_NOUSERNAMEINSTARTPANEL: RESTRICTIONS = 1073741922i32;
-pub const REST_NOVIEWCONTEXTMENU: RESTRICTIONS = 67108864i32;
-pub const REST_NOVIEWONDRIVE: RESTRICTIONS = 1073741900i32;
-pub const REST_NOVISUALSTYLECHOICE: RESTRICTIONS = 1073741917i32;
-pub const REST_NOWEB: RESTRICTIONS = 16777216i32;
-pub const REST_NOWEBSERVICES: RESTRICTIONS = 1073741953i32;
-pub const REST_NOWEBVIEW: RESTRICTIONS = 1073741875i32;
-pub const REST_NOWELCOMESCREEN: RESTRICTIONS = 1073741887i32;
-pub const REST_NOWINKEYS: RESTRICTIONS = 1073741892i32;
-pub const REST_PROMPTRUNASINSTALLNETPATH: RESTRICTIONS = 1073741883i32;
-pub const REST_RESTRICTCPL: RESTRICTIONS = 1073741888i32;
-pub const REST_RESTRICTRUN: RESTRICTIONS = 8192i32;
-pub const REST_REVERTWEBVIEWSECURITY: RESTRICTIONS = 1073741956i32;
-pub const REST_RUNDLGMEMCHECKBOX: RESTRICTIONS = 1073741860i32;
-pub const REST_SEPARATEDESKTOPPROCESS: RESTRICTIONS = 8388608i32;
-pub const REST_SETVISUALSTYLE: RESTRICTIONS = 1073741920i32;
-pub const REST_STARTBANNER: RESTRICTIONS = 4096i32;
-pub const REST_STARTMENULOGOFF: RESTRICTIONS = 268435456i32;
-pub const REST_STARTRUNNOHOMEPATH: RESTRICTIONS = 1073741921i32;
+pub const REST_ALLOWBITBUCKDRIVES: RESTRICTIONS = 1073741905;
+pub const REST_ALLOWCOMMENTTOGGLE: RESTRICTIONS = 1090519044;
+pub const REST_ALLOWFILECLSIDJUNCTIONS: RESTRICTIONS = 1073741980;
+pub const REST_ALLOWLEGACYWEBVIEW: RESTRICTIONS = 1073741955;
+pub const REST_ALLOWUNHASHEDWEBVIEW: RESTRICTIONS = 1073741954;
+pub const REST_ARP_DONTGROUPPATCHES: RESTRICTIONS = 1073741996;
+pub const REST_ARP_NOADDPAGE: RESTRICTIONS = 1073741867;
+pub const REST_ARP_NOARP: RESTRICTIONS = 1073741865;
+pub const REST_ARP_NOCHOOSEPROGRAMSPAGE: RESTRICTIONS = 1073741997;
+pub const REST_ARP_NOREMOVEPAGE: RESTRICTIONS = 1073741866;
+pub const REST_ARP_NOWINSETUPPAGE: RESTRICTIONS = 1073741868;
+pub const REST_ARP_ShowPostSetup: RESTRICTIONS = 1073741861;
+pub const REST_BITBUCKCONFIRMDELETE: RESTRICTIONS = 1073741941;
+pub const REST_BITBUCKNOPROP: RESTRICTIONS = 1073741942;
+pub const REST_BITBUCKNUKEONDELETE: RESTRICTIONS = 1073741940;
+pub const REST_CLASSICSHELL: RESTRICTIONS = 1073741832;
+pub const REST_CLEARRECENTDOCSONEXIT: RESTRICTIONS = 1073741831;
+pub const REST_DISALLOWCPL: RESTRICTIONS = 1073741889;
+pub const REST_DISALLOWRUN: RESTRICTIONS = 1073741886;
+pub const REST_DONTRETRYBADNETNAME: RESTRICTIONS = 1073741979;
+pub const REST_DONTSHOWSUPERHIDDEN: RESTRICTIONS = 1073741879;
+pub const REST_ENFORCESHELLEXTSECURITY: RESTRICTIONS = 1048576;
+pub const REST_ENUMWORKGROUP: RESTRICTIONS = 1073741864;
+pub const REST_FORCEACTIVEDESKTOPON: RESTRICTIONS = 1073741898;
+pub const REST_FORCECOPYACLWITHFILE: RESTRICTIONS = 1073741851;
+pub const REST_FORCESTARTMENULOGOFF: RESTRICTIONS = 1073741874;
+pub const REST_GREYMSIADS: RESTRICTIONS = 1073741869;
+pub const REST_HASFINDCOMPUTERS: RESTRICTIONS = 1073741858;
+pub const REST_HIDECLOCK: RESTRICTIONS = 1073741936;
+pub const REST_HIDERUNASVERB: RESTRICTIONS = 1073741948;
+pub const REST_INHERITCONSOLEHANDLES: RESTRICTIONS = 1073741958;
+pub const REST_INTELLIMENUS: RESTRICTIONS = 1073741859;
+pub const REST_LINKRESOLVEIGNORELINKINFO: RESTRICTIONS = 2097152;
+pub const REST_MYCOMPNOPROP: RESTRICTIONS = 1073741912;
+pub const REST_MYDOCSNOPROP: RESTRICTIONS = 1073741913;
+pub const REST_MYDOCSONNET: RESTRICTIONS = 262144;
+pub const REST_MaxRecentDocs: RESTRICTIONS = 1073741872;
+pub const REST_NOACTIVEDESKTOP: RESTRICTIONS = 1073741828;
+pub const REST_NOACTIVEDESKTOPCHANGES: RESTRICTIONS = 1073741829;
+pub const REST_NOADDDESKCOMP: RESTRICTIONS = 1073741843;
+pub const REST_NOAUTOTRAYNOTIFY: RESTRICTIONS = 1073741909;
+pub const REST_NOCDBURNING: RESTRICTIONS = 1073741911;
+pub const REST_NOCHANGEMAPPEDDRIVECOMMENT: RESTRICTIONS = 1073741871;
+pub const REST_NOCHANGEMAPPEDDRIVELABEL: RESTRICTIONS = 1073741870;
+pub const REST_NOCHANGESTARMENU: RESTRICTIONS = 1073741856;
+pub const REST_NOCHANGINGWALLPAPER: RESTRICTIONS = 1073741841;
+pub const REST_NOCLOSE: RESTRICTIONS = 2;
+pub const REST_NOCLOSEDESKCOMP: RESTRICTIONS = 1073741845;
+pub const REST_NOCLOSE_DRAGDROPBAND: RESTRICTIONS = 1073741846;
+pub const REST_NOCOLORCHOICE: RESTRICTIONS = 1073741919;
+pub const REST_NOCOMMONGROUPS: RESTRICTIONS = 4194304;
+pub const REST_NOCONTROLPANEL: RESTRICTIONS = 1073741863;
+pub const REST_NOCONTROLPANELBARRICADE: RESTRICTIONS = 1073741907;
+pub const REST_NOCSC: RESTRICTIONS = 1073741862;
+pub const REST_NOCURRENTUSERRUN: RESTRICTIONS = 1073741895;
+pub const REST_NOCURRENTUSERRUNONCE: RESTRICTIONS = 1073741897;
+pub const REST_NOCUSTOMIZETHISFOLDER: RESTRICTIONS = 1073741876;
+pub const REST_NOCUSTOMIZEWEBVIEW: RESTRICTIONS = 1073741833;
+pub const REST_NODELDESKCOMP: RESTRICTIONS = 1073741844;
+pub const REST_NODESKCOMP: RESTRICTIONS = 1073741842;
+pub const REST_NODESKTOP: RESTRICTIONS = 64;
+pub const REST_NODESKTOPCLEANUP: RESTRICTIONS = 1073741939;
+pub const REST_NODISCONNECT: RESTRICTIONS = 1090519041;
+pub const REST_NODISPBACKGROUND: RESTRICTIONS = 1073741943;
+pub const REST_NODISPLAYAPPEARANCEPAGE: RESTRICTIONS = 1073741915;
+pub const REST_NODISPLAYCPL: RESTRICTIONS = 1073741947;
+pub const REST_NODISPSCREENSAVEPG: RESTRICTIONS = 1073741944;
+pub const REST_NODISPSCREENSAVEPREVIEW: RESTRICTIONS = 1073741946;
+pub const REST_NODISPSETTINGSPG: RESTRICTIONS = 1073741945;
+pub const REST_NODRIVEAUTORUN: RESTRICTIONS = 512;
+pub const REST_NODRIVES: RESTRICTIONS = 256;
+pub const REST_NODRIVETYPEAUTORUN: RESTRICTIONS = 1024;
+pub const REST_NOEDITDESKCOMP: RESTRICTIONS = 1073741848;
+pub const REST_NOENCRYPTION: RESTRICTIONS = 1073741877;
+pub const REST_NOENCRYPTONMOVE: RESTRICTIONS = 1073741893;
+pub const REST_NOENTIRENETWORK: RESTRICTIONS = 1073741938;
+pub const REST_NOENUMENTIRENETWORK: RESTRICTIONS = 1073741971;
+pub const REST_NOEXITTODOS: RESTRICTIONS = 524288;
+pub const REST_NOFAVORITESMENU: RESTRICTIONS = 1073741830;
+pub const REST_NOFILEASSOCIATE: RESTRICTIONS = 1090519043;
+pub const REST_NOFILEMENU: RESTRICTIONS = 8;
+pub const REST_NOFIND: RESTRICTIONS = 128;
+pub const REST_NOFOLDEROPTIONS: RESTRICTIONS = 1073741857;
+pub const REST_NOFORGETSOFTWAREUPDATE: RESTRICTIONS = 1073741853;
+pub const REST_NOHARDWARETAB: RESTRICTIONS = 1073741881;
+pub const REST_NOHTMLWALLPAPER: RESTRICTIONS = 1073741840;
+pub const REST_NOINTERNETICON: RESTRICTIONS = 1073741825;
+pub const REST_NOINTERNETOPENWITH: RESTRICTIONS = 1073741973;
+pub const REST_NOLOCALMACHINERUN: RESTRICTIONS = 1073741894;
+pub const REST_NOLOCALMACHINERUNONCE: RESTRICTIONS = 1073741896;
+pub const REST_NOLOWDISKSPACECHECKS: RESTRICTIONS = 1073741937;
+pub const REST_NOMANAGEMYCOMPUTERVERB: RESTRICTIONS = 1073741884;
+pub const REST_NOMOVINGBAND: RESTRICTIONS = 1073741847;
+pub const REST_NOMYCOMPUTERICON: RESTRICTIONS = 1073741923;
+pub const REST_NONE: RESTRICTIONS = 0;
+pub const REST_NONETCONNECTDISCONNECT: RESTRICTIONS = 134217728;
+pub const REST_NONETCRAWL: RESTRICTIONS = 1073741901;
+pub const REST_NONETHOOD: RESTRICTIONS = 2048;
+pub const REST_NONETWORKCONNECTIONS: RESTRICTIONS = 1073741873;
+pub const REST_NONLEGACYSHELLMODE: RESTRICTIONS = 1073741906;
+pub const REST_NOONLINEPRINTSWIZARD: RESTRICTIONS = 1073741952;
+pub const REST_NOPRINTERADD: RESTRICTIONS = 65536;
+pub const REST_NOPRINTERDELETE: RESTRICTIONS = 32768;
+pub const REST_NOPRINTERTABS: RESTRICTIONS = 16384;
+pub const REST_NOPUBLISHWIZARD: RESTRICTIONS = 1073741951;
+pub const REST_NORECENTDOCSHISTORY: RESTRICTIONS = 1073741826;
+pub const REST_NORECENTDOCSMENU: RESTRICTIONS = 1073741827;
+pub const REST_NOREMOTECHANGENOTIFY: RESTRICTIONS = 1073741969;
+pub const REST_NOREMOTERECURSIVEEVENTS: RESTRICTIONS = 1073741961;
+pub const REST_NORESOLVESEARCH: RESTRICTIONS = 1073741849;
+pub const REST_NORESOLVETRACK: RESTRICTIONS = 1073741850;
+pub const REST_NORUN: RESTRICTIONS = 1;
+pub const REST_NORUNASINSTALLPROMPT: RESTRICTIONS = 1073741882;
+pub const REST_NOSAVESET: RESTRICTIONS = 4;
+pub const REST_NOSECURITY: RESTRICTIONS = 1090519042;
+pub const REST_NOSETACTIVEDESKTOP: RESTRICTIONS = 1073741854;
+pub const REST_NOSETFOLDERS: RESTRICTIONS = 16;
+pub const REST_NOSETTASKBAR: RESTRICTIONS = 32;
+pub const REST_NOSETTINGSASSIST: RESTRICTIONS = 536870912;
+pub const REST_NOSHAREDDOCUMENTS: RESTRICTIONS = 1073741902;
+pub const REST_NOSHELLSEARCHBUTTON: RESTRICTIONS = 1073741880;
+pub const REST_NOSIZECHOICE: RESTRICTIONS = 1073741918;
+pub const REST_NOSMBALLOONTIP: RESTRICTIONS = 1073741890;
+pub const REST_NOSMCONFIGUREPROGRAMS: RESTRICTIONS = 1073741935;
+pub const REST_NOSMEJECTPC: RESTRICTIONS = 1073741927;
+pub const REST_NOSMHELP: RESTRICTIONS = 1073741891;
+pub const REST_NOSMMFUPROGRAMS: RESTRICTIONS = 1073741929;
+pub const REST_NOSMMOREPROGRAMS: RESTRICTIONS = 1073741928;
+pub const REST_NOSMMYDOCS: RESTRICTIONS = 1073741903;
+pub const REST_NOSMMYMUSIC: RESTRICTIONS = 1073741926;
+pub const REST_NOSMMYPICS: RESTRICTIONS = 1073741904;
+pub const REST_NOSMNETWORKPLACES: RESTRICTIONS = 1073741924;
+pub const REST_NOSMPINNEDLIST: RESTRICTIONS = 1073741925;
+pub const REST_NOSTARTMENUSUBFOLDERS: RESTRICTIONS = 131072;
+pub const REST_NOSTARTPAGE: RESTRICTIONS = 1073741908;
+pub const REST_NOSTARTPANEL: RESTRICTIONS = 1073741914;
+pub const REST_NOSTRCMPLOGICAL: RESTRICTIONS = 1073741950;
+pub const REST_NOTASKGROUPING: RESTRICTIONS = 1073741910;
+pub const REST_NOTHEMESTAB: RESTRICTIONS = 1073741916;
+pub const REST_NOTHUMBNAILCACHE: RESTRICTIONS = 1073741949;
+pub const REST_NOTOOLBARSONTASKBAR: RESTRICTIONS = 1073741931;
+pub const REST_NOTRAYCONTEXTMENU: RESTRICTIONS = 33554432;
+pub const REST_NOTRAYITEMSDISPLAY: RESTRICTIONS = 1073741930;
+pub const REST_NOUPDATEWINDOWS: RESTRICTIONS = 1073741855;
+pub const REST_NOUPNPINSTALL: RESTRICTIONS = 1073741981;
+pub const REST_NOUSERNAMEINSTARTPANEL: RESTRICTIONS = 1073741922;
+pub const REST_NOVIEWCONTEXTMENU: RESTRICTIONS = 67108864;
+pub const REST_NOVIEWONDRIVE: RESTRICTIONS = 1073741900;
+pub const REST_NOVISUALSTYLECHOICE: RESTRICTIONS = 1073741917;
+pub const REST_NOWEB: RESTRICTIONS = 16777216;
+pub const REST_NOWEBSERVICES: RESTRICTIONS = 1073741953;
+pub const REST_NOWEBVIEW: RESTRICTIONS = 1073741875;
+pub const REST_NOWELCOMESCREEN: RESTRICTIONS = 1073741887;
+pub const REST_NOWINKEYS: RESTRICTIONS = 1073741892;
+pub const REST_PROMPTRUNASINSTALLNETPATH: RESTRICTIONS = 1073741883;
+pub const REST_RESTRICTCPL: RESTRICTIONS = 1073741888;
+pub const REST_RESTRICTRUN: RESTRICTIONS = 8192;
+pub const REST_REVERTWEBVIEWSECURITY: RESTRICTIONS = 1073741956;
+pub const REST_RUNDLGMEMCHECKBOX: RESTRICTIONS = 1073741860;
+pub const REST_SEPARATEDESKTOPPROCESS: RESTRICTIONS = 8388608;
+pub const REST_SETVISUALSTYLE: RESTRICTIONS = 1073741920;
+pub const REST_STARTBANNER: RESTRICTIONS = 4096;
+pub const REST_STARTMENULOGOFF: RESTRICTIONS = 268435456;
+pub const REST_STARTRUNNOHOMEPATH: RESTRICTIONS = 1073741921;
 pub type RefreshConstants = i32;
-pub const ResizeThumbnail: ThumbnailStreamCacheOptions = 2i32;
-pub const ReturnOnlyIfCached: ThumbnailStreamCacheOptions = 1i32;
-pub const SBSC_HIDE: SHELLBROWSERSHOWCONTROL = 0i32;
-pub const SBSC_QUERY: SHELLBROWSERSHOWCONTROL = 3i32;
-pub const SBSC_SHOW: SHELLBROWSERSHOWCONTROL = 1i32;
-pub const SBSC_TOGGLE: SHELLBROWSERSHOWCONTROL = 2i32;
-pub const SBSP_ABSOLUTE: u32 = 0u32;
-pub const SBSP_ACTIVATE_NOFOCUS: u32 = 524288u32;
-pub const SBSP_ALLOW_AUTONAVIGATE: u32 = 65536u32;
-pub const SBSP_CALLERUNTRUSTED: u32 = 8388608u32;
-pub const SBSP_CREATENOHISTORY: u32 = 1048576u32;
-pub const SBSP_DEFBROWSER: u32 = 0u32;
-pub const SBSP_DEFMODE: u32 = 0u32;
-pub const SBSP_EXPLOREMODE: u32 = 32u32;
-pub const SBSP_FEEDNAVIGATION: u32 = 536870912u32;
-pub const SBSP_HELPMODE: u32 = 64u32;
-pub const SBSP_INITIATEDBYHLINKFRAME: u32 = 2147483648u32;
-pub const SBSP_KEEPSAMETEMPLATE: u32 = 131072u32;
-pub const SBSP_KEEPWORDWHEELTEXT: u32 = 262144u32;
-pub const SBSP_NAVIGATEBACK: u32 = 16384u32;
-pub const SBSP_NAVIGATEFORWARD: u32 = 32768u32;
-pub const SBSP_NEWBROWSER: u32 = 2u32;
-pub const SBSP_NOAUTOSELECT: u32 = 67108864u32;
-pub const SBSP_NOTRANSFERHIST: u32 = 128u32;
-pub const SBSP_OPENMODE: u32 = 16u32;
-pub const SBSP_PARENT: u32 = 8192u32;
-pub const SBSP_PLAYNOSOUND: u32 = 2097152u32;
-pub const SBSP_REDIRECT: u32 = 1073741824u32;
-pub const SBSP_RELATIVE: u32 = 4096u32;
-pub const SBSP_SAMEBROWSER: u32 = 1u32;
-pub const SBSP_TRUSTEDFORACTIVEX: u32 = 268435456u32;
-pub const SBSP_TRUSTFIRSTDOWNLOAD: u32 = 16777216u32;
-pub const SBSP_UNTRUSTEDFORDOWNLOAD: u32 = 33554432u32;
-pub const SBSP_WRITENOHISTORY: u32 = 134217728u32;
+pub const ResizeThumbnail: ThumbnailStreamCacheOptions = 2;
+pub const ReturnOnlyIfCached: ThumbnailStreamCacheOptions = 1;
+pub const SBSC_HIDE: SHELLBROWSERSHOWCONTROL = 0;
+pub const SBSC_QUERY: SHELLBROWSERSHOWCONTROL = 3;
+pub const SBSC_SHOW: SHELLBROWSERSHOWCONTROL = 1;
+pub const SBSC_TOGGLE: SHELLBROWSERSHOWCONTROL = 2;
+pub const SBSP_ABSOLUTE: u32 = 0;
+pub const SBSP_ACTIVATE_NOFOCUS: u32 = 524288;
+pub const SBSP_ALLOW_AUTONAVIGATE: u32 = 65536;
+pub const SBSP_CALLERUNTRUSTED: u32 = 8388608;
+pub const SBSP_CREATENOHISTORY: u32 = 1048576;
+pub const SBSP_DEFBROWSER: u32 = 0;
+pub const SBSP_DEFMODE: u32 = 0;
+pub const SBSP_EXPLOREMODE: u32 = 32;
+pub const SBSP_FEEDNAVIGATION: u32 = 536870912;
+pub const SBSP_HELPMODE: u32 = 64;
+pub const SBSP_INITIATEDBYHLINKFRAME: u32 = 2147483648;
+pub const SBSP_KEEPSAMETEMPLATE: u32 = 131072;
+pub const SBSP_KEEPWORDWHEELTEXT: u32 = 262144;
+pub const SBSP_NAVIGATEBACK: u32 = 16384;
+pub const SBSP_NAVIGATEFORWARD: u32 = 32768;
+pub const SBSP_NEWBROWSER: u32 = 2;
+pub const SBSP_NOAUTOSELECT: u32 = 67108864;
+pub const SBSP_NOTRANSFERHIST: u32 = 128;
+pub const SBSP_OPENMODE: u32 = 16;
+pub const SBSP_PARENT: u32 = 8192;
+pub const SBSP_PLAYNOSOUND: u32 = 2097152;
+pub const SBSP_REDIRECT: u32 = 1073741824;
+pub const SBSP_RELATIVE: u32 = 4096;
+pub const SBSP_SAMEBROWSER: u32 = 1;
+pub const SBSP_TRUSTEDFORACTIVEX: u32 = 268435456;
+pub const SBSP_TRUSTFIRSTDOWNLOAD: u32 = 16777216;
+pub const SBSP_UNTRUSTEDFORDOWNLOAD: u32 = 33554432;
+pub const SBSP_WRITENOHISTORY: u32 = 134217728;
 pub type SCALE_CHANGE_FLAGS = i32;
-pub const SCF_PHYSICAL: SCALE_CHANGE_FLAGS = 2i32;
-pub const SCF_SCALE: SCALE_CHANGE_FLAGS = 1i32;
-pub const SCF_VALUE_NONE: SCALE_CHANGE_FLAGS = 0i32;
-pub const SCHEME_CREATE: u32 = 128u32;
-pub const SCHEME_DISPLAY: u32 = 1u32;
-pub const SCHEME_DONOTUSE: u32 = 64u32;
-pub const SCHEME_EDIT: u32 = 2u32;
-pub const SCHEME_GLOBAL: u32 = 8u32;
-pub const SCHEME_LOCAL: u32 = 4u32;
-pub const SCHEME_REFRESH: u32 = 16u32;
-pub const SCHEME_UPDATE: u32 = 32u32;
-pub const SCNRT_DISABLE: SCNRT_STATUS = 1i32;
-pub const SCNRT_ENABLE: SCNRT_STATUS = 0i32;
+pub const SCF_PHYSICAL: SCALE_CHANGE_FLAGS = 2;
+pub const SCF_SCALE: SCALE_CHANGE_FLAGS = 1;
+pub const SCF_VALUE_NONE: SCALE_CHANGE_FLAGS = 0;
+pub const SCHEME_CREATE: u32 = 128;
+pub const SCHEME_DISPLAY: u32 = 1;
+pub const SCHEME_DONOTUSE: u32 = 64;
+pub const SCHEME_EDIT: u32 = 2;
+pub const SCHEME_GLOBAL: u32 = 8;
+pub const SCHEME_LOCAL: u32 = 4;
+pub const SCHEME_REFRESH: u32 = 16;
+pub const SCHEME_UPDATE: u32 = 32;
+pub const SCNRT_DISABLE: SCNRT_STATUS = 1;
+pub const SCNRT_ENABLE: SCNRT_STATUS = 0;
 pub type SCNRT_STATUS = i32;
-pub const SCRM_VERIFYPW: u32 = 32768u32;
+pub const SCRM_VERIFYPW: u32 = 32768;
 pub type SECURELOCKCODE = i32;
-pub const SECURELOCK_FIRSTSUGGEST: SECURELOCKCODE = 7i32;
-pub const SECURELOCK_NOCHANGE: SECURELOCKCODE = -1i32;
-pub const SECURELOCK_SET_FORTEZZA: SECURELOCKCODE = 5i32;
-pub const SECURELOCK_SET_MIXED: SECURELOCKCODE = 1i32;
-pub const SECURELOCK_SET_SECURE128BIT: SECURELOCKCODE = 6i32;
-pub const SECURELOCK_SET_SECURE40BIT: SECURELOCKCODE = 3i32;
-pub const SECURELOCK_SET_SECURE56BIT: SECURELOCKCODE = 4i32;
-pub const SECURELOCK_SET_SECUREUNKNOWNBIT: SECURELOCKCODE = 2i32;
-pub const SECURELOCK_SET_UNSECURE: SECURELOCKCODE = 0i32;
-pub const SECURELOCK_SUGGEST_FORTEZZA: SECURELOCKCODE = 12i32;
-pub const SECURELOCK_SUGGEST_MIXED: SECURELOCKCODE = 8i32;
-pub const SECURELOCK_SUGGEST_SECURE128BIT: SECURELOCKCODE = 13i32;
-pub const SECURELOCK_SUGGEST_SECURE40BIT: SECURELOCKCODE = 10i32;
-pub const SECURELOCK_SUGGEST_SECURE56BIT: SECURELOCKCODE = 11i32;
-pub const SECURELOCK_SUGGEST_SECUREUNKNOWNBIT: SECURELOCKCODE = 9i32;
-pub const SECURELOCK_SUGGEST_UNSECURE: SECURELOCKCODE = 7i32;
-pub const SEE_MASK_ASYNCOK: u32 = 1048576u32;
-pub const SEE_MASK_CLASSKEY: u32 = 3u32;
-pub const SEE_MASK_CLASSNAME: u32 = 1u32;
-pub const SEE_MASK_CONNECTNETDRV: u32 = 128u32;
-pub const SEE_MASK_DEFAULT: u32 = 0u32;
-pub const SEE_MASK_DOENVSUBST: u32 = 512u32;
-pub const SEE_MASK_FLAG_DDEWAIT: u32 = 256u32;
-pub const SEE_MASK_FLAG_HINST_IS_SITE: u32 = 134217728u32;
-pub const SEE_MASK_FLAG_LOG_USAGE: u32 = 67108864u32;
-pub const SEE_MASK_FLAG_NO_UI: u32 = 1024u32;
-pub const SEE_MASK_HMONITOR: u32 = 2097152u32;
-pub const SEE_MASK_HOTKEY: u32 = 32u32;
-pub const SEE_MASK_ICON: u32 = 16u32;
-pub const SEE_MASK_IDLIST: u32 = 4u32;
-pub const SEE_MASK_INVOKEIDLIST: u32 = 12u32;
-pub const SEE_MASK_NOASYNC: u32 = 256u32;
-pub const SEE_MASK_NOCLOSEPROCESS: u32 = 64u32;
-pub const SEE_MASK_NOQUERYCLASSSTORE: u32 = 16777216u32;
-pub const SEE_MASK_NOZONECHECKS: u32 = 8388608u32;
-pub const SEE_MASK_NO_CONSOLE: u32 = 32768u32;
-pub const SEE_MASK_UNICODE: u32 = 16384u32;
-pub const SEE_MASK_WAITFORINPUTIDLE: u32 = 33554432u32;
-pub const SETPROPS_NONE: u32 = 0u32;
-pub const SE_ERR_ACCESSDENIED: u32 = 5u32;
-pub const SE_ERR_ASSOCINCOMPLETE: u32 = 27u32;
-pub const SE_ERR_DDEBUSY: u32 = 30u32;
-pub const SE_ERR_DDEFAIL: u32 = 29u32;
-pub const SE_ERR_DDETIMEOUT: u32 = 28u32;
-pub const SE_ERR_DLLNOTFOUND: u32 = 32u32;
-pub const SE_ERR_FNF: u32 = 2u32;
-pub const SE_ERR_NOASSOC: u32 = 31u32;
-pub const SE_ERR_OOM: u32 = 8u32;
-pub const SE_ERR_PNF: u32 = 3u32;
-pub const SE_ERR_SHARE: u32 = 26u32;
-pub const SFBID_PIDLCHANGED: i32 = 0i32;
+pub const SECURELOCK_FIRSTSUGGEST: SECURELOCKCODE = 7;
+pub const SECURELOCK_NOCHANGE: SECURELOCKCODE = -1;
+pub const SECURELOCK_SET_FORTEZZA: SECURELOCKCODE = 5;
+pub const SECURELOCK_SET_MIXED: SECURELOCKCODE = 1;
+pub const SECURELOCK_SET_SECURE128BIT: SECURELOCKCODE = 6;
+pub const SECURELOCK_SET_SECURE40BIT: SECURELOCKCODE = 3;
+pub const SECURELOCK_SET_SECURE56BIT: SECURELOCKCODE = 4;
+pub const SECURELOCK_SET_SECUREUNKNOWNBIT: SECURELOCKCODE = 2;
+pub const SECURELOCK_SET_UNSECURE: SECURELOCKCODE = 0;
+pub const SECURELOCK_SUGGEST_FORTEZZA: SECURELOCKCODE = 12;
+pub const SECURELOCK_SUGGEST_MIXED: SECURELOCKCODE = 8;
+pub const SECURELOCK_SUGGEST_SECURE128BIT: SECURELOCKCODE = 13;
+pub const SECURELOCK_SUGGEST_SECURE40BIT: SECURELOCKCODE = 10;
+pub const SECURELOCK_SUGGEST_SECURE56BIT: SECURELOCKCODE = 11;
+pub const SECURELOCK_SUGGEST_SECUREUNKNOWNBIT: SECURELOCKCODE = 9;
+pub const SECURELOCK_SUGGEST_UNSECURE: SECURELOCKCODE = 7;
+pub const SEE_MASK_ASYNCOK: u32 = 1048576;
+pub const SEE_MASK_CLASSKEY: u32 = 3;
+pub const SEE_MASK_CLASSNAME: u32 = 1;
+pub const SEE_MASK_CONNECTNETDRV: u32 = 128;
+pub const SEE_MASK_DEFAULT: u32 = 0;
+pub const SEE_MASK_DOENVSUBST: u32 = 512;
+pub const SEE_MASK_FLAG_DDEWAIT: u32 = 256;
+pub const SEE_MASK_FLAG_HINST_IS_SITE: u32 = 134217728;
+pub const SEE_MASK_FLAG_LOG_USAGE: u32 = 67108864;
+pub const SEE_MASK_FLAG_NO_UI: u32 = 1024;
+pub const SEE_MASK_HMONITOR: u32 = 2097152;
+pub const SEE_MASK_HOTKEY: u32 = 32;
+pub const SEE_MASK_ICON: u32 = 16;
+pub const SEE_MASK_IDLIST: u32 = 4;
+pub const SEE_MASK_INVOKEIDLIST: u32 = 12;
+pub const SEE_MASK_NOASYNC: u32 = 256;
+pub const SEE_MASK_NOCLOSEPROCESS: u32 = 64;
+pub const SEE_MASK_NOQUERYCLASSSTORE: u32 = 16777216;
+pub const SEE_MASK_NOZONECHECKS: u32 = 8388608;
+pub const SEE_MASK_NO_CONSOLE: u32 = 32768;
+pub const SEE_MASK_UNICODE: u32 = 16384;
+pub const SEE_MASK_WAITFORINPUTIDLE: u32 = 33554432;
+pub const SETPROPS_NONE: u32 = 0;
+pub const SE_ERR_ACCESSDENIED: u32 = 5;
+pub const SE_ERR_ASSOCINCOMPLETE: u32 = 27;
+pub const SE_ERR_DDEBUSY: u32 = 30;
+pub const SE_ERR_DDEFAIL: u32 = 29;
+pub const SE_ERR_DDETIMEOUT: u32 = 28;
+pub const SE_ERR_DLLNOTFOUND: u32 = 32;
+pub const SE_ERR_FNF: u32 = 2;
+pub const SE_ERR_NOASSOC: u32 = 31;
+pub const SE_ERR_OOM: u32 = 8;
+pub const SE_ERR_PNF: u32 = 3;
+pub const SE_ERR_SHARE: u32 = 26;
+pub const SFBID_PIDLCHANGED: i32 = 0;
 pub type SFBS_FLAGS = i32;
-pub const SFBS_FLAGS_ROUND_TO_NEAREST_DISPLAYED_DIGIT: SFBS_FLAGS = 1i32;
-pub const SFBS_FLAGS_TRUNCATE_UNDISPLAYED_DECIMAL_DIGITS: SFBS_FLAGS = 2i32;
-pub const SFVM_ADDOBJECT: u32 = 3u32;
-pub const SFVM_ADDPROPERTYPAGES: SFVM_MESSAGE_ID = 47i32;
-pub const SFVM_BACKGROUNDENUM: SFVM_MESSAGE_ID = 32i32;
-pub const SFVM_BACKGROUNDENUMDONE: SFVM_MESSAGE_ID = 48i32;
-pub const SFVM_COLUMNCLICK: SFVM_MESSAGE_ID = 24i32;
-pub const SFVM_DEFITEMCOUNT: SFVM_MESSAGE_ID = 26i32;
-pub const SFVM_DEFVIEWMODE: SFVM_MESSAGE_ID = 27i32;
-pub const SFVM_DIDDRAGDROP: SFVM_MESSAGE_ID = 36i32;
-pub const SFVM_FSNOTIFY: SFVM_MESSAGE_ID = 14i32;
-pub const SFVM_GETANIMATION: SFVM_MESSAGE_ID = 68i32;
-pub const SFVM_GETBUTTONINFO: SFVM_MESSAGE_ID = 5i32;
-pub const SFVM_GETBUTTONS: SFVM_MESSAGE_ID = 6i32;
-pub const SFVM_GETDETAILSOF: SFVM_MESSAGE_ID = 23i32;
-pub const SFVM_GETHELPTEXT: SFVM_MESSAGE_ID = 3i32;
-pub const SFVM_GETHELPTOPIC: SFVM_MESSAGE_ID = 63i32;
-pub const SFVM_GETNOTIFY: SFVM_MESSAGE_ID = 49i32;
-pub const SFVM_GETPANE: SFVM_MESSAGE_ID = 59i32;
-pub const SFVM_GETSELECTEDOBJECTS: u32 = 9u32;
-pub const SFVM_GETSORTDEFAULTS: SFVM_MESSAGE_ID = 53i32;
-pub const SFVM_GETTOOLTIPTEXT: SFVM_MESSAGE_ID = 4i32;
-pub const SFVM_GETZONE: SFVM_MESSAGE_ID = 58i32;
+pub const SFBS_FLAGS_ROUND_TO_NEAREST_DISPLAYED_DIGIT: SFBS_FLAGS = 1;
+pub const SFBS_FLAGS_TRUNCATE_UNDISPLAYED_DECIMAL_DIGITS: SFBS_FLAGS = 2;
+pub const SFVM_ADDOBJECT: u32 = 3;
+pub const SFVM_ADDPROPERTYPAGES: SFVM_MESSAGE_ID = 47;
+pub const SFVM_BACKGROUNDENUM: SFVM_MESSAGE_ID = 32;
+pub const SFVM_BACKGROUNDENUMDONE: SFVM_MESSAGE_ID = 48;
+pub const SFVM_COLUMNCLICK: SFVM_MESSAGE_ID = 24;
+pub const SFVM_DEFITEMCOUNT: SFVM_MESSAGE_ID = 26;
+pub const SFVM_DEFVIEWMODE: SFVM_MESSAGE_ID = 27;
+pub const SFVM_DIDDRAGDROP: SFVM_MESSAGE_ID = 36;
+pub const SFVM_FSNOTIFY: SFVM_MESSAGE_ID = 14;
+pub const SFVM_GETANIMATION: SFVM_MESSAGE_ID = 68;
+pub const SFVM_GETBUTTONINFO: SFVM_MESSAGE_ID = 5;
+pub const SFVM_GETBUTTONS: SFVM_MESSAGE_ID = 6;
+pub const SFVM_GETDETAILSOF: SFVM_MESSAGE_ID = 23;
+pub const SFVM_GETHELPTEXT: SFVM_MESSAGE_ID = 3;
+pub const SFVM_GETHELPTOPIC: SFVM_MESSAGE_ID = 63;
+pub const SFVM_GETNOTIFY: SFVM_MESSAGE_ID = 49;
+pub const SFVM_GETPANE: SFVM_MESSAGE_ID = 59;
+pub const SFVM_GETSELECTEDOBJECTS: u32 = 9;
+pub const SFVM_GETSORTDEFAULTS: SFVM_MESSAGE_ID = 53;
+pub const SFVM_GETTOOLTIPTEXT: SFVM_MESSAGE_ID = 4;
+pub const SFVM_GETZONE: SFVM_MESSAGE_ID = 58;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SFVM_HELPTOPIC_DATA {
@@ -5194,44 +5345,44 @@ impl Default for SFVM_HELPTOPIC_DATA {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SFVM_INITMENUPOPUP: SFVM_MESSAGE_ID = 7i32;
-pub const SFVM_INVOKECOMMAND: SFVM_MESSAGE_ID = 2i32;
-pub const SFVM_MERGEMENU: SFVM_MESSAGE_ID = 1i32;
+pub const SFVM_INITMENUPOPUP: SFVM_MESSAGE_ID = 7;
+pub const SFVM_INVOKECOMMAND: SFVM_MESSAGE_ID = 2;
+pub const SFVM_MERGEMENU: SFVM_MESSAGE_ID = 1;
 pub type SFVM_MESSAGE_ID = i32;
 #[repr(C)]
-#[cfg(feature = "Win32_UI_Controls")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Controls"))]
 #[derive(Clone, Copy, Default)]
 pub struct SFVM_PROPPAGE_DATA {
     pub dwReserved: u32,
     pub pfn: super::Controls::LPFNSVADDPROPSHEETPAGE,
     pub lParam: super::super::Foundation::LPARAM,
 }
-pub const SFVM_QUERYFSNOTIFY: SFVM_MESSAGE_ID = 25i32;
-pub const SFVM_REARRANGE: u32 = 1u32;
-pub const SFVM_REMOVEOBJECT: u32 = 6u32;
-pub const SFVM_SETCLIPBOARD: u32 = 16u32;
-pub const SFVM_SETISFV: SFVM_MESSAGE_ID = 39i32;
-pub const SFVM_SETITEMPOS: u32 = 14u32;
-pub const SFVM_SETPOINTS: u32 = 23u32;
-pub const SFVM_SIZE: SFVM_MESSAGE_ID = 57i32;
-pub const SFVM_THISIDLIST: SFVM_MESSAGE_ID = 41i32;
-pub const SFVM_UNMERGEMENU: SFVM_MESSAGE_ID = 28i32;
-pub const SFVM_UPDATEOBJECT: u32 = 7u32;
-pub const SFVM_UPDATESTATUSBAR: SFVM_MESSAGE_ID = 31i32;
-pub const SFVM_WINDOWCREATED: SFVM_MESSAGE_ID = 15i32;
-pub const SFVSOC_INVALIDATE_ALL: u32 = 1u32;
-pub const SFVSOC_NOSCROLL: u32 = 2u32;
+pub const SFVM_QUERYFSNOTIFY: SFVM_MESSAGE_ID = 25;
+pub const SFVM_REARRANGE: u32 = 1;
+pub const SFVM_REMOVEOBJECT: u32 = 6;
+pub const SFVM_SETCLIPBOARD: u32 = 16;
+pub const SFVM_SETISFV: SFVM_MESSAGE_ID = 39;
+pub const SFVM_SETITEMPOS: u32 = 14;
+pub const SFVM_SETPOINTS: u32 = 23;
+pub const SFVM_SIZE: SFVM_MESSAGE_ID = 57;
+pub const SFVM_THISIDLIST: SFVM_MESSAGE_ID = 41;
+pub const SFVM_UNMERGEMENU: SFVM_MESSAGE_ID = 28;
+pub const SFVM_UPDATEOBJECT: u32 = 7;
+pub const SFVM_UPDATESTATUSBAR: SFVM_MESSAGE_ID = 31;
+pub const SFVM_WINDOWCREATED: SFVM_MESSAGE_ID = 15;
+pub const SFVSOC_INVALIDATE_ALL: u32 = 1;
+pub const SFVSOC_NOSCROLL: u32 = 2;
 pub type SFVS_SELECT = i32;
-pub const SFVS_SELECT_ALLITEMS: SFVS_SELECT = 1i32;
-pub const SFVS_SELECT_INVERT: SFVS_SELECT = 2i32;
-pub const SFVS_SELECT_NONE: SFVS_SELECT = 0i32;
-pub const SFVVO_DESKTOPHTML: ShellFolderViewOptions = 512i32;
-pub const SFVVO_DOUBLECLICKINWEBVIEW: ShellFolderViewOptions = 128i32;
-pub const SFVVO_SHOWALLOBJECTS: ShellFolderViewOptions = 1i32;
-pub const SFVVO_SHOWCOMPCOLOR: ShellFolderViewOptions = 8i32;
-pub const SFVVO_SHOWEXTENSIONS: ShellFolderViewOptions = 2i32;
-pub const SFVVO_SHOWSYSFILES: ShellFolderViewOptions = 32i32;
-pub const SFVVO_WIN95CLASSIC: ShellFolderViewOptions = 64i32;
+pub const SFVS_SELECT_ALLITEMS: SFVS_SELECT = 1;
+pub const SFVS_SELECT_INVERT: SFVS_SELECT = 2;
+pub const SFVS_SELECT_NONE: SFVS_SELECT = 0;
+pub const SFVVO_DESKTOPHTML: ShellFolderViewOptions = 512;
+pub const SFVVO_DOUBLECLICKINWEBVIEW: ShellFolderViewOptions = 128;
+pub const SFVVO_SHOWALLOBJECTS: ShellFolderViewOptions = 1;
+pub const SFVVO_SHOWCOMPCOLOR: ShellFolderViewOptions = 8;
+pub const SFVVO_SHOWEXTENSIONS: ShellFolderViewOptions = 2;
+pub const SFVVO_SHOWSYSFILES: ShellFolderViewOptions = 32;
+pub const SFVVO_WIN95CLASSIC: ShellFolderViewOptions = 64;
 #[repr(C)]
 #[cfg(feature = "Win32_System_Ole")]
 #[derive(Clone, Copy)]
@@ -5248,31 +5399,31 @@ impl Default for SFV_CREATE {
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_UI_Shell_Common")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Shell_Common"))]
 #[derive(Clone, Copy)]
 pub struct SFV_SETITEMPOS {
     pub pidl: *mut Common::ITEMIDLIST,
     pub pt: super::super::Foundation::POINT,
 }
-#[cfg(feature = "Win32_UI_Shell_Common")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Shell_Common"))]
 impl Default for SFV_SETITEMPOS {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SHACF_AUTOAPPEND_FORCE_OFF: SHELL_AUTOCOMPLETE_FLAGS = 2147483648u32;
-pub const SHACF_AUTOAPPEND_FORCE_ON: SHELL_AUTOCOMPLETE_FLAGS = 1073741824u32;
-pub const SHACF_AUTOSUGGEST_FORCE_OFF: SHELL_AUTOCOMPLETE_FLAGS = 536870912u32;
-pub const SHACF_AUTOSUGGEST_FORCE_ON: SHELL_AUTOCOMPLETE_FLAGS = 268435456u32;
-pub const SHACF_DEFAULT: SHELL_AUTOCOMPLETE_FLAGS = 0u32;
-pub const SHACF_FILESYSTEM: SHELL_AUTOCOMPLETE_FLAGS = 1u32;
-pub const SHACF_FILESYS_DIRS: SHELL_AUTOCOMPLETE_FLAGS = 32u32;
-pub const SHACF_FILESYS_ONLY: SHELL_AUTOCOMPLETE_FLAGS = 16u32;
-pub const SHACF_URLALL: SHELL_AUTOCOMPLETE_FLAGS = 6u32;
-pub const SHACF_URLHISTORY: SHELL_AUTOCOMPLETE_FLAGS = 2u32;
-pub const SHACF_URLMRU: SHELL_AUTOCOMPLETE_FLAGS = 4u32;
-pub const SHACF_USETAB: SHELL_AUTOCOMPLETE_FLAGS = 8u32;
-pub const SHACF_VIRTUAL_NAMESPACE: SHELL_AUTOCOMPLETE_FLAGS = 64u32;
+pub const SHACF_AUTOAPPEND_FORCE_OFF: SHELL_AUTOCOMPLETE_FLAGS = 2147483648;
+pub const SHACF_AUTOAPPEND_FORCE_ON: SHELL_AUTOCOMPLETE_FLAGS = 1073741824;
+pub const SHACF_AUTOSUGGEST_FORCE_OFF: SHELL_AUTOCOMPLETE_FLAGS = 536870912;
+pub const SHACF_AUTOSUGGEST_FORCE_ON: SHELL_AUTOCOMPLETE_FLAGS = 268435456;
+pub const SHACF_DEFAULT: SHELL_AUTOCOMPLETE_FLAGS = 0;
+pub const SHACF_FILESYSTEM: SHELL_AUTOCOMPLETE_FLAGS = 1;
+pub const SHACF_FILESYS_DIRS: SHELL_AUTOCOMPLETE_FLAGS = 32;
+pub const SHACF_FILESYS_ONLY: SHELL_AUTOCOMPLETE_FLAGS = 16;
+pub const SHACF_URLALL: SHELL_AUTOCOMPLETE_FLAGS = 6;
+pub const SHACF_URLHISTORY: SHELL_AUTOCOMPLETE_FLAGS = 2;
+pub const SHACF_URLMRU: SHELL_AUTOCOMPLETE_FLAGS = 4;
+pub const SHACF_USETAB: SHELL_AUTOCOMPLETE_FLAGS = 8;
+pub const SHACF_VIRTUAL_NAMESPACE: SHELL_AUTOCOMPLETE_FLAGS = 64;
 pub type SHARD = i32;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy)]
@@ -5309,74 +5460,74 @@ impl Default for SHARDAPPIDINFOLINK {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SHARD_APPIDINFO: SHARD = 4i32;
-pub const SHARD_APPIDINFOIDLIST: SHARD = 5i32;
-pub const SHARD_APPIDINFOLINK: SHARD = 7i32;
-pub const SHARD_LINK: SHARD = 6i32;
-pub const SHARD_PATHA: SHARD = 2i32;
-pub const SHARD_PATHW: SHARD = 3i32;
-pub const SHARD_PIDL: SHARD = 1i32;
-pub const SHARD_SHELLITEM: SHARD = 8i32;
+pub const SHARD_APPIDINFO: SHARD = 4;
+pub const SHARD_APPIDINFOIDLIST: SHARD = 5;
+pub const SHARD_APPIDINFOLINK: SHARD = 7;
+pub const SHARD_LINK: SHARD = 6;
+pub const SHARD_PATHA: SHARD = 2;
+pub const SHARD_PATHW: SHARD = 3;
+pub const SHARD_PIDL: SHARD = 1;
+pub const SHARD_SHELLITEM: SHARD = 8;
 pub type SHARE_ROLE = i32;
-pub const SHARE_ROLE_CONTRIBUTOR: SHARE_ROLE = 1i32;
-pub const SHARE_ROLE_CO_OWNER: SHARE_ROLE = 2i32;
-pub const SHARE_ROLE_CUSTOM: SHARE_ROLE = 4i32;
-pub const SHARE_ROLE_INVALID: SHARE_ROLE = -1i32;
-pub const SHARE_ROLE_MIXED: SHARE_ROLE = 5i32;
-pub const SHARE_ROLE_OWNER: SHARE_ROLE = 3i32;
-pub const SHARE_ROLE_READER: SHARE_ROLE = 0i32;
-pub const SHCDF_UPDATEITEM: u32 = 1u32;
-pub const SHCIDS_ALLFIELDS: i32 = -2147483648i32;
-pub const SHCIDS_BITMASK: i32 = -65536i32;
-pub const SHCIDS_CANONICALONLY: i32 = 268435456i32;
-pub const SHCIDS_COLUMNMASK: i32 = 65535i32;
-pub const SHCNEE_MSI_CHANGE: i32 = 4i32;
-pub const SHCNEE_MSI_UNINSTALL: i32 = 5i32;
-pub const SHCNEE_ORDERCHANGED: i32 = 2i32;
-pub const SHCNE_ALLEVENTS: SHCNE_ID = 2147483647u32;
-pub const SHCNE_ASSOCCHANGED: SHCNE_ID = 134217728u32;
-pub const SHCNE_ATTRIBUTES: SHCNE_ID = 2048u32;
-pub const SHCNE_CREATE: SHCNE_ID = 2u32;
-pub const SHCNE_DELETE: SHCNE_ID = 4u32;
-pub const SHCNE_DISKEVENTS: SHCNE_ID = 145439u32;
-pub const SHCNE_DRIVEADD: SHCNE_ID = 256u32;
-pub const SHCNE_DRIVEADDGUI: SHCNE_ID = 65536u32;
-pub const SHCNE_DRIVEREMOVED: SHCNE_ID = 128u32;
-pub const SHCNE_EXTENDED_EVENT: SHCNE_ID = 67108864u32;
-pub const SHCNE_FREESPACE: SHCNE_ID = 262144u32;
-pub const SHCNE_GLOBALEVENTS: SHCNE_ID = 201687520u32;
+pub const SHARE_ROLE_CONTRIBUTOR: SHARE_ROLE = 1;
+pub const SHARE_ROLE_CO_OWNER: SHARE_ROLE = 2;
+pub const SHARE_ROLE_CUSTOM: SHARE_ROLE = 4;
+pub const SHARE_ROLE_INVALID: SHARE_ROLE = -1;
+pub const SHARE_ROLE_MIXED: SHARE_ROLE = 5;
+pub const SHARE_ROLE_OWNER: SHARE_ROLE = 3;
+pub const SHARE_ROLE_READER: SHARE_ROLE = 0;
+pub const SHCDF_UPDATEITEM: u32 = 1;
+pub const SHCIDS_ALLFIELDS: i32 = -2147483648;
+pub const SHCIDS_BITMASK: i32 = -65536;
+pub const SHCIDS_CANONICALONLY: i32 = 268435456;
+pub const SHCIDS_COLUMNMASK: i32 = 65535;
+pub const SHCNEE_MSI_CHANGE: i32 = 4;
+pub const SHCNEE_MSI_UNINSTALL: i32 = 5;
+pub const SHCNEE_ORDERCHANGED: i32 = 2;
+pub const SHCNE_ALLEVENTS: SHCNE_ID = 2147483647;
+pub const SHCNE_ASSOCCHANGED: SHCNE_ID = 134217728;
+pub const SHCNE_ATTRIBUTES: SHCNE_ID = 2048;
+pub const SHCNE_CREATE: SHCNE_ID = 2;
+pub const SHCNE_DELETE: SHCNE_ID = 4;
+pub const SHCNE_DISKEVENTS: SHCNE_ID = 145439;
+pub const SHCNE_DRIVEADD: SHCNE_ID = 256;
+pub const SHCNE_DRIVEADDGUI: SHCNE_ID = 65536;
+pub const SHCNE_DRIVEREMOVED: SHCNE_ID = 128;
+pub const SHCNE_EXTENDED_EVENT: SHCNE_ID = 67108864;
+pub const SHCNE_FREESPACE: SHCNE_ID = 262144;
+pub const SHCNE_GLOBALEVENTS: SHCNE_ID = 201687520;
 pub type SHCNE_ID = u32;
-pub const SHCNE_INTERRUPT: SHCNE_ID = 2147483648u32;
-pub const SHCNE_MEDIAINSERTED: SHCNE_ID = 32u32;
-pub const SHCNE_MEDIAREMOVED: SHCNE_ID = 64u32;
-pub const SHCNE_MKDIR: SHCNE_ID = 8u32;
-pub const SHCNE_NETSHARE: SHCNE_ID = 512u32;
-pub const SHCNE_NETUNSHARE: SHCNE_ID = 1024u32;
-pub const SHCNE_RENAMEFOLDER: SHCNE_ID = 131072u32;
-pub const SHCNE_RENAMEITEM: SHCNE_ID = 1u32;
-pub const SHCNE_RMDIR: SHCNE_ID = 16u32;
-pub const SHCNE_SERVERDISCONNECT: SHCNE_ID = 16384u32;
-pub const SHCNE_UPDATEDIR: SHCNE_ID = 4096u32;
-pub const SHCNE_UPDATEIMAGE: SHCNE_ID = 32768u32;
-pub const SHCNE_UPDATEITEM: SHCNE_ID = 8192u32;
-pub const SHCNF_DWORD: SHCNF_FLAGS = 3u32;
+pub const SHCNE_INTERRUPT: SHCNE_ID = 2147483648;
+pub const SHCNE_MEDIAINSERTED: SHCNE_ID = 32;
+pub const SHCNE_MEDIAREMOVED: SHCNE_ID = 64;
+pub const SHCNE_MKDIR: SHCNE_ID = 8;
+pub const SHCNE_NETSHARE: SHCNE_ID = 512;
+pub const SHCNE_NETUNSHARE: SHCNE_ID = 1024;
+pub const SHCNE_RENAMEFOLDER: SHCNE_ID = 131072;
+pub const SHCNE_RENAMEITEM: SHCNE_ID = 1;
+pub const SHCNE_RMDIR: SHCNE_ID = 16;
+pub const SHCNE_SERVERDISCONNECT: SHCNE_ID = 16384;
+pub const SHCNE_UPDATEDIR: SHCNE_ID = 4096;
+pub const SHCNE_UPDATEIMAGE: SHCNE_ID = 32768;
+pub const SHCNE_UPDATEITEM: SHCNE_ID = 8192;
+pub const SHCNF_DWORD: SHCNF_FLAGS = 3;
 pub type SHCNF_FLAGS = u32;
-pub const SHCNF_FLUSH: SHCNF_FLAGS = 4096u32;
-pub const SHCNF_FLUSHNOWAIT: SHCNF_FLAGS = 12288u32;
-pub const SHCNF_IDLIST: SHCNF_FLAGS = 0u32;
-pub const SHCNF_NOTIFYRECURSIVE: SHCNF_FLAGS = 65536u32;
-pub const SHCNF_PATH: SHCNF_FLAGS = 5u32;
-pub const SHCNF_PATHA: SHCNF_FLAGS = 1u32;
-pub const SHCNF_PATHW: SHCNF_FLAGS = 5u32;
-pub const SHCNF_PRINTER: SHCNF_FLAGS = 6u32;
-pub const SHCNF_PRINTERA: SHCNF_FLAGS = 2u32;
-pub const SHCNF_PRINTERW: SHCNF_FLAGS = 6u32;
-pub const SHCNF_TYPE: SHCNF_FLAGS = 255u32;
-pub const SHCNRF_InterruptLevel: SHCNRF_SOURCE = 1i32;
-pub const SHCNRF_NewDelivery: SHCNRF_SOURCE = 32768i32;
-pub const SHCNRF_RecursiveInterrupt: SHCNRF_SOURCE = 4096i32;
+pub const SHCNF_FLUSH: SHCNF_FLAGS = 4096;
+pub const SHCNF_FLUSHNOWAIT: SHCNF_FLAGS = 12288;
+pub const SHCNF_IDLIST: SHCNF_FLAGS = 0;
+pub const SHCNF_NOTIFYRECURSIVE: SHCNF_FLAGS = 65536;
+pub const SHCNF_PATH: SHCNF_FLAGS = 5;
+pub const SHCNF_PATHA: SHCNF_FLAGS = 1;
+pub const SHCNF_PATHW: SHCNF_FLAGS = 5;
+pub const SHCNF_PRINTER: SHCNF_FLAGS = 6;
+pub const SHCNF_PRINTERA: SHCNF_FLAGS = 2;
+pub const SHCNF_PRINTERW: SHCNF_FLAGS = 6;
+pub const SHCNF_TYPE: SHCNF_FLAGS = 255;
+pub const SHCNRF_InterruptLevel: SHCNRF_SOURCE = 1;
+pub const SHCNRF_NewDelivery: SHCNRF_SOURCE = 32768;
+pub const SHCNRF_RecursiveInterrupt: SHCNRF_SOURCE = 4096;
 pub type SHCNRF_SOURCE = i32;
-pub const SHCNRF_ShellLevel: SHCNRF_SOURCE = 2i32;
+pub const SHCNRF_ShellLevel: SHCNRF_SOURCE = 2;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SHCOLUMNDATA {
@@ -5392,7 +5543,7 @@ impl Default for SHCOLUMNDATA {
     }
 }
 #[repr(C, packed(1))]
-#[cfg(feature = "Win32_System_Variant")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Variant"))]
 #[derive(Clone, Copy)]
 pub struct SHCOLUMNINFO {
     pub scid: super::super::Foundation::PROPERTYKEY,
@@ -5403,7 +5554,7 @@ pub struct SHCOLUMNINFO {
     pub wszTitle: [u16; 80],
     pub wszDescription: [u16; 128],
 }
-#[cfg(feature = "Win32_System_Variant")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Variant"))]
 impl Default for SHCOLUMNINFO {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -5421,22 +5572,22 @@ impl Default for SHCOLUMNINIT {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SHCONTF_CHECKING_FOR_CHILDREN: _SHCONTF = 16i32;
-pub const SHCONTF_ENABLE_ASYNC: _SHCONTF = 32768i32;
-pub const SHCONTF_FASTITEMS: _SHCONTF = 8192i32;
-pub const SHCONTF_FLATLIST: _SHCONTF = 16384i32;
-pub const SHCONTF_FOLDERS: _SHCONTF = 32i32;
-pub const SHCONTF_INCLUDEHIDDEN: _SHCONTF = 128i32;
-pub const SHCONTF_INCLUDESUPERHIDDEN: _SHCONTF = 65536i32;
-pub const SHCONTF_INIT_ON_FIRST_NEXT: _SHCONTF = 256i32;
-pub const SHCONTF_NAVIGATION_ENUM: _SHCONTF = 4096i32;
-pub const SHCONTF_NETPRINTERSRCH: _SHCONTF = 512i32;
-pub const SHCONTF_NONFOLDERS: _SHCONTF = 64i32;
-pub const SHCONTF_SHAREABLE: _SHCONTF = 1024i32;
-pub const SHCONTF_STORAGE: _SHCONTF = 2048i32;
+pub const SHCONTF_CHECKING_FOR_CHILDREN: _SHCONTF = 16;
+pub const SHCONTF_ENABLE_ASYNC: _SHCONTF = 32768;
+pub const SHCONTF_FASTITEMS: _SHCONTF = 8192;
+pub const SHCONTF_FLATLIST: _SHCONTF = 16384;
+pub const SHCONTF_FOLDERS: _SHCONTF = 32;
+pub const SHCONTF_INCLUDEHIDDEN: _SHCONTF = 128;
+pub const SHCONTF_INCLUDESUPERHIDDEN: _SHCONTF = 65536;
+pub const SHCONTF_INIT_ON_FIRST_NEXT: _SHCONTF = 256;
+pub const SHCONTF_NAVIGATION_ENUM: _SHCONTF = 4096;
+pub const SHCONTF_NETPRINTERSRCH: _SHCONTF = 512;
+pub const SHCONTF_NONFOLDERS: _SHCONTF = 64;
+pub const SHCONTF_SHAREABLE: _SHCONTF = 1024;
+pub const SHCONTF_STORAGE: _SHCONTF = 2048;
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
-#[cfg(all(feature = "Win32_Security", feature = "Win32_System_Threading"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security", feature = "Win32_System_Threading"))]
 #[derive(Clone, Copy)]
 pub struct SHCREATEPROCESSINFOW {
     pub cbSize: u32,
@@ -5454,7 +5605,7 @@ pub struct SHCREATEPROCESSINFOW {
     pub lpProcessInformation: *mut super::super::System::Threading::PROCESS_INFORMATION,
 }
 #[cfg(target_arch = "x86")]
-#[cfg(all(feature = "Win32_Security", feature = "Win32_System_Threading"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security", feature = "Win32_System_Threading"))]
 impl Default for SHCREATEPROCESSINFOW {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -5462,7 +5613,7 @@ impl Default for SHCREATEPROCESSINFOW {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(all(feature = "Win32_Security", feature = "Win32_System_Threading"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security", feature = "Win32_System_Threading"))]
 #[derive(Clone, Copy)]
 pub struct SHCREATEPROCESSINFOW {
     pub cbSize: u32,
@@ -5480,7 +5631,7 @@ pub struct SHCREATEPROCESSINFOW {
     pub lpProcessInformation: *mut super::super::System::Threading::PROCESS_INFORMATION,
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(all(feature = "Win32_Security", feature = "Win32_System_Threading"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security", feature = "Win32_System_Threading"))]
 impl Default for SHCREATEPROCESSINFOW {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -5542,31 +5693,31 @@ pub struct SHDESCRIPTIONID {
     pub dwDescriptionId: u32,
     pub clsid: windows_sys::core::GUID,
 }
-pub const SHDID_COMPUTER_AUDIO: SHDID_ID = 19i32;
-pub const SHDID_COMPUTER_CDROM: SHDID_ID = 10i32;
-pub const SHDID_COMPUTER_DRIVE35: SHDID_ID = 5i32;
-pub const SHDID_COMPUTER_DRIVE525: SHDID_ID = 6i32;
-pub const SHDID_COMPUTER_FIXED: SHDID_ID = 8i32;
-pub const SHDID_COMPUTER_IMAGING: SHDID_ID = 18i32;
-pub const SHDID_COMPUTER_NETDRIVE: SHDID_ID = 9i32;
-pub const SHDID_COMPUTER_OTHER: SHDID_ID = 12i32;
-pub const SHDID_COMPUTER_RAMDISK: SHDID_ID = 11i32;
-pub const SHDID_COMPUTER_REMOVABLE: SHDID_ID = 7i32;
-pub const SHDID_COMPUTER_SHAREDDOCS: SHDID_ID = 20i32;
-pub const SHDID_FS_DIRECTORY: SHDID_ID = 3i32;
-pub const SHDID_FS_FILE: SHDID_ID = 2i32;
-pub const SHDID_FS_OTHER: SHDID_ID = 4i32;
+pub const SHDID_COMPUTER_AUDIO: SHDID_ID = 19;
+pub const SHDID_COMPUTER_CDROM: SHDID_ID = 10;
+pub const SHDID_COMPUTER_DRIVE35: SHDID_ID = 5;
+pub const SHDID_COMPUTER_DRIVE525: SHDID_ID = 6;
+pub const SHDID_COMPUTER_FIXED: SHDID_ID = 8;
+pub const SHDID_COMPUTER_IMAGING: SHDID_ID = 18;
+pub const SHDID_COMPUTER_NETDRIVE: SHDID_ID = 9;
+pub const SHDID_COMPUTER_OTHER: SHDID_ID = 12;
+pub const SHDID_COMPUTER_RAMDISK: SHDID_ID = 11;
+pub const SHDID_COMPUTER_REMOVABLE: SHDID_ID = 7;
+pub const SHDID_COMPUTER_SHAREDDOCS: SHDID_ID = 20;
+pub const SHDID_FS_DIRECTORY: SHDID_ID = 3;
+pub const SHDID_FS_FILE: SHDID_ID = 2;
+pub const SHDID_FS_OTHER: SHDID_ID = 4;
 pub type SHDID_ID = i32;
-pub const SHDID_MOBILE_DEVICE: SHDID_ID = 21i32;
-pub const SHDID_NET_DOMAIN: SHDID_ID = 13i32;
-pub const SHDID_NET_OTHER: SHDID_ID = 17i32;
-pub const SHDID_NET_RESTOFNET: SHDID_ID = 16i32;
-pub const SHDID_NET_SERVER: SHDID_ID = 14i32;
-pub const SHDID_NET_SHARE: SHDID_ID = 15i32;
-pub const SHDID_REMOTE_DESKTOP_DRIVE: SHDID_ID = 22i32;
-pub const SHDID_ROOT_REGITEM: SHDID_ID = 1i32;
+pub const SHDID_MOBILE_DEVICE: SHDID_ID = 21;
+pub const SHDID_NET_DOMAIN: SHDID_ID = 13;
+pub const SHDID_NET_OTHER: SHDID_ID = 17;
+pub const SHDID_NET_RESTOFNET: SHDID_ID = 16;
+pub const SHDID_NET_SERVER: SHDID_ID = 14;
+pub const SHDID_NET_SHARE: SHDID_ID = 15;
+pub const SHDID_REMOTE_DESKTOP_DRIVE: SHDID_ID = 22;
+pub const SHDID_ROOT_REGITEM: SHDID_ID = 1;
 #[repr(C)]
-#[cfg(feature = "Win32_Graphics_Gdi")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Graphics_Gdi"))]
 #[derive(Clone, Copy)]
 pub struct SHDRAGIMAGE {
     pub sizeDragImage: super::super::Foundation::SIZE,
@@ -5574,7 +5725,7 @@ pub struct SHDRAGIMAGE {
     pub hbmpDragImage: super::super::Graphics::Gdi::HBITMAP,
     pub crColorKey: super::super::Foundation::COLORREF,
 }
-#[cfg(feature = "Win32_Graphics_Gdi")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Graphics_Gdi"))]
 impl Default for SHDRAGIMAGE {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -5583,7 +5734,7 @@ impl Default for SHDRAGIMAGE {
 pub type SHELLBROWSERSHOWCONTROL = i32;
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
-#[cfg(feature = "Win32_System_Registry")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
 #[derive(Clone, Copy)]
 pub struct SHELLEXECUTEINFOA {
     pub cbSize: u32,
@@ -5603,7 +5754,7 @@ pub struct SHELLEXECUTEINFOA {
     pub hProcess: super::super::Foundation::HANDLE,
 }
 #[cfg(target_arch = "x86")]
-#[cfg(feature = "Win32_System_Registry")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
 impl Default for SHELLEXECUTEINFOA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -5611,14 +5762,14 @@ impl Default for SHELLEXECUTEINFOA {
 }
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
-#[cfg(feature = "Win32_System_Registry")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
 #[derive(Clone, Copy)]
 pub union SHELLEXECUTEINFOA_0 {
     pub hIcon: super::super::Foundation::HANDLE,
     pub hMonitor: super::super::Foundation::HANDLE,
 }
 #[cfg(target_arch = "x86")]
-#[cfg(feature = "Win32_System_Registry")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
 impl Default for SHELLEXECUTEINFOA_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -5626,7 +5777,7 @@ impl Default for SHELLEXECUTEINFOA_0 {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_System_Registry")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
 #[derive(Clone, Copy)]
 pub struct SHELLEXECUTEINFOA {
     pub cbSize: u32,
@@ -5646,7 +5797,7 @@ pub struct SHELLEXECUTEINFOA {
     pub hProcess: super::super::Foundation::HANDLE,
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_System_Registry")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
 impl Default for SHELLEXECUTEINFOA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -5654,14 +5805,14 @@ impl Default for SHELLEXECUTEINFOA {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_System_Registry")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
 #[derive(Clone, Copy)]
 pub union SHELLEXECUTEINFOA_0 {
     pub hIcon: super::super::Foundation::HANDLE,
     pub hMonitor: super::super::Foundation::HANDLE,
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_System_Registry")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
 impl Default for SHELLEXECUTEINFOA_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -5669,7 +5820,7 @@ impl Default for SHELLEXECUTEINFOA_0 {
 }
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
-#[cfg(feature = "Win32_System_Registry")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
 #[derive(Clone, Copy)]
 pub struct SHELLEXECUTEINFOW {
     pub cbSize: u32,
@@ -5689,7 +5840,7 @@ pub struct SHELLEXECUTEINFOW {
     pub hProcess: super::super::Foundation::HANDLE,
 }
 #[cfg(target_arch = "x86")]
-#[cfg(feature = "Win32_System_Registry")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
 impl Default for SHELLEXECUTEINFOW {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -5697,14 +5848,14 @@ impl Default for SHELLEXECUTEINFOW {
 }
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
-#[cfg(feature = "Win32_System_Registry")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
 #[derive(Clone, Copy)]
 pub union SHELLEXECUTEINFOW_0 {
     pub hIcon: super::super::Foundation::HANDLE,
     pub hMonitor: super::super::Foundation::HANDLE,
 }
 #[cfg(target_arch = "x86")]
-#[cfg(feature = "Win32_System_Registry")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
 impl Default for SHELLEXECUTEINFOW_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -5712,7 +5863,7 @@ impl Default for SHELLEXECUTEINFOW_0 {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_System_Registry")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
 #[derive(Clone, Copy)]
 pub struct SHELLEXECUTEINFOW {
     pub cbSize: u32,
@@ -5732,7 +5883,7 @@ pub struct SHELLEXECUTEINFOW {
     pub hProcess: super::super::Foundation::HANDLE,
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_System_Registry")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
 impl Default for SHELLEXECUTEINFOW {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -5740,14 +5891,14 @@ impl Default for SHELLEXECUTEINFOW {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_System_Registry")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
 #[derive(Clone, Copy)]
 pub union SHELLEXECUTEINFOW_0 {
     pub hIcon: super::super::Foundation::HANDLE,
     pub hMonitor: super::super::Foundation::HANDLE,
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_System_Registry")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
 impl Default for SHELLEXECUTEINFOW_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -5770,8 +5921,8 @@ pub struct SHELLSTATEA {
     pub uNotUsed: u32,
     pub _bitfield2: i32,
 }
-pub const SHELLSTATEVERSION_IE4: u32 = 9u32;
-pub const SHELLSTATEVERSION_WIN2K: u32 = 10u32;
+pub const SHELLSTATEVERSION_IE4: u32 = 9;
+pub const SHELLSTATEVERSION_WIN2K: u32 = 10;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy, Default)]
 pub struct SHELLSTATEW {
@@ -5799,12 +5950,12 @@ impl Default for SHELL_ITEM_RESOURCE {
 }
 pub type SHELL_LINK_DATA_FLAGS = i32;
 pub type SHELL_UI_COMPONENT = i32;
-pub const SHELL_UI_COMPONENT_DESKBAND: SHELL_UI_COMPONENT = 2i32;
-pub const SHELL_UI_COMPONENT_NOTIFICATIONAREA: SHELL_UI_COMPONENT = 1i32;
-pub const SHELL_UI_COMPONENT_TASKBARS: SHELL_UI_COMPONENT = 0i32;
-pub const SHERB_NOCONFIRMATION: u32 = 1u32;
-pub const SHERB_NOPROGRESSUI: u32 = 2u32;
-pub const SHERB_NOSOUND: u32 = 4u32;
+pub const SHELL_UI_COMPONENT_DESKBAND: SHELL_UI_COMPONENT = 2;
+pub const SHELL_UI_COMPONENT_NOTIFICATIONAREA: SHELL_UI_COMPONENT = 1;
+pub const SHELL_UI_COMPONENT_TASKBARS: SHELL_UI_COMPONENT = 0;
+pub const SHERB_NOCONFIRMATION: u32 = 1;
+pub const SHERB_NOPROGRESSUI: u32 = 2;
+pub const SHERB_NOSOUND: u32 = 4;
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
 #[cfg(feature = "Win32_UI_WindowsAndMessaging")]
@@ -5879,6 +6030,7 @@ impl Default for SHFILEINFOW {
 }
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SHFILEOPSTRUCTA {
     pub hwnd: super::super::Foundation::HWND,
@@ -5891,6 +6043,7 @@ pub struct SHFILEOPSTRUCTA {
     pub lpszProgressTitle: windows_sys::core::PCSTR,
 }
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SHFILEOPSTRUCTA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -5898,6 +6051,7 @@ impl Default for SHFILEOPSTRUCTA {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SHFILEOPSTRUCTA {
     pub hwnd: super::super::Foundation::HWND,
@@ -5910,6 +6064,7 @@ pub struct SHFILEOPSTRUCTA {
     pub lpszProgressTitle: windows_sys::core::PCSTR,
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SHFILEOPSTRUCTA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -5917,6 +6072,7 @@ impl Default for SHFILEOPSTRUCTA {
 }
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SHFILEOPSTRUCTW {
     pub hwnd: super::super::Foundation::HWND,
@@ -5929,6 +6085,7 @@ pub struct SHFILEOPSTRUCTW {
     pub lpszProgressTitle: windows_sys::core::PCWSTR,
 }
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SHFILEOPSTRUCTW {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -5936,6 +6093,7 @@ impl Default for SHFILEOPSTRUCTW {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SHFILEOPSTRUCTW {
     pub hwnd: super::super::Foundation::HWND,
@@ -5948,20 +6106,21 @@ pub struct SHFILEOPSTRUCTW {
     pub lpszProgressTitle: windows_sys::core::PCWSTR,
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SHFILEOPSTRUCTW {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SHFMT_CANCEL: SHFMT_RET = 4294967294u32;
-pub const SHFMT_ERROR: SHFMT_RET = 4294967295u32;
+pub const SHFMT_CANCEL: SHFMT_RET = 4294967294;
+pub const SHFMT_ERROR: SHFMT_RET = 4294967295;
 pub type SHFMT_ID = u32;
-pub const SHFMT_ID_DEFAULT: SHFMT_ID = 65535u32;
-pub const SHFMT_NOFORMAT: SHFMT_RET = 4294967293u32;
+pub const SHFMT_ID_DEFAULT: SHFMT_ID = 65535;
+pub const SHFMT_NOFORMAT: SHFMT_RET = 4294967293;
 pub type SHFMT_OPT = i32;
-pub const SHFMT_OPT_FULL: SHFMT_OPT = 1i32;
-pub const SHFMT_OPT_NONE: SHFMT_OPT = 0i32;
-pub const SHFMT_OPT_SYSONLY: SHFMT_OPT = 2i32;
+pub const SHFMT_OPT_FULL: SHFMT_OPT = 1;
+pub const SHFMT_OPT_NONE: SHFMT_OPT = 0;
+pub const SHFMT_OPT_SYSONLY: SHFMT_OPT = 2;
 pub type SHFMT_RET = u32;
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5987,76 +6146,76 @@ impl Default for SHFOLDERCUSTOMSETTINGS {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SHGDFIL_DESCRIPTIONID: SHGDFIL_FORMAT = 3i32;
-pub const SHGDFIL_FINDDATA: SHGDFIL_FORMAT = 1i32;
+pub const SHGDFIL_DESCRIPTIONID: SHGDFIL_FORMAT = 3;
+pub const SHGDFIL_FINDDATA: SHGDFIL_FORMAT = 1;
 pub type SHGDFIL_FORMAT = i32;
-pub const SHGDFIL_NETRESOURCE: SHGDFIL_FORMAT = 2i32;
+pub const SHGDFIL_NETRESOURCE: SHGDFIL_FORMAT = 2;
 pub type SHGDNF = u32;
-pub const SHGDN_FORADDRESSBAR: SHGDNF = 16384u32;
-pub const SHGDN_FOREDITING: SHGDNF = 4096u32;
-pub const SHGDN_FORPARSING: SHGDNF = 32768u32;
-pub const SHGDN_INFOLDER: SHGDNF = 1u32;
-pub const SHGDN_NORMAL: SHGDNF = 0u32;
-pub const SHGFI_ADDOVERLAYS: SHGFI_FLAGS = 32u32;
-pub const SHGFI_ATTRIBUTES: SHGFI_FLAGS = 2048u32;
-pub const SHGFI_ATTR_SPECIFIED: SHGFI_FLAGS = 131072u32;
-pub const SHGFI_DISPLAYNAME: SHGFI_FLAGS = 512u32;
-pub const SHGFI_EXETYPE: SHGFI_FLAGS = 8192u32;
+pub const SHGDN_FORADDRESSBAR: SHGDNF = 16384;
+pub const SHGDN_FOREDITING: SHGDNF = 4096;
+pub const SHGDN_FORPARSING: SHGDNF = 32768;
+pub const SHGDN_INFOLDER: SHGDNF = 1;
+pub const SHGDN_NORMAL: SHGDNF = 0;
+pub const SHGFI_ADDOVERLAYS: SHGFI_FLAGS = 32;
+pub const SHGFI_ATTRIBUTES: SHGFI_FLAGS = 2048;
+pub const SHGFI_ATTR_SPECIFIED: SHGFI_FLAGS = 131072;
+pub const SHGFI_DISPLAYNAME: SHGFI_FLAGS = 512;
+pub const SHGFI_EXETYPE: SHGFI_FLAGS = 8192;
 pub type SHGFI_FLAGS = u32;
-pub const SHGFI_ICON: SHGFI_FLAGS = 256u32;
-pub const SHGFI_ICONLOCATION: SHGFI_FLAGS = 4096u32;
-pub const SHGFI_LARGEICON: SHGFI_FLAGS = 0u32;
-pub const SHGFI_LINKOVERLAY: SHGFI_FLAGS = 32768u32;
-pub const SHGFI_OPENICON: SHGFI_FLAGS = 2u32;
-pub const SHGFI_OVERLAYINDEX: SHGFI_FLAGS = 64u32;
-pub const SHGFI_PIDL: SHGFI_FLAGS = 8u32;
-pub const SHGFI_SELECTED: SHGFI_FLAGS = 65536u32;
-pub const SHGFI_SHELLICONSIZE: SHGFI_FLAGS = 4u32;
-pub const SHGFI_SMALLICON: SHGFI_FLAGS = 1u32;
-pub const SHGFI_SYSICONINDEX: SHGFI_FLAGS = 16384u32;
-pub const SHGFI_TYPENAME: SHGFI_FLAGS = 1024u32;
-pub const SHGFI_USEFILEATTRIBUTES: SHGFI_FLAGS = 16u32;
+pub const SHGFI_ICON: SHGFI_FLAGS = 256;
+pub const SHGFI_ICONLOCATION: SHGFI_FLAGS = 4096;
+pub const SHGFI_LARGEICON: SHGFI_FLAGS = 0;
+pub const SHGFI_LINKOVERLAY: SHGFI_FLAGS = 32768;
+pub const SHGFI_OPENICON: SHGFI_FLAGS = 2;
+pub const SHGFI_OVERLAYINDEX: SHGFI_FLAGS = 64;
+pub const SHGFI_PIDL: SHGFI_FLAGS = 8;
+pub const SHGFI_SELECTED: SHGFI_FLAGS = 65536;
+pub const SHGFI_SHELLICONSIZE: SHGFI_FLAGS = 4;
+pub const SHGFI_SMALLICON: SHGFI_FLAGS = 1;
+pub const SHGFI_SYSICONINDEX: SHGFI_FLAGS = 16384;
+pub const SHGFI_TYPENAME: SHGFI_FLAGS = 1024;
+pub const SHGFI_USEFILEATTRIBUTES: SHGFI_FLAGS = 16;
 pub type SHGFP_TYPE = i32;
-pub const SHGFP_TYPE_CURRENT: SHGFP_TYPE = 0i32;
-pub const SHGFP_TYPE_DEFAULT: SHGFP_TYPE = 1i32;
+pub const SHGFP_TYPE_CURRENT: SHGFP_TYPE = 0;
+pub const SHGFP_TYPE_DEFAULT: SHGFP_TYPE = 1;
 pub type SHGLOBALCOUNTER = i32;
-pub const SHGNLI_NOLNK: u64 = 8u64;
-pub const SHGNLI_NOLOCNAME: u64 = 16u64;
-pub const SHGNLI_NOUNIQUE: u64 = 4u64;
-pub const SHGNLI_PIDL: u64 = 1u64;
-pub const SHGNLI_PREFIXNAME: u64 = 2u64;
-pub const SHGNLI_USEURLEXT: u64 = 32u64;
+pub const SHGNLI_NOLNK: u64 = 8;
+pub const SHGNLI_NOLOCNAME: u64 = 16;
+pub const SHGNLI_NOUNIQUE: u64 = 4;
+pub const SHGNLI_PIDL: u64 = 1;
+pub const SHGNLI_PREFIXNAME: u64 = 2;
+pub const SHGNLI_USEURLEXT: u64 = 32;
 pub type SHGSI_FLAGS = u32;
-pub const SHGSI_ICON: SHGSI_FLAGS = 256u32;
-pub const SHGSI_ICONLOCATION: SHGSI_FLAGS = 0u32;
-pub const SHGSI_LARGEICON: SHGSI_FLAGS = 0u32;
-pub const SHGSI_LINKOVERLAY: SHGSI_FLAGS = 32768u32;
-pub const SHGSI_SELECTED: SHGSI_FLAGS = 65536u32;
-pub const SHGSI_SHELLICONSIZE: SHGSI_FLAGS = 4u32;
-pub const SHGSI_SMALLICON: SHGSI_FLAGS = 1u32;
-pub const SHGSI_SYSICONINDEX: SHGSI_FLAGS = 16384u32;
-pub const SHGVSPB_ALLFOLDERS: u32 = 8u32;
-pub const SHGVSPB_ALLUSERS: u32 = 2u32;
-pub const SHGVSPB_INHERIT: u32 = 16u32;
-pub const SHGVSPB_NOAUTODEFAULTS: u32 = 2147483648u32;
-pub const SHGVSPB_PERFOLDER: u32 = 4u32;
-pub const SHGVSPB_PERUSER: u32 = 1u32;
-pub const SHGVSPB_ROAM: u32 = 32u32;
-pub const SHHLNF_NOAUTOSELECT: u32 = 67108864u32;
-pub const SHHLNF_WRITENOHISTORY: u32 = 134217728u32;
-pub const SHIL_EXTRALARGE: u32 = 2u32;
-pub const SHIL_JUMBO: u32 = 4u32;
-pub const SHIL_LARGE: u32 = 0u32;
-pub const SHIL_LAST: u32 = 4u32;
-pub const SHIL_SMALL: u32 = 1u32;
-pub const SHIL_SYSSMALL: u32 = 3u32;
-pub const SHIMGDEC_DEFAULT: u32 = 0u32;
-pub const SHIMGDEC_LOADFULL: u32 = 2u32;
-pub const SHIMGDEC_THUMBNAIL: u32 = 1u32;
+pub const SHGSI_ICON: SHGSI_FLAGS = 256;
+pub const SHGSI_ICONLOCATION: SHGSI_FLAGS = 0;
+pub const SHGSI_LARGEICON: SHGSI_FLAGS = 0;
+pub const SHGSI_LINKOVERLAY: SHGSI_FLAGS = 32768;
+pub const SHGSI_SELECTED: SHGSI_FLAGS = 65536;
+pub const SHGSI_SHELLICONSIZE: SHGSI_FLAGS = 4;
+pub const SHGSI_SMALLICON: SHGSI_FLAGS = 1;
+pub const SHGSI_SYSICONINDEX: SHGSI_FLAGS = 16384;
+pub const SHGVSPB_ALLFOLDERS: u32 = 8;
+pub const SHGVSPB_ALLUSERS: u32 = 2;
+pub const SHGVSPB_INHERIT: u32 = 16;
+pub const SHGVSPB_NOAUTODEFAULTS: u32 = 2147483648;
+pub const SHGVSPB_PERFOLDER: u32 = 4;
+pub const SHGVSPB_PERUSER: u32 = 1;
+pub const SHGVSPB_ROAM: u32 = 32;
+pub const SHHLNF_NOAUTOSELECT: u32 = 67108864;
+pub const SHHLNF_WRITENOHISTORY: u32 = 134217728;
+pub const SHIL_EXTRALARGE: u32 = 2;
+pub const SHIL_JUMBO: u32 = 4;
+pub const SHIL_LARGE: u32 = 0;
+pub const SHIL_LAST: u32 = 4;
+pub const SHIL_SMALL: u32 = 1;
+pub const SHIL_SYSSMALL: u32 = 3;
+pub const SHIMGDEC_DEFAULT: u32 = 0;
+pub const SHIMGDEC_LOADFULL: u32 = 2;
+pub const SHIMGDEC_THUMBNAIL: u32 = 1;
 pub const SHIMGKEY_QUALITY: windows_sys::core::PCWSTR = windows_sys::core::w!("Compression");
 pub const SHIMGKEY_RAWFORMAT: windows_sys::core::PCWSTR = windows_sys::core::w!("RawDataFormat");
-pub const SHIMSTCAPFLAG_LOCKABLE: u32 = 1u32;
-pub const SHIMSTCAPFLAG_PURGEABLE: u32 = 2u32;
+pub const SHIMSTCAPFLAG_LOCKABLE: u32 = 1;
+pub const SHIMSTCAPFLAG_PURGEABLE: u32 = 2;
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
 #[derive(Clone, Copy)]
@@ -6117,22 +6276,22 @@ impl Default for SHNAMEMAPPINGW {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SHOP_FILEPATH: SHOP_TYPE = 2i32;
-pub const SHOP_PRINTERNAME: SHOP_TYPE = 1i32;
+pub const SHOP_FILEPATH: SHOP_TYPE = 2;
+pub const SHOP_PRINTERNAME: SHOP_TYPE = 1;
 pub type SHOP_TYPE = i32;
-pub const SHOP_VOLUMEGUID: SHOP_TYPE = 4i32;
-pub const SHPPFW_ASKDIRCREATE: u32 = 2u32;
-pub const SHPPFW_DIRCREATE: u32 = 1u32;
-pub const SHPPFW_IGNOREFILENAME: u32 = 4u32;
-pub const SHPPFW_MEDIACHECKONLY: u32 = 16u32;
-pub const SHPPFW_NONE: u32 = 0u32;
-pub const SHPPFW_NOWRITECHECK: u32 = 8u32;
-pub const SHPWHF_ANYLOCATION: u32 = 256u32;
-pub const SHPWHF_NOFILESELECTOR: u32 = 4u32;
-pub const SHPWHF_NONETPLACECREATE: u32 = 2u32;
-pub const SHPWHF_NORECOMPRESS: u32 = 1u32;
-pub const SHPWHF_USEMRU: u32 = 8u32;
-pub const SHPWHF_VALIDATEVIAWEBFOLDERS: u32 = 65536u32;
+pub const SHOP_VOLUMEGUID: SHOP_TYPE = 4;
+pub const SHPPFW_ASKDIRCREATE: u32 = 2;
+pub const SHPPFW_DIRCREATE: u32 = 1;
+pub const SHPPFW_IGNOREFILENAME: u32 = 4;
+pub const SHPPFW_MEDIACHECKONLY: u32 = 16;
+pub const SHPPFW_NONE: u32 = 0;
+pub const SHPPFW_NOWRITECHECK: u32 = 8;
+pub const SHPWHF_ANYLOCATION: u32 = 256;
+pub const SHPWHF_NOFILESELECTOR: u32 = 4;
+pub const SHPWHF_NONETPLACECREATE: u32 = 2;
+pub const SHPWHF_NORECOMPRESS: u32 = 1;
+pub const SHPWHF_USEMRU: u32 = 8;
+pub const SHPWHF_VALIDATEVIAWEBFOLDERS: u32 = 65536;
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
 #[derive(Clone, Copy, Default)]
@@ -6149,20 +6308,20 @@ pub struct SHQUERYRBINFO {
     pub i64Size: i64,
     pub i64NumItems: i64,
 }
-pub const SHREGDEL_BOTH: SHREGDEL_FLAGS = 17i32;
-pub const SHREGDEL_DEFAULT: SHREGDEL_FLAGS = 0i32;
+pub const SHREGDEL_BOTH: SHREGDEL_FLAGS = 17;
+pub const SHREGDEL_DEFAULT: SHREGDEL_FLAGS = 0;
 pub type SHREGDEL_FLAGS = i32;
-pub const SHREGDEL_HKCU: SHREGDEL_FLAGS = 1i32;
-pub const SHREGDEL_HKLM: SHREGDEL_FLAGS = 16i32;
-pub const SHREGENUM_BOTH: SHREGENUM_FLAGS = 17i32;
-pub const SHREGENUM_DEFAULT: SHREGENUM_FLAGS = 0i32;
+pub const SHREGDEL_HKCU: SHREGDEL_FLAGS = 1;
+pub const SHREGDEL_HKLM: SHREGDEL_FLAGS = 16;
+pub const SHREGENUM_BOTH: SHREGENUM_FLAGS = 17;
+pub const SHREGENUM_DEFAULT: SHREGENUM_FLAGS = 0;
 pub type SHREGENUM_FLAGS = i32;
-pub const SHREGENUM_HKCU: SHREGENUM_FLAGS = 1i32;
-pub const SHREGENUM_HKLM: SHREGENUM_FLAGS = 16i32;
-pub const SHREGSET_FORCE_HKCU: u32 = 2u32;
-pub const SHREGSET_FORCE_HKLM: u32 = 8u32;
-pub const SHREGSET_HKCU: u32 = 1u32;
-pub const SHREGSET_HKLM: u32 = 4u32;
+pub const SHREGENUM_HKCU: SHREGENUM_FLAGS = 1;
+pub const SHREGENUM_HKLM: SHREGENUM_FLAGS = 16;
+pub const SHREGSET_FORCE_HKCU: u32 = 2;
+pub const SHREGSET_FORCE_HKLM: u32 = 8;
+pub const SHREGSET_HKCU: u32 = 1;
+pub const SHREGSET_HKLM: u32 = 4;
 pub type SHSTOCKICONID = i32;
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
@@ -6201,15 +6360,15 @@ impl Default for SHSTOCKICONINFO {
     }
 }
 pub type SIATTRIBFLAGS = i32;
-pub const SIATTRIBFLAGS_ALLITEMS: SIATTRIBFLAGS = 16384i32;
-pub const SIATTRIBFLAGS_AND: SIATTRIBFLAGS = 1i32;
-pub const SIATTRIBFLAGS_APPCOMPAT: SIATTRIBFLAGS = 3i32;
-pub const SIATTRIBFLAGS_MASK: SIATTRIBFLAGS = 3i32;
-pub const SIATTRIBFLAGS_OR: SIATTRIBFLAGS = 2i32;
-pub const SICHINT_ALLFIELDS: _SICHINTF = -2147483648i32;
-pub const SICHINT_CANONICAL: _SICHINTF = 268435456i32;
-pub const SICHINT_DISPLAY: _SICHINTF = 0i32;
-pub const SICHINT_TEST_FILESYSPATH_IF_NOT_EQUAL: _SICHINTF = 536870912i32;
+pub const SIATTRIBFLAGS_ALLITEMS: SIATTRIBFLAGS = 16384;
+pub const SIATTRIBFLAGS_AND: SIATTRIBFLAGS = 1;
+pub const SIATTRIBFLAGS_APPCOMPAT: SIATTRIBFLAGS = 3;
+pub const SIATTRIBFLAGS_MASK: SIATTRIBFLAGS = 3;
+pub const SIATTRIBFLAGS_OR: SIATTRIBFLAGS = 2;
+pub const SICHINT_ALLFIELDS: _SICHINTF = -2147483648;
+pub const SICHINT_CANONICAL: _SICHINTF = 268435456;
+pub const SICHINT_DISPLAY: _SICHINTF = 0;
+pub const SICHINT_TEST_FILESYSPATH_IF_NOT_EQUAL: _SICHINTF = 536870912;
 pub const SID_CommandsPropertyBag: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x6e043250_4416_485c_b143_e62a760d9fe5);
 pub const SID_CtxQueryAssociations: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xfaadfc40_b777_4b69_aa81_77035ef0e6e8);
 pub const SID_DefView: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x6d12fe80_7911_11cf_9534_0000c05bae0b);
@@ -6235,163 +6394,164 @@ pub const SID_STopWindow: windows_sys::core::GUID = windows_sys::core::GUID::fro
 pub const SID_ShellExecuteNamedPropertyStore: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xeb84ada2_00ff_4992_8324_ed5ce061cb29);
 pub const SID_URLExecutionContext: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xfb5f8ebc_bbb6_4d10_a461_777291a09030);
 pub type SIGDN = i32;
-pub const SIGDN_DESKTOPABSOLUTEEDITING: SIGDN = -2147172352i32;
-pub const SIGDN_DESKTOPABSOLUTEPARSING: SIGDN = -2147319808i32;
-pub const SIGDN_FILESYSPATH: SIGDN = -2147123200i32;
-pub const SIGDN_NORMALDISPLAY: SIGDN = 0i32;
-pub const SIGDN_PARENTRELATIVE: SIGDN = -2146959359i32;
-pub const SIGDN_PARENTRELATIVEEDITING: SIGDN = -2147282943i32;
-pub const SIGDN_PARENTRELATIVEFORADDRESSBAR: SIGDN = -2146975743i32;
-pub const SIGDN_PARENTRELATIVEFORUI: SIGDN = -2146877439i32;
-pub const SIGDN_PARENTRELATIVEPARSING: SIGDN = -2147385343i32;
-pub const SIGDN_URL: SIGDN = -2147057664i32;
-pub const SIID_APPLICATION: SHSTOCKICONID = 2i32;
-pub const SIID_AUDIOFILES: SHSTOCKICONID = 71i32;
-pub const SIID_AUTOLIST: SHSTOCKICONID = 49i32;
-pub const SIID_CLUSTEREDDRIVE: SHSTOCKICONID = 140i32;
-pub const SIID_DELETE: SHSTOCKICONID = 84i32;
-pub const SIID_DESKTOPPC: SHSTOCKICONID = 94i32;
-pub const SIID_DEVICEAUDIOPLAYER: SHSTOCKICONID = 102i32;
-pub const SIID_DEVICECAMERA: SHSTOCKICONID = 100i32;
-pub const SIID_DEVICECELLPHONE: SHSTOCKICONID = 99i32;
-pub const SIID_DEVICEVIDEOCAMERA: SHSTOCKICONID = 101i32;
-pub const SIID_DOCASSOC: SHSTOCKICONID = 1i32;
-pub const SIID_DOCNOASSOC: SHSTOCKICONID = 0i32;
-pub const SIID_DRIVE35: SHSTOCKICONID = 6i32;
-pub const SIID_DRIVE525: SHSTOCKICONID = 5i32;
-pub const SIID_DRIVEBD: SHSTOCKICONID = 133i32;
-pub const SIID_DRIVECD: SHSTOCKICONID = 11i32;
-pub const SIID_DRIVEDVD: SHSTOCKICONID = 59i32;
-pub const SIID_DRIVEFIXED: SHSTOCKICONID = 8i32;
-pub const SIID_DRIVEHDDVD: SHSTOCKICONID = 132i32;
-pub const SIID_DRIVENET: SHSTOCKICONID = 9i32;
-pub const SIID_DRIVENETDISABLED: SHSTOCKICONID = 10i32;
-pub const SIID_DRIVERAM: SHSTOCKICONID = 12i32;
-pub const SIID_DRIVEREMOVE: SHSTOCKICONID = 7i32;
-pub const SIID_DRIVEUNKNOWN: SHSTOCKICONID = 58i32;
-pub const SIID_ERROR: SHSTOCKICONID = 80i32;
-pub const SIID_FIND: SHSTOCKICONID = 22i32;
-pub const SIID_FOLDER: SHSTOCKICONID = 3i32;
-pub const SIID_FOLDERBACK: SHSTOCKICONID = 75i32;
-pub const SIID_FOLDERFRONT: SHSTOCKICONID = 76i32;
-pub const SIID_FOLDEROPEN: SHSTOCKICONID = 4i32;
-pub const SIID_HELP: SHSTOCKICONID = 23i32;
-pub const SIID_IMAGEFILES: SHSTOCKICONID = 72i32;
-pub const SIID_INFO: SHSTOCKICONID = 79i32;
-pub const SIID_INTERNET: SHSTOCKICONID = 104i32;
-pub const SIID_KEY: SHSTOCKICONID = 81i32;
-pub const SIID_LINK: SHSTOCKICONID = 29i32;
-pub const SIID_LOCK: SHSTOCKICONID = 47i32;
-pub const SIID_MAX_ICONS: SHSTOCKICONID = 181i32;
-pub const SIID_MEDIAAUDIODVD: SHSTOCKICONID = 85i32;
-pub const SIID_MEDIABDR: SHSTOCKICONID = 138i32;
-pub const SIID_MEDIABDRE: SHSTOCKICONID = 139i32;
-pub const SIID_MEDIABDROM: SHSTOCKICONID = 137i32;
-pub const SIID_MEDIABLANKCD: SHSTOCKICONID = 69i32;
-pub const SIID_MEDIABLURAY: SHSTOCKICONID = 90i32;
-pub const SIID_MEDIACDAUDIO: SHSTOCKICONID = 40i32;
-pub const SIID_MEDIACDAUDIOPLUS: SHSTOCKICONID = 65i32;
-pub const SIID_MEDIACDBURN: SHSTOCKICONID = 68i32;
-pub const SIID_MEDIACDR: SHSTOCKICONID = 67i32;
-pub const SIID_MEDIACDROM: SHSTOCKICONID = 70i32;
-pub const SIID_MEDIACDRW: SHSTOCKICONID = 66i32;
-pub const SIID_MEDIACOMPACTFLASH: SHSTOCKICONID = 98i32;
-pub const SIID_MEDIADVD: SHSTOCKICONID = 60i32;
-pub const SIID_MEDIADVDPLUSR: SHSTOCKICONID = 92i32;
-pub const SIID_MEDIADVDPLUSRW: SHSTOCKICONID = 93i32;
-pub const SIID_MEDIADVDR: SHSTOCKICONID = 63i32;
-pub const SIID_MEDIADVDRAM: SHSTOCKICONID = 61i32;
-pub const SIID_MEDIADVDROM: SHSTOCKICONID = 64i32;
-pub const SIID_MEDIADVDRW: SHSTOCKICONID = 62i32;
-pub const SIID_MEDIAENHANCEDCD: SHSTOCKICONID = 87i32;
-pub const SIID_MEDIAENHANCEDDVD: SHSTOCKICONID = 88i32;
-pub const SIID_MEDIAHDDVD: SHSTOCKICONID = 89i32;
-pub const SIID_MEDIAHDDVDR: SHSTOCKICONID = 135i32;
-pub const SIID_MEDIAHDDVDRAM: SHSTOCKICONID = 136i32;
-pub const SIID_MEDIAHDDVDROM: SHSTOCKICONID = 134i32;
-pub const SIID_MEDIAMOVIEDVD: SHSTOCKICONID = 86i32;
-pub const SIID_MEDIASMARTMEDIA: SHSTOCKICONID = 97i32;
-pub const SIID_MEDIASVCD: SHSTOCKICONID = 56i32;
-pub const SIID_MEDIAVCD: SHSTOCKICONID = 91i32;
-pub const SIID_MIXEDFILES: SHSTOCKICONID = 74i32;
-pub const SIID_MOBILEPC: SHSTOCKICONID = 95i32;
-pub const SIID_MYNETWORK: SHSTOCKICONID = 17i32;
-pub const SIID_NETWORKCONNECT: SHSTOCKICONID = 103i32;
-pub const SIID_PRINTER: SHSTOCKICONID = 16i32;
-pub const SIID_PRINTERFAX: SHSTOCKICONID = 52i32;
-pub const SIID_PRINTERFAXNET: SHSTOCKICONID = 53i32;
-pub const SIID_PRINTERFILE: SHSTOCKICONID = 54i32;
-pub const SIID_PRINTERNET: SHSTOCKICONID = 50i32;
-pub const SIID_RECYCLER: SHSTOCKICONID = 31i32;
-pub const SIID_RECYCLERFULL: SHSTOCKICONID = 32i32;
-pub const SIID_RENAME: SHSTOCKICONID = 83i32;
-pub const SIID_SERVER: SHSTOCKICONID = 15i32;
-pub const SIID_SERVERSHARE: SHSTOCKICONID = 51i32;
-pub const SIID_SETTINGS: SHSTOCKICONID = 106i32;
-pub const SIID_SHARE: SHSTOCKICONID = 28i32;
-pub const SIID_SHIELD: SHSTOCKICONID = 77i32;
-pub const SIID_SLOWFILE: SHSTOCKICONID = 30i32;
-pub const SIID_SOFTWARE: SHSTOCKICONID = 82i32;
-pub const SIID_STACK: SHSTOCKICONID = 55i32;
-pub const SIID_STUFFEDFOLDER: SHSTOCKICONID = 57i32;
-pub const SIID_USERS: SHSTOCKICONID = 96i32;
-pub const SIID_VIDEOFILES: SHSTOCKICONID = 73i32;
-pub const SIID_WARNING: SHSTOCKICONID = 78i32;
-pub const SIID_WORLD: SHSTOCKICONID = 13i32;
-pub const SIID_ZIPFILE: SHSTOCKICONID = 105i32;
+pub const SIGDN_DESKTOPABSOLUTEEDITING: SIGDN = -2147172352;
+pub const SIGDN_DESKTOPABSOLUTEPARSING: SIGDN = -2147319808;
+pub const SIGDN_FILESYSPATH: SIGDN = -2147123200;
+pub const SIGDN_NORMALDISPLAY: SIGDN = 0;
+pub const SIGDN_PARENTRELATIVE: SIGDN = -2146959359;
+pub const SIGDN_PARENTRELATIVEEDITING: SIGDN = -2147282943;
+pub const SIGDN_PARENTRELATIVEFORADDRESSBAR: SIGDN = -2146975743;
+pub const SIGDN_PARENTRELATIVEFORUI: SIGDN = -2146877439;
+pub const SIGDN_PARENTRELATIVEPARSING: SIGDN = -2147385343;
+pub const SIGDN_URL: SIGDN = -2147057664;
+pub const SIID_APPLICATION: SHSTOCKICONID = 2;
+pub const SIID_AUDIOFILES: SHSTOCKICONID = 71;
+pub const SIID_AUTOLIST: SHSTOCKICONID = 49;
+pub const SIID_CLUSTEREDDRIVE: SHSTOCKICONID = 140;
+pub const SIID_DELETE: SHSTOCKICONID = 84;
+pub const SIID_DESKTOPPC: SHSTOCKICONID = 94;
+pub const SIID_DEVICEAUDIOPLAYER: SHSTOCKICONID = 102;
+pub const SIID_DEVICECAMERA: SHSTOCKICONID = 100;
+pub const SIID_DEVICECELLPHONE: SHSTOCKICONID = 99;
+pub const SIID_DEVICEVIDEOCAMERA: SHSTOCKICONID = 101;
+pub const SIID_DOCASSOC: SHSTOCKICONID = 1;
+pub const SIID_DOCNOASSOC: SHSTOCKICONID = 0;
+pub const SIID_DRIVE35: SHSTOCKICONID = 6;
+pub const SIID_DRIVE525: SHSTOCKICONID = 5;
+pub const SIID_DRIVEBD: SHSTOCKICONID = 133;
+pub const SIID_DRIVECD: SHSTOCKICONID = 11;
+pub const SIID_DRIVEDVD: SHSTOCKICONID = 59;
+pub const SIID_DRIVEFIXED: SHSTOCKICONID = 8;
+pub const SIID_DRIVEHDDVD: SHSTOCKICONID = 132;
+pub const SIID_DRIVENET: SHSTOCKICONID = 9;
+pub const SIID_DRIVENETDISABLED: SHSTOCKICONID = 10;
+pub const SIID_DRIVERAM: SHSTOCKICONID = 12;
+pub const SIID_DRIVEREMOVE: SHSTOCKICONID = 7;
+pub const SIID_DRIVEUNKNOWN: SHSTOCKICONID = 58;
+pub const SIID_ERROR: SHSTOCKICONID = 80;
+pub const SIID_FIND: SHSTOCKICONID = 22;
+pub const SIID_FOLDER: SHSTOCKICONID = 3;
+pub const SIID_FOLDERBACK: SHSTOCKICONID = 75;
+pub const SIID_FOLDERFRONT: SHSTOCKICONID = 76;
+pub const SIID_FOLDEROPEN: SHSTOCKICONID = 4;
+pub const SIID_HELP: SHSTOCKICONID = 23;
+pub const SIID_IMAGEFILES: SHSTOCKICONID = 72;
+pub const SIID_INFO: SHSTOCKICONID = 79;
+pub const SIID_INTERNET: SHSTOCKICONID = 104;
+pub const SIID_KEY: SHSTOCKICONID = 81;
+pub const SIID_LINK: SHSTOCKICONID = 29;
+pub const SIID_LOCK: SHSTOCKICONID = 47;
+pub const SIID_MAX_ICONS: SHSTOCKICONID = 181;
+pub const SIID_MEDIAAUDIODVD: SHSTOCKICONID = 85;
+pub const SIID_MEDIABDR: SHSTOCKICONID = 138;
+pub const SIID_MEDIABDRE: SHSTOCKICONID = 139;
+pub const SIID_MEDIABDROM: SHSTOCKICONID = 137;
+pub const SIID_MEDIABLANKCD: SHSTOCKICONID = 69;
+pub const SIID_MEDIABLURAY: SHSTOCKICONID = 90;
+pub const SIID_MEDIACDAUDIO: SHSTOCKICONID = 40;
+pub const SIID_MEDIACDAUDIOPLUS: SHSTOCKICONID = 65;
+pub const SIID_MEDIACDBURN: SHSTOCKICONID = 68;
+pub const SIID_MEDIACDR: SHSTOCKICONID = 67;
+pub const SIID_MEDIACDROM: SHSTOCKICONID = 70;
+pub const SIID_MEDIACDRW: SHSTOCKICONID = 66;
+pub const SIID_MEDIACOMPACTFLASH: SHSTOCKICONID = 98;
+pub const SIID_MEDIADVD: SHSTOCKICONID = 60;
+pub const SIID_MEDIADVDPLUSR: SHSTOCKICONID = 92;
+pub const SIID_MEDIADVDPLUSRW: SHSTOCKICONID = 93;
+pub const SIID_MEDIADVDR: SHSTOCKICONID = 63;
+pub const SIID_MEDIADVDRAM: SHSTOCKICONID = 61;
+pub const SIID_MEDIADVDROM: SHSTOCKICONID = 64;
+pub const SIID_MEDIADVDRW: SHSTOCKICONID = 62;
+pub const SIID_MEDIAENHANCEDCD: SHSTOCKICONID = 87;
+pub const SIID_MEDIAENHANCEDDVD: SHSTOCKICONID = 88;
+pub const SIID_MEDIAHDDVD: SHSTOCKICONID = 89;
+pub const SIID_MEDIAHDDVDR: SHSTOCKICONID = 135;
+pub const SIID_MEDIAHDDVDRAM: SHSTOCKICONID = 136;
+pub const SIID_MEDIAHDDVDROM: SHSTOCKICONID = 134;
+pub const SIID_MEDIAMOVIEDVD: SHSTOCKICONID = 86;
+pub const SIID_MEDIASMARTMEDIA: SHSTOCKICONID = 97;
+pub const SIID_MEDIASVCD: SHSTOCKICONID = 56;
+pub const SIID_MEDIAVCD: SHSTOCKICONID = 91;
+pub const SIID_MIXEDFILES: SHSTOCKICONID = 74;
+pub const SIID_MOBILEPC: SHSTOCKICONID = 95;
+pub const SIID_MYNETWORK: SHSTOCKICONID = 17;
+pub const SIID_NETWORKCONNECT: SHSTOCKICONID = 103;
+pub const SIID_PRINTER: SHSTOCKICONID = 16;
+pub const SIID_PRINTERFAX: SHSTOCKICONID = 52;
+pub const SIID_PRINTERFAXNET: SHSTOCKICONID = 53;
+pub const SIID_PRINTERFILE: SHSTOCKICONID = 54;
+pub const SIID_PRINTERNET: SHSTOCKICONID = 50;
+pub const SIID_RECYCLER: SHSTOCKICONID = 31;
+pub const SIID_RECYCLERFULL: SHSTOCKICONID = 32;
+pub const SIID_RENAME: SHSTOCKICONID = 83;
+pub const SIID_SERVER: SHSTOCKICONID = 15;
+pub const SIID_SERVERSHARE: SHSTOCKICONID = 51;
+pub const SIID_SETTINGS: SHSTOCKICONID = 106;
+pub const SIID_SHARE: SHSTOCKICONID = 28;
+pub const SIID_SHIELD: SHSTOCKICONID = 77;
+pub const SIID_SLOWFILE: SHSTOCKICONID = 30;
+pub const SIID_SOFTWARE: SHSTOCKICONID = 82;
+pub const SIID_STACK: SHSTOCKICONID = 55;
+pub const SIID_STUFFEDFOLDER: SHSTOCKICONID = 57;
+pub const SIID_USERS: SHSTOCKICONID = 96;
+pub const SIID_VIDEOFILES: SHSTOCKICONID = 73;
+pub const SIID_WARNING: SHSTOCKICONID = 78;
+pub const SIID_WORLD: SHSTOCKICONID = 13;
+pub const SIID_ZIPFILE: SHSTOCKICONID = 105;
 pub type SIIGBF = i32;
-pub const SIIGBF_BIGGERSIZEOK: SIIGBF = 1i32;
-pub const SIIGBF_CROPTOSQUARE: SIIGBF = 32i32;
-pub const SIIGBF_ICONBACKGROUND: SIIGBF = 128i32;
-pub const SIIGBF_ICONONLY: SIIGBF = 4i32;
-pub const SIIGBF_INCACHEONLY: SIIGBF = 16i32;
-pub const SIIGBF_MEMORYONLY: SIIGBF = 2i32;
-pub const SIIGBF_RESIZETOFIT: SIIGBF = 0i32;
-pub const SIIGBF_SCALEUP: SIIGBF = 256i32;
-pub const SIIGBF_THUMBNAILONLY: SIIGBF = 8i32;
-pub const SIIGBF_WIDETHUMBNAILS: SIIGBF = 64i32;
-pub const SIOM_ICONINDEX: u32 = 2u32;
-pub const SIOM_OVERLAYINDEX: u32 = 1u32;
-pub const SIOM_RESERVED_DEFAULT: u32 = 3u32;
-pub const SIOM_RESERVED_LINK: u32 = 1u32;
-pub const SIOM_RESERVED_SHARED: u32 = 0u32;
-pub const SIOM_RESERVED_SLOWFILE: u32 = 2u32;
-pub const SLDF_ALLOW_LINK_TO_LINK: SHELL_LINK_DATA_FLAGS = 8388608i32;
-pub const SLDF_DEFAULT: SHELL_LINK_DATA_FLAGS = 0i32;
-pub const SLDF_DISABLE_KNOWNFOLDER_RELATIVE_TRACKING: SHELL_LINK_DATA_FLAGS = 2097152i32;
-pub const SLDF_DISABLE_LINK_PATH_TRACKING: SHELL_LINK_DATA_FLAGS = 1048576i32;
-pub const SLDF_ENABLE_TARGET_METADATA: SHELL_LINK_DATA_FLAGS = 524288i32;
-pub const SLDF_FORCE_NO_LINKINFO: SHELL_LINK_DATA_FLAGS = 256i32;
-pub const SLDF_FORCE_NO_LINKTRACK: SHELL_LINK_DATA_FLAGS = 262144i32;
-pub const SLDF_FORCE_UNCNAME: SHELL_LINK_DATA_FLAGS = 65536i32;
-pub const SLDF_HAS_ARGS: SHELL_LINK_DATA_FLAGS = 32i32;
-pub const SLDF_HAS_DARWINID: SHELL_LINK_DATA_FLAGS = 4096i32;
-pub const SLDF_HAS_EXP_ICON_SZ: SHELL_LINK_DATA_FLAGS = 16384i32;
-pub const SLDF_HAS_EXP_SZ: SHELL_LINK_DATA_FLAGS = 512i32;
-pub const SLDF_HAS_ICONLOCATION: SHELL_LINK_DATA_FLAGS = 64i32;
-pub const SLDF_HAS_ID_LIST: SHELL_LINK_DATA_FLAGS = 1i32;
-pub const SLDF_HAS_LINK_INFO: SHELL_LINK_DATA_FLAGS = 2i32;
-pub const SLDF_HAS_NAME: SHELL_LINK_DATA_FLAGS = 4i32;
-pub const SLDF_HAS_RELPATH: SHELL_LINK_DATA_FLAGS = 8i32;
-pub const SLDF_HAS_WORKINGDIR: SHELL_LINK_DATA_FLAGS = 16i32;
-pub const SLDF_KEEP_LOCAL_IDLIST_FOR_UNC_TARGET: SHELL_LINK_DATA_FLAGS = 67108864i32;
-pub const SLDF_NO_KF_ALIAS: SHELL_LINK_DATA_FLAGS = 4194304i32;
-pub const SLDF_NO_PIDL_ALIAS: SHELL_LINK_DATA_FLAGS = 32768i32;
-pub const SLDF_PERSIST_VOLUME_ID_RELATIVE: SHELL_LINK_DATA_FLAGS = 134217728i32;
-pub const SLDF_PREFER_ENVIRONMENT_PATH: SHELL_LINK_DATA_FLAGS = 33554432i32;
-pub const SLDF_RESERVED: SHELL_LINK_DATA_FLAGS = -2147483648i32;
-pub const SLDF_RUNAS_USER: SHELL_LINK_DATA_FLAGS = 8192i32;
-pub const SLDF_RUN_IN_SEPARATE: SHELL_LINK_DATA_FLAGS = 1024i32;
-pub const SLDF_RUN_WITH_SHIMLAYER: SHELL_LINK_DATA_FLAGS = 131072i32;
-pub const SLDF_UNALIAS_ON_SAVE: SHELL_LINK_DATA_FLAGS = 16777216i32;
-pub const SLDF_UNICODE: SHELL_LINK_DATA_FLAGS = 128i32;
-pub const SLDF_VALID: SHELL_LINK_DATA_FLAGS = 268433407i32;
+pub const SIIGBF_BIGGERSIZEOK: SIIGBF = 1;
+pub const SIIGBF_CROPTOSQUARE: SIIGBF = 32;
+pub const SIIGBF_ICONBACKGROUND: SIIGBF = 128;
+pub const SIIGBF_ICONONLY: SIIGBF = 4;
+pub const SIIGBF_INCACHEONLY: SIIGBF = 16;
+pub const SIIGBF_MEMORYONLY: SIIGBF = 2;
+pub const SIIGBF_RESIZETOFIT: SIIGBF = 0;
+pub const SIIGBF_SCALEUP: SIIGBF = 256;
+pub const SIIGBF_THUMBNAILONLY: SIIGBF = 8;
+pub const SIIGBF_WIDETHUMBNAILS: SIIGBF = 64;
+pub const SIOM_ICONINDEX: u32 = 2;
+pub const SIOM_OVERLAYINDEX: u32 = 1;
+pub const SIOM_RESERVED_DEFAULT: u32 = 3;
+pub const SIOM_RESERVED_LINK: u32 = 1;
+pub const SIOM_RESERVED_SHARED: u32 = 0;
+pub const SIOM_RESERVED_SLOWFILE: u32 = 2;
+pub const SLDF_ALLOW_LINK_TO_LINK: SHELL_LINK_DATA_FLAGS = 8388608;
+pub const SLDF_DEFAULT: SHELL_LINK_DATA_FLAGS = 0;
+pub const SLDF_DISABLE_KNOWNFOLDER_RELATIVE_TRACKING: SHELL_LINK_DATA_FLAGS = 2097152;
+pub const SLDF_DISABLE_LINK_PATH_TRACKING: SHELL_LINK_DATA_FLAGS = 1048576;
+pub const SLDF_ENABLE_TARGET_METADATA: SHELL_LINK_DATA_FLAGS = 524288;
+pub const SLDF_FORCE_NO_LINKINFO: SHELL_LINK_DATA_FLAGS = 256;
+pub const SLDF_FORCE_NO_LINKTRACK: SHELL_LINK_DATA_FLAGS = 262144;
+pub const SLDF_FORCE_UNCNAME: SHELL_LINK_DATA_FLAGS = 65536;
+pub const SLDF_HAS_ARGS: SHELL_LINK_DATA_FLAGS = 32;
+pub const SLDF_HAS_DARWINID: SHELL_LINK_DATA_FLAGS = 4096;
+pub const SLDF_HAS_EXP_ICON_SZ: SHELL_LINK_DATA_FLAGS = 16384;
+pub const SLDF_HAS_EXP_SZ: SHELL_LINK_DATA_FLAGS = 512;
+pub const SLDF_HAS_ICONLOCATION: SHELL_LINK_DATA_FLAGS = 64;
+pub const SLDF_HAS_ID_LIST: SHELL_LINK_DATA_FLAGS = 1;
+pub const SLDF_HAS_LINK_INFO: SHELL_LINK_DATA_FLAGS = 2;
+pub const SLDF_HAS_NAME: SHELL_LINK_DATA_FLAGS = 4;
+pub const SLDF_HAS_RELPATH: SHELL_LINK_DATA_FLAGS = 8;
+pub const SLDF_HAS_WORKINGDIR: SHELL_LINK_DATA_FLAGS = 16;
+pub const SLDF_KEEP_LOCAL_IDLIST_FOR_UNC_TARGET: SHELL_LINK_DATA_FLAGS = 67108864;
+pub const SLDF_NO_KF_ALIAS: SHELL_LINK_DATA_FLAGS = 4194304;
+pub const SLDF_NO_PIDL_ALIAS: SHELL_LINK_DATA_FLAGS = 32768;
+pub const SLDF_PERSIST_VOLUME_ID_RELATIVE: SHELL_LINK_DATA_FLAGS = 134217728;
+pub const SLDF_PREFER_ENVIRONMENT_PATH: SHELL_LINK_DATA_FLAGS = 33554432;
+pub const SLDF_RESERVED: SHELL_LINK_DATA_FLAGS = -2147483648;
+pub const SLDF_RUNAS_USER: SHELL_LINK_DATA_FLAGS = 8192;
+pub const SLDF_RUN_IN_SEPARATE: SHELL_LINK_DATA_FLAGS = 1024;
+pub const SLDF_RUN_WITH_SHIMLAYER: SHELL_LINK_DATA_FLAGS = 131072;
+pub const SLDF_UNALIAS_ON_SAVE: SHELL_LINK_DATA_FLAGS = 16777216;
+pub const SLDF_UNICODE: SHELL_LINK_DATA_FLAGS = 128;
+pub const SLDF_VALID: SHELL_LINK_DATA_FLAGS = 268433407;
 pub type SLGP_FLAGS = i32;
-pub const SLGP_RAWPATH: SLGP_FLAGS = 4i32;
-pub const SLGP_RELATIVEPRIORITY: SLGP_FLAGS = 8i32;
-pub const SLGP_SHORTPATH: SLGP_FLAGS = 1i32;
-pub const SLGP_UNCPRIORITY: SLGP_FLAGS = 2i32;
+pub const SLGP_RAWPATH: SLGP_FLAGS = 4;
+pub const SLGP_RELATIVEPRIORITY: SLGP_FLAGS = 8;
+pub const SLGP_SHORTPATH: SLGP_FLAGS = 1;
+pub const SLGP_UNCPRIORITY: SLGP_FLAGS = 2;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SLOWAPPINFO {
     pub ullSize: u64,
@@ -6399,31 +6559,32 @@ pub struct SLOWAPPINFO {
     pub iTimesUsed: i32,
     pub pszImage: windows_sys::core::PWSTR,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SLOWAPPINFO {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SLR_ANY_MATCH: SLR_FLAGS = 2i32;
+pub const SLR_ANY_MATCH: SLR_FLAGS = 2;
 pub type SLR_FLAGS = i32;
-pub const SLR_INVOKE_MSI: SLR_FLAGS = 128i32;
-pub const SLR_KNOWNFOLDER: SLR_FLAGS = 1024i32;
-pub const SLR_MACHINE_IN_LOCAL_TARGET: SLR_FLAGS = 2048i32;
-pub const SLR_NOLINKINFO: SLR_FLAGS = 64i32;
-pub const SLR_NONE: SLR_FLAGS = 0i32;
-pub const SLR_NOSEARCH: SLR_FLAGS = 16i32;
-pub const SLR_NOTRACK: SLR_FLAGS = 32i32;
-pub const SLR_NOUPDATE: SLR_FLAGS = 8i32;
-pub const SLR_NO_OBJECT_ID: SLR_FLAGS = 8192i32;
-pub const SLR_NO_UI: SLR_FLAGS = 1i32;
-pub const SLR_NO_UI_WITH_MSG_PUMP: SLR_FLAGS = 257i32;
-pub const SLR_OFFER_DELETE_WITHOUT_FILE: SLR_FLAGS = 512i32;
-pub const SLR_UPDATE: SLR_FLAGS = 4i32;
-pub const SLR_UPDATE_MACHINE_AND_SID: SLR_FLAGS = 4096i32;
-pub const SMAE_CONTRACTED: u32 = 2u32;
-pub const SMAE_EXPANDED: u32 = 1u32;
-pub const SMAE_USER: u32 = 4u32;
-pub const SMAE_VALID: u32 = 7u32;
+pub const SLR_INVOKE_MSI: SLR_FLAGS = 128;
+pub const SLR_KNOWNFOLDER: SLR_FLAGS = 1024;
+pub const SLR_MACHINE_IN_LOCAL_TARGET: SLR_FLAGS = 2048;
+pub const SLR_NOLINKINFO: SLR_FLAGS = 64;
+pub const SLR_NONE: SLR_FLAGS = 0;
+pub const SLR_NOSEARCH: SLR_FLAGS = 16;
+pub const SLR_NOTRACK: SLR_FLAGS = 32;
+pub const SLR_NOUPDATE: SLR_FLAGS = 8;
+pub const SLR_NO_OBJECT_ID: SLR_FLAGS = 8192;
+pub const SLR_NO_UI: SLR_FLAGS = 1;
+pub const SLR_NO_UI_WITH_MSG_PUMP: SLR_FLAGS = 257;
+pub const SLR_OFFER_DELETE_WITHOUT_FILE: SLR_FLAGS = 512;
+pub const SLR_UPDATE: SLR_FLAGS = 4;
+pub const SLR_UPDATE_MACHINE_AND_SID: SLR_FLAGS = 4096;
+pub const SMAE_CONTRACTED: u32 = 2;
+pub const SMAE_EXPANDED: u32 = 1;
+pub const SMAE_USER: u32 = 4;
+pub const SMAE_VALID: u32 = 7;
 #[repr(C)]
 #[cfg(feature = "Win32_UI_Shell_Common")]
 #[derive(Clone, Copy)]
@@ -6438,34 +6599,34 @@ impl Default for SMCSHCHANGENOTIFYSTRUCT {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SMC_AUTOEXPANDCHANGE: u32 = 66u32;
-pub const SMC_CHEVRONEXPAND: u32 = 25u32;
-pub const SMC_CHEVRONGETTIP: u32 = 47u32;
-pub const SMC_CREATE: u32 = 2u32;
-pub const SMC_DEFAULTICON: u32 = 22u32;
-pub const SMC_DEMOTE: u32 = 17u32;
-pub const SMC_DISPLAYCHEVRONTIP: u32 = 42u32;
-pub const SMC_EXITMENU: u32 = 3u32;
-pub const SMC_GETAUTOEXPANDSTATE: u32 = 65u32;
-pub const SMC_GETBKCONTEXTMENU: u32 = 68u32;
-pub const SMC_GETCONTEXTMENUMODIFIER: u32 = 67u32;
-pub const SMC_GETINFO: u32 = 5u32;
-pub const SMC_GETOBJECT: u32 = 7u32;
-pub const SMC_GETSFINFO: u32 = 6u32;
-pub const SMC_GETSFOBJECT: u32 = 8u32;
-pub const SMC_INITMENU: u32 = 1u32;
-pub const SMC_NEWITEM: u32 = 23u32;
-pub const SMC_OPEN: u32 = 69u32;
-pub const SMC_PROMOTE: u32 = 18u32;
-pub const SMC_REFRESH: u32 = 16u32;
-pub const SMC_SETSFOBJECT: u32 = 45u32;
-pub const SMC_SFDDRESTRICTED: u32 = 48u32;
-pub const SMC_SFEXEC: u32 = 9u32;
-pub const SMC_SFEXEC_MIDDLE: u32 = 49u32;
-pub const SMC_SFSELECTITEM: u32 = 10u32;
-pub const SMC_SHCHANGENOTIFY: u32 = 46u32;
+pub const SMC_AUTOEXPANDCHANGE: u32 = 66;
+pub const SMC_CHEVRONEXPAND: u32 = 25;
+pub const SMC_CHEVRONGETTIP: u32 = 47;
+pub const SMC_CREATE: u32 = 2;
+pub const SMC_DEFAULTICON: u32 = 22;
+pub const SMC_DEMOTE: u32 = 17;
+pub const SMC_DISPLAYCHEVRONTIP: u32 = 42;
+pub const SMC_EXITMENU: u32 = 3;
+pub const SMC_GETAUTOEXPANDSTATE: u32 = 65;
+pub const SMC_GETBKCONTEXTMENU: u32 = 68;
+pub const SMC_GETCONTEXTMENUMODIFIER: u32 = 67;
+pub const SMC_GETINFO: u32 = 5;
+pub const SMC_GETOBJECT: u32 = 7;
+pub const SMC_GETSFINFO: u32 = 6;
+pub const SMC_GETSFOBJECT: u32 = 8;
+pub const SMC_INITMENU: u32 = 1;
+pub const SMC_NEWITEM: u32 = 23;
+pub const SMC_OPEN: u32 = 69;
+pub const SMC_PROMOTE: u32 = 18;
+pub const SMC_REFRESH: u32 = 16;
+pub const SMC_SETSFOBJECT: u32 = 45;
+pub const SMC_SFDDRESTRICTED: u32 = 48;
+pub const SMC_SFEXEC: u32 = 9;
+pub const SMC_SFEXEC_MIDDLE: u32 = 49;
+pub const SMC_SFSELECTITEM: u32 = 10;
+pub const SMC_SHCHANGENOTIFY: u32 = 46;
 #[repr(C)]
-#[cfg(all(feature = "Win32_UI_Shell_Common", feature = "Win32_UI_WindowsAndMessaging"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Shell_Common", feature = "Win32_UI_WindowsAndMessaging"))]
 #[derive(Clone, Copy)]
 pub struct SMDATA {
     pub dwMask: u32,
@@ -6481,31 +6642,31 @@ pub struct SMDATA {
     pub psf: *mut core::ffi::c_void,
     pub pvUserData: *mut core::ffi::c_void,
 }
-#[cfg(all(feature = "Win32_UI_Shell_Common", feature = "Win32_UI_WindowsAndMessaging"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Shell_Common", feature = "Win32_UI_WindowsAndMessaging"))]
 impl Default for SMDATA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SMDM_HMENU: u32 = 2u32;
-pub const SMDM_SHELLFOLDER: u32 = 1u32;
-pub const SMDM_TOOLBAR: u32 = 4u32;
-pub const SMIF_ACCELERATOR: SMINFOFLAGS = 2i32;
-pub const SMIF_ALTSTATE: SMINFOFLAGS = 2048i32;
-pub const SMIF_CHECKED: SMINFOFLAGS = 32i32;
-pub const SMIF_DEMOTED: SMINFOFLAGS = 1024i32;
-pub const SMIF_DISABLED: SMINFOFLAGS = 256i32;
-pub const SMIF_DRAGNDROP: SMINFOFLAGS = 4096i32;
-pub const SMIF_DROPCASCADE: SMINFOFLAGS = 64i32;
-pub const SMIF_DROPTARGET: SMINFOFLAGS = 4i32;
-pub const SMIF_HIDDEN: SMINFOFLAGS = 128i32;
-pub const SMIF_ICON: SMINFOFLAGS = 1i32;
-pub const SMIF_NEW: SMINFOFLAGS = 8192i32;
-pub const SMIF_SUBMENU: SMINFOFLAGS = 8i32;
-pub const SMIF_TRACKPOPUP: SMINFOFLAGS = 512i32;
-pub const SMIM_FLAGS: SMINFOMASK = 2i32;
-pub const SMIM_ICON: SMINFOMASK = 4i32;
-pub const SMIM_TYPE: SMINFOMASK = 1i32;
+pub const SMDM_HMENU: u32 = 2;
+pub const SMDM_SHELLFOLDER: u32 = 1;
+pub const SMDM_TOOLBAR: u32 = 4;
+pub const SMIF_ACCELERATOR: SMINFOFLAGS = 2;
+pub const SMIF_ALTSTATE: SMINFOFLAGS = 2048;
+pub const SMIF_CHECKED: SMINFOFLAGS = 32;
+pub const SMIF_DEMOTED: SMINFOFLAGS = 1024;
+pub const SMIF_DISABLED: SMINFOFLAGS = 256;
+pub const SMIF_DRAGNDROP: SMINFOFLAGS = 4096;
+pub const SMIF_DROPCASCADE: SMINFOFLAGS = 64;
+pub const SMIF_DROPTARGET: SMINFOFLAGS = 4;
+pub const SMIF_HIDDEN: SMINFOFLAGS = 128;
+pub const SMIF_ICON: SMINFOFLAGS = 1;
+pub const SMIF_NEW: SMINFOFLAGS = 8192;
+pub const SMIF_SUBMENU: SMINFOFLAGS = 8;
+pub const SMIF_TRACKPOPUP: SMINFOFLAGS = 512;
+pub const SMIM_FLAGS: SMINFOMASK = 2;
+pub const SMIM_ICON: SMINFOMASK = 4;
+pub const SMIM_TYPE: SMINFOMASK = 1;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct SMINFO {
@@ -6517,144 +6678,145 @@ pub struct SMINFO {
 pub type SMINFOFLAGS = i32;
 pub type SMINFOMASK = i32;
 pub type SMINFOTYPE = i32;
-pub const SMINIT_AUTOEXPAND: u32 = 256u32;
-pub const SMINIT_AUTOTOOLTIP: u32 = 512u32;
-pub const SMINIT_CACHED: u32 = 16u32;
-pub const SMINIT_DEFAULT: u32 = 0u32;
-pub const SMINIT_DROPONCONTAINER: u32 = 1024u32;
-pub const SMINIT_HORIZONTAL: u32 = 536870912u32;
-pub const SMINIT_RESTRICT_DRAGDROP: u32 = 2u32;
-pub const SMINIT_TOPLEVEL: u32 = 4u32;
-pub const SMINIT_VERTICAL: u32 = 268435456u32;
-pub const SMINV_ID: u32 = 8u32;
-pub const SMINV_REFRESH: u32 = 1u32;
-pub const SMIT_SEPARATOR: SMINFOTYPE = 1i32;
-pub const SMIT_STRING: SMINFOTYPE = 2i32;
-pub const SMSET_BOTTOM: u32 = 536870912u32;
-pub const SMSET_DONTOWN: u32 = 1u32;
-pub const SMSET_TOP: u32 = 268435456u32;
+pub const SMINIT_AUTOEXPAND: u32 = 256;
+pub const SMINIT_AUTOTOOLTIP: u32 = 512;
+pub const SMINIT_CACHED: u32 = 16;
+pub const SMINIT_DEFAULT: u32 = 0;
+pub const SMINIT_DROPONCONTAINER: u32 = 1024;
+pub const SMINIT_HORIZONTAL: u32 = 536870912;
+pub const SMINIT_RESTRICT_DRAGDROP: u32 = 2;
+pub const SMINIT_TOPLEVEL: u32 = 4;
+pub const SMINIT_VERTICAL: u32 = 268435456;
+pub const SMINV_ID: u32 = 8;
+pub const SMINV_REFRESH: u32 = 1;
+pub const SMIT_SEPARATOR: SMINFOTYPE = 1;
+pub const SMIT_STRING: SMINFOTYPE = 2;
+pub const SMSET_BOTTOM: u32 = 536870912;
+pub const SMSET_DONTOWN: u32 = 1;
+pub const SMSET_TOP: u32 = 268435456;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct SORTCOLUMN {
     pub propkey: super::super::Foundation::PROPERTYKEY,
     pub direction: SORTDIRECTION,
 }
 pub type SORTDIRECTION = i32;
-pub const SORT_ASCENDING: SORTDIRECTION = 1i32;
-pub const SORT_DESCENDING: SORTDIRECTION = -1i32;
+pub const SORT_ASCENDING: SORTDIRECTION = 1;
+pub const SORT_DESCENDING: SORTDIRECTION = -1;
 pub type SORT_ORDER_TYPE = i32;
-pub const SOT_DEFAULT: SORT_ORDER_TYPE = 0i32;
-pub const SOT_IGNORE_FOLDERNESS: SORT_ORDER_TYPE = 1i32;
+pub const SOT_DEFAULT: SORT_ORDER_TYPE = 0;
+pub const SOT_IGNORE_FOLDERNESS: SORT_ORDER_TYPE = 1;
 pub type SPACTION = i32;
-pub const SPACTION_APPLYINGATTRIBS: SPACTION = 4i32;
-pub const SPACTION_CALCULATING: SPACTION = 7i32;
-pub const SPACTION_COPYING: SPACTION = 2i32;
-pub const SPACTION_COPY_MOVING: SPACTION = 13i32;
-pub const SPACTION_DELETING: SPACTION = 10i32;
-pub const SPACTION_DOWNLOADING: SPACTION = 5i32;
-pub const SPACTION_FORMATTING: SPACTION = 12i32;
-pub const SPACTION_MOVING: SPACTION = 1i32;
-pub const SPACTION_NONE: SPACTION = 0i32;
-pub const SPACTION_RECYCLING: SPACTION = 3i32;
-pub const SPACTION_RENAMING: SPACTION = 11i32;
-pub const SPACTION_SEARCHING_FILES: SPACTION = 9i32;
-pub const SPACTION_SEARCHING_INTERNET: SPACTION = 6i32;
-pub const SPACTION_UPLOADING: SPACTION = 8i32;
-pub const SPBEGINF_AUTOTIME: _SPBEGINF = 2i32;
-pub const SPBEGINF_MARQUEEPROGRESS: _SPBEGINF = 32i32;
-pub const SPBEGINF_NOCANCELBUTTON: _SPBEGINF = 64i32;
-pub const SPBEGINF_NOPROGRESSBAR: _SPBEGINF = 16i32;
-pub const SPBEGINF_NORMAL: _SPBEGINF = 0i32;
-pub const SPFF_CREATED_ON_THIS_DEVICE: STORAGE_PROVIDER_FILE_FLAGS = 2i32;
-pub const SPFF_DOWNLOAD_BY_DEFAULT: STORAGE_PROVIDER_FILE_FLAGS = 1i32;
-pub const SPFF_NONE: STORAGE_PROVIDER_FILE_FLAGS = 0i32;
-pub const SPINITF_MODAL: _SPINITF = 1i32;
-pub const SPINITF_NOMINIMIZE: _SPINITF = 8i32;
-pub const SPINITF_NORMAL: _SPINITF = 0i32;
-pub const SPMODE_BROWSER: u32 = 8u32;
-pub const SPMODE_DBMON: u32 = 8192u32;
-pub const SPMODE_DEBUGBREAK: u32 = 512u32;
-pub const SPMODE_DEBUGOUT: u32 = 2u32;
-pub const SPMODE_EVENT: u32 = 32u32;
-pub const SPMODE_EVENTTRACE: u32 = 32768u32;
-pub const SPMODE_FLUSH: u32 = 16u32;
-pub const SPMODE_FORMATTEXT: u32 = 128u32;
-pub const SPMODE_MEMWATCH: u32 = 4096u32;
-pub const SPMODE_MSGTRACE: u32 = 1024u32;
-pub const SPMODE_MSVM: u32 = 64u32;
-pub const SPMODE_MULTISTOP: u32 = 16384u32;
-pub const SPMODE_PERFTAGS: u32 = 2048u32;
-pub const SPMODE_PROFILE: u32 = 256u32;
-pub const SPMODE_SHELL: u32 = 1u32;
-pub const SPMODE_TEST: u32 = 4u32;
+pub const SPACTION_APPLYINGATTRIBS: SPACTION = 4;
+pub const SPACTION_CALCULATING: SPACTION = 7;
+pub const SPACTION_COPYING: SPACTION = 2;
+pub const SPACTION_COPY_MOVING: SPACTION = 13;
+pub const SPACTION_DELETING: SPACTION = 10;
+pub const SPACTION_DOWNLOADING: SPACTION = 5;
+pub const SPACTION_FORMATTING: SPACTION = 12;
+pub const SPACTION_MOVING: SPACTION = 1;
+pub const SPACTION_NONE: SPACTION = 0;
+pub const SPACTION_RECYCLING: SPACTION = 3;
+pub const SPACTION_RENAMING: SPACTION = 11;
+pub const SPACTION_SEARCHING_FILES: SPACTION = 9;
+pub const SPACTION_SEARCHING_INTERNET: SPACTION = 6;
+pub const SPACTION_UPLOADING: SPACTION = 8;
+pub const SPBEGINF_AUTOTIME: _SPBEGINF = 2;
+pub const SPBEGINF_MARQUEEPROGRESS: _SPBEGINF = 32;
+pub const SPBEGINF_NOCANCELBUTTON: _SPBEGINF = 64;
+pub const SPBEGINF_NOPROGRESSBAR: _SPBEGINF = 16;
+pub const SPBEGINF_NORMAL: _SPBEGINF = 0;
+pub const SPFF_CREATED_ON_THIS_DEVICE: STORAGE_PROVIDER_FILE_FLAGS = 2;
+pub const SPFF_DOWNLOAD_BY_DEFAULT: STORAGE_PROVIDER_FILE_FLAGS = 1;
+pub const SPFF_NONE: STORAGE_PROVIDER_FILE_FLAGS = 0;
+pub const SPINITF_MODAL: _SPINITF = 1;
+pub const SPINITF_NOMINIMIZE: _SPINITF = 8;
+pub const SPINITF_NORMAL: _SPINITF = 0;
+pub const SPMODE_BROWSER: u32 = 8;
+pub const SPMODE_DBMON: u32 = 8192;
+pub const SPMODE_DEBUGBREAK: u32 = 512;
+pub const SPMODE_DEBUGOUT: u32 = 2;
+pub const SPMODE_EVENT: u32 = 32;
+pub const SPMODE_EVENTTRACE: u32 = 32768;
+pub const SPMODE_FLUSH: u32 = 16;
+pub const SPMODE_FORMATTEXT: u32 = 128;
+pub const SPMODE_MEMWATCH: u32 = 4096;
+pub const SPMODE_MSGTRACE: u32 = 1024;
+pub const SPMODE_MSVM: u32 = 64;
+pub const SPMODE_MULTISTOP: u32 = 16384;
+pub const SPMODE_PERFTAGS: u32 = 2048;
+pub const SPMODE_PROFILE: u32 = 256;
+pub const SPMODE_SHELL: u32 = 1;
+pub const SPMODE_TEST: u32 = 4;
 pub type SPTEXT = i32;
-pub const SPTEXT_ACTIONDESCRIPTION: SPTEXT = 1i32;
-pub const SPTEXT_ACTIONDETAIL: SPTEXT = 2i32;
-pub const SRRF_NOEXPAND: u32 = 268435456u32;
-pub const SRRF_NOVIRT: u32 = 1073741824u32;
-pub const SRRF_RM_ANY: u32 = 0u32;
-pub const SRRF_RM_NORMAL: u32 = 65536u32;
-pub const SRRF_RM_SAFE: u32 = 131072u32;
-pub const SRRF_RM_SAFENETWORK: u32 = 262144u32;
-pub const SRRF_RT_ANY: u32 = 65535u32;
-pub const SRRF_RT_REG_BINARY: u32 = 8u32;
-pub const SRRF_RT_REG_DWORD: u32 = 16u32;
-pub const SRRF_RT_REG_EXPAND_SZ: u32 = 4u32;
-pub const SRRF_RT_REG_MULTI_SZ: u32 = 32u32;
-pub const SRRF_RT_REG_NONE: u32 = 1u32;
-pub const SRRF_RT_REG_QWORD: u32 = 64u32;
-pub const SRRF_RT_REG_SZ: u32 = 2u32;
-pub const SRRF_ZEROONFAILURE: u32 = 536870912u32;
-pub const SSF_AUTOCHECKSELECT: SSF_MASK = 8388608u32;
-pub const SSF_DESKTOPHTML: SSF_MASK = 512u32;
-pub const SSF_DONTPRETTYPATH: SSF_MASK = 2048u32;
-pub const SSF_DOUBLECLICKINWEBVIEW: SSF_MASK = 128u32;
-pub const SSF_FILTER: SSF_MASK = 65536u32;
-pub const SSF_HIDDENFILEEXTS: SSF_MASK = 4u32;
-pub const SSF_HIDEICONS: SSF_MASK = 16384u32;
-pub const SSF_ICONSONLY: SSF_MASK = 16777216u32;
-pub const SSF_MAPNETDRVBUTTON: SSF_MASK = 4096u32;
+pub const SPTEXT_ACTIONDESCRIPTION: SPTEXT = 1;
+pub const SPTEXT_ACTIONDETAIL: SPTEXT = 2;
+pub const SRRF_NOEXPAND: u32 = 268435456;
+pub const SRRF_NOVIRT: u32 = 1073741824;
+pub const SRRF_RM_ANY: u32 = 0;
+pub const SRRF_RM_NORMAL: u32 = 65536;
+pub const SRRF_RM_SAFE: u32 = 131072;
+pub const SRRF_RM_SAFENETWORK: u32 = 262144;
+pub const SRRF_RT_ANY: u32 = 65535;
+pub const SRRF_RT_REG_BINARY: u32 = 8;
+pub const SRRF_RT_REG_DWORD: u32 = 16;
+pub const SRRF_RT_REG_EXPAND_SZ: u32 = 4;
+pub const SRRF_RT_REG_MULTI_SZ: u32 = 32;
+pub const SRRF_RT_REG_NONE: u32 = 1;
+pub const SRRF_RT_REG_QWORD: u32 = 64;
+pub const SRRF_RT_REG_SZ: u32 = 2;
+pub const SRRF_ZEROONFAILURE: u32 = 536870912;
+pub const SSF_AUTOCHECKSELECT: SSF_MASK = 8388608;
+pub const SSF_DESKTOPHTML: SSF_MASK = 512;
+pub const SSF_DONTPRETTYPATH: SSF_MASK = 2048;
+pub const SSF_DOUBLECLICKINWEBVIEW: SSF_MASK = 128;
+pub const SSF_FILTER: SSF_MASK = 65536;
+pub const SSF_HIDDENFILEEXTS: SSF_MASK = 4;
+pub const SSF_HIDEICONS: SSF_MASK = 16384;
+pub const SSF_ICONSONLY: SSF_MASK = 16777216;
+pub const SSF_MAPNETDRVBUTTON: SSF_MASK = 4096;
 pub type SSF_MASK = u32;
-pub const SSF_NOCONFIRMRECYCLE: SSF_MASK = 32768u32;
-pub const SSF_NONETCRAWLING: SSF_MASK = 1048576u32;
-pub const SSF_SEPPROCESS: SSF_MASK = 524288u32;
-pub const SSF_SERVERADMINUI: SSF_MASK = 4u32;
-pub const SSF_SHOWALLOBJECTS: SSF_MASK = 1u32;
-pub const SSF_SHOWATTRIBCOL: SSF_MASK = 256u32;
-pub const SSF_SHOWCOMPCOLOR: SSF_MASK = 8u32;
-pub const SSF_SHOWEXTENSIONS: SSF_MASK = 2u32;
-pub const SSF_SHOWINFOTIP: SSF_MASK = 8192u32;
-pub const SSF_SHOWSTARTPAGE: SSF_MASK = 4194304u32;
-pub const SSF_SHOWSTATUSBAR: SSF_MASK = 67108864u32;
-pub const SSF_SHOWSUPERHIDDEN: SSF_MASK = 262144u32;
-pub const SSF_SHOWSYSFILES: SSF_MASK = 32u32;
-pub const SSF_SHOWTYPEOVERLAY: SSF_MASK = 33554432u32;
-pub const SSF_SORTCOLUMNS: SSF_MASK = 16u32;
-pub const SSF_STARTPANELON: SSF_MASK = 2097152u32;
-pub const SSF_WEBVIEW: SSF_MASK = 131072u32;
-pub const SSF_WIN95CLASSIC: SSF_MASK = 1024u32;
-pub const SSM_CLEAR: u32 = 0u32;
-pub const SSM_REFRESH: u32 = 2u32;
-pub const SSM_SET: u32 = 1u32;
-pub const SSM_UPDATE: u32 = 4u32;
+pub const SSF_NOCONFIRMRECYCLE: SSF_MASK = 32768;
+pub const SSF_NONETCRAWLING: SSF_MASK = 1048576;
+pub const SSF_SEPPROCESS: SSF_MASK = 524288;
+pub const SSF_SERVERADMINUI: SSF_MASK = 4;
+pub const SSF_SHOWALLOBJECTS: SSF_MASK = 1;
+pub const SSF_SHOWATTRIBCOL: SSF_MASK = 256;
+pub const SSF_SHOWCOMPCOLOR: SSF_MASK = 8;
+pub const SSF_SHOWEXTENSIONS: SSF_MASK = 2;
+pub const SSF_SHOWINFOTIP: SSF_MASK = 8192;
+pub const SSF_SHOWSTARTPAGE: SSF_MASK = 4194304;
+pub const SSF_SHOWSTATUSBAR: SSF_MASK = 67108864;
+pub const SSF_SHOWSUPERHIDDEN: SSF_MASK = 262144;
+pub const SSF_SHOWSYSFILES: SSF_MASK = 32;
+pub const SSF_SHOWTYPEOVERLAY: SSF_MASK = 33554432;
+pub const SSF_SORTCOLUMNS: SSF_MASK = 16;
+pub const SSF_STARTPANELON: SSF_MASK = 2097152;
+pub const SSF_WEBVIEW: SSF_MASK = 131072;
+pub const SSF_WIN95CLASSIC: SSF_MASK = 1024;
+pub const SSM_CLEAR: u32 = 0;
+pub const SSM_REFRESH: u32 = 2;
+pub const SSM_SET: u32 = 1;
+pub const SSM_UPDATE: u32 = 4;
 pub type STGOP = i32;
-pub const STGOP_APPLYPROPERTIES: STGOP = 8i32;
-pub const STGOP_COPY: STGOP = 2i32;
-pub const STGOP_MOVE: STGOP = 1i32;
-pub const STGOP_NEW: STGOP = 10i32;
-pub const STGOP_REMOVE: STGOP = 5i32;
-pub const STGOP_RENAME: STGOP = 6i32;
-pub const STGOP_SYNC: STGOP = 3i32;
-pub const STIF_DEFAULT: i32 = 0i32;
-pub const STIF_SUPPORT_HEX: i32 = 1i32;
+pub const STGOP_APPLYPROPERTIES: STGOP = 8;
+pub const STGOP_COPY: STGOP = 2;
+pub const STGOP_MOVE: STGOP = 1;
+pub const STGOP_NEW: STGOP = 10;
+pub const STGOP_REMOVE: STGOP = 5;
+pub const STGOP_RENAME: STGOP = 6;
+pub const STGOP_SYNC: STGOP = 3;
+pub const STIF_DEFAULT: i32 = 0;
+pub const STIF_SUPPORT_HEX: i32 = 1;
 pub type STORAGE_PROVIDER_FILE_FLAGS = i32;
 pub const STORE_E_NEWER_VERSION_AVAILABLE: windows_sys::core::HRESULT = 0x80270104_u32 as _;
 pub type STPFLAG = i32;
-pub const STPF_NONE: STPFLAG = 0i32;
-pub const STPF_USEAPPPEEKALWAYS: STPFLAG = 4i32;
-pub const STPF_USEAPPPEEKWHENACTIVE: STPFLAG = 8i32;
-pub const STPF_USEAPPTHUMBNAILALWAYS: STPFLAG = 1i32;
-pub const STPF_USEAPPTHUMBNAILWHENACTIVE: STPFLAG = 2i32;
+pub const STPF_NONE: STPFLAG = 0;
+pub const STPF_USEAPPPEEKALWAYS: STPFLAG = 4;
+pub const STPF_USEAPPPEEKWHENACTIVE: STPFLAG = 8;
+pub const STPF_USEAPPTHUMBNAILALWAYS: STPFLAG = 1;
+pub const STPF_USEAPPTHUMBNAILWHENACTIVE: STPFLAG = 2;
 pub const STR_AVOID_DRIVE_RESTRICTION_POLICY: windows_sys::core::PCWSTR = windows_sys::core::w!("Avoid Drive Restriction Policy");
 pub const STR_BIND_DELEGATE_CREATE_OBJECT: windows_sys::core::PCWSTR = windows_sys::core::w!("Delegate Object Creation");
 pub const STR_BIND_FOLDERS_READ_ONLY: windows_sys::core::PCWSTR = windows_sys::core::w!("Folders As Read Only");
@@ -6698,9 +6860,10 @@ pub const STR_SKIP_BINDING_CLSID: windows_sys::core::PCWSTR = windows_sys::core:
 pub const STR_STORAGEITEM_CREATION_FLAGS: windows_sys::core::PCWSTR = windows_sys::core::w!("SHGETSTORAGEITEM");
 pub const STR_TAB_REUSE_IDENTIFIER: windows_sys::core::PCWSTR = windows_sys::core::w!("Tab Reuse Identifier");
 pub const STR_TRACK_CLSID: windows_sys::core::PCWSTR = windows_sys::core::w!("Track the CLSID");
+#[cfg(feature = "Win32_Foundation")]
 pub type SUBCLASSPROC = Option<unsafe extern "system" fn(hwnd: super::super::Foundation::HWND, umsg: u32, wparam: super::super::Foundation::WPARAM, lparam: super::super::Foundation::LPARAM, uidsubclass: usize, dwrefdata: usize) -> super::super::Foundation::LRESULT>;
 #[repr(C)]
-#[cfg(feature = "Win32_System_Ole")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Ole"))]
 #[derive(Clone, Copy)]
 pub struct SV2CVW2_PARAMS {
     pub cbSize: u32,
@@ -6711,62 +6874,62 @@ pub struct SV2CVW2_PARAMS {
     pub pvid: *const windows_sys::core::GUID,
     pub hwndView: super::super::Foundation::HWND,
 }
-#[cfg(feature = "Win32_System_Ole")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Ole"))]
 impl Default for SV2CVW2_PARAMS {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SV3CVW3_DEFAULT: _SV3CVW3_FLAGS = 0i32;
-pub const SV3CVW3_FORCEFOLDERFLAGS: _SV3CVW3_FLAGS = 4i32;
-pub const SV3CVW3_FORCEVIEWMODE: _SV3CVW3_FLAGS = 2i32;
-pub const SV3CVW3_NONINTERACTIVE: _SV3CVW3_FLAGS = 1i32;
-pub const SVGIO_ALLVIEW: _SVGIO = 2i32;
-pub const SVGIO_BACKGROUND: _SVGIO = 0i32;
-pub const SVGIO_CHECKED: _SVGIO = 3i32;
-pub const SVGIO_FLAG_VIEWORDER: _SVGIO = -2147483648i32;
-pub const SVGIO_SELECTION: _SVGIO = 1i32;
-pub const SVGIO_TYPE_MASK: _SVGIO = 15i32;
-pub const SVSI_CHECK: _SVSIF = 256i32;
-pub const SVSI_CHECK2: _SVSIF = 512i32;
-pub const SVSI_DESELECT: _SVSIF = 0i32;
-pub const SVSI_DESELECTOTHERS: _SVSIF = 4i32;
-pub const SVSI_EDIT: _SVSIF = 3i32;
-pub const SVSI_ENSUREVISIBLE: _SVSIF = 8i32;
-pub const SVSI_FOCUSED: _SVSIF = 16i32;
-pub const SVSI_KEYBOARDSELECT: _SVSIF = 1025i32;
-pub const SVSI_NOTAKEFOCUS: _SVSIF = 1073741824i32;
-pub const SVSI_POSITIONITEM: _SVSIF = 128i32;
-pub const SVSI_SELECT: _SVSIF = 1i32;
-pub const SVSI_SELECTIONMARK: _SVSIF = 64i32;
-pub const SVSI_TRANSLATEPT: _SVSIF = 32i32;
-pub const SVUIA_ACTIVATE_FOCUS: SVUIA_STATUS = 2i32;
-pub const SVUIA_ACTIVATE_NOFOCUS: SVUIA_STATUS = 1i32;
-pub const SVUIA_DEACTIVATE: SVUIA_STATUS = 0i32;
-pub const SVUIA_INPLACEACTIVATE: SVUIA_STATUS = 3i32;
+pub const SV3CVW3_DEFAULT: _SV3CVW3_FLAGS = 0;
+pub const SV3CVW3_FORCEFOLDERFLAGS: _SV3CVW3_FLAGS = 4;
+pub const SV3CVW3_FORCEVIEWMODE: _SV3CVW3_FLAGS = 2;
+pub const SV3CVW3_NONINTERACTIVE: _SV3CVW3_FLAGS = 1;
+pub const SVGIO_ALLVIEW: _SVGIO = 2;
+pub const SVGIO_BACKGROUND: _SVGIO = 0;
+pub const SVGIO_CHECKED: _SVGIO = 3;
+pub const SVGIO_FLAG_VIEWORDER: _SVGIO = -2147483648;
+pub const SVGIO_SELECTION: _SVGIO = 1;
+pub const SVGIO_TYPE_MASK: _SVGIO = 15;
+pub const SVSI_CHECK: _SVSIF = 256;
+pub const SVSI_CHECK2: _SVSIF = 512;
+pub const SVSI_DESELECT: _SVSIF = 0;
+pub const SVSI_DESELECTOTHERS: _SVSIF = 4;
+pub const SVSI_EDIT: _SVSIF = 3;
+pub const SVSI_ENSUREVISIBLE: _SVSIF = 8;
+pub const SVSI_FOCUSED: _SVSIF = 16;
+pub const SVSI_KEYBOARDSELECT: _SVSIF = 1025;
+pub const SVSI_NOTAKEFOCUS: _SVSIF = 1073741824;
+pub const SVSI_POSITIONITEM: _SVSIF = 128;
+pub const SVSI_SELECT: _SVSIF = 1;
+pub const SVSI_SELECTIONMARK: _SVSIF = 64;
+pub const SVSI_TRANSLATEPT: _SVSIF = 32;
+pub const SVUIA_ACTIVATE_FOCUS: SVUIA_STATUS = 2;
+pub const SVUIA_ACTIVATE_NOFOCUS: SVUIA_STATUS = 1;
+pub const SVUIA_DEACTIVATE: SVUIA_STATUS = 0;
+pub const SVUIA_INPLACEACTIVATE: SVUIA_STATUS = 3;
 pub type SVUIA_STATUS = i32;
-pub const SWC_3RDPARTY: ShellWindowTypeConstants = 2i32;
-pub const SWC_BROWSER: ShellWindowTypeConstants = 1i32;
-pub const SWC_CALLBACK: ShellWindowTypeConstants = 4i32;
-pub const SWC_DESKTOP: ShellWindowTypeConstants = 8i32;
-pub const SWC_EXPLORER: ShellWindowTypeConstants = 0i32;
-pub const SWFO_COOKIEPASSED: ShellWindowFindWindowOptions = 4i32;
-pub const SWFO_INCLUDEPENDING: ShellWindowFindWindowOptions = 2i32;
-pub const SWFO_NEEDDISPATCH: ShellWindowFindWindowOptions = 1i32;
+pub const SWC_3RDPARTY: ShellWindowTypeConstants = 2;
+pub const SWC_BROWSER: ShellWindowTypeConstants = 1;
+pub const SWC_CALLBACK: ShellWindowTypeConstants = 4;
+pub const SWC_DESKTOP: ShellWindowTypeConstants = 8;
+pub const SWC_EXPLORER: ShellWindowTypeConstants = 0;
+pub const SWFO_COOKIEPASSED: ShellWindowFindWindowOptions = 4;
+pub const SWFO_INCLUDEPENDING: ShellWindowFindWindowOptions = 2;
+pub const SWFO_NEEDDISPATCH: ShellWindowFindWindowOptions = 1;
 pub type SYNCMGRERRORFLAGS = i32;
-pub const SYNCMGRERRORFLAG_ENABLEJUMPTEXT: SYNCMGRERRORFLAGS = 1i32;
+pub const SYNCMGRERRORFLAG_ENABLEJUMPTEXT: SYNCMGRERRORFLAGS = 1;
 pub type SYNCMGRFLAG = i32;
-pub const SYNCMGRFLAG_CONNECT: SYNCMGRFLAG = 1i32;
-pub const SYNCMGRFLAG_EVENTMASK: SYNCMGRFLAG = 255i32;
-pub const SYNCMGRFLAG_IDLE: SYNCMGRFLAG = 4i32;
-pub const SYNCMGRFLAG_INVOKE: SYNCMGRFLAG = 5i32;
-pub const SYNCMGRFLAG_MANUAL: SYNCMGRFLAG = 3i32;
-pub const SYNCMGRFLAG_MAYBOTHERUSER: SYNCMGRFLAG = 512i32;
-pub const SYNCMGRFLAG_PENDINGDISCONNECT: SYNCMGRFLAG = 2i32;
-pub const SYNCMGRFLAG_SCHEDULED: SYNCMGRFLAG = 6i32;
-pub const SYNCMGRFLAG_SETTINGS: SYNCMGRFLAG = 256i32;
+pub const SYNCMGRFLAG_CONNECT: SYNCMGRFLAG = 1;
+pub const SYNCMGRFLAG_EVENTMASK: SYNCMGRFLAG = 255;
+pub const SYNCMGRFLAG_IDLE: SYNCMGRFLAG = 4;
+pub const SYNCMGRFLAG_INVOKE: SYNCMGRFLAG = 5;
+pub const SYNCMGRFLAG_MANUAL: SYNCMGRFLAG = 3;
+pub const SYNCMGRFLAG_MAYBOTHERUSER: SYNCMGRFLAG = 512;
+pub const SYNCMGRFLAG_PENDINGDISCONNECT: SYNCMGRFLAG = 2;
+pub const SYNCMGRFLAG_SCHEDULED: SYNCMGRFLAG = 6;
+pub const SYNCMGRFLAG_SETTINGS: SYNCMGRFLAG = 256;
 pub type SYNCMGRHANDLERFLAGS = i32;
-pub const SYNCMGRHANDLERFLAG_MASK: u32 = 15u32;
+pub const SYNCMGRHANDLERFLAG_MASK: u32 = 15;
 #[repr(C)]
 #[cfg(feature = "Win32_UI_WindowsAndMessaging")]
 #[derive(Clone, Copy)]
@@ -6782,15 +6945,15 @@ impl Default for SYNCMGRHANDLERINFO {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SYNCMGRHANDLER_ALWAYSLISTHANDLER: SYNCMGRHANDLERFLAGS = 4i32;
-pub const SYNCMGRHANDLER_HASPROPERTIES: SYNCMGRHANDLERFLAGS = 1i32;
-pub const SYNCMGRHANDLER_HIDDEN: SYNCMGRHANDLERFLAGS = 8i32;
-pub const SYNCMGRHANDLER_MAYESTABLISHCONNECTION: SYNCMGRHANDLERFLAGS = 2i32;
+pub const SYNCMGRHANDLER_ALWAYSLISTHANDLER: SYNCMGRHANDLERFLAGS = 4;
+pub const SYNCMGRHANDLER_HASPROPERTIES: SYNCMGRHANDLERFLAGS = 1;
+pub const SYNCMGRHANDLER_HIDDEN: SYNCMGRHANDLERFLAGS = 8;
+pub const SYNCMGRHANDLER_MAYESTABLISHCONNECTION: SYNCMGRHANDLERFLAGS = 2;
 pub type SYNCMGRINVOKEFLAGS = i32;
-pub const SYNCMGRINVOKE_MINIMIZED: SYNCMGRINVOKEFLAGS = 4i32;
-pub const SYNCMGRINVOKE_STARTSYNC: SYNCMGRINVOKEFLAGS = 2i32;
+pub const SYNCMGRINVOKE_MINIMIZED: SYNCMGRINVOKEFLAGS = 4;
+pub const SYNCMGRINVOKE_STARTSYNC: SYNCMGRINVOKEFLAGS = 2;
 #[repr(C)]
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
 #[derive(Clone, Copy)]
 pub struct SYNCMGRITEM {
     pub cbSize: u32,
@@ -6801,7 +6964,7 @@ pub struct SYNCMGRITEM {
     pub wszItemName: [u16; 128],
     pub ftLastUpdate: super::super::Foundation::FILETIME,
 }
-#[cfg(feature = "Win32_UI_WindowsAndMessaging")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_WindowsAndMessaging"))]
 impl Default for SYNCMGRITEM {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -6809,15 +6972,15 @@ impl Default for SYNCMGRITEM {
 }
 pub type SYNCMGRITEMFLAGS = i32;
 pub type SYNCMGRITEMSTATE = i32;
-pub const SYNCMGRITEMSTATE_CHECKED: SYNCMGRITEMSTATE = 1i32;
-pub const SYNCMGRITEMSTATE_UNCHECKED: SYNCMGRITEMSTATE = 0i32;
-pub const SYNCMGRITEM_HASPROPERTIES: SYNCMGRITEMFLAGS = 1i32;
-pub const SYNCMGRITEM_HIDDEN: SYNCMGRITEMFLAGS = 32i32;
-pub const SYNCMGRITEM_ITEMFLAGMASK: u32 = 127u32;
-pub const SYNCMGRITEM_LASTUPDATETIME: SYNCMGRITEMFLAGS = 8i32;
-pub const SYNCMGRITEM_MAYDELETEITEM: SYNCMGRITEMFLAGS = 16i32;
-pub const SYNCMGRITEM_ROAMINGUSER: SYNCMGRITEMFLAGS = 4i32;
-pub const SYNCMGRITEM_TEMPORARY: SYNCMGRITEMFLAGS = 2i32;
+pub const SYNCMGRITEMSTATE_CHECKED: SYNCMGRITEMSTATE = 1;
+pub const SYNCMGRITEMSTATE_UNCHECKED: SYNCMGRITEMSTATE = 0;
+pub const SYNCMGRITEM_HASPROPERTIES: SYNCMGRITEMFLAGS = 1;
+pub const SYNCMGRITEM_HIDDEN: SYNCMGRITEMFLAGS = 32;
+pub const SYNCMGRITEM_ITEMFLAGMASK: u32 = 127;
+pub const SYNCMGRITEM_LASTUPDATETIME: SYNCMGRITEMFLAGS = 8;
+pub const SYNCMGRITEM_MAYDELETEITEM: SYNCMGRITEMFLAGS = 16;
+pub const SYNCMGRITEM_ROAMINGUSER: SYNCMGRITEMFLAGS = 4;
+pub const SYNCMGRITEM_TEMPORARY: SYNCMGRITEMFLAGS = 2;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct SYNCMGRLOGERRORINFO {
@@ -6827,14 +6990,14 @@ pub struct SYNCMGRLOGERRORINFO {
     pub ErrorID: windows_sys::core::GUID,
     pub ItemID: windows_sys::core::GUID,
 }
-pub const SYNCMGRLOGERROR_ERRORFLAGS: u32 = 1u32;
-pub const SYNCMGRLOGERROR_ERRORID: u32 = 2u32;
-pub const SYNCMGRLOGERROR_ITEMID: u32 = 4u32;
+pub const SYNCMGRLOGERROR_ERRORFLAGS: u32 = 1;
+pub const SYNCMGRLOGERROR_ERRORID: u32 = 2;
+pub const SYNCMGRLOGERROR_ITEMID: u32 = 4;
 pub type SYNCMGRLOGLEVEL = i32;
-pub const SYNCMGRLOGLEVEL_ERROR: SYNCMGRLOGLEVEL = 3i32;
-pub const SYNCMGRLOGLEVEL_INFORMATION: SYNCMGRLOGLEVEL = 1i32;
-pub const SYNCMGRLOGLEVEL_LOGLEVELMAX: SYNCMGRLOGLEVEL = 3i32;
-pub const SYNCMGRLOGLEVEL_WARNING: SYNCMGRLOGLEVEL = 2i32;
+pub const SYNCMGRLOGLEVEL_ERROR: SYNCMGRLOGLEVEL = 3;
+pub const SYNCMGRLOGLEVEL_INFORMATION: SYNCMGRLOGLEVEL = 1;
+pub const SYNCMGRLOGLEVEL_LOGLEVELMAX: SYNCMGRLOGLEVEL = 3;
+pub const SYNCMGRLOGLEVEL_WARNING: SYNCMGRLOGLEVEL = 2;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SYNCMGRPROGRESSITEM {
@@ -6850,34 +7013,34 @@ impl Default for SYNCMGRPROGRESSITEM {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SYNCMGRPROGRESSITEM_MAXVALUE: u32 = 8u32;
-pub const SYNCMGRPROGRESSITEM_PROGVALUE: u32 = 4u32;
-pub const SYNCMGRPROGRESSITEM_STATUSTEXT: u32 = 1u32;
-pub const SYNCMGRPROGRESSITEM_STATUSTYPE: u32 = 2u32;
+pub const SYNCMGRPROGRESSITEM_MAXVALUE: u32 = 8;
+pub const SYNCMGRPROGRESSITEM_PROGVALUE: u32 = 4;
+pub const SYNCMGRPROGRESSITEM_STATUSTEXT: u32 = 1;
+pub const SYNCMGRPROGRESSITEM_STATUSTYPE: u32 = 2;
 pub type SYNCMGRREGISTERFLAGS = i32;
-pub const SYNCMGRREGISTERFLAGS_MASK: u32 = 7u32;
-pub const SYNCMGRREGISTERFLAG_CONNECT: SYNCMGRREGISTERFLAGS = 1i32;
-pub const SYNCMGRREGISTERFLAG_IDLE: SYNCMGRREGISTERFLAGS = 4i32;
-pub const SYNCMGRREGISTERFLAG_PENDINGDISCONNECT: SYNCMGRREGISTERFLAGS = 2i32;
+pub const SYNCMGRREGISTERFLAGS_MASK: u32 = 7;
+pub const SYNCMGRREGISTERFLAG_CONNECT: SYNCMGRREGISTERFLAGS = 1;
+pub const SYNCMGRREGISTERFLAG_IDLE: SYNCMGRREGISTERFLAGS = 4;
+pub const SYNCMGRREGISTERFLAG_PENDINGDISCONNECT: SYNCMGRREGISTERFLAGS = 2;
 pub type SYNCMGRSTATUS = i32;
-pub const SYNCMGRSTATUS_DELETED: SYNCMGRSTATUS = 256i32;
-pub const SYNCMGRSTATUS_FAILED: SYNCMGRSTATUS = 5i32;
-pub const SYNCMGRSTATUS_PAUSED: SYNCMGRSTATUS = 6i32;
-pub const SYNCMGRSTATUS_PENDING: SYNCMGRSTATUS = 2i32;
-pub const SYNCMGRSTATUS_RESUMING: SYNCMGRSTATUS = 7i32;
-pub const SYNCMGRSTATUS_SKIPPED: SYNCMGRSTATUS = 1i32;
-pub const SYNCMGRSTATUS_STOPPED: SYNCMGRSTATUS = 0i32;
-pub const SYNCMGRSTATUS_SUCCEEDED: SYNCMGRSTATUS = 4i32;
-pub const SYNCMGRSTATUS_UPDATING: SYNCMGRSTATUS = 3i32;
-pub const SYNCMGRSTATUS_UPDATING_INDETERMINATE: SYNCMGRSTATUS = 8i32;
+pub const SYNCMGRSTATUS_DELETED: SYNCMGRSTATUS = 256;
+pub const SYNCMGRSTATUS_FAILED: SYNCMGRSTATUS = 5;
+pub const SYNCMGRSTATUS_PAUSED: SYNCMGRSTATUS = 6;
+pub const SYNCMGRSTATUS_PENDING: SYNCMGRSTATUS = 2;
+pub const SYNCMGRSTATUS_RESUMING: SYNCMGRSTATUS = 7;
+pub const SYNCMGRSTATUS_SKIPPED: SYNCMGRSTATUS = 1;
+pub const SYNCMGRSTATUS_STOPPED: SYNCMGRSTATUS = 0;
+pub const SYNCMGRSTATUS_SUCCEEDED: SYNCMGRSTATUS = 4;
+pub const SYNCMGRSTATUS_UPDATING: SYNCMGRSTATUS = 3;
+pub const SYNCMGRSTATUS_UPDATING_INDETERMINATE: SYNCMGRSTATUS = 8;
 pub type SYNCMGR_CANCEL_REQUEST = i32;
-pub const SYNCMGR_CF_NONE: SYNCMGR_CONTROL_FLAGS = 0i32;
-pub const SYNCMGR_CF_NOUI: SYNCMGR_CONTROL_FLAGS = 2i32;
-pub const SYNCMGR_CF_NOWAIT: SYNCMGR_CONTROL_FLAGS = 0i32;
-pub const SYNCMGR_CF_VALID: SYNCMGR_CONTROL_FLAGS = 3i32;
-pub const SYNCMGR_CF_WAIT: SYNCMGR_CONTROL_FLAGS = 1i32;
-pub const SYNCMGR_CIT_DELETED: SYNCMGR_CONFLICT_ITEM_TYPE = 2i32;
-pub const SYNCMGR_CIT_UPDATED: SYNCMGR_CONFLICT_ITEM_TYPE = 1i32;
+pub const SYNCMGR_CF_NONE: SYNCMGR_CONTROL_FLAGS = 0;
+pub const SYNCMGR_CF_NOUI: SYNCMGR_CONTROL_FLAGS = 2;
+pub const SYNCMGR_CF_NOWAIT: SYNCMGR_CONTROL_FLAGS = 0;
+pub const SYNCMGR_CF_VALID: SYNCMGR_CONTROL_FLAGS = 3;
+pub const SYNCMGR_CF_WAIT: SYNCMGR_CONTROL_FLAGS = 1;
+pub const SYNCMGR_CIT_DELETED: SYNCMGR_CONFLICT_ITEM_TYPE = 2;
+pub const SYNCMGR_CIT_UPDATED: SYNCMGR_CONFLICT_ITEM_TYPE = 1;
 #[repr(C)]
 #[cfg(feature = "Win32_System_Com")]
 #[derive(Clone, Copy)]
@@ -6893,80 +7056,80 @@ impl Default for SYNCMGR_CONFLICT_ID_INFO {
 }
 pub type SYNCMGR_CONFLICT_ITEM_TYPE = i32;
 pub type SYNCMGR_CONTROL_FLAGS = i32;
-pub const SYNCMGR_CR_CANCEL_ALL: SYNCMGR_CANCEL_REQUEST = 2i32;
-pub const SYNCMGR_CR_CANCEL_ITEM: SYNCMGR_CANCEL_REQUEST = 1i32;
-pub const SYNCMGR_CR_MAX: SYNCMGR_CANCEL_REQUEST = 2i32;
-pub const SYNCMGR_CR_NONE: SYNCMGR_CANCEL_REQUEST = 0i32;
-pub const SYNCMGR_EF_NONE: SYNCMGR_EVENT_FLAGS = 0i32;
-pub const SYNCMGR_EF_VALID: SYNCMGR_EVENT_FLAGS = 0i32;
-pub const SYNCMGR_EL_ERROR: SYNCMGR_EVENT_LEVEL = 3i32;
-pub const SYNCMGR_EL_INFORMATION: SYNCMGR_EVENT_LEVEL = 1i32;
-pub const SYNCMGR_EL_MAX: SYNCMGR_EVENT_LEVEL = 3i32;
-pub const SYNCMGR_EL_WARNING: SYNCMGR_EVENT_LEVEL = 2i32;
+pub const SYNCMGR_CR_CANCEL_ALL: SYNCMGR_CANCEL_REQUEST = 2;
+pub const SYNCMGR_CR_CANCEL_ITEM: SYNCMGR_CANCEL_REQUEST = 1;
+pub const SYNCMGR_CR_MAX: SYNCMGR_CANCEL_REQUEST = 2;
+pub const SYNCMGR_CR_NONE: SYNCMGR_CANCEL_REQUEST = 0;
+pub const SYNCMGR_EF_NONE: SYNCMGR_EVENT_FLAGS = 0;
+pub const SYNCMGR_EF_VALID: SYNCMGR_EVENT_FLAGS = 0;
+pub const SYNCMGR_EL_ERROR: SYNCMGR_EVENT_LEVEL = 3;
+pub const SYNCMGR_EL_INFORMATION: SYNCMGR_EVENT_LEVEL = 1;
+pub const SYNCMGR_EL_MAX: SYNCMGR_EVENT_LEVEL = 3;
+pub const SYNCMGR_EL_WARNING: SYNCMGR_EVENT_LEVEL = 2;
 pub type SYNCMGR_EVENT_FLAGS = i32;
 pub type SYNCMGR_EVENT_LEVEL = i32;
 pub type SYNCMGR_HANDLER_CAPABILITIES = i32;
 pub type SYNCMGR_HANDLER_POLICIES = i32;
 pub type SYNCMGR_HANDLER_TYPE = i32;
-pub const SYNCMGR_HCM_CAN_BROWSE_CONTENT: SYNCMGR_HANDLER_CAPABILITIES = 65536i32;
-pub const SYNCMGR_HCM_CAN_SHOW_SCHEDULE: SYNCMGR_HANDLER_CAPABILITIES = 131072i32;
-pub const SYNCMGR_HCM_CONFLICT_STORE: SYNCMGR_HANDLER_CAPABILITIES = 4i32;
-pub const SYNCMGR_HCM_EVENT_STORE: SYNCMGR_HANDLER_CAPABILITIES = 2i32;
-pub const SYNCMGR_HCM_NONE: SYNCMGR_HANDLER_CAPABILITIES = 0i32;
-pub const SYNCMGR_HCM_PROVIDES_ICON: SYNCMGR_HANDLER_CAPABILITIES = 1i32;
-pub const SYNCMGR_HCM_QUERY_BEFORE_ACTIVATE: SYNCMGR_HANDLER_CAPABILITIES = 1048576i32;
-pub const SYNCMGR_HCM_QUERY_BEFORE_DEACTIVATE: SYNCMGR_HANDLER_CAPABILITIES = 2097152i32;
-pub const SYNCMGR_HCM_QUERY_BEFORE_DISABLE: SYNCMGR_HANDLER_CAPABILITIES = 8388608i32;
-pub const SYNCMGR_HCM_QUERY_BEFORE_ENABLE: SYNCMGR_HANDLER_CAPABILITIES = 4194304i32;
-pub const SYNCMGR_HCM_SUPPORTS_CONCURRENT_SESSIONS: SYNCMGR_HANDLER_CAPABILITIES = 16i32;
-pub const SYNCMGR_HCM_VALID_MASK: SYNCMGR_HANDLER_CAPABILITIES = 15925271i32;
-pub const SYNCMGR_HPM_BACKGROUND_SYNC_ONLY: SYNCMGR_HANDLER_POLICIES = 48i32;
-pub const SYNCMGR_HPM_DISABLE_BROWSE: SYNCMGR_HANDLER_POLICIES = 4096i32;
-pub const SYNCMGR_HPM_DISABLE_DISABLE: SYNCMGR_HANDLER_POLICIES = 512i32;
-pub const SYNCMGR_HPM_DISABLE_ENABLE: SYNCMGR_HANDLER_POLICIES = 256i32;
-pub const SYNCMGR_HPM_DISABLE_SCHEDULE: SYNCMGR_HANDLER_POLICIES = 8192i32;
-pub const SYNCMGR_HPM_DISABLE_START_SYNC: SYNCMGR_HANDLER_POLICIES = 1024i32;
-pub const SYNCMGR_HPM_DISABLE_STOP_SYNC: SYNCMGR_HANDLER_POLICIES = 2048i32;
-pub const SYNCMGR_HPM_HIDDEN_BY_DEFAULT: SYNCMGR_HANDLER_POLICIES = 65536i32;
-pub const SYNCMGR_HPM_NONE: SYNCMGR_HANDLER_POLICIES = 0i32;
-pub const SYNCMGR_HPM_PREVENT_ACTIVATE: SYNCMGR_HANDLER_POLICIES = 1i32;
-pub const SYNCMGR_HPM_PREVENT_DEACTIVATE: SYNCMGR_HANDLER_POLICIES = 2i32;
-pub const SYNCMGR_HPM_PREVENT_DISABLE: SYNCMGR_HANDLER_POLICIES = 8i32;
-pub const SYNCMGR_HPM_PREVENT_ENABLE: SYNCMGR_HANDLER_POLICIES = 4i32;
-pub const SYNCMGR_HPM_PREVENT_START_SYNC: SYNCMGR_HANDLER_POLICIES = 16i32;
-pub const SYNCMGR_HPM_PREVENT_STOP_SYNC: SYNCMGR_HANDLER_POLICIES = 32i32;
-pub const SYNCMGR_HPM_VALID_MASK: SYNCMGR_HANDLER_POLICIES = 77631i32;
-pub const SYNCMGR_HT_APPLICATION: SYNCMGR_HANDLER_TYPE = 1i32;
-pub const SYNCMGR_HT_COMPUTER: SYNCMGR_HANDLER_TYPE = 5i32;
-pub const SYNCMGR_HT_DEVICE: SYNCMGR_HANDLER_TYPE = 2i32;
-pub const SYNCMGR_HT_FOLDER: SYNCMGR_HANDLER_TYPE = 3i32;
-pub const SYNCMGR_HT_MAX: SYNCMGR_HANDLER_TYPE = 5i32;
-pub const SYNCMGR_HT_MIN: SYNCMGR_HANDLER_TYPE = 0i32;
-pub const SYNCMGR_HT_SERVICE: SYNCMGR_HANDLER_TYPE = 4i32;
-pub const SYNCMGR_HT_UNSPECIFIED: SYNCMGR_HANDLER_TYPE = 0i32;
-pub const SYNCMGR_ICM_CAN_BROWSE_CONTENT: SYNCMGR_ITEM_CAPABILITIES = 65536i32;
-pub const SYNCMGR_ICM_CAN_DELETE: SYNCMGR_ITEM_CAPABILITIES = 16i32;
-pub const SYNCMGR_ICM_CONFLICT_STORE: SYNCMGR_ITEM_CAPABILITIES = 4i32;
-pub const SYNCMGR_ICM_EVENT_STORE: SYNCMGR_ITEM_CAPABILITIES = 2i32;
-pub const SYNCMGR_ICM_NONE: SYNCMGR_ITEM_CAPABILITIES = 0i32;
-pub const SYNCMGR_ICM_PROVIDES_ICON: SYNCMGR_ITEM_CAPABILITIES = 1i32;
-pub const SYNCMGR_ICM_QUERY_BEFORE_DELETE: SYNCMGR_ITEM_CAPABILITIES = 4194304i32;
-pub const SYNCMGR_ICM_QUERY_BEFORE_DISABLE: SYNCMGR_ITEM_CAPABILITIES = 2097152i32;
-pub const SYNCMGR_ICM_QUERY_BEFORE_ENABLE: SYNCMGR_ITEM_CAPABILITIES = 1048576i32;
-pub const SYNCMGR_ICM_VALID_MASK: SYNCMGR_ITEM_CAPABILITIES = 7405591i32;
-pub const SYNCMGR_IPM_DISABLE_BROWSE: SYNCMGR_ITEM_POLICIES = 256i32;
-pub const SYNCMGR_IPM_DISABLE_DELETE: SYNCMGR_ITEM_POLICIES = 512i32;
-pub const SYNCMGR_IPM_DISABLE_DISABLE: SYNCMGR_ITEM_POLICIES = 32i32;
-pub const SYNCMGR_IPM_DISABLE_ENABLE: SYNCMGR_ITEM_POLICIES = 16i32;
-pub const SYNCMGR_IPM_DISABLE_START_SYNC: SYNCMGR_ITEM_POLICIES = 64i32;
-pub const SYNCMGR_IPM_DISABLE_STOP_SYNC: SYNCMGR_ITEM_POLICIES = 128i32;
-pub const SYNCMGR_IPM_HIDDEN_BY_DEFAULT: SYNCMGR_ITEM_POLICIES = 65536i32;
-pub const SYNCMGR_IPM_NONE: SYNCMGR_ITEM_POLICIES = 0i32;
-pub const SYNCMGR_IPM_PREVENT_DISABLE: SYNCMGR_ITEM_POLICIES = 2i32;
-pub const SYNCMGR_IPM_PREVENT_ENABLE: SYNCMGR_ITEM_POLICIES = 1i32;
-pub const SYNCMGR_IPM_PREVENT_START_SYNC: SYNCMGR_ITEM_POLICIES = 4i32;
-pub const SYNCMGR_IPM_PREVENT_STOP_SYNC: SYNCMGR_ITEM_POLICIES = 8i32;
-pub const SYNCMGR_IPM_VALID_MASK: SYNCMGR_ITEM_POLICIES = 66303i32;
+pub const SYNCMGR_HCM_CAN_BROWSE_CONTENT: SYNCMGR_HANDLER_CAPABILITIES = 65536;
+pub const SYNCMGR_HCM_CAN_SHOW_SCHEDULE: SYNCMGR_HANDLER_CAPABILITIES = 131072;
+pub const SYNCMGR_HCM_CONFLICT_STORE: SYNCMGR_HANDLER_CAPABILITIES = 4;
+pub const SYNCMGR_HCM_EVENT_STORE: SYNCMGR_HANDLER_CAPABILITIES = 2;
+pub const SYNCMGR_HCM_NONE: SYNCMGR_HANDLER_CAPABILITIES = 0;
+pub const SYNCMGR_HCM_PROVIDES_ICON: SYNCMGR_HANDLER_CAPABILITIES = 1;
+pub const SYNCMGR_HCM_QUERY_BEFORE_ACTIVATE: SYNCMGR_HANDLER_CAPABILITIES = 1048576;
+pub const SYNCMGR_HCM_QUERY_BEFORE_DEACTIVATE: SYNCMGR_HANDLER_CAPABILITIES = 2097152;
+pub const SYNCMGR_HCM_QUERY_BEFORE_DISABLE: SYNCMGR_HANDLER_CAPABILITIES = 8388608;
+pub const SYNCMGR_HCM_QUERY_BEFORE_ENABLE: SYNCMGR_HANDLER_CAPABILITIES = 4194304;
+pub const SYNCMGR_HCM_SUPPORTS_CONCURRENT_SESSIONS: SYNCMGR_HANDLER_CAPABILITIES = 16;
+pub const SYNCMGR_HCM_VALID_MASK: SYNCMGR_HANDLER_CAPABILITIES = 15925271;
+pub const SYNCMGR_HPM_BACKGROUND_SYNC_ONLY: SYNCMGR_HANDLER_POLICIES = 48;
+pub const SYNCMGR_HPM_DISABLE_BROWSE: SYNCMGR_HANDLER_POLICIES = 4096;
+pub const SYNCMGR_HPM_DISABLE_DISABLE: SYNCMGR_HANDLER_POLICIES = 512;
+pub const SYNCMGR_HPM_DISABLE_ENABLE: SYNCMGR_HANDLER_POLICIES = 256;
+pub const SYNCMGR_HPM_DISABLE_SCHEDULE: SYNCMGR_HANDLER_POLICIES = 8192;
+pub const SYNCMGR_HPM_DISABLE_START_SYNC: SYNCMGR_HANDLER_POLICIES = 1024;
+pub const SYNCMGR_HPM_DISABLE_STOP_SYNC: SYNCMGR_HANDLER_POLICIES = 2048;
+pub const SYNCMGR_HPM_HIDDEN_BY_DEFAULT: SYNCMGR_HANDLER_POLICIES = 65536;
+pub const SYNCMGR_HPM_NONE: SYNCMGR_HANDLER_POLICIES = 0;
+pub const SYNCMGR_HPM_PREVENT_ACTIVATE: SYNCMGR_HANDLER_POLICIES = 1;
+pub const SYNCMGR_HPM_PREVENT_DEACTIVATE: SYNCMGR_HANDLER_POLICIES = 2;
+pub const SYNCMGR_HPM_PREVENT_DISABLE: SYNCMGR_HANDLER_POLICIES = 8;
+pub const SYNCMGR_HPM_PREVENT_ENABLE: SYNCMGR_HANDLER_POLICIES = 4;
+pub const SYNCMGR_HPM_PREVENT_START_SYNC: SYNCMGR_HANDLER_POLICIES = 16;
+pub const SYNCMGR_HPM_PREVENT_STOP_SYNC: SYNCMGR_HANDLER_POLICIES = 32;
+pub const SYNCMGR_HPM_VALID_MASK: SYNCMGR_HANDLER_POLICIES = 77631;
+pub const SYNCMGR_HT_APPLICATION: SYNCMGR_HANDLER_TYPE = 1;
+pub const SYNCMGR_HT_COMPUTER: SYNCMGR_HANDLER_TYPE = 5;
+pub const SYNCMGR_HT_DEVICE: SYNCMGR_HANDLER_TYPE = 2;
+pub const SYNCMGR_HT_FOLDER: SYNCMGR_HANDLER_TYPE = 3;
+pub const SYNCMGR_HT_MAX: SYNCMGR_HANDLER_TYPE = 5;
+pub const SYNCMGR_HT_MIN: SYNCMGR_HANDLER_TYPE = 0;
+pub const SYNCMGR_HT_SERVICE: SYNCMGR_HANDLER_TYPE = 4;
+pub const SYNCMGR_HT_UNSPECIFIED: SYNCMGR_HANDLER_TYPE = 0;
+pub const SYNCMGR_ICM_CAN_BROWSE_CONTENT: SYNCMGR_ITEM_CAPABILITIES = 65536;
+pub const SYNCMGR_ICM_CAN_DELETE: SYNCMGR_ITEM_CAPABILITIES = 16;
+pub const SYNCMGR_ICM_CONFLICT_STORE: SYNCMGR_ITEM_CAPABILITIES = 4;
+pub const SYNCMGR_ICM_EVENT_STORE: SYNCMGR_ITEM_CAPABILITIES = 2;
+pub const SYNCMGR_ICM_NONE: SYNCMGR_ITEM_CAPABILITIES = 0;
+pub const SYNCMGR_ICM_PROVIDES_ICON: SYNCMGR_ITEM_CAPABILITIES = 1;
+pub const SYNCMGR_ICM_QUERY_BEFORE_DELETE: SYNCMGR_ITEM_CAPABILITIES = 4194304;
+pub const SYNCMGR_ICM_QUERY_BEFORE_DISABLE: SYNCMGR_ITEM_CAPABILITIES = 2097152;
+pub const SYNCMGR_ICM_QUERY_BEFORE_ENABLE: SYNCMGR_ITEM_CAPABILITIES = 1048576;
+pub const SYNCMGR_ICM_VALID_MASK: SYNCMGR_ITEM_CAPABILITIES = 7405591;
+pub const SYNCMGR_IPM_DISABLE_BROWSE: SYNCMGR_ITEM_POLICIES = 256;
+pub const SYNCMGR_IPM_DISABLE_DELETE: SYNCMGR_ITEM_POLICIES = 512;
+pub const SYNCMGR_IPM_DISABLE_DISABLE: SYNCMGR_ITEM_POLICIES = 32;
+pub const SYNCMGR_IPM_DISABLE_ENABLE: SYNCMGR_ITEM_POLICIES = 16;
+pub const SYNCMGR_IPM_DISABLE_START_SYNC: SYNCMGR_ITEM_POLICIES = 64;
+pub const SYNCMGR_IPM_DISABLE_STOP_SYNC: SYNCMGR_ITEM_POLICIES = 128;
+pub const SYNCMGR_IPM_HIDDEN_BY_DEFAULT: SYNCMGR_ITEM_POLICIES = 65536;
+pub const SYNCMGR_IPM_NONE: SYNCMGR_ITEM_POLICIES = 0;
+pub const SYNCMGR_IPM_PREVENT_DISABLE: SYNCMGR_ITEM_POLICIES = 2;
+pub const SYNCMGR_IPM_PREVENT_ENABLE: SYNCMGR_ITEM_POLICIES = 1;
+pub const SYNCMGR_IPM_PREVENT_START_SYNC: SYNCMGR_ITEM_POLICIES = 4;
+pub const SYNCMGR_IPM_PREVENT_STOP_SYNC: SYNCMGR_ITEM_POLICIES = 8;
+pub const SYNCMGR_IPM_VALID_MASK: SYNCMGR_ITEM_POLICIES = 66303;
 pub type SYNCMGR_ITEM_CAPABILITIES = i32;
 pub type SYNCMGR_ITEM_POLICIES = i32;
 pub const SYNCMGR_OBJECTID_BrowseContent: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x57cbb584_e9b4_47ae_a120_c4df3335dee2);
@@ -6980,45 +7143,45 @@ pub const SYNCMGR_OBJECTID_QueryBeforeDelete: windows_sys::core::GUID = windows_
 pub const SYNCMGR_OBJECTID_QueryBeforeDisable: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xbb5f64aa_f004_4eb5_8e4d_26751966344c);
 pub const SYNCMGR_OBJECTID_QueryBeforeEnable: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x04cbf7f0_5beb_4de1_bc90_908345c480f6);
 pub const SYNCMGR_OBJECTID_ShowSchedule: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xedc6f3e3_8441_4109_adf3_6c1ca0b7de47);
-pub const SYNCMGR_PC_KEEP_MULTIPLE: SYNCMGR_PRESENTER_CHOICE = 2i32;
-pub const SYNCMGR_PC_KEEP_ONE: SYNCMGR_PRESENTER_CHOICE = 1i32;
-pub const SYNCMGR_PC_KEEP_RECENT: SYNCMGR_PRESENTER_CHOICE = 3i32;
-pub const SYNCMGR_PC_NO_CHOICE: SYNCMGR_PRESENTER_CHOICE = 0i32;
-pub const SYNCMGR_PC_REMOVE_FROM_SYNC_SET: SYNCMGR_PRESENTER_CHOICE = 4i32;
-pub const SYNCMGR_PC_SKIP: SYNCMGR_PRESENTER_CHOICE = 5i32;
-pub const SYNCMGR_PNS_CANCEL: SYNCMGR_PRESENTER_NEXT_STEP = 2i32;
-pub const SYNCMGR_PNS_CONTINUE: SYNCMGR_PRESENTER_NEXT_STEP = 0i32;
-pub const SYNCMGR_PNS_DEFAULT: SYNCMGR_PRESENTER_NEXT_STEP = 1i32;
+pub const SYNCMGR_PC_KEEP_MULTIPLE: SYNCMGR_PRESENTER_CHOICE = 2;
+pub const SYNCMGR_PC_KEEP_ONE: SYNCMGR_PRESENTER_CHOICE = 1;
+pub const SYNCMGR_PC_KEEP_RECENT: SYNCMGR_PRESENTER_CHOICE = 3;
+pub const SYNCMGR_PC_NO_CHOICE: SYNCMGR_PRESENTER_CHOICE = 0;
+pub const SYNCMGR_PC_REMOVE_FROM_SYNC_SET: SYNCMGR_PRESENTER_CHOICE = 4;
+pub const SYNCMGR_PC_SKIP: SYNCMGR_PRESENTER_CHOICE = 5;
+pub const SYNCMGR_PNS_CANCEL: SYNCMGR_PRESENTER_NEXT_STEP = 2;
+pub const SYNCMGR_PNS_CONTINUE: SYNCMGR_PRESENTER_NEXT_STEP = 0;
+pub const SYNCMGR_PNS_DEFAULT: SYNCMGR_PRESENTER_NEXT_STEP = 1;
 pub type SYNCMGR_PRESENTER_CHOICE = i32;
 pub type SYNCMGR_PRESENTER_NEXT_STEP = i32;
 pub type SYNCMGR_PROGRESS_STATUS = i32;
-pub const SYNCMGR_PS_CANCELED: SYNCMGR_PROGRESS_STATUS = 5i32;
-pub const SYNCMGR_PS_DISCONNECTED: SYNCMGR_PROGRESS_STATUS = 6i32;
-pub const SYNCMGR_PS_FAILED: SYNCMGR_PROGRESS_STATUS = 4i32;
-pub const SYNCMGR_PS_MAX: SYNCMGR_PROGRESS_STATUS = 6i32;
-pub const SYNCMGR_PS_SUCCEEDED: SYNCMGR_PROGRESS_STATUS = 3i32;
-pub const SYNCMGR_PS_UPDATING: SYNCMGR_PROGRESS_STATUS = 1i32;
-pub const SYNCMGR_PS_UPDATING_INDETERMINATE: SYNCMGR_PROGRESS_STATUS = 2i32;
-pub const SYNCMGR_RA_KEEPOTHER: SYNCMGR_RESOLUTION_ABILITIES = 1i32;
-pub const SYNCMGR_RA_KEEPRECENT: SYNCMGR_RESOLUTION_ABILITIES = 2i32;
-pub const SYNCMGR_RA_KEEP_MULTIPLE: SYNCMGR_RESOLUTION_ABILITIES = 16i32;
-pub const SYNCMGR_RA_KEEP_SINGLE: SYNCMGR_RESOLUTION_ABILITIES = 8i32;
-pub const SYNCMGR_RA_REMOVEFROMSYNCSET: SYNCMGR_RESOLUTION_ABILITIES = 4i32;
-pub const SYNCMGR_RA_VALID: SYNCMGR_RESOLUTION_ABILITIES = 31i32;
+pub const SYNCMGR_PS_CANCELED: SYNCMGR_PROGRESS_STATUS = 5;
+pub const SYNCMGR_PS_DISCONNECTED: SYNCMGR_PROGRESS_STATUS = 6;
+pub const SYNCMGR_PS_FAILED: SYNCMGR_PROGRESS_STATUS = 4;
+pub const SYNCMGR_PS_MAX: SYNCMGR_PROGRESS_STATUS = 6;
+pub const SYNCMGR_PS_SUCCEEDED: SYNCMGR_PROGRESS_STATUS = 3;
+pub const SYNCMGR_PS_UPDATING: SYNCMGR_PROGRESS_STATUS = 1;
+pub const SYNCMGR_PS_UPDATING_INDETERMINATE: SYNCMGR_PROGRESS_STATUS = 2;
+pub const SYNCMGR_RA_KEEPOTHER: SYNCMGR_RESOLUTION_ABILITIES = 1;
+pub const SYNCMGR_RA_KEEPRECENT: SYNCMGR_RESOLUTION_ABILITIES = 2;
+pub const SYNCMGR_RA_KEEP_MULTIPLE: SYNCMGR_RESOLUTION_ABILITIES = 16;
+pub const SYNCMGR_RA_KEEP_SINGLE: SYNCMGR_RESOLUTION_ABILITIES = 8;
+pub const SYNCMGR_RA_REMOVEFROMSYNCSET: SYNCMGR_RESOLUTION_ABILITIES = 4;
+pub const SYNCMGR_RA_VALID: SYNCMGR_RESOLUTION_ABILITIES = 31;
 pub type SYNCMGR_RESOLUTION_ABILITIES = i32;
 pub type SYNCMGR_RESOLUTION_FEEDBACK = i32;
-pub const SYNCMGR_RF_CANCEL: SYNCMGR_RESOLUTION_FEEDBACK = 2i32;
-pub const SYNCMGR_RF_CONTINUE: SYNCMGR_RESOLUTION_FEEDBACK = 0i32;
-pub const SYNCMGR_RF_REFRESH: SYNCMGR_RESOLUTION_FEEDBACK = 1i32;
-pub const SYNCMGR_SCF_IGNORE_IF_ALREADY_SYNCING: SYNCMGR_SYNC_CONTROL_FLAGS = 1i32;
-pub const SYNCMGR_SCF_NONE: SYNCMGR_SYNC_CONTROL_FLAGS = 0i32;
-pub const SYNCMGR_SCF_VALID: SYNCMGR_SYNC_CONTROL_FLAGS = 1i32;
+pub const SYNCMGR_RF_CANCEL: SYNCMGR_RESOLUTION_FEEDBACK = 2;
+pub const SYNCMGR_RF_CONTINUE: SYNCMGR_RESOLUTION_FEEDBACK = 0;
+pub const SYNCMGR_RF_REFRESH: SYNCMGR_RESOLUTION_FEEDBACK = 1;
+pub const SYNCMGR_SCF_IGNORE_IF_ALREADY_SYNCING: SYNCMGR_SYNC_CONTROL_FLAGS = 1;
+pub const SYNCMGR_SCF_NONE: SYNCMGR_SYNC_CONTROL_FLAGS = 0;
+pub const SYNCMGR_SCF_VALID: SYNCMGR_SYNC_CONTROL_FLAGS = 1;
 pub type SYNCMGR_SYNC_CONTROL_FLAGS = i32;
 pub type SYNCMGR_UPDATE_REASON = i32;
-pub const SYNCMGR_UR_ADDED: SYNCMGR_UPDATE_REASON = 0i32;
-pub const SYNCMGR_UR_CHANGED: SYNCMGR_UPDATE_REASON = 1i32;
-pub const SYNCMGR_UR_MAX: SYNCMGR_UPDATE_REASON = 2i32;
-pub const SYNCMGR_UR_REMOVED: SYNCMGR_UPDATE_REASON = 2i32;
+pub const SYNCMGR_UR_ADDED: SYNCMGR_UPDATE_REASON = 0;
+pub const SYNCMGR_UR_CHANGED: SYNCMGR_UPDATE_REASON = 1;
+pub const SYNCMGR_UR_MAX: SYNCMGR_UPDATE_REASON = 2;
+pub const SYNCMGR_UR_REMOVED: SYNCMGR_UPDATE_REASON = 2;
 pub const SZ_CONTENTTYPE_CDF: windows_sys::core::PCWSTR = windows_sys::core::w!("application/x-cdf");
 pub const SZ_CONTENTTYPE_CDFA: windows_sys::core::PCSTR = windows_sys::core::s!("application/x-cdf");
 pub const SZ_CONTENTTYPE_CDFW: windows_sys::core::PCWSTR = windows_sys::core::w!("application/x-cdf");
@@ -7074,13 +7237,13 @@ pub const SyncMgrFolder: windows_sys::core::GUID = windows_sys::core::GUID::from
 pub const SyncMgrScheduleWizard: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x8d8b8e30_c451_421b_8553_d2976afa648c);
 pub const SyncResultsFolder: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x71d99464_3b6b_475c_b241_e15883207529);
 pub const SyncSetupFolder: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x2e9e59c0_b437_4981_a647_9c34b9b90891);
-pub const TBIF_APPEND: u32 = 0u32;
-pub const TBIF_DEFAULT: u32 = 0u32;
-pub const TBIF_INTERNETBAR: u32 = 65536u32;
-pub const TBIF_NOTOOLBAR: u32 = 196608u32;
-pub const TBIF_PREPEND: u32 = 1u32;
-pub const TBIF_REPLACE: u32 = 2u32;
-pub const TBIF_STANDARDTOOLBAR: u32 = 131072u32;
+pub const TBIF_APPEND: u32 = 0;
+pub const TBIF_DEFAULT: u32 = 0;
+pub const TBIF_INTERNETBAR: u32 = 65536;
+pub const TBIF_NOTOOLBAR: u32 = 196608;
+pub const TBIF_PREPEND: u32 = 1;
+pub const TBIF_REPLACE: u32 = 2;
+pub const TBIF_STANDARDTOOLBAR: u32 = 131072;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct TBINFO {
@@ -7088,22 +7251,22 @@ pub struct TBINFO {
     pub uFlags: u32,
 }
 pub type TBPFLAG = i32;
-pub const TBPF_ERROR: TBPFLAG = 4i32;
-pub const TBPF_INDETERMINATE: TBPFLAG = 1i32;
-pub const TBPF_NOPROGRESS: TBPFLAG = 0i32;
-pub const TBPF_NORMAL: TBPFLAG = 2i32;
-pub const TBPF_PAUSED: TBPFLAG = 8i32;
-pub const THBF_DISABLED: THUMBBUTTONFLAGS = 1i32;
-pub const THBF_DISMISSONCLICK: THUMBBUTTONFLAGS = 2i32;
-pub const THBF_ENABLED: THUMBBUTTONFLAGS = 0i32;
-pub const THBF_HIDDEN: THUMBBUTTONFLAGS = 8i32;
-pub const THBF_NOBACKGROUND: THUMBBUTTONFLAGS = 4i32;
-pub const THBF_NONINTERACTIVE: THUMBBUTTONFLAGS = 16i32;
-pub const THBN_CLICKED: u32 = 6144u32;
-pub const THB_BITMAP: THUMBBUTTONMASK = 1i32;
-pub const THB_FLAGS: THUMBBUTTONMASK = 8i32;
-pub const THB_ICON: THUMBBUTTONMASK = 2i32;
-pub const THB_TOOLTIP: THUMBBUTTONMASK = 4i32;
+pub const TBPF_ERROR: TBPFLAG = 4;
+pub const TBPF_INDETERMINATE: TBPFLAG = 1;
+pub const TBPF_NOPROGRESS: TBPFLAG = 0;
+pub const TBPF_NORMAL: TBPFLAG = 2;
+pub const TBPF_PAUSED: TBPFLAG = 8;
+pub const THBF_DISABLED: THUMBBUTTONFLAGS = 1;
+pub const THBF_DISMISSONCLICK: THUMBBUTTONFLAGS = 2;
+pub const THBF_ENABLED: THUMBBUTTONFLAGS = 0;
+pub const THBF_HIDDEN: THUMBBUTTONFLAGS = 8;
+pub const THBF_NOBACKGROUND: THUMBBUTTONFLAGS = 4;
+pub const THBF_NONINTERACTIVE: THUMBBUTTONFLAGS = 16;
+pub const THBN_CLICKED: u32 = 6144;
+pub const THB_BITMAP: THUMBBUTTONMASK = 1;
+pub const THB_FLAGS: THUMBBUTTONMASK = 8;
+pub const THB_ICON: THUMBBUTTONMASK = 2;
+pub const THB_TOOLTIP: THUMBBUTTONMASK = 4;
 #[repr(C)]
 #[cfg(feature = "Win32_UI_WindowsAndMessaging")]
 #[derive(Clone, Copy)]
@@ -7123,26 +7286,26 @@ impl Default for THUMBBUTTON {
 }
 pub type THUMBBUTTONFLAGS = i32;
 pub type THUMBBUTTONMASK = i32;
-pub const TITLEBARNAMELEN: u32 = 40u32;
-pub const TI_BITMAP: TI_FLAGS = 1i32;
+pub const TITLEBARNAMELEN: u32 = 40;
+pub const TI_BITMAP: TI_FLAGS = 1;
 pub type TI_FLAGS = i32;
-pub const TI_JPEG: TI_FLAGS = 2i32;
-pub const TLEF_ABSOLUTE: TLENUMF = 49i32;
-pub const TLEF_EXCLUDE_ABOUT_PAGES: TLENUMF = 256i32;
-pub const TLEF_EXCLUDE_SUBFRAME_ENTRIES: TLENUMF = 128i32;
-pub const TLEF_INCLUDE_UNINVOKEABLE: TLENUMF = 64i32;
-pub const TLEF_RELATIVE_BACK: TLENUMF = 16i32;
-pub const TLEF_RELATIVE_FORE: TLENUMF = 32i32;
-pub const TLEF_RELATIVE_INCLUDE_CURRENT: TLENUMF = 1i32;
+pub const TI_JPEG: TI_FLAGS = 2;
+pub const TLEF_ABSOLUTE: TLENUMF = 49;
+pub const TLEF_EXCLUDE_ABOUT_PAGES: TLENUMF = 256;
+pub const TLEF_EXCLUDE_SUBFRAME_ENTRIES: TLENUMF = 128;
+pub const TLEF_INCLUDE_UNINVOKEABLE: TLENUMF = 64;
+pub const TLEF_RELATIVE_BACK: TLENUMF = 16;
+pub const TLEF_RELATIVE_FORE: TLENUMF = 32;
+pub const TLEF_RELATIVE_INCLUDE_CURRENT: TLENUMF = 1;
 pub type TLENUMF = i32;
-pub const TLMENUF_BACK: u32 = 16u32;
-pub const TLMENUF_FORE: u32 = 32u32;
-pub const TLMENUF_INCLUDECURRENT: u32 = 1u32;
-pub const TLOG_BACK: i32 = -1i32;
-pub const TLOG_CURRENT: u32 = 0u32;
-pub const TLOG_FORE: u32 = 1u32;
+pub const TLMENUF_BACK: u32 = 16;
+pub const TLMENUF_FORE: u32 = 32;
+pub const TLMENUF_INCLUDECURRENT: u32 = 1;
+pub const TLOG_BACK: i32 = -1;
+pub const TLOG_CURRENT: u32 = 0;
+pub const TLOG_FORE: u32 = 1;
 #[repr(C)]
-#[cfg(all(feature = "Win32_Graphics_Gdi", feature = "Win32_System_Ole"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Graphics_Gdi", feature = "Win32_System_Ole"))]
 #[derive(Clone, Copy)]
 pub struct TOOLBARITEM {
     pub ptbar: *mut core::ffi::c_void,
@@ -7151,33 +7314,33 @@ pub struct TOOLBARITEM {
     pub fShow: windows_sys::core::BOOL,
     pub hMon: super::super::Graphics::Gdi::HMONITOR,
 }
-#[cfg(all(feature = "Win32_Graphics_Gdi", feature = "Win32_System_Ole"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Graphics_Gdi", feature = "Win32_System_Ole"))]
 impl Default for TOOLBARITEM {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const TRANSLATEURL_FL_GUESS_PROTOCOL: TRANSLATEURL_IN_FLAGS = 1i32;
-pub const TRANSLATEURL_FL_USE_DEFAULT_PROTOCOL: TRANSLATEURL_IN_FLAGS = 2i32;
+pub const TRANSLATEURL_FL_GUESS_PROTOCOL: TRANSLATEURL_IN_FLAGS = 1;
+pub const TRANSLATEURL_FL_USE_DEFAULT_PROTOCOL: TRANSLATEURL_IN_FLAGS = 2;
 pub type TRANSLATEURL_IN_FLAGS = i32;
-pub const TSF_ALLOW_DECRYPTION: _TRANSFER_SOURCE_FLAGS = 4i32;
-pub const TSF_COPY_CREATION_TIME: _TRANSFER_SOURCE_FLAGS = 16i32;
-pub const TSF_COPY_HARD_LINK: _TRANSFER_SOURCE_FLAGS = 256i32;
-pub const TSF_COPY_LOCALIZED_NAME: _TRANSFER_SOURCE_FLAGS = 512i32;
-pub const TSF_COPY_WRITE_TIME: _TRANSFER_SOURCE_FLAGS = 32i32;
-pub const TSF_DELETE_RECYCLE_IF_POSSIBLE: _TRANSFER_SOURCE_FLAGS = 128i32;
-pub const TSF_FAIL_EXIST: _TRANSFER_SOURCE_FLAGS = 0i32;
-pub const TSF_MOVE_AS_COPY_DELETE: _TRANSFER_SOURCE_FLAGS = 1024i32;
-pub const TSF_NORMAL: _TRANSFER_SOURCE_FLAGS = 0i32;
-pub const TSF_NO_SECURITY: _TRANSFER_SOURCE_FLAGS = 8i32;
-pub const TSF_OVERWRITE_EXIST: _TRANSFER_SOURCE_FLAGS = 2i32;
-pub const TSF_RENAME_EXIST: _TRANSFER_SOURCE_FLAGS = 1i32;
-pub const TSF_SUSPEND_SHELLEVENTS: _TRANSFER_SOURCE_FLAGS = 2048i32;
-pub const TSF_USE_FULL_ACCESS: _TRANSFER_SOURCE_FLAGS = 64i32;
-pub const TS_INDETERMINATE: _TRANSFER_ADVISE_STATE = 4i32;
-pub const TS_NONE: _TRANSFER_ADVISE_STATE = 0i32;
-pub const TS_PERFORMING: _TRANSFER_ADVISE_STATE = 1i32;
-pub const TS_PREPARING: _TRANSFER_ADVISE_STATE = 2i32;
+pub const TSF_ALLOW_DECRYPTION: _TRANSFER_SOURCE_FLAGS = 4;
+pub const TSF_COPY_CREATION_TIME: _TRANSFER_SOURCE_FLAGS = 16;
+pub const TSF_COPY_HARD_LINK: _TRANSFER_SOURCE_FLAGS = 256;
+pub const TSF_COPY_LOCALIZED_NAME: _TRANSFER_SOURCE_FLAGS = 512;
+pub const TSF_COPY_WRITE_TIME: _TRANSFER_SOURCE_FLAGS = 32;
+pub const TSF_DELETE_RECYCLE_IF_POSSIBLE: _TRANSFER_SOURCE_FLAGS = 128;
+pub const TSF_FAIL_EXIST: _TRANSFER_SOURCE_FLAGS = 0;
+pub const TSF_MOVE_AS_COPY_DELETE: _TRANSFER_SOURCE_FLAGS = 1024;
+pub const TSF_NORMAL: _TRANSFER_SOURCE_FLAGS = 0;
+pub const TSF_NO_SECURITY: _TRANSFER_SOURCE_FLAGS = 8;
+pub const TSF_OVERWRITE_EXIST: _TRANSFER_SOURCE_FLAGS = 2;
+pub const TSF_RENAME_EXIST: _TRANSFER_SOURCE_FLAGS = 1;
+pub const TSF_SUSPEND_SHELLEVENTS: _TRANSFER_SOURCE_FLAGS = 2048;
+pub const TSF_USE_FULL_ACCESS: _TRANSFER_SOURCE_FLAGS = 64;
+pub const TS_INDETERMINATE: _TRANSFER_ADVISE_STATE = 4;
+pub const TS_NONE: _TRANSFER_ADVISE_STATE = 0;
+pub const TS_PERFORMING: _TRANSFER_ADVISE_STATE = 1;
+pub const TS_PREPARING: _TRANSFER_ADVISE_STATE = 2;
 pub const TaskbarList: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x56fdf344_fd6d_11d0_958a_006097c9a090);
 pub const ThumbnailStreamCache: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xcbe0fed3_4b91_4e90_8354_8a8c84ec6872);
 pub type ThumbnailStreamCacheOptions = i32;
@@ -7186,10 +7349,11 @@ pub const TrackShellMenu: windows_sys::core::GUID = windows_sys::core::GUID::fro
 pub const TrayBandSiteService: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xf60ad0a0_e5e1_45cb_b51a_e15b9f8b2934);
 pub const TrayDeskBand: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xe6442437_6c68_4f52_94dd_2cfed267efb9);
 pub type UNDOCK_REASON = i32;
-pub const URLASSOCDLG_FL_REGISTER_ASSOC: URLASSOCIATIONDIALOG_IN_FLAGS = 2i32;
-pub const URLASSOCDLG_FL_USE_DEFAULT_NAME: URLASSOCIATIONDIALOG_IN_FLAGS = 1i32;
+pub const URLASSOCDLG_FL_REGISTER_ASSOC: URLASSOCIATIONDIALOG_IN_FLAGS = 2;
+pub const URLASSOCDLG_FL_USE_DEFAULT_NAME: URLASSOCIATIONDIALOG_IN_FLAGS = 1;
 pub type URLASSOCIATIONDIALOG_IN_FLAGS = i32;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct URLINVOKECOMMANDINFOA {
     pub dwcbSize: u32,
@@ -7197,12 +7361,14 @@ pub struct URLINVOKECOMMANDINFOA {
     pub hwndParent: super::super::Foundation::HWND,
     pub pcszVerb: windows_sys::core::PCSTR,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for URLINVOKECOMMANDINFOA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct URLINVOKECOMMANDINFOW {
     pub dwcbSize: u32,
@@ -7210,98 +7376,99 @@ pub struct URLINVOKECOMMANDINFOW {
     pub hwndParent: super::super::Foundation::HWND,
     pub pcszVerb: windows_sys::core::PCWSTR,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for URLINVOKECOMMANDINFOW {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 pub type URLIS = i32;
-pub const URLIS_APPLIABLE: URLIS = 4i32;
-pub const URLIS_DIRECTORY: URLIS = 5i32;
-pub const URLIS_FILEURL: URLIS = 3i32;
-pub const URLIS_HASQUERY: URLIS = 6i32;
-pub const URLIS_NOHISTORY: URLIS = 2i32;
-pub const URLIS_OPAQUE: URLIS = 1i32;
-pub const URLIS_URL: URLIS = 0i32;
-pub const URL_APPLY_DEFAULT: u32 = 1u32;
-pub const URL_APPLY_FORCEAPPLY: u32 = 8u32;
-pub const URL_APPLY_GUESSFILE: u32 = 4u32;
-pub const URL_APPLY_GUESSSCHEME: u32 = 2u32;
-pub const URL_BROWSER_MODE: u32 = 33554432u32;
-pub const URL_CONVERT_IF_DOSPATH: u32 = 2097152u32;
-pub const URL_DONT_ESCAPE_EXTRA_INFO: u32 = 33554432u32;
-pub const URL_DONT_SIMPLIFY: u32 = 134217728u32;
-pub const URL_DONT_UNESCAPE: u32 = 131072u32;
-pub const URL_DONT_UNESCAPE_EXTRA_INFO: u32 = 33554432u32;
-pub const URL_ESCAPE_ASCII_URI_COMPONENT: u32 = 524288u32;
-pub const URL_ESCAPE_AS_UTF8: u32 = 262144u32;
-pub const URL_ESCAPE_PERCENT: u32 = 4096u32;
-pub const URL_ESCAPE_SEGMENT_ONLY: u32 = 8192u32;
-pub const URL_ESCAPE_SPACES_ONLY: u32 = 67108864u32;
-pub const URL_ESCAPE_UNSAFE: u32 = 536870912u32;
+pub const URLIS_APPLIABLE: URLIS = 4;
+pub const URLIS_DIRECTORY: URLIS = 5;
+pub const URLIS_FILEURL: URLIS = 3;
+pub const URLIS_HASQUERY: URLIS = 6;
+pub const URLIS_NOHISTORY: URLIS = 2;
+pub const URLIS_OPAQUE: URLIS = 1;
+pub const URLIS_URL: URLIS = 0;
+pub const URL_APPLY_DEFAULT: u32 = 1;
+pub const URL_APPLY_FORCEAPPLY: u32 = 8;
+pub const URL_APPLY_GUESSFILE: u32 = 4;
+pub const URL_APPLY_GUESSSCHEME: u32 = 2;
+pub const URL_BROWSER_MODE: u32 = 33554432;
+pub const URL_CONVERT_IF_DOSPATH: u32 = 2097152;
+pub const URL_DONT_ESCAPE_EXTRA_INFO: u32 = 33554432;
+pub const URL_DONT_SIMPLIFY: u32 = 134217728;
+pub const URL_DONT_UNESCAPE: u32 = 131072;
+pub const URL_DONT_UNESCAPE_EXTRA_INFO: u32 = 33554432;
+pub const URL_ESCAPE_ASCII_URI_COMPONENT: u32 = 524288;
+pub const URL_ESCAPE_AS_UTF8: u32 = 262144;
+pub const URL_ESCAPE_PERCENT: u32 = 4096;
+pub const URL_ESCAPE_SEGMENT_ONLY: u32 = 8192;
+pub const URL_ESCAPE_SPACES_ONLY: u32 = 67108864;
+pub const URL_ESCAPE_UNSAFE: u32 = 536870912;
 pub const URL_E_INVALID_SYNTAX: windows_sys::core::HRESULT = 0x80041001_u32 as _;
 pub const URL_E_UNREGISTERED_PROTOCOL: windows_sys::core::HRESULT = 0x80041002_u32 as _;
-pub const URL_FILE_USE_PATHURL: u32 = 65536u32;
-pub const URL_INTERNAL_PATH: u32 = 8388608u32;
-pub const URL_NO_META: u32 = 134217728u32;
+pub const URL_FILE_USE_PATHURL: u32 = 65536;
+pub const URL_INTERNAL_PATH: u32 = 8388608;
+pub const URL_NO_META: u32 = 134217728;
 pub type URL_PART = i32;
-pub const URL_PARTFLAG_KEEPSCHEME: u32 = 1u32;
-pub const URL_PART_HOSTNAME: URL_PART = 2i32;
-pub const URL_PART_NONE: URL_PART = 0i32;
-pub const URL_PART_PASSWORD: URL_PART = 4i32;
-pub const URL_PART_PORT: URL_PART = 5i32;
-pub const URL_PART_QUERY: URL_PART = 6i32;
-pub const URL_PART_SCHEME: URL_PART = 1i32;
-pub const URL_PART_USERNAME: URL_PART = 3i32;
-pub const URL_PLUGGABLE_PROTOCOL: u32 = 1073741824u32;
+pub const URL_PARTFLAG_KEEPSCHEME: u32 = 1;
+pub const URL_PART_HOSTNAME: URL_PART = 2;
+pub const URL_PART_NONE: URL_PART = 0;
+pub const URL_PART_PASSWORD: URL_PART = 4;
+pub const URL_PART_PORT: URL_PART = 5;
+pub const URL_PART_QUERY: URL_PART = 6;
+pub const URL_PART_SCHEME: URL_PART = 1;
+pub const URL_PART_USERNAME: URL_PART = 3;
+pub const URL_PLUGGABLE_PROTOCOL: u32 = 1073741824;
 pub type URL_SCHEME = i32;
-pub const URL_SCHEME_ABOUT: URL_SCHEME = 17i32;
-pub const URL_SCHEME_FILE: URL_SCHEME = 9i32;
-pub const URL_SCHEME_FTP: URL_SCHEME = 1i32;
-pub const URL_SCHEME_GOPHER: URL_SCHEME = 3i32;
-pub const URL_SCHEME_HTTP: URL_SCHEME = 2i32;
-pub const URL_SCHEME_HTTPS: URL_SCHEME = 11i32;
-pub const URL_SCHEME_INVALID: URL_SCHEME = -1i32;
-pub const URL_SCHEME_JAVASCRIPT: URL_SCHEME = 15i32;
-pub const URL_SCHEME_KNOWNFOLDER: URL_SCHEME = 26i32;
-pub const URL_SCHEME_LOCAL: URL_SCHEME = 14i32;
-pub const URL_SCHEME_MAILTO: URL_SCHEME = 4i32;
-pub const URL_SCHEME_MAXVALUE: URL_SCHEME = 27i32;
-pub const URL_SCHEME_MK: URL_SCHEME = 10i32;
-pub const URL_SCHEME_MSHELP: URL_SCHEME = 21i32;
-pub const URL_SCHEME_MSSHELLDEVICE: URL_SCHEME = 22i32;
-pub const URL_SCHEME_MSSHELLIDLIST: URL_SCHEME = 20i32;
-pub const URL_SCHEME_MSSHELLROOTED: URL_SCHEME = 19i32;
-pub const URL_SCHEME_NEWS: URL_SCHEME = 5i32;
-pub const URL_SCHEME_NNTP: URL_SCHEME = 6i32;
-pub const URL_SCHEME_RES: URL_SCHEME = 18i32;
-pub const URL_SCHEME_SEARCH: URL_SCHEME = 25i32;
-pub const URL_SCHEME_SEARCH_MS: URL_SCHEME = 24i32;
-pub const URL_SCHEME_SHELL: URL_SCHEME = 12i32;
-pub const URL_SCHEME_SNEWS: URL_SCHEME = 13i32;
-pub const URL_SCHEME_TELNET: URL_SCHEME = 7i32;
-pub const URL_SCHEME_UNKNOWN: URL_SCHEME = 0i32;
-pub const URL_SCHEME_VBSCRIPT: URL_SCHEME = 16i32;
-pub const URL_SCHEME_WAIS: URL_SCHEME = 8i32;
-pub const URL_SCHEME_WILDCARD: URL_SCHEME = 23i32;
-pub const URL_UNESCAPE: u32 = 268435456u32;
-pub const URL_UNESCAPE_AS_UTF8: u32 = 262144u32;
-pub const URL_UNESCAPE_HIGH_ANSI_ONLY: u32 = 4194304u32;
-pub const URL_UNESCAPE_INPLACE: u32 = 1048576u32;
-pub const URL_UNESCAPE_URI_COMPONENT: u32 = 262144u32;
-pub const URL_WININET_COMPATIBILITY: u32 = 2147483648u32;
-pub const UR_MONITOR_DISCONNECT: UNDOCK_REASON = 1i32;
-pub const UR_RESOLUTION_CHANGE: UNDOCK_REASON = 0i32;
+pub const URL_SCHEME_ABOUT: URL_SCHEME = 17;
+pub const URL_SCHEME_FILE: URL_SCHEME = 9;
+pub const URL_SCHEME_FTP: URL_SCHEME = 1;
+pub const URL_SCHEME_GOPHER: URL_SCHEME = 3;
+pub const URL_SCHEME_HTTP: URL_SCHEME = 2;
+pub const URL_SCHEME_HTTPS: URL_SCHEME = 11;
+pub const URL_SCHEME_INVALID: URL_SCHEME = -1;
+pub const URL_SCHEME_JAVASCRIPT: URL_SCHEME = 15;
+pub const URL_SCHEME_KNOWNFOLDER: URL_SCHEME = 26;
+pub const URL_SCHEME_LOCAL: URL_SCHEME = 14;
+pub const URL_SCHEME_MAILTO: URL_SCHEME = 4;
+pub const URL_SCHEME_MAXVALUE: URL_SCHEME = 27;
+pub const URL_SCHEME_MK: URL_SCHEME = 10;
+pub const URL_SCHEME_MSHELP: URL_SCHEME = 21;
+pub const URL_SCHEME_MSSHELLDEVICE: URL_SCHEME = 22;
+pub const URL_SCHEME_MSSHELLIDLIST: URL_SCHEME = 20;
+pub const URL_SCHEME_MSSHELLROOTED: URL_SCHEME = 19;
+pub const URL_SCHEME_NEWS: URL_SCHEME = 5;
+pub const URL_SCHEME_NNTP: URL_SCHEME = 6;
+pub const URL_SCHEME_RES: URL_SCHEME = 18;
+pub const URL_SCHEME_SEARCH: URL_SCHEME = 25;
+pub const URL_SCHEME_SEARCH_MS: URL_SCHEME = 24;
+pub const URL_SCHEME_SHELL: URL_SCHEME = 12;
+pub const URL_SCHEME_SNEWS: URL_SCHEME = 13;
+pub const URL_SCHEME_TELNET: URL_SCHEME = 7;
+pub const URL_SCHEME_UNKNOWN: URL_SCHEME = 0;
+pub const URL_SCHEME_VBSCRIPT: URL_SCHEME = 16;
+pub const URL_SCHEME_WAIS: URL_SCHEME = 8;
+pub const URL_SCHEME_WILDCARD: URL_SCHEME = 23;
+pub const URL_UNESCAPE: u32 = 268435456;
+pub const URL_UNESCAPE_AS_UTF8: u32 = 262144;
+pub const URL_UNESCAPE_HIGH_ANSI_ONLY: u32 = 4194304;
+pub const URL_UNESCAPE_INPLACE: u32 = 1048576;
+pub const URL_UNESCAPE_URI_COMPONENT: u32 = 262144;
+pub const URL_WININET_COMPATIBILITY: u32 = 2147483648;
+pub const UR_MONITOR_DISCONNECT: UNDOCK_REASON = 1;
+pub const UR_RESOLUTION_CHANGE: UNDOCK_REASON = 0;
 pub const UserNotification: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x0010890e_8789_413c_adbc_48f5b511b3af);
 pub const V1PasswordCredentialProvider: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x6f45dc1e_5384_457a_bc13_2cd81b0d28ed);
 pub const V1SmartcardCredentialProvider: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x8bf9a910_a8ff_457f_999f_a5ca10b4a885);
 pub const V1WinBioCredentialProvider: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xac3ac249_e820_4343_a65b_377ac634dc09);
-pub const VALIDATEUNC_CONNECT: VALIDATEUNC_OPTION = 1i32;
-pub const VALIDATEUNC_NOUI: VALIDATEUNC_OPTION = 2i32;
+pub const VALIDATEUNC_CONNECT: VALIDATEUNC_OPTION = 1;
+pub const VALIDATEUNC_NOUI: VALIDATEUNC_OPTION = 2;
 pub type VALIDATEUNC_OPTION = i32;
-pub const VALIDATEUNC_PERSIST: VALIDATEUNC_OPTION = 8i32;
-pub const VALIDATEUNC_PRINT: VALIDATEUNC_OPTION = 4i32;
-pub const VALIDATEUNC_VALID: VALIDATEUNC_OPTION = 15i32;
+pub const VALIDATEUNC_PERSIST: VALIDATEUNC_OPTION = 8;
+pub const VALIDATEUNC_PRINT: VALIDATEUNC_OPTION = 4;
+pub const VALIDATEUNC_VALID: VALIDATEUNC_OPTION = 15;
 pub const VID_Content: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x30c2c434_0889_4c8d_985d_a9f71830b0a9);
 pub const VID_Details: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x137e7700_3573_11cf_ae69_08002b2e1262);
 pub const VID_LargeIcons: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x0057d0e0_3573_11cf_ae69_08002b2e1262);
@@ -7310,26 +7477,26 @@ pub const VID_SmallIcons: windows_sys::core::GUID = windows_sys::core::GUID::fro
 pub const VID_ThumbStrip: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x8eefa624_d1e9_445b_94b7_74fbce2ea11a);
 pub const VID_Thumbnails: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x8bebb290_52d0_11d0_b7f4_00c04fd706ec);
 pub const VID_Tile: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x65f125e5_7be1_4810_ba9d_d271c8432ce3);
-pub const VIEW_PRIORITY_CACHEHIT: u32 = 80u32;
-pub const VIEW_PRIORITY_CACHEMISS: u32 = 48u32;
-pub const VIEW_PRIORITY_DESPERATE: u32 = 16u32;
-pub const VIEW_PRIORITY_INHERIT: u32 = 32u32;
-pub const VIEW_PRIORITY_NONE: u32 = 0u32;
-pub const VIEW_PRIORITY_RESTRICTED: u32 = 112u32;
-pub const VIEW_PRIORITY_SHELLEXT: u32 = 64u32;
-pub const VIEW_PRIORITY_SHELLEXT_ASBACKUP: u32 = 21u32;
-pub const VIEW_PRIORITY_STALECACHEHIT: u32 = 69u32;
-pub const VIEW_PRIORITY_USEASDEFAULT: u32 = 67u32;
+pub const VIEW_PRIORITY_CACHEHIT: u32 = 80;
+pub const VIEW_PRIORITY_CACHEMISS: u32 = 48;
+pub const VIEW_PRIORITY_DESPERATE: u32 = 16;
+pub const VIEW_PRIORITY_INHERIT: u32 = 32;
+pub const VIEW_PRIORITY_NONE: u32 = 0;
+pub const VIEW_PRIORITY_RESTRICTED: u32 = 112;
+pub const VIEW_PRIORITY_SHELLEXT: u32 = 64;
+pub const VIEW_PRIORITY_SHELLEXT_ASBACKUP: u32 = 21;
+pub const VIEW_PRIORITY_STALECACHEHIT: u32 = 69;
+pub const VIEW_PRIORITY_USEASDEFAULT: u32 = 67;
 pub const VOLUME_PREFIX: windows_sys::core::PCWSTR = windows_sys::core::w!("\\\\?\\Volume");
-pub const VPCF_BACKGROUND: VPCOLORFLAGS = 2i32;
-pub const VPCF_SORTCOLUMN: VPCOLORFLAGS = 3i32;
-pub const VPCF_SUBTEXT: VPCOLORFLAGS = 4i32;
-pub const VPCF_TEXT: VPCOLORFLAGS = 1i32;
-pub const VPCF_TEXTBACKGROUND: VPCOLORFLAGS = 5i32;
+pub const VPCF_BACKGROUND: VPCOLORFLAGS = 2;
+pub const VPCF_SORTCOLUMN: VPCOLORFLAGS = 3;
+pub const VPCF_SUBTEXT: VPCOLORFLAGS = 4;
+pub const VPCF_TEXT: VPCOLORFLAGS = 1;
+pub const VPCF_TEXTBACKGROUND: VPCOLORFLAGS = 5;
 pub type VPCOLORFLAGS = i32;
 pub type VPWATERMARKFLAGS = i32;
-pub const VPWF_ALPHABLEND: VPWATERMARKFLAGS = 1i32;
-pub const VPWF_DEFAULT: VPWATERMARKFLAGS = 0i32;
+pub const VPWF_ALPHABLEND: VPWATERMARKFLAGS = 1;
+pub const VPWF_DEFAULT: VPWATERMARKFLAGS = 0;
 pub const VaultProvider: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x503739d0_4c5e_4cfd_b3ba_d881334f0df2);
 pub const VirtualDesktopManager: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xaa509086_5ca9_4c25_8f95_589d3c07b48a);
 pub const WC_NETADDRESS: windows_sys::core::PCWSTR = windows_sys::core::w!("msctls_netaddress");
@@ -7350,33 +7517,33 @@ impl Default for WINDOWDATA {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const WM_CPL_LAUNCH: u32 = 2024u32;
-pub const WM_CPL_LAUNCHED: u32 = 2025u32;
-pub const WPSTYLE_CENTER: u32 = 0u32;
-pub const WPSTYLE_CROPTOFIT: u32 = 4u32;
-pub const WPSTYLE_KEEPASPECT: u32 = 3u32;
-pub const WPSTYLE_MAX: u32 = 6u32;
-pub const WPSTYLE_SPAN: u32 = 5u32;
-pub const WPSTYLE_STRETCH: u32 = 2u32;
-pub const WPSTYLE_TILE: u32 = 1u32;
-pub const WTSAT_ARGB: WTS_ALPHATYPE = 2i32;
-pub const WTSAT_RGB: WTS_ALPHATYPE = 1i32;
-pub const WTSAT_UNKNOWN: WTS_ALPHATYPE = 0i32;
-pub const WTSCF_APPSTYLE: WTS_CONTEXTFLAGS = 1i32;
-pub const WTSCF_DEFAULT: WTS_CONTEXTFLAGS = 0i32;
-pub const WTSCF_FAST: WTS_CONTEXTFLAGS = 8i32;
-pub const WTSCF_SQUARE: WTS_CONTEXTFLAGS = 2i32;
-pub const WTSCF_WIDE: WTS_CONTEXTFLAGS = 4i32;
+pub const WM_CPL_LAUNCH: u32 = 2024;
+pub const WM_CPL_LAUNCHED: u32 = 2025;
+pub const WPSTYLE_CENTER: u32 = 0;
+pub const WPSTYLE_CROPTOFIT: u32 = 4;
+pub const WPSTYLE_KEEPASPECT: u32 = 3;
+pub const WPSTYLE_MAX: u32 = 6;
+pub const WPSTYLE_SPAN: u32 = 5;
+pub const WPSTYLE_STRETCH: u32 = 2;
+pub const WPSTYLE_TILE: u32 = 1;
+pub const WTSAT_ARGB: WTS_ALPHATYPE = 2;
+pub const WTSAT_RGB: WTS_ALPHATYPE = 1;
+pub const WTSAT_UNKNOWN: WTS_ALPHATYPE = 0;
+pub const WTSCF_APPSTYLE: WTS_CONTEXTFLAGS = 1;
+pub const WTSCF_DEFAULT: WTS_CONTEXTFLAGS = 0;
+pub const WTSCF_FAST: WTS_CONTEXTFLAGS = 8;
+pub const WTSCF_SQUARE: WTS_CONTEXTFLAGS = 2;
+pub const WTSCF_WIDE: WTS_CONTEXTFLAGS = 4;
 pub type WTS_ALPHATYPE = i32;
-pub const WTS_APPSTYLE: WTS_FLAGS = 8192i32;
-pub const WTS_CACHED: WTS_CACHEFLAGS = 2i32;
+pub const WTS_APPSTYLE: WTS_FLAGS = 8192;
+pub const WTS_CACHED: WTS_CACHEFLAGS = 2;
 pub type WTS_CACHEFLAGS = i32;
 pub type WTS_CONTEXTFLAGS = i32;
-pub const WTS_CROPTOSQUARE: WTS_FLAGS = 512i32;
-pub const WTS_DEFAULT: WTS_CACHEFLAGS = 0i32;
-pub const WTS_EXTRACT: WTS_FLAGS = 0i32;
-pub const WTS_EXTRACTDONOTCACHE: WTS_FLAGS = 32i32;
-pub const WTS_EXTRACTINPROC: WTS_FLAGS = 256i32;
+pub const WTS_CROPTOSQUARE: WTS_FLAGS = 512;
+pub const WTS_DEFAULT: WTS_CACHEFLAGS = 0;
+pub const WTS_EXTRACT: WTS_FLAGS = 0;
+pub const WTS_EXTRACTDONOTCACHE: WTS_FLAGS = 32;
+pub const WTS_EXTRACTINPROC: WTS_FLAGS = 256;
 pub const WTS_E_DATAFILEUNAVAILABLE: windows_sys::core::HRESULT = 0x8004B204_u32 as _;
 pub const WTS_E_EXTRACTIONBLOCKED: windows_sys::core::HRESULT = 0x8004B206_u32 as _;
 pub const WTS_E_EXTRACTIONPENDING: windows_sys::core::HRESULT = 0x8004B205_u32 as _;
@@ -7385,19 +7552,19 @@ pub const WTS_E_FAILEDEXTRACTION: windows_sys::core::HRESULT = 0x8004B200_u32 as
 pub const WTS_E_FASTEXTRACTIONNOTSUPPORTED: windows_sys::core::HRESULT = 0x8004B203_u32 as _;
 pub const WTS_E_NOSTORAGEPROVIDERTHUMBNAILHANDLER: windows_sys::core::HRESULT = 0x8004B207_u32 as _;
 pub const WTS_E_SURROGATEUNAVAILABLE: windows_sys::core::HRESULT = 0x8004B202_u32 as _;
-pub const WTS_FASTEXTRACT: WTS_FLAGS = 2i32;
+pub const WTS_FASTEXTRACT: WTS_FLAGS = 2;
 pub type WTS_FLAGS = i32;
-pub const WTS_FORCEEXTRACTION: WTS_FLAGS = 4i32;
-pub const WTS_IDEALCACHESIZEONLY: WTS_FLAGS = 32768i32;
-pub const WTS_INCACHEONLY: WTS_FLAGS = 1i32;
-pub const WTS_INSTANCESURROGATE: WTS_FLAGS = 1024i32;
-pub const WTS_LOWQUALITY: WTS_CACHEFLAGS = 1i32;
-pub const WTS_NONE: WTS_FLAGS = 0i32;
-pub const WTS_REQUIRESURROGATE: WTS_FLAGS = 2048i32;
-pub const WTS_SCALETOREQUESTEDSIZE: WTS_FLAGS = 64i32;
-pub const WTS_SCALEUP: WTS_FLAGS = 65536i32;
-pub const WTS_SKIPFASTEXTRACT: WTS_FLAGS = 128i32;
-pub const WTS_SLOWRECLAIM: WTS_FLAGS = 8i32;
+pub const WTS_FORCEEXTRACTION: WTS_FLAGS = 4;
+pub const WTS_IDEALCACHESIZEONLY: WTS_FLAGS = 32768;
+pub const WTS_INCACHEONLY: WTS_FLAGS = 1;
+pub const WTS_INSTANCESURROGATE: WTS_FLAGS = 1024;
+pub const WTS_LOWQUALITY: WTS_CACHEFLAGS = 1;
+pub const WTS_NONE: WTS_FLAGS = 0;
+pub const WTS_REQUIRESURROGATE: WTS_FLAGS = 2048;
+pub const WTS_SCALETOREQUESTEDSIZE: WTS_FLAGS = 64;
+pub const WTS_SCALEUP: WTS_FLAGS = 65536;
+pub const WTS_SKIPFASTEXTRACT: WTS_FLAGS = 128;
+pub const WTS_SLOWRECLAIM: WTS_FLAGS = 8;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct WTS_THUMBNAILID {
@@ -7408,7 +7575,7 @@ impl Default for WTS_THUMBNAILID {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const WTS_WIDETHUMBNAILS: WTS_FLAGS = 16384i32;
+pub const WTS_WIDETHUMBNAILS: WTS_FLAGS = 16384;
 pub const WebBrowser: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x8856f961_340a_11d0_a96b_00c04fd705a2);
 pub const WebBrowser_V1: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xeab22ac3_30c1_11cf_a7eb_0000c05bae0b);
 pub const WebWizardHost: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xc827f149_55c1_4d28_935e_57e47caed973);
@@ -7440,94 +7607,94 @@ pub type _SVGIO = i32;
 pub type _SVSIF = i32;
 pub type _TRANSFER_ADVISE_STATE = i32;
 pub type _TRANSFER_SOURCE_FLAGS = i32;
-pub const __UNUSED_RECYCLE_WAS_GLOBALCOUNTER_CSCSYNCINPROGRESS: SHGLOBALCOUNTER = 13i32;
-pub const __UNUSED_RECYCLE_WAS_GLOBALCOUNTER_RECYCLEDIRTYCOUNT_SERVERDRIVE: SHGLOBALCOUNTER = 42i32;
-pub const __UNUSED_RECYCLE_WAS_GLOBALCOUNTER_RECYCLEGLOBALDIRTYCOUNT: SHGLOBALCOUNTER = 43i32;
-pub const idsAppName: u32 = 1007u32;
-pub const idsBadOldPW: u32 = 1006u32;
-pub const idsChangePW: u32 = 1005u32;
-pub const idsDefKeyword: u32 = 1010u32;
-pub const idsDifferentPW: u32 = 1004u32;
-pub const idsHelpFile: u32 = 1009u32;
-pub const idsIniFile: u32 = 1001u32;
-pub const idsIsPassword: u32 = 1000u32;
-pub const idsNoHelpMemory: u32 = 1008u32;
-pub const idsPassword: u32 = 1003u32;
-pub const idsScreenSaver: u32 = 1002u32;
-pub const navAllowAutosearch: BrowserNavConstants = 16i32;
-pub const navBlockRedirectsXDomain: BrowserNavConstants = 32768i32;
-pub const navBrowserBar: BrowserNavConstants = 32i32;
-pub const navDeferUnload: BrowserNavConstants = 262144i32;
-pub const navEnforceRestricted: BrowserNavConstants = 128i32;
-pub const navHomepageNavigate: BrowserNavConstants = 8388608i32;
-pub const navHostNavigation: BrowserNavConstants = 33554432i32;
-pub const navHyperlink: BrowserNavConstants = 64i32;
-pub const navKeepWordWheelText: BrowserNavConstants = 8192i32;
-pub const navNewWindowsManaged: BrowserNavConstants = 256i32;
-pub const navNoHistory: BrowserNavConstants = 2i32;
-pub const navNoReadFromCache: BrowserNavConstants = 4i32;
-pub const navNoWriteToCache: BrowserNavConstants = 8i32;
-pub const navOpenInBackgroundTab: BrowserNavConstants = 4096i32;
-pub const navOpenInNewTab: BrowserNavConstants = 2048i32;
-pub const navOpenInNewWindow: BrowserNavConstants = 1i32;
-pub const navOpenNewForegroundTab: BrowserNavConstants = 65536i32;
-pub const navRefresh: BrowserNavConstants = 16777216i32;
-pub const navReserved1: BrowserNavConstants = 4194304i32;
-pub const navReserved2: BrowserNavConstants = 67108864i32;
-pub const navReserved3: BrowserNavConstants = 134217728i32;
-pub const navReserved4: BrowserNavConstants = 268435456i32;
-pub const navReserved5: BrowserNavConstants = 536870912i32;
-pub const navReserved6: BrowserNavConstants = 1073741824i32;
-pub const navReserved7: BrowserNavConstants = -2147483648i32;
-pub const navSpeculative: BrowserNavConstants = 524288i32;
-pub const navSuggestNewTab: BrowserNavConstants = 2097152i32;
-pub const navSuggestNewWindow: BrowserNavConstants = 1048576i32;
-pub const navTravelLogScreenshot: BrowserNavConstants = 131072i32;
-pub const navTrustedForActiveX: BrowserNavConstants = 1024i32;
-pub const navUntrustedForDownload: BrowserNavConstants = 512i32;
-pub const navVirtualTab: BrowserNavConstants = 16384i32;
-pub const secureLockIconMixed: SecureLockIconConstants = 1i32;
-pub const secureLockIconSecure128Bit: SecureLockIconConstants = 6i32;
-pub const secureLockIconSecure40Bit: SecureLockIconConstants = 3i32;
-pub const secureLockIconSecure56Bit: SecureLockIconConstants = 4i32;
-pub const secureLockIconSecureFortezza: SecureLockIconConstants = 5i32;
-pub const secureLockIconSecureUnknownBits: SecureLockIconConstants = 2i32;
-pub const secureLockIconUnsecure: SecureLockIconConstants = 0i32;
-pub const ssfALTSTARTUP: ShellSpecialFolderConstants = 29i32;
-pub const ssfAPPDATA: ShellSpecialFolderConstants = 26i32;
-pub const ssfBITBUCKET: ShellSpecialFolderConstants = 10i32;
-pub const ssfCOMMONALTSTARTUP: ShellSpecialFolderConstants = 30i32;
-pub const ssfCOMMONAPPDATA: ShellSpecialFolderConstants = 35i32;
-pub const ssfCOMMONDESKTOPDIR: ShellSpecialFolderConstants = 25i32;
-pub const ssfCOMMONFAVORITES: ShellSpecialFolderConstants = 31i32;
-pub const ssfCOMMONPROGRAMS: ShellSpecialFolderConstants = 23i32;
-pub const ssfCOMMONSTARTMENU: ShellSpecialFolderConstants = 22i32;
-pub const ssfCOMMONSTARTUP: ShellSpecialFolderConstants = 24i32;
-pub const ssfCONTROLS: ShellSpecialFolderConstants = 3i32;
-pub const ssfCOOKIES: ShellSpecialFolderConstants = 33i32;
-pub const ssfDESKTOP: ShellSpecialFolderConstants = 0i32;
-pub const ssfDESKTOPDIRECTORY: ShellSpecialFolderConstants = 16i32;
-pub const ssfDRIVES: ShellSpecialFolderConstants = 17i32;
-pub const ssfFAVORITES: ShellSpecialFolderConstants = 6i32;
-pub const ssfFONTS: ShellSpecialFolderConstants = 20i32;
-pub const ssfHISTORY: ShellSpecialFolderConstants = 34i32;
-pub const ssfINTERNETCACHE: ShellSpecialFolderConstants = 32i32;
-pub const ssfLOCALAPPDATA: ShellSpecialFolderConstants = 28i32;
-pub const ssfMYPICTURES: ShellSpecialFolderConstants = 39i32;
-pub const ssfNETHOOD: ShellSpecialFolderConstants = 19i32;
-pub const ssfNETWORK: ShellSpecialFolderConstants = 18i32;
-pub const ssfPERSONAL: ShellSpecialFolderConstants = 5i32;
-pub const ssfPRINTERS: ShellSpecialFolderConstants = 4i32;
-pub const ssfPRINTHOOD: ShellSpecialFolderConstants = 27i32;
-pub const ssfPROFILE: ShellSpecialFolderConstants = 40i32;
-pub const ssfPROGRAMFILES: ShellSpecialFolderConstants = 38i32;
-pub const ssfPROGRAMFILESx86: ShellSpecialFolderConstants = 48i32;
-pub const ssfPROGRAMS: ShellSpecialFolderConstants = 2i32;
-pub const ssfRECENT: ShellSpecialFolderConstants = 8i32;
-pub const ssfSENDTO: ShellSpecialFolderConstants = 9i32;
-pub const ssfSTARTMENU: ShellSpecialFolderConstants = 11i32;
-pub const ssfSTARTUP: ShellSpecialFolderConstants = 7i32;
-pub const ssfSYSTEM: ShellSpecialFolderConstants = 37i32;
-pub const ssfSYSTEMx86: ShellSpecialFolderConstants = 41i32;
-pub const ssfTEMPLATES: ShellSpecialFolderConstants = 21i32;
-pub const ssfWINDOWS: ShellSpecialFolderConstants = 36i32;
+pub const __UNUSED_RECYCLE_WAS_GLOBALCOUNTER_CSCSYNCINPROGRESS: SHGLOBALCOUNTER = 13;
+pub const __UNUSED_RECYCLE_WAS_GLOBALCOUNTER_RECYCLEDIRTYCOUNT_SERVERDRIVE: SHGLOBALCOUNTER = 42;
+pub const __UNUSED_RECYCLE_WAS_GLOBALCOUNTER_RECYCLEGLOBALDIRTYCOUNT: SHGLOBALCOUNTER = 43;
+pub const idsAppName: u32 = 1007;
+pub const idsBadOldPW: u32 = 1006;
+pub const idsChangePW: u32 = 1005;
+pub const idsDefKeyword: u32 = 1010;
+pub const idsDifferentPW: u32 = 1004;
+pub const idsHelpFile: u32 = 1009;
+pub const idsIniFile: u32 = 1001;
+pub const idsIsPassword: u32 = 1000;
+pub const idsNoHelpMemory: u32 = 1008;
+pub const idsPassword: u32 = 1003;
+pub const idsScreenSaver: u32 = 1002;
+pub const navAllowAutosearch: BrowserNavConstants = 16;
+pub const navBlockRedirectsXDomain: BrowserNavConstants = 32768;
+pub const navBrowserBar: BrowserNavConstants = 32;
+pub const navDeferUnload: BrowserNavConstants = 262144;
+pub const navEnforceRestricted: BrowserNavConstants = 128;
+pub const navHomepageNavigate: BrowserNavConstants = 8388608;
+pub const navHostNavigation: BrowserNavConstants = 33554432;
+pub const navHyperlink: BrowserNavConstants = 64;
+pub const navKeepWordWheelText: BrowserNavConstants = 8192;
+pub const navNewWindowsManaged: BrowserNavConstants = 256;
+pub const navNoHistory: BrowserNavConstants = 2;
+pub const navNoReadFromCache: BrowserNavConstants = 4;
+pub const navNoWriteToCache: BrowserNavConstants = 8;
+pub const navOpenInBackgroundTab: BrowserNavConstants = 4096;
+pub const navOpenInNewTab: BrowserNavConstants = 2048;
+pub const navOpenInNewWindow: BrowserNavConstants = 1;
+pub const navOpenNewForegroundTab: BrowserNavConstants = 65536;
+pub const navRefresh: BrowserNavConstants = 16777216;
+pub const navReserved1: BrowserNavConstants = 4194304;
+pub const navReserved2: BrowserNavConstants = 67108864;
+pub const navReserved3: BrowserNavConstants = 134217728;
+pub const navReserved4: BrowserNavConstants = 268435456;
+pub const navReserved5: BrowserNavConstants = 536870912;
+pub const navReserved6: BrowserNavConstants = 1073741824;
+pub const navReserved7: BrowserNavConstants = -2147483648;
+pub const navSpeculative: BrowserNavConstants = 524288;
+pub const navSuggestNewTab: BrowserNavConstants = 2097152;
+pub const navSuggestNewWindow: BrowserNavConstants = 1048576;
+pub const navTravelLogScreenshot: BrowserNavConstants = 131072;
+pub const navTrustedForActiveX: BrowserNavConstants = 1024;
+pub const navUntrustedForDownload: BrowserNavConstants = 512;
+pub const navVirtualTab: BrowserNavConstants = 16384;
+pub const secureLockIconMixed: SecureLockIconConstants = 1;
+pub const secureLockIconSecure128Bit: SecureLockIconConstants = 6;
+pub const secureLockIconSecure40Bit: SecureLockIconConstants = 3;
+pub const secureLockIconSecure56Bit: SecureLockIconConstants = 4;
+pub const secureLockIconSecureFortezza: SecureLockIconConstants = 5;
+pub const secureLockIconSecureUnknownBits: SecureLockIconConstants = 2;
+pub const secureLockIconUnsecure: SecureLockIconConstants = 0;
+pub const ssfALTSTARTUP: ShellSpecialFolderConstants = 29;
+pub const ssfAPPDATA: ShellSpecialFolderConstants = 26;
+pub const ssfBITBUCKET: ShellSpecialFolderConstants = 10;
+pub const ssfCOMMONALTSTARTUP: ShellSpecialFolderConstants = 30;
+pub const ssfCOMMONAPPDATA: ShellSpecialFolderConstants = 35;
+pub const ssfCOMMONDESKTOPDIR: ShellSpecialFolderConstants = 25;
+pub const ssfCOMMONFAVORITES: ShellSpecialFolderConstants = 31;
+pub const ssfCOMMONPROGRAMS: ShellSpecialFolderConstants = 23;
+pub const ssfCOMMONSTARTMENU: ShellSpecialFolderConstants = 22;
+pub const ssfCOMMONSTARTUP: ShellSpecialFolderConstants = 24;
+pub const ssfCONTROLS: ShellSpecialFolderConstants = 3;
+pub const ssfCOOKIES: ShellSpecialFolderConstants = 33;
+pub const ssfDESKTOP: ShellSpecialFolderConstants = 0;
+pub const ssfDESKTOPDIRECTORY: ShellSpecialFolderConstants = 16;
+pub const ssfDRIVES: ShellSpecialFolderConstants = 17;
+pub const ssfFAVORITES: ShellSpecialFolderConstants = 6;
+pub const ssfFONTS: ShellSpecialFolderConstants = 20;
+pub const ssfHISTORY: ShellSpecialFolderConstants = 34;
+pub const ssfINTERNETCACHE: ShellSpecialFolderConstants = 32;
+pub const ssfLOCALAPPDATA: ShellSpecialFolderConstants = 28;
+pub const ssfMYPICTURES: ShellSpecialFolderConstants = 39;
+pub const ssfNETHOOD: ShellSpecialFolderConstants = 19;
+pub const ssfNETWORK: ShellSpecialFolderConstants = 18;
+pub const ssfPERSONAL: ShellSpecialFolderConstants = 5;
+pub const ssfPRINTERS: ShellSpecialFolderConstants = 4;
+pub const ssfPRINTHOOD: ShellSpecialFolderConstants = 27;
+pub const ssfPROFILE: ShellSpecialFolderConstants = 40;
+pub const ssfPROGRAMFILES: ShellSpecialFolderConstants = 38;
+pub const ssfPROGRAMFILESx86: ShellSpecialFolderConstants = 48;
+pub const ssfPROGRAMS: ShellSpecialFolderConstants = 2;
+pub const ssfRECENT: ShellSpecialFolderConstants = 8;
+pub const ssfSENDTO: ShellSpecialFolderConstants = 9;
+pub const ssfSTARTMENU: ShellSpecialFolderConstants = 11;
+pub const ssfSTARTUP: ShellSpecialFolderConstants = 7;
+pub const ssfSYSTEM: ShellSpecialFolderConstants = 37;
+pub const ssfSYSTEMx86: ShellSpecialFolderConstants = 41;
+pub const ssfTEMPLATES: ShellSpecialFolderConstants = 21;
+pub const ssfWINDOWS: ShellSpecialFolderConstants = 36;

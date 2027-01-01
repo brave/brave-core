@@ -413,6 +413,9 @@ public class CustomizeBraveMenuTest {
         assertEquals(
                 R.drawable.ic_product_brave_leo,
                 CustomizeBraveMenu.getDrawableResFromMenuItemId(R.id.brave_leo_id));
+        assertEquals(
+                R.drawable.ic_location_on,
+                CustomizeBraveMenu.getDrawableResFromMenuItemId(R.id.request_vpn_location_id));
     }
 
     @SuppressLint("ResourceType")

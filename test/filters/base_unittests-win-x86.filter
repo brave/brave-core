@@ -5,6 +5,7 @@
 ## why the filter is required and create an associated tracking issue.
 ##
 
+# #x86-no-symbols
 # These tests expect stack traces to be symbolized (`ScopedDisallowBlocking`,
 # `testing::UnitTest::Run`, ...), but stack traces on x86 Windows CI come out as
 # "(No symbol)" even though `StackTrace::WillSymbolizeToStreamForTesting()`

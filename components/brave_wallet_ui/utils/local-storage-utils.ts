@@ -52,9 +52,7 @@ export const makeInitialFilteredOutNetworkKeys = () => {
 }
 
 export function isPersistanceOfPanelProhibited(panelType: PanelTypes) {
-  return (
-    panelType === 'connectWithSite' || panelType === 'connectHardwareWallet'
-  )
+  return panelType === 'connectHardwareWallet'
 }
 
 export function storeCurrentAndPreviousPanel(

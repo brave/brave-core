@@ -21,6 +21,7 @@
 #include "base/i18n/file_util_icu.h"
 #include "base/logging.h"
 #include "base/memory/scoped_refptr.h"
+#include "base/memory/self_deleting.h"
 #include "base/notreached.h"
 #include "base/path_service.h"
 #include "base/strings/stringprintf.h"
@@ -91,7 +92,7 @@
 #include "content/public/browser/web_contents.h"
 #include "ui/base/clipboard/clipboard_buffer.h"
 #include "ui/base/clipboard/scoped_clipboard_writer.h"
-#include "ui/base/window_open_disposition.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/shell_dialogs/select_file_dialog.h"
 #include "ui/shell_dialogs/select_file_policy.h"
 #include "ui/shell_dialogs/selected_file_info.h"
@@ -142,14 +143,12 @@
 #endif
 
 #if BUILDFLAG(ENABLE_PLAYLIST_WEBUI)
-#include "brave/browser/ui/tabs/public/brave_tab_features.h"
 #include "brave/browser/ui/views/page_action/playlist_page_action_controller.h"
 #include "brave/browser/ui/views/playlist/playlist_bubbles_controller.h"
 #endif
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
 #include "brave/browser/containers/containers_service_factory.h"
-#include "brave/browser/ui/tabs/public/brave_tab_features.h"
 #include "brave/browser/ui/views/page_action/partitioned_storage_page_action_controller.h"
 #include "brave/components/containers/content/browser/storage_partition_utils.h"
 #include "brave/components/containers/core/browser/containers_service.h"
@@ -160,7 +159,6 @@
 #endif
 
 #if BUILDFLAG(ENABLE_PSST)
-#include "brave/browser/ui/tabs/public/brave_tab_features.h"
 #include "brave/browser/ui/views/page_action/psst_action_controller.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #endif
@@ -228,10 +226,12 @@ base::FilePath GetDefaultFilepathForBookmarkExport() {
  * be automatically deleted when the dialog is closed, a file is selected, or
  * the dialog is cancelled.
  */
-class BookmarksExportListener : public ui::SelectFileDialog::Listener {
+class BookmarksExportListener : public ui::SelectFileDialog::Listener,
+                                public base::SelfDeleting {
  public:
-  explicit BookmarksExportListener(Profile* profile)
-      : profile_(profile),
+  BookmarksExportListener(Profile* profile, base::SelfDeletingPassKey key)
+      : SelfDeleting(key),
+        profile_(profile),
         file_selector_(ui::SelectFileDialog::Create(this, nullptr)) {}
   void FileSelected(const ui::SelectedFileInfo& file, int index) override {
     bookmark_html_writer::WriteBookmarks(profile_, file.file_path,
@@ -257,6 +257,8 @@ class BookmarksExportListener : public ui::SelectFileDialog::Listener {
   }
 
  private:
+  ~BookmarksExportListener() override = default;
+
   raw_ptr<Profile> profile_;
   scoped_refptr<ui::SelectFileDialog> file_selector_;
 };
@@ -444,9 +446,8 @@ void CopyLinkWithStrictCleaning(BrowserWindowInterface* browser,
 void ToggleWindowTitleVisibilityForVerticalTabs(
     BrowserWindowInterface* browser) {
   auto* prefs = browser->GetProfile()->GetOriginalProfile()->GetPrefs();
-  prefs->SetBoolean(
-      brave_tabs::kVerticalTabsShowTitleOnWindow,
-      !prefs->GetBoolean(brave_tabs::kVerticalTabsShowTitleOnWindow));
+  prefs->SetBoolean(prefs::kVerticalTabsShowTitleOnWindow,
+                    !prefs->GetBoolean(prefs::kVerticalTabsShowTitleOnWindow));
 }
 
 void ToggleVerticalTabStrip(BrowserWindowInterface* browser) {
@@ -457,26 +458,25 @@ void ToggleVerticalTabStrip(BrowserWindowInterface* browser) {
   auto* profile = browser->GetProfile()->GetOriginalProfile();
   auto* prefs = profile->GetPrefs();
   const bool was_using_vertical_tab_strip =
-      prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled);
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled,
+      prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled,
                     !was_using_vertical_tab_strip);
 }
 
 void ToggleVerticalTabStripFloatingMode(BrowserWindowInterface* browser) {
   auto* prefs = browser->GetProfile()->GetOriginalProfile()->GetPrefs();
-  prefs->SetBoolean(
-      brave_tabs::kVerticalTabsFloatingEnabled,
-      !prefs->GetBoolean(brave_tabs::kVerticalTabsFloatingEnabled));
+  prefs->SetBoolean(prefs::kVerticalTabsFloatingEnabled,
+                    !prefs->GetBoolean(prefs::kVerticalTabsFloatingEnabled));
 }
 
 void ToggleVerticalTabStripExpanded(BrowserWindowInterface* browser) {
   auto* prefs = browser->GetProfile()->GetPrefs();
   bool expanded_state_per_window =
-      prefs->GetBoolean(brave_tabs::kVerticalTabsExpandedStatePerWindow);
+      prefs->GetBoolean(prefs::kVerticalTabsExpandedStatePerWindow);
   // Toggle preference if all tabs share the same state (derived from prefs)
   if (!expanded_state_per_window) {
-    prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed,
-                      !prefs->GetBoolean(brave_tabs::kVerticalTabsCollapsed));
+    prefs->SetBoolean(prefs::kVerticalTabsCollapsed,
+                      !prefs->GetBoolean(prefs::kVerticalTabsCollapsed));
     return;
   }
   // Otherwise, retrieve current vertical tab strip region view
@@ -614,8 +614,7 @@ void ShowPlaylistBubble(BrowserWindowInterface* browser) {
   }
 
   if (auto* controller =
-          tabs::BraveTabFeatures::FromTabFeatures(tab->GetTabFeatures())
-              ->playlist_page_action_controller()) {
+          page_actions::PlaylistPageActionController::From(tab)) {
     controller->ShowBubble(
         playlist::PlaylistBubblesController::BubbleType::kInfer);
   }
@@ -1138,7 +1137,8 @@ void ScrollTabToBottom(BrowserWindowInterface* browser) {
 }
 
 void ExportAllBookmarks(BrowserWindowInterface* browser) {
-  (new BookmarksExportListener(browser->GetProfile()))->ShowFileDialog(browser);
+  base::MakeSelfDeleting<BookmarksExportListener>(browser->GetProfile())
+      ->ShowFileDialog(browser);
 }
 
 void ToggleAllBookmarksButtonVisibility(BrowserWindowInterface* browser) {
@@ -1301,8 +1301,9 @@ bool MaybeAddTabAtInheritingActiveContainer(
 
   // Use Navigate directly to set storage_partition_config
   NavigateParams params(browser, url, ui::PAGE_TRANSITION_TYPED);
-  params.disposition = foreground ? WindowOpenDisposition::kNewForegroundTab
-                                  : WindowOpenDisposition::kNewBackgroundTab;
+  params.disposition =
+      foreground ? ui::mojom::WindowOpenDisposition::kNewForegroundTab
+                 : ui::mojom::WindowOpenDisposition::kNewBackgroundTab;
   params.tabstrip_index = index;
   params.group = group;
   if (pinned) {
@@ -1345,7 +1346,7 @@ void OpenUrlInContainer(BrowserWindowInterface* bwi,
 
   NavigateParams params(
       bwi, url, is_link ? ui::PAGE_TRANSITION_LINK : ui::PAGE_TRANSITION_TYPED);
-  params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params.initiator_origin = std::move(initiator_origin);
   params.started_from_context_menu = started_from_context_menu;
   params.storage_partition_config = content::StoragePartitionConfig::Create(
@@ -1381,7 +1382,7 @@ void OpenUrlWithoutContainer(BrowserWindowInterface* bwi,
 
   NavigateParams params(
       bwi, url, is_link ? ui::PAGE_TRANSITION_LINK : ui::PAGE_TRANSITION_TYPED);
-  params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params.initiator_origin = std::move(initiator_origin);
   params.started_from_context_menu = started_from_context_menu;
   Navigate(&params);
@@ -1428,13 +1429,9 @@ void OpenContainerMenuOnPageActionView(BrowserWindowInterface* bwi,
     return;
   }
 
-  tabs::BraveTabFeatures* brave_tab_features =
-      tabs::BraveTabFeatures::FromTabFeatures(
-          bwi->GetActiveTabInterface()->GetTabFeatures());
-  CHECK(brave_tab_features);
-
   page_actions::PartitionedStoragePageActionController* const controller =
-      brave_tab_features->partitioned_storage_page_action_controller();
+      page_actions::PartitionedStoragePageActionController::From(
+          bwi->GetActiveTabInterface());
   CHECK(controller);
   controller->ExecuteAction(browser_view->toolbar_button_provider(), item);
 #endif
@@ -1451,13 +1448,8 @@ void OpenPsstMenuOnPageActionView(BrowserWindowInterface* bwi,
     return;
   }
 
-  tabs::BraveTabFeatures* brave_tab_features =
-      tabs::BraveTabFeatures::FromTabFeatures(
-          bwi->GetActiveTabInterface()->GetTabFeatures());
-  CHECK(brave_tab_features);
-
   page_actions::PsstActionController* const controller =
-      brave_tab_features->psst_page_action_controller();
+      page_actions::PsstActionController::From(bwi->GetActiveTabInterface());
   CHECK(controller);
   controller->ExecuteAction(browser_view->toolbar_button_provider(), item,
                             event_flags);

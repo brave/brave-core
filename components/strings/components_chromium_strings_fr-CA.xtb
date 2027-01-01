@@ -15,11 +15,13 @@
 <translation id="2017237562285586622">Autorisez Brave à accéder au réseau dans les paramètres de votre pare-feu
         ou de votre antivirus.</translation>
 <translation id="4949828774841497663">Accédez à Applis &gt; Paramètres système &gt; Réseau, sélectionnez le réseau actif, cliquez sur le bouton Détails et désélectionnez tous les mandataires qui ont pu être sélectionnés.</translation>
+<translation id="8478154085901340543">Rappel : Les meilleures fonctionnalités de sécurité de Brave dans votre poche</translation>
 <translation id="3269554930871094325">Accédez au menu Brave &gt; <ph name="SETTINGS_TITLE"/> &gt; <ph name="SYSTEM_TITLE"/> &gt; <ph name="PROXIES_TITLE"/> &gt; Réseau et Internet &gt; Serveur mandataire et désélectionnez « Détecter automatiquement les paramètres ».</translation>
 <translation id="6159073403999048272">Ces pages visent à être utilisées par les développeurs Brave et ne peuvent pas être activement entretenues ou testées. Pour les activer, accédez à <ph name="BEGIN_LINK"/>chrome://chrome-urls<ph name="LINK_END"/>, cliquez sur le bouton permettant d'activer les pages de débogage, puis accédez de nouveau à cette page.</translation>
 <translation id="2765022094254723779">Brave est également rendu possible par d'autres <ph name="BEGIN_LINK_OSS"/>logiciels libres<ph name="END_LINK_OSS"/>.</translation>
 <translation id="9156965752763025780">Vos modifications seront prises en compte au prochain redémarrage de Brave.</translation>
 <translation id="8828443087767259398">Brave nécessite l'accès au Bluetooth pour continuer l'association. <ph name="IDS_BLUETOOTH_DEVICE_CHOOSER_AUTHORIZE_BLUETOOTH_LINK"/></translation>
+<translation id="6828757829023033545">Utilisez l'appli Brave pour profiter de la sécurité de Brave en déplacement</translation>
 <translation id="6477625882876869143">Brave est rendu possible grâce au projet de logiciel libre <ph name="BEGIN_LINK_CHROMIUM"/>Brave<ph name="END_LINK_CHROMIUM"/>.</translation>
 <translation id="4068928808254189629">Accédez au
           menu Brave &gt;

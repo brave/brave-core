@@ -7,10 +7,11 @@
 #define BRAVE_COMPONENTS_BRAVE_ADS_CORE_INTERNAL_ACCOUNT_CONFIRMATIONS_USER_DATA_BUILDER_DYNAMIC_CONFIRMATION_DYNAMIC_USER_DATA_BUILDER_H_
 
 #include "base/values.h"
+#include "brave/components/brave_ads/core/mojom/brave_ads.mojom-shared.h"
 
 namespace brave_ads {
 
-base::DictValue BuildDynamicUserData();
+base::DictValue BuildDynamicUserData(mojom::ConfirmationType confirmation_type);
 
 }  // namespace brave_ads
 

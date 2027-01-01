@@ -12,6 +12,8 @@
 #include "base/check.h"
 #include "base/check_op.h"
 #include "base/containers/flat_map.h"
+#include "base/containers/span.h"
+#include "base/containers/to_vector.h"
 #include "base/notreached.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
@@ -69,7 +71,7 @@ SolanaProviderImpl::SolanaProviderImpl(
       weak_factory_(this) {
   CHECK(IsValidDappOrigin(dapp_origin_));
 
-  DCHECK(keyring_service_);
+  CHECK(keyring_service_);
   keyring_service_->AddObserver(
       keyring_observer_receiver_.BindNewPipeAndPassRemote());
 
@@ -139,40 +141,33 @@ void SolanaProviderImpl::Connect(std::optional<base::DictValue> arg,
     return;
   }
 
-  const bool allowed =
-      delegate_->IsAccountAllowed(mojom::CoinType::SOL, account->address);
+  const bool allowed = delegate_->IsAccountAllowed(account->account_id);
 
   if (allowed) {
+    connected_account_ = std::move(account);
     std::move(callback).Run(mojom::SolanaProviderError::kSuccess, "",
-                            account->address);
-    delegate_->AddSolanaConnectedAccount(account->address);
+                            connected_account_->address);
   } else if (!allowed && is_eagerly_connect) {
     std::move(callback).Run(
         mojom::SolanaProviderError::kUserRejectedRequest,
         l10n_util::GetStringUTF8(IDS_WALLET_USER_REJECTED_REQUEST), "");
   } else {
-    std::vector<mojom::AccountInfoPtr> sol_accounts;
-    std::vector<std::string> identifiers;
+    std::vector<mojom::AccountIdPtr> account_ids;
     for (const auto& account_info : keyring_service_->GetAllAccountInfos()) {
       if (account_info->account_id->coin == mojom::CoinType::SOL) {
-        sol_accounts.push_back(account_info.Clone());
-        identifiers.push_back(
-            GetAccountPermissionIdentifier(account_info->account_id));
+        account_ids.push_back(account_info->account_id.Clone());
       }
     }
     // filter out already permitted accounts if exists
-    const auto allowed_accounts =
-        delegate_->GetAllowedAccounts(mojom::CoinType::SOL, identifiers);
-    if (allowed_accounts) {
-      std::erase_if(identifiers, [&allowed_accounts](const auto& identifier) {
-        return std::ranges::contains(*allowed_accounts, identifier);
-      });
-    }
+    auto allowed_accounts = delegate_->GetAllowedAccounts(account_ids);
+    std::erase_if(account_ids,
+                  [&allowed_accounts](const mojom::AccountIdPtr& account_id) {
+                    return std::ranges::contains(allowed_accounts, account_id);
+                  });
     delegate_->RequestPermissions(
-        mojom::CoinType::SOL, identifiers, dapp_origin_,
+        account_ids, dapp_origin_,
         base::BindOnce(&SolanaProviderImpl::OnConnect,
-                       weak_factory_.GetWeakPtr(), std::move(sol_accounts),
-                       std::move(callback)));
+                       weak_factory_.GetWeakPtr(), std::move(callback)));
   }
 
   // To show wallet icon on android if wallet is unlocked
@@ -180,35 +175,7 @@ void SolanaProviderImpl::Connect(std::optional<base::DictValue> arg,
 }
 
 void SolanaProviderImpl::Disconnect() {
-  DCHECK(keyring_service_);
-  auto account = keyring_service_->GetSelectedSolanaDappAccount();
-  if (account && IsAccountConnected(*account)) {
-    delegate_->RemoveSolanaConnectedAccount(account->address);
-    events_listener_->DisconnectEvent();
-  }
-}
-
-void SolanaProviderImpl::IsConnected(IsConnectedCallback callback) {
-  DCHECK(keyring_service_);
-  auto account = keyring_service_->GetSelectedSolanaDappAccount();
-  if (!account) {
-    std::move(callback).Run(false);
-  } else {
-    std::move(callback).Run(IsAccountConnected(*account));
-  }
-}
-
-void SolanaProviderImpl::GetPublicKey(GetPublicKeyCallback callback) {
-  auto account = keyring_service_->GetSelectedSolanaDappAccount();
-  if (!account) {
-    std::move(callback).Run("");
-    return;
-  }
-  if (IsAccountConnected(*account)) {
-    std::move(callback).Run(account->address);
-  } else {
-    std::move(callback).Run("");
-  }
+  SetConnectedAccount(nullptr);
 }
 
 std::optional<std::pair<SolanaMessage, std::vector<uint8_t>>>
@@ -237,15 +204,9 @@ SolanaProviderImpl::GetDeserializedMessage(
 void SolanaProviderImpl::SignTransaction(
     mojom::SolanaSignTransactionParamPtr param,
     SignTransactionCallback callback) {
-  auto account = keyring_service_->GetSelectedSolanaDappAccount();
+  auto account = GetAndVerifyConnectedAccount();
+
   if (!account) {
-    std::move(callback).Run(mojom::SolanaProviderError::kInternalError,
-                            l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR),
-                            std::vector<uint8_t>(),
-                            mojom::SolanaMessageVersion::kLegacy);
-    return;
-  }
-  if (!IsAccountConnected(*account)) {
     std::move(callback).Run(mojom::SolanaProviderError::kUnauthorized,
                             l10n_util::GetStringUTF8(IDS_WALLET_NOT_AUTHED),
                             std::vector<uint8_t>(),
@@ -354,15 +315,8 @@ void SolanaProviderImpl::OnSignTransactionRequestProcessed(
 void SolanaProviderImpl::SignAllTransactions(
     std::vector<mojom::SolanaSignTransactionParamPtr> params,
     SignAllTransactionsCallback callback) {
-  auto account = keyring_service_->GetSelectedSolanaDappAccount();
+  auto account = GetAndVerifyConnectedAccount();
   if (!account) {
-    std::move(callback).Run(mojom::SolanaProviderError::kInternalError,
-                            l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR),
-                            std::vector<std::vector<uint8_t>>(),
-                            std::vector<mojom::SolanaMessageVersion>());
-    return;
-  }
-  if (!IsAccountConnected(*account)) {
     std::move(callback).Run(mojom::SolanaProviderError::kUnauthorized,
                             l10n_util::GetStringUTF8(IDS_WALLET_NOT_AUTHED),
                             std::vector<std::vector<uint8_t>>(),
@@ -516,14 +470,8 @@ void SolanaProviderImpl::SignAndSendTransaction(
     mojom::SolanaSignTransactionParamPtr param,
     std::optional<base::DictValue> send_options,
     SignAndSendTransactionCallback callback) {
-  auto account = keyring_service_->GetSelectedSolanaDappAccount();
+  auto account = GetAndVerifyConnectedAccount();
   if (!account) {
-    std::move(callback).Run(mojom::SolanaProviderError::kInternalError,
-                            l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR),
-                            base::DictValue());
-    return;
-  }
-  if (!IsAccountConnected(*account)) {
     std::move(callback).Run(mojom::SolanaProviderError::kUnauthorized,
                             l10n_util::GetStringUTF8(IDS_WALLET_NOT_AUTHED),
                             base::DictValue());
@@ -616,12 +564,7 @@ void SolanaProviderImpl::OnContentSettingChanged(
   if (content_type != ContentSettingsType::BRAVE_SOLANA) {
     return;
   }
-  auto account = keyring_service_->GetSelectedSolanaDappAccount();
-  if (!account) {
-    return;
-  }
-  if (IsAccountConnected(*account) &&
-      !delegate_->IsAccountAllowed(mojom::CoinType::SOL, account->address)) {
+  if (!GetAndVerifyConnectedAccount()) {
     Disconnect();
   }
 }
@@ -630,14 +573,8 @@ void SolanaProviderImpl::SignMessage(
     const std::vector<uint8_t>& blob_msg,
     const std::optional<std::string>& display_encoding,
     SignMessageCallback callback) {
-  auto account = keyring_service_->GetSelectedSolanaDappAccount();
+  auto account = GetAndVerifyConnectedAccount();
   if (!account) {
-    std::move(callback).Run(mojom::SolanaProviderError::kInternalError,
-                            l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR),
-                            base::DictValue());
-    return;
-  }
-  if (!IsAccountConnected(*account)) {
     std::move(callback).Run(mojom::SolanaProviderError::kUnauthorized,
                             l10n_util::GetStringUTF8(IDS_WALLET_NOT_AUTHED),
                             base::DictValue());
@@ -775,7 +712,8 @@ void SolanaProviderImpl::Request(base::DictValue arg,
         base::BindOnce(&SolanaProviderImpl::OnRequestSignAllTransactions,
                        weak_factory_.GetWeakPtr(), std::move(callback)));
   } else if (*method == kSolanaSignMessage) {
-    const auto* message = params->FindBlob(kMessage);
+    std::optional<base::span<const uint8_t>> message =
+        params->FindBlob(kMessage);
     if (!message) {
       std::move(callback).Run(
           mojom::SolanaProviderError::kParsingError,
@@ -788,7 +726,8 @@ void SolanaProviderImpl::Request(base::DictValue arg,
     if (display_str) {
       display = *display_str;
     }
-    SignMessage(*message, std::move(display), std::move(callback));
+    SignMessage(base::ToVector(*message), std::move(display),
+                std::move(callback));
   } else {
     std::move(callback).Run(
         mojom::SolanaProviderError::kMethodNotFound,
@@ -801,15 +740,30 @@ std::string SolanaProviderImpl::GetCurrentChainId() {
   return json_rpc_service_->GetChainIdSync(mojom::CoinType::SOL, dapp_origin_);
 }
 
-bool SolanaProviderImpl::IsAccountConnected(const mojom::AccountInfo& account) {
-  return delegate_->IsSolanaAccountConnected(account.address);
+mojom::AccountInfoPtr SolanaProviderImpl::GetAndVerifyConnectedAccount() {
+  if (!connected_account_) {
+    return nullptr;
+  }
+
+  auto account = keyring_service_->GetSelectedSolanaDappAccount();
+  if (!account) {
+    return nullptr;
+  }
+
+  if (connected_account_->account_id != account->account_id) {
+    return nullptr;
+  }
+
+  if (!delegate_->IsAccountAllowed(connected_account_->account_id)) {
+    return nullptr;
+  }
+  return account;
 }
 
 void SolanaProviderImpl::OnConnect(
-    const std::vector<mojom::AccountInfoPtr>& requested_accounts,
     ConnectCallback callback,
     RequestPermissionsError error,
-    const std::optional<std::vector<std::string>>& allowed_accounts) {
+    std::vector<mojom::AccountIdPtr> allowed_accounts) {
   if (error == RequestPermissionsError::kInternal) {
     std::move(callback).Run(mojom::SolanaProviderError::kInternalError,
                             l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR),
@@ -827,28 +781,30 @@ void SolanaProviderImpl::OnConnect(
   }
 
   if (error == RequestPermissionsError::kNone) {
-    CHECK(allowed_accounts);
-    if (allowed_accounts->size()) {
+    if (!allowed_accounts.empty()) {
       // There should be only one account to be connected
-      CHECK_EQ(allowed_accounts->size(), 1u);
+      CHECK_EQ(allowed_accounts.size(), 1u);
+      const auto& allowed_account_id = allowed_accounts.at(0);
       auto account = keyring_service_->GetSelectedSolanaDappAccount();
       // Set connected account to be selected if connected one and selected
       // account are different.
-      const std::string& allowed_account_address = allowed_accounts->at(0);
-      if (account && account->address != allowed_account_address) {
-        auto account_it = std::ranges::find_if(
-            requested_accounts, [&allowed_account_address](
-                                    const mojom::AccountInfoPtr& account_info) {
-              return account_info->address == allowed_account_address;
-            });
-        CHECK(account_it != requested_accounts.end());
-        // SetSelectedAccount result shouldn't affect connect()
-        keyring_service_->SetSelectedAccountSync(
-            (*account_it)->account_id.Clone());
+      if (!account || account->account_id != allowed_account_id) {
+        keyring_service_->SetSelectedAccountSync(allowed_account_id.Clone());
+      }
+      // The approved account is the selected one by now, see
+      // GetAndVerifyConnectedAccount. It may not be if the account was removed
+      // while the permission prompt was pending.
+      connected_account_ = keyring_service_->GetSelectedSolanaDappAccount();
+      if (!connected_account_ ||
+          connected_account_->account_id != allowed_account_id) {
+        connected_account_.reset();
+        std::move(callback).Run(
+            mojom::SolanaProviderError::kInternalError,
+            l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR), "");
+        return;
       }
       std::move(callback).Run(mojom::SolanaProviderError::kSuccess, "",
-                              allowed_account_address);
-      delegate_->AddSolanaConnectedAccount(allowed_account_address);
+                              connected_account_->address);
     } else {
       std::move(callback).Run(
           mojom::SolanaProviderError::kUserRejectedRequest,
@@ -971,10 +927,33 @@ void SolanaProviderImpl::SelectedDappAccountChanged(
     return;
   }
 
-  if (account && IsAccountConnected(*account)) {
-    events_listener_->AccountChangedEvent(account->address);
+  if (!connected_account_) {
+    // No connected account now, can't connect by changing the selected dapp
+    // account.
+    return;
+  }
+
+  if (account && delegate_->IsAccountAllowed(account->account_id)) {
+    SetConnectedAccount(std::move(account));
   } else {
-    events_listener_->AccountChangedEvent(std::nullopt);
+    SetConnectedAccount(nullptr);
+  }
+}
+
+void SolanaProviderImpl::SetConnectedAccount(mojom::AccountInfoPtr account) {
+  auto prev_connected_account = std::move(connected_account_);
+  connected_account_ = std::move(account);
+
+  // Fire AccountChangedEvent if previous and current account don't match.
+  if (prev_connected_account != connected_account_) {
+    events_listener_->AccountChangedEvent(
+        connected_account_ ? std::optional(connected_account_->address)
+                           : std::nullopt);
+  }
+
+  // Fire DisconnectEvent if previously connected, but not now.
+  if (prev_connected_account && !connected_account_) {
+    events_listener_->DisconnectEvent();
   }
 }
 

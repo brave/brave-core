@@ -30,6 +30,9 @@
   <message name="IDS_GLIC_PROMO_BODY" desc="Text for a promo pointing to the Gemini icon in Brave.">
     Chat with voice or text to get answers, key takeaways, and more as you browse
   </message>
+  <message name="IDS_GEIC_PROMO_BODY" desc="Text for a promo pointing to the Gemini Enterprise icon in Brave.">
+    Ask about anything as you browse and get answers grounded in the info you need for work
+  </message>
   <if expr="is_win or is_linux or is_chromeos or is_android">
     <message name="IDS_GLIC_STATUS_ICON_MENU_CUSTOMIZE_KEYBOARD_SHORTCUT" desc="Menu text for the Gemini icon on the system try to open Brave settings and change the keyboard shortcut for opening Gemini in Brave.">
       Customize keyboard shortcut
@@ -100,6 +103,12 @@
   <message name="IDS_GLIC_SIGN_IN_NOTICE_ACTION_BUTTON" desc="This is the button label text for a button that opens the sign-in page.">
     Verify it's you
   </message>
+  <message name="IDS_GEIC_SIGN_IN_NOTICE_HEADER" desc="Headline on the Gemini Enterprise sign-in card shown in the side panel when the user needs to sign in with their enterprise account. ASSISTANT_NAME is the untranslated assistant brand name (for example, 'Gemini Enterprise' or 'Gemini').">
+    Sign in to use <ph name="ASSISTANT_NAME">$1<ex>Gemini Enterprise</ex></ph>
+  </message>
+  <message name="IDS_GEIC_SIGN_IN_NOTICE_ACTION_BUTTON" desc="Button label on the Gemini Enterprise sign-in card that opens a browser tab to sign in.">
+    Sign in
+  </message>
   <message name="IDS_GLIC_INELIGIBLE_PROFILE_NOTICE_HEADER" desc="This is the headline on the Gemini ineligible profile notice.">
     This account can't use Gemini
   </message>
@@ -123,6 +132,54 @@
   </message>
   <message name="IDS_GLIC_INELIGIBLE_ACCOUNT_NOTICE" desc="This is the text of the Gemini ineligible account notice.">
     Check that you're eligible and meet the requirements
+  </message>
+  <message name="IDS_GLIC_RELAUNCH_REQUIRED_GEMINI_TO_GEIC_HEADER" desc="Headline on the notice shown in the Gemini side panel when an administrator has configured Gemini Enterprise and Brave must be relaunched to apply the change.">
+    Relaunch to start browsing with Gemini Enterprise
+  </message>
+  <message name="IDS_GLIC_RELAUNCH_REQUIRED_GEMINI_TO_GEIC_BODY" desc="Body text on the notice shown in the Gemini side panel when an administrator has configured Gemini Enterprise and Brave must be relaunched to apply the change.">
+    Ask Gemini about anything as you browse, and get answers grounded in files and services across your organization
+  </message>
+  <message name="IDS_GLIC_RELAUNCH_REQUIRED_ACTION_BUTTON" desc="Button label on the notice shown in the Gemini side panel that relaunches Brave to apply a provider change.">
+    Relaunch Brave
+  </message>
+  <message name="IDS_GLIC_RELAUNCH_REQUIRED_GEIC_TO_GEMINI_HEADER" desc="Headline on the notice shown in the Gemini Enterprise side panel when an administrator has turned off Gemini Enterprise and Brave must be relaunched to apply the change.">
+    Gemini Enterprise not available for Gemini in Brave
+  </message>
+  <message name="IDS_GLIC_RELAUNCH_REQUIRED_GEIC_TO_GEMINI_BODY_1" desc="First paragraph of the body text on the notice shown in the Gemini Enterprise side panel when an administrator has turned off Gemini Enterprise but still allows Gemini in Brave, and Brave must be relaunched to switch to Gemini in Brave. Explains why Gemini Enterprise is unavailable.">
+    Gemini Enterprise in Brave isn't available due to your organization's policies.
+  </message>
+  <message name="IDS_GLIC_RELAUNCH_REQUIRED_GEIC_TO_GEMINI_BODY_2" desc="Second paragraph of the body text on the notice shown in the Gemini Enterprise side panel when an administrator has turned off Gemini Enterprise but still allows Gemini in Brave. Explains what changes after switching to Gemini in Brave.">
+    You can continue using Gemini in Brave, but it will no longer find or reference information managed by your organization. Your chat history may not carry over.
+  </message>
+  <message name="IDS_GLIC_RELAUNCH_REQUIRED_GEIC_TO_GEMINI_BODY_3" desc="Third paragraph of the body text on the notice shown in the Gemini Enterprise side panel when an administrator has turned off Gemini Enterprise but still allows Gemini in Brave. Shown above a 'Relaunch Brave' button.">
+    Switching requires relaunching Brave.
+  </message>
+  <message name="IDS_GLIC_RELAUNCH_REQUIRED_GEIC_TO_OTHER_GEIC_HEADER" desc="Headline on the notice shown in the Gemini Enterprise side panel when an administrator has changed the Gemini Enterprise configuration and Brave must be relaunched to apply the change.">
+    Relaunch required to continue browsing with Gemini
+  </message>
+  <message name="IDS_GLIC_RELAUNCH_REQUIRED_GEIC_TO_OTHER_GEIC_BODY" desc="Body text on the notice shown in the Gemini Enterprise side panel when an administrator has changed the Gemini Enterprise configuration and Brave must be relaunched to apply the change.">
+    Your organization has updated policies and requires you to relaunch Brave to continue using Gemini Enterprise in Brave
+  </message>
+  <message name="IDS_GLIC_PROVIDER_SWITCH_NOTICE_GEMINI_TO_GEIC_HEADER" desc="Headline on the notice shown in the Gemini side panel after an administrator configured Gemini Enterprise and Brave switched to it.">
+    You're now browsing with Gemini Enterprise
+  </message>
+  <message name="IDS_GLIC_PROVIDER_SWITCH_NOTICE_GEMINI_TO_GEIC_BODY" desc="Body text on the notice shown in the Gemini side panel after an administrator configured Gemini Enterprise and Brave switched to it.">
+    Your organization set up Gemini Enterprise in Brave. Ask Gemini about anything as you browse, and get answers grounded in files and services across your organization.
+  </message>
+  <message name="IDS_GLIC_PROVIDER_SWITCH_NOTICE_GEIC_TO_GEMINI_HEADER" desc="Headline on the notice shown in the Gemini side panel after an administrator turned off Gemini Enterprise and Brave switched to Gemini in Brave.">
+    Gemini Enterprise is no longer available
+  </message>
+  <message name="IDS_GLIC_PROVIDER_SWITCH_NOTICE_GEIC_TO_GEMINI_BODY" desc="Body text on the notice shown in the Gemini side panel after an administrator turned off Gemini Enterprise and Brave switched to Gemini in Brave.">
+    Your organization turned off Gemini Enterprise in Brave. You can continue using Gemini in Brave, but it will no longer find or reference information managed by your organization. Your chat history may not carry over.
+  </message>
+  <message name="IDS_GLIC_PROVIDER_SWITCH_NOTICE_GEIC_TO_OTHER_GEIC_HEADER" desc="Headline on the notice shown in the Gemini side panel after an administrator changed the Gemini Enterprise configuration and Brave applied it.">
+    Gemini Enterprise was updated
+  </message>
+  <message name="IDS_GLIC_PROVIDER_SWITCH_NOTICE_GEIC_TO_OTHER_GEIC_BODY" desc="Body text on the notice shown in the Gemini side panel after an administrator changed the Gemini Enterprise configuration and Brave applied it.">
+    Your organization updated its policies for Gemini Enterprise in Brave. Your chat history may not carry over.
+  </message>
+  <message name="IDS_GLIC_PROVIDER_SWITCH_NOTICE_ACTION_BUTTON" desc="Button label on the notice shown in the Gemini side panel after Brave switched provider for the user. Dismisses the notice and loads the new provider.">
+    Continue
   </message>
 
   <message name="IDS_GLIC_MANAGED_BY_ORGANIZATION" desc="Text shown when the feature is managed by the organization but not disabled." formatter_data="android_java">
@@ -154,14 +211,17 @@
   <message name="IDS_SETTINGS_GLIC_INLINE_CUE_MENU_PREVIEW_TEXT" desc="Text displayed in the preview box with highlighted words.">
     Brave is made possible by the Brave open source project and other <ph name="BEGIN_HIGHLIGHT">&lt;span class="preview-highlight-box"&gt;&lt;span class="preview-highlight-text"&gt;</ph>open source<ph name="END_HIGHLIGHT">&lt;/span&gt;&lt;/span&gt;</ph> software.
   </message>
-  <message name="IDS_SETTINGS_GLIC_INLINE_CUE_MENU_PREVIEW_PILL" desc="Text inside the floating pill in the preview box.">
-    Explain
-  </message>
   <message name="IDS_SETTINGS_GLIC_INLINE_CUE_MENU_BLOCKED_EXCEPTIONS" desc="Header for the list of sites blocked from showing the inline cue menu.">
     Not allowed to show text actions
   </message>
   <message name="IDS_SETTINGS_GLIC_INLINE_CUE_MENU_ADD_SITE" desc="Label for the Add Site button on the inline cue menu exceptions list.">
     Add site
+  </message>
+  <message name="IDS_SETTINGS_GLIC_INLINE_CUE_MENU_EXPLAIN_TOGGLE" desc="Label for the toggle on the inline cue menu settings page that lets Brave send page content to Brave to explain highlighted text.">
+    Use page content to explain highlighted text
+  </message>
+  <message name="IDS_SETTINGS_GLIC_INLINE_CUE_MENU_EXPLAIN_TOGGLE_SUBLABEL" desc="Sublabel for the toggle on the inline cue menu settings page that lets Brave send page content to Brave to explain highlighted text.">
+    The content and URL of the page you're on, and the highlighted text, are sent to Brave to generate an explanation
   </message>
   <message name="IDS_SETTINGS_GLIC_PREFERENCES_SECTION" desc="Heading on settings page for basic preferences." formatter_data="android_java">
     Preferences
@@ -257,7 +317,7 @@
     Use your microphone to chat with Gemini. When you speak to Gemini, audio is saved in Gemini History (if it’s on).
   </message>
   <message name="IDS_SETTINGS_GLIC_PERMISSIONS_MICROPHONE_TOGGLE_SUBLABEL_DATA_PROTECTED" desc="Sublabel describing that this setting will enable using the microphone to have a voice chat with Gemini, but the user's data is not used to improve the model">
-    Use your microphone to chat with Gemini. When you speak to Gemini, audio is saved in Gemini History (if it’s on). Your data is not used to improve generative AI models.
+    Use your microphone to chat with Gemini. When you speak to Gemini, audio is saved in Gemini History (if it’s on). Your data is not used to train generative AI models.
   </message>
   <message name="IDS_SETTINGS_GLIC_PERMISSIONS_MICROPHONE_TOGGLE_SUBLABEL_DATA_PROTECTED_ANDROID" desc="Sublabel describing that this setting will enable using the microphone to have a voice chat with Gemini, but the user's data is not used to improve the model" formatter_data="android_java">
     Use your microphone to chat with Gemini. Your data is not used to improve generative AI models.
@@ -393,6 +453,12 @@
   </message>
   <message name="IDS_SETTINGS_GLIC_PERMISSIONS_WEB_ACTUATION_TOGGLE_CONSIDER_2_V2" desc="Second point in 'things to consider' column of the 'let Gemini browse for you' expands (WebUI version)">
     Use Gemini carefully and <ph name="BEGIN_LINK1">&lt;a href="$1" target="_blank" aria-label="$3" aria-description="$5"&gt;</ph>safely<ph name="LINK_END1">&lt;/a&gt;</ph>. You are responsible for Gemini's actions during a task, including mistakes and <ph name="BEGIN_LINK2">&lt;a href="$2" target="_blank" aria-label="$4" aria-description="$5"&gt;</ph>unexpected results<ph name="LINK_END2">&lt;/a&gt;</ph> like purchases.
+  </message>
+  <message name="IDS_SETTINGS_GLIC_PERMISSIONS_WEB_ACTUATION_TOGGLE_CONSIDER_2_COUNTRY_VARIANT" desc="Variant of the second point in 'things to consider' column of the 'let Gemini browse for you' expands, shown instead of the default text in some countries" formatter_data="android_java">
+    Use Gemini carefully and <ph name="BEGIN_LINK1">&lt;a href="$1" target="_blank"&gt;</ph>safely<ph name="LINK_END1">&lt;/a&gt;</ph>. It can make mistakes and produce <ph name="BEGIN_LINK2">&lt;a href="$2" target="_blank"&gt;</ph>unexpected results<ph name="LINK_END2">&lt;/a&gt;</ph> like purchases.
+  </message>
+  <message name="IDS_SETTINGS_GLIC_PERMISSIONS_WEB_ACTUATION_TOGGLE_CONSIDER_2_V2_COUNTRY_VARIANT" desc="Variant of the second point in 'things to consider' column of the 'let Gemini browse for you' expands, shown instead of the default text in some countries (WebUI version)">
+    Use Gemini carefully and <ph name="BEGIN_LINK1">&lt;a href="$1" target="_blank" aria-label="$3" aria-description="$5"&gt;</ph>safely<ph name="LINK_END1">&lt;/a&gt;</ph>. It can make mistakes and produce <ph name="BEGIN_LINK2">&lt;a href="$2" target="_blank" aria-label="$4" aria-description="$5"&gt;</ph>unexpected results<ph name="LINK_END2">&lt;/a&gt;</ph> like purchases.
   </message>
   <message name="IDS_SETTINGS_GLIC_PERMISSIONS_WEB_ACTUATION_TOGGLE_CONSIDER_SAFELY_ARIA_LABEL" desc="Accessible label for the 'safely' link in the Gemini auto browse permissions considerations." is_accessibility_with_no_ui="true">
     Use Gemini safely
@@ -532,6 +598,9 @@
   <message name="IDS_GLIC_BUTTON_ENTRYPOINT_ASK_ABOUT_THIS_PAGE_LABEL" desc="Label on the button used to open Gemini in Brave.">
     Ask about this page?
   </message>
+  <message name="IDS_GLIC_TOOLBAR_ASK_ABOUT_THIS_LABEL" desc="Label and tooltip for the toolbar action that lets the user select part of the page and ask about it with Smart Selection.">
+    Ask about this
+  </message>
   <message name="IDS_GLIC_SELECTION_AUTO_SEND_PROMPT_TELL_ME" desc="Default prompt text sent to Gemini when auto-send prompt is enabled on text selection.">
     Tell me about this
   </message>
@@ -541,14 +610,12 @@
 
   <!-- Content area context menu. -->
   <if expr="use_titlecase">
-    <message name="IDS_CONTENT_CONTEXT_GLICSHAREIMAGE" desc="Share image with Gemini and recreate based on user-selected prompt">Create Image with Gemini</message>
     <message name="IDS_GLIC_CONTEXT_MENU_SUMMARIZE_PAGE_WITH_GEMINI" desc="In Title Case: Text for the 'Summarize this page' context menu item.">Summarize This Page with Gemini</message>
     <message name="IDS_GLIC_CONTEXT_MENU_ASK_ABOUT_SELECTION" desc="In Title Case: Text for the context menu item that provides smart suggestions about the selected text.">Ask About “<ph name="SELECTION">$1<ex>selected text</ex></ph>”</message>
     <message name="IDS_GLIC_CONTEXT_MENU_ASK_ABOUT_THIS" desc="In Title Case: Text for the context menu item that provides smart suggestions about an image.">Ask About This</message>
     <message name="IDS_GLIC_CONTEXT_MENU_ASK_ABOUT_THIS_PAGE" desc="In Title Case: Text for the context menu item that provides smart suggestions about a page.">Ask About This Page</message>
   </if>
   <if expr="not use_titlecase">
-    <message name="IDS_CONTENT_CONTEXT_GLICSHAREIMAGE" desc="Share image with Gemini and recreate based on user-selected prompt">Create image with Gemini</message>
     <message name="IDS_GLIC_CONTEXT_MENU_SUMMARIZE_PAGE_WITH_GEMINI" desc="Text for the 'Summarize this page' context menu item.">Summarize this page with Gemini</message>
     <message name="IDS_GLIC_CONTEXT_MENU_ASK_ABOUT_SELECTION" desc="Text for the context menu item that provides smart suggestions about the selected text.">Ask about “<ph name="SELECTION">$1<ex>selected text</ex></ph>”</message>
     <message name="IDS_GLIC_CONTEXT_MENU_ASK_ABOUT_THIS" desc="Text for the context menu item that provides smart suggestions about an image.">Ask about this</message>
@@ -558,6 +625,9 @@
   <message name="IDS_GLIC_SUMMARIZE_PAGE_PROMPT" desc="Prompt sent to request page summarization via context menu.">Summarize this page</message>
   <message name="IDS_GLIC_CONTEXT_MENU_ASK_GEMINI_ABOUT" desc="Text for context menu item to ask Gemini about the selected text.">
       Ask Gemini about “<ph name="SELECTION">$1<ex>selected text</ex></ph>”
+    </message>
+  <message name="IDS_GLIC_CONTEXT_MENU_ASK_GEMINI_ABOUT_PAGE_AND_SELECTION" desc="Text for the context menu item, shown when text is selected on a page, that sends the current page and the selected text to Gemini and automatically submits a question about them.">
+      Ask Gemini about this page and “<ph name="SELECTION">$1<ex>selected text</ex></ph>”
     </message>
 
   <!-- IPH -->
@@ -592,11 +662,23 @@
   <message name="IDS_GLIC_SELECTION_SUBMIT_PROMPT" desc="Accessibility label for the arrow button in the selection prompt box that sends the typed prompt to Gemini.">
     Send
   </message>
+  <message name="IDS_GLIC_SELECTION_ENDPOINT_GEMINI" desc="Display name for the Gemini prompt endpoint in the selection overlay prompt box.">
+    Gemini
+  </message>
+  <message name="IDS_GLIC_SELECTION_ENDPOINT_GOOGLE_SEARCH" desc="Display name for the Brave Search prompt endpoint in the selection overlay prompt box.">
+    Brave Search
+  </message>
+  <message name="IDS_GLIC_SELECTION_ASK_GOOGLE_PLACEHOLDER" desc="Placeholder text in the selection overlay prompt input box when Brave Search is the active endpoint.">
+    Ask Brave
+  </message>
+  <message name="IDS_GLIC_SELECTION_SWITCH_PROVIDER_TOOLTIP" desc="Tooltip and accessibility label/description for the provider icon and prompt input box in the selection overlay explaining how to switch providers. '(Tab)' refers to the keyboard Tab key, not a browser tab.">
+    Switch provider (Tab)
+  </message>
+  <message name="IDS_GLIC_SELECTION_FETCHING_PAGE_CONTENT" desc="Tooltip for the disabled arrow button in the selection prompt box while Brave is still getting the page content to send with the prompt.">
+    Fetching the page content
+  </message>
   <message name="IDS_GLIC_SELECTION_SHARING_DISCLAIMER" desc="Notice at the bottom of the explanation card telling the user that the current page and the highlighted text are shared with Brave.">
     This page and highlighted text are shared with Brave
-  </message>
-  <message name="IDS_GLIC_SELECTION_MENU_HIDE_FOR_SITE" desc="Label for the menu item to hide the selection widget on the current website.">
-    Hide for this site
   </message>
   <message name="IDS_GLIC_SELECTION_HIDDEN_TOAST_BODY" desc="Body text for the toast notification when the selection widget is hidden on the current page.">
     Hidden until the page refreshes
@@ -649,6 +731,9 @@
   <message name="IDS_GLIC_CHAT_HIDDEN_DESCRIPTION" desc="Subtitle description of the snackbar message shown when Glic chat is hidden due to window resizing.">
     Increase window size to resume chat
   </message>
+  <message name="IDS_GLIC_TOAST_TITLE_AND_DESCRIPTION" desc="Text shown in a single-line toast combining a short title and a longer description.">
+    <ph name="TITLE">$1<ex>Chat hidden</ex></ph>: <ph name="DESCRIPTION">$2<ex>Increase window size to resume chat</ex></ph>
+  </message>
   <message name="IDS_GLIC_TASK_PAUSED_TITLE" desc="Title of the snackbar message shown when a Glic task is paused due to window resizing.">
     Task paused
   </message>
@@ -676,24 +761,43 @@
   <message name="IDS_GLIC_HOTKEY_G" desc="G key text" translateable="false" formatter_data="android_java">
     G
   </message>
+  <!-- Drive Picker tab labels -->
+  <message name="IDS_GLIC_DRIVE_PICKER_RECENT_TAB_LABEL" desc="Label for the Recent tab in the Google Drive file picker opened from Gemini in Brave.">
+    Recent
+  </message>
+  <message name="IDS_GLIC_DRIVE_PICKER_MY_DRIVE_TAB_LABEL" desc="Label for the My Drive tab in the Google Drive file picker opened from Gemini in Brave.">
+    My Drive
+  </message>
+  <message name="IDS_GLIC_DRIVE_PICKER_SHARED_DRIVES_TAB_LABEL" desc="Label for the Shared drives tab in the Google Drive file picker opened from Gemini in Brave. Shown between the My Drive and Shared with me tabs for accounts that have shared drives; not visible in the screenshot.">
+    Shared drives
+  </message>
+  <message name="IDS_GLIC_DRIVE_PICKER_SHARED_WITH_ME_TAB_LABEL" desc="Label for the Shared with me tab in the Google Drive file picker opened from Gemini in Brave.">
+    Shared with me
+  </message>
+  <message name="IDS_GLIC_DRIVE_PICKER_STARRED_TAB_LABEL" desc="Label for the Starred tab in the Google Drive file picker opened from Gemini in Brave.">
+    Starred
+  </message>
+  <message name="IDS_GLIC_WHATS_NEW_QUIZZES_PROMPT" desc="Prompt to be sent to Gemini through the Gemini in Brave side panel asking to generate a quiz about the current page.">
+    Create a simple 5 question quiz on this page
+  </message>
   <if expr="is_android">
     <message name="IDS_GLIC_FRE_DIALOG_TITLE" desc="Headline of the dialog that asks the user to turn on Gemini in Brave the first time they open it." formatter_data="android_java">
       Ask anything, right where you are, with Gemini in Brave
     </message>
-    <message name="IDS_GLIC_FRE_DIALOG_TAB_SHARING_DESCRIPTION" desc="Description in the Gemini in Brave opt-in dialog explaining that the content and URL of the open tab are shared with Brave when starting a new chat." formatter_data="android_java">
-      Tabs are shared for more relevant answers. Brave uses the content and URL of your open tab when you start a new chat. You can change this setting anytime.
+    <message name="IDS_GLIC_FRE_DIALOG_TAB_SHARING_DESCRIPTION" desc="Description in the Gemini in Brave opt-in dialog explaining that Brave uses the content and URL of shared tabs and that the current tab is shared in new chats." formatter_data="android_java">
+      Tabs are shared for more relevant answers. Brave uses the content and URL of shared tabs. Your current tab is shared in new chats. You can change this setting anytime.
     </message>
-    <message name="IDS_GLIC_FRE_DIALOG_TAB_SHARING_DESCRIPTION_BOLD" desc="Description in the Gemini in Brave opt-in dialog explaining that the content and URL of the open tab are shared with Brave when starting a new chat, with bold lead-in." formatter_data="android_java">
-      <ph name="BEGIN_BOLD">&lt;b&gt;</ph>Tabs are shared for more relevant answers.<ph name="END_BOLD">&lt;/b&gt;</ph> Brave uses the content and URL of your open tab when you start a new chat. You can change this setting anytime.
+    <message name="IDS_GLIC_FRE_DIALOG_TAB_SHARING_DESCRIPTION_BOLD" desc="Description in the Gemini in Brave opt-in dialog explaining that Brave uses the content and URL of shared tabs and that the current tab is shared in new chats, with bold lead-in." formatter_data="android_java">
+      <ph name="BEGIN_BOLD">&lt;b&gt;</ph>Tabs are shared for more relevant answers.<ph name="END_BOLD">&lt;/b&gt;</ph> Brave uses the content and URL of shared tabs. Your current tab is shared in new chats. You can change this setting anytime.
     </message>
     <message name="IDS_GLIC_FRE_DIALOG_ENTERPRISE_DESCRIPTION" desc="Description in the Gemini in Brave opt-in dialog for enterprise users explaining that their organization's data is private and secure." formatter_data="android_java">
-      Tabs are shared for more relevant answers. Brave uses the content and URL of your open tab when you start a new chat. You can change this setting anytime. Your organization’s data is private and secure. It won’t be used to improve generative AI models.
+      Tabs are shared for more relevant answers. Brave uses the content and URL of shared tabs. Your current tab is shared in new chats. You can change this setting anytime. Your organization’s data is private and secure. It won’t be used to improve generative AI models.
     </message>
     <message name="IDS_GLIC_FRE_DIALOG_ENTERPRISE_DESCRIPTION_BOLD" desc="Description in the Gemini in Brave opt-in dialog for enterprise users explaining that their organization's data is private and secure, with bold lead-in." formatter_data="android_java">
-      <ph name="BEGIN_BOLD_1">&lt;b1&gt;</ph>Tabs are shared for more relevant answers.<ph name="END_BOLD_1">&lt;/b1&gt;</ph> Brave uses the content and URL of your open tab when you start a new chat. You can change this setting anytime. <ph name="BEGIN_BOLD_2">&lt;b2&gt;</ph>Your organization’s data is private and secure.<ph name="END_BOLD_2">&lt;/b2&gt;</ph> It won’t be used to improve generative AI models.
+      <ph name="BEGIN_BOLD_1">&lt;b1&gt;</ph>Tabs are shared for more relevant answers.<ph name="END_BOLD_1">&lt;/b1&gt;</ph> Brave uses the content and URL of shared tabs. Your current tab is shared in new chats. You can change this setting anytime. <ph name="BEGIN_BOLD_2">&lt;b2&gt;</ph>Your organization’s data is private and secure.<ph name="END_BOLD_2">&lt;/b2&gt;</ph> It won’t be used to improve generative AI models.
     </message>
-    <message name="IDS_GLIC_FRE_DIALOG_LEGAL" desc="Legal text in the Gemini in Brave opt-in dialog. Each link opens the named legal document." formatter_data="android_java">
-      <ph name="BEGIN_LINK1">&lt;link1&gt;</ph>Brave Terms<ph name="END_LINK1">&lt;/link1&gt;</ph> and the <ph name="BEGIN_LINK2">&lt;link2&gt;</ph>Gemini Apps Privacy Notice<ph name="END_LINK2">&lt;/link2&gt;</ph> apply.
+    <message name="IDS_GLIC_FRE_DIALOG_ENTERPRISE_DESCRIPTION_BOLD_V2" desc="Description in the Gemini in Brave opt-in dialog for enterprise users explaining that their organization's data is private and secure, with bold lead-in." formatter_data="android_java">
+      <ph name="BEGIN_BOLD_1">&lt;b1&gt;</ph>Tabs are shared for more relevant answers.<ph name="END_BOLD_1">&lt;/b1&gt;</ph> Brave uses the content and URL of shared tabs. Your current tab is shared in new chats. You can change this setting anytime. <ph name="BEGIN_BOLD_2">&lt;b2&gt;</ph>Your organization’s data is private and secure.<ph name="END_BOLD_2">&lt;/b2&gt;</ph> It won’t be used to train generative AI models.
     </message>
     <message name="IDS_GLIC_FRE_DIALOG_ACCEPT" desc="Button in the Gemini in Brave opt-in dialog. Turns on Gemini in Brave and opens it. [CHAR_LIMIT=32]" formatter_data="android_java">
       Start chat
@@ -704,5 +808,32 @@
     <message name="IDS_GLIC_FRE_DIALOG_PRIVACY_NOTICE_URL" desc="URL of the Gemini Apps Privacy Notice, opened from the Gemini in Brave opt-in dialog." translateable="false" formatter_data="android_java">
       https://support.google.com/gemini/answer/13594961
     </message>
+    <message name="IDS_GLIC_FRE_BOTTOM_SHEET_BODY" desc="Body text and legal links in the Gemini in Brave bottom-sheet opt-in card. DESCRIPTION is the tab-sharing or enterprise privacy disclosure paragraph. Each link opens the named legal document. [CHAR_LIMIT=NONE]" formatter_data="android_java">
+      <ph name="DESCRIPTION">%1$s<ex>Tabs are shared for more relevant answers.</ex></ph> <ph name="BEGIN_LINK1">&lt;link1&gt;</ph>Brave Terms<ph name="END_LINK1">&lt;/link1&gt;</ph> and the <ph name="BEGIN_LINK2">&lt;link2&gt;</ph>Gemini Apps Privacy Notice<ph name="END_LINK2">&lt;/link2&gt;</ph> apply.
+    </message>
   </if>
+  <message name="IDS_SETTINGS_GEIC_ROW_SUBLABEL" desc="Sublabel of the Gemini Enterprise row button in Brave settings leading to the Gemini Enterprise subpage.">
+    Ask Gemini anything as you browse, and get answers grounded in files and services across your organization, all with enterprise-level protections
+  </message>
+  <message name="IDS_SETTINGS_GEIC_INTRO_HEADING" desc="Intro section heading at the top of a Gemini Enterprise settings subpage introducing the enterprise assistant.">
+    Gemini Enterprise
+  </message>
+  <message name="IDS_SETTINGS_GEIC_INTRO_DESCRIPTION" desc="Intro section description at the top of a Gemini Enterprise settings subpage explaining that the assistant was set up for work by a managing organization. DOMAIN is the managing organization's domain name (e.g. example.com) or the fallback phrase 'your organization'.">
+    Browse with Gemini, set up by <ph name="DOMAIN">$1<ex>example.com</ex></ph> for work. Ask questions as you browse by sharing tabs as context and get answers grounded in your organization’s files and services.
+  </message>
+  <message name="IDS_SETTINGS_GEIC_SWITCH_TO_GIC_CONSIDER_1" desc="First bullet under 'Things to consider' in the assistant-switching section on a Gemini Enterprise settings subpage, warning the user that switching to unmanaged consumer Gemini removes grounding in the organization's files and services. DOMAIN is the managing organization's domain name (e.g. example.com) or the fallback phrase 'your organization'.">
+    Responses won’t be grounded in files or services managed by <ph name="DOMAIN">$1<ex>example.com</ex></ph>
+  </message>
+  <message name="IDS_SETTINGS_GEIC_SWITCH_TO_GIC_CONSIDER_2" desc="Second bullet under 'Things to consider' in the assistant-switching section on a Gemini Enterprise settings subpage, warning the user that switching to unmanaged consumer Gemini may remove enterprise protections and change data privacy terms. DOMAIN is the managing organization's domain name (e.g. example.com) or the fallback phrase 'your organization'.">
+    Your interactions with Gemini may not have the protections set up by <ph name="DOMAIN">$1<ex>example.com</ex></ph>, and different data privacy terms might apply
+  </message>
+  <message name="IDS_SETTINGS_GEIC_SWITCH_CONSIDER_CHAT_HISTORY" desc="Bullet item under 'Things to consider' in the assistant-switching section of Gemini settings explaining that chat history does not transfer when switching between Gemini Enterprise and consumer Gemini.">
+    Your chat history won’t transfer
+  </message>
+  <message name="IDS_SETTINGS_GLIC_SWITCH_TO_GEIC_CONSIDER_1" desc="First bullet under 'Things to consider' in the assistant-switching section on a consumer Gemini settings subpage explaining that using Gemini Enterprise on an unmanaged profile may not be recommended.">
+    Using Gemini Enterprise with an unmanaged profile may not be recommended
+  </message>
+  <message name="IDS_SETTINGS_GLIC_SWITCH_TO_GEIC_CONSIDER_2" desc="Second bullet under 'Things to consider' in the assistant-switching section on a consumer Gemini settings subpage noting that different data privacy terms may apply when switching to Gemini Enterprise.">
+    Different data privacy terms may apply
+  </message>
 </grit-part>

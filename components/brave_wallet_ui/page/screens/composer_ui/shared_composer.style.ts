@@ -24,6 +24,7 @@ import {
 
 export const ToSectionBackground = styled(Column)<{
   tokenColor?: string
+  isSidePanel?: boolean
 }>`
   --default-background: ${(p) =>
     p.tokenColor ?? leo.color.container.interactive};
@@ -32,11 +33,12 @@ export const ToSectionBackground = styled(Column)<{
       p.tokenColor ?? leo.color.container.highlight};
   }
   --background-color: ${(p) => p.tokenColor ?? 'var(--default-background)'};
-  border-radius: 0px 0px 24px 24px;
+  border-radius: ${(p) => (p.isSidePanel ? '0px' : '0px 0px 24px 24px')};
   background-color: var(--background-color);
+  height: 100%;
+
   @media screen and (max-width: ${layoutPanelWidth}px) {
     border-radius: 0px;
-    height: 100%;
   }
 `
 

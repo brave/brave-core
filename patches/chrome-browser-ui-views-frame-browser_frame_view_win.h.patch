@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/browser_frame_view_win.h b/chrome/browser/ui/views/frame/browser_frame_view_win.h
-index e731b2c4c161f1fae16606e07892bc7adf2771cc..3eec8211c90d06692d7ff5ece48d23f87ea4ce13 100644
+index e731b2c4c161f1fae16606e07892bc7adf2771cc..45fdf0a57287ac1f03b2f28a9b52b676e59dcfb7 100644
 --- a/chrome/browser/ui/views/frame/browser_frame_view_win.h
 +++ b/chrome/browser/ui/views/frame/browser_frame_view_win.h
 @@ -96,6 +96,7 @@ class BrowserFrameViewWin : public BrowserFrameView, public TabIconViewModel {
@@ -19,6 +19,15 @@ index e731b2c4c161f1fae16606e07892bc7adf2771cc..3eec8211c90d06692d7ff5ece48d23f8
    int FrameTopBorderThicknessPx(bool restored) const;
  
    // Returns the height of the titlebar for popups or other browser types that
+@@ -126,7 +127,7 @@ class BrowserFrameViewWin : public BrowserFrameView, public TabIconViewModel {
+   int TitlebarHeight(bool restored) const;
+ 
+   // Returns the height of the frame, whether that is a tabstrip or a titlebar.
+-  int GetFrameHeight() const;
++  virtual int GetFrameHeight() const;
+ 
+   // Returns the width of the caption buttons region, including visible
+   // system-drawn and custom-drawn caption buttons.
 @@ -138,14 +139,14 @@ class BrowserFrameViewWin : public BrowserFrameView, public TabIconViewModel {
  
    // Returns whether or not the window should display a title of the specified

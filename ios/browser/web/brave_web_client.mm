@@ -204,7 +204,8 @@ std::vector<web::JavaScriptFeature*> BraveWebClient::GetJavaScriptFeatures(
     features.push_back(CosmeticFilteringJavaScriptFeature::GetInstance());
     features.push_back(ScriptletsJavaScriptFeature::GetInstance());
     if (base::FeatureList::IsEnabled(
-            brave_shields::features::kBraveShieldsElementPicker)) {
+            brave_shields::features::kBraveShieldsElementPicker) &&
+        !browser_state->IsOffTheRecord()) {
       features.push_back(ElementPickerJavaScriptFeature::GetInstance());
     }
     if (!base::FeatureList::IsEnabled(
@@ -304,6 +305,23 @@ bool BraveWebClient::ShouldBlockUniversalLinks(web::WebState* webState,
         shouldBlockUniversalLinksForRequest:request];
   }
   return false;
+}
+
+NSURLRequest* BraveWebClient::GetAlternateRequest(web::WebState* webState,
+                                                  NSURLRequest* request) {
+  BraveWebView* webView = [BraveWebView braveWebViewForWebState:webState];
+  if (!webView) {
+    return nil;
+  }
+  id<BraveWebViewNavigationDelegate> navigationDelegate =
+      webView.navigationDelegate;
+
+  if ([navigationDelegate
+          respondsToSelector:@selector(webView:alternateRequestForRequest:)]) {
+    return [navigationDelegate webView:webView
+            alternateRequestForRequest:request];
+  }
+  return nil;
 }
 
 bool BraveWebClient::ShouldBlockUniversalLinksForURL(

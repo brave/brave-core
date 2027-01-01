@@ -22,8 +22,13 @@
 #if BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
 #include "brave/components/brave_vpn/browser/v2/agent/agent_client.h"
 #include "brave/components/brave_vpn/browser/v2/agent/agent_launcher.h"
+#include "brave/components/brave_vpn/browser/v2/agent/agent_setting.h"
 #include "brave/components/brave_vpn/common/mojom/browser_agent.mojom.h"
 #endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
+
+namespace misc_metrics {
+class UptimeMonitor;
+}  // namespace misc_metrics
 
 namespace network {
 class SharedURLLoaderFactory;
@@ -34,6 +39,7 @@ class PrefService;
 namespace brave_vpn::v2 {
 
 class BraveVpnApiClient;
+class MetricsReporter;
 class PurchasedStateManager;
 
 class BraveVpnServiceImpl : public BraveVpnService
@@ -47,6 +53,7 @@ class BraveVpnServiceImpl : public BraveVpnService
   BraveVpnServiceImpl(
       PrefService* local_prefs,
       PrefService* profile_prefs,
+      base::WeakPtr<misc_metrics::UptimeMonitor> uptime_monitor,
       scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
       GetSkusServiceCallback skus_service_getter);
   ~BraveVpnServiceImpl() override;
@@ -137,7 +144,7 @@ class BraveVpnServiceImpl : public BraveVpnService
   void RecordAllMetrics() override;
   void RecordAndroidBackgroundP3A(int64_t session_start_time_ms,
                                   int64_t session_end_time_ms) override;
-#endif  // BUILDFLAG(IS_ANDROID)
+#endif  // !BUILDFLAG(IS_ANDROID)
 
  private:
   friend class BraveVpnServiceImplTest;
@@ -158,11 +165,10 @@ class BraveVpnServiceImpl : public BraveVpnService
     mojom::VpnConnectionState connection_state =
         mojom::VpnConnectionState::kDisconnected;
     std::string connection_error;
-    mojom::VpnRegionPtr selected_region;
-    bool auto_reconnect_enabled = false;
-    bool smart_proxy_routing_enabled = false;
-    bool allow_lan_traffic_available = false;
-    bool allow_lan_traffic_enabled = false;
+    mojom::RegionPtr selected_region = mojom::Region::New();
+    AgentSetting auto_reconnect;
+    AgentSetting smart_proxy_routing;
+    AgentSetting allow_lan_traffic;
     std::string last_hostname;
   };
 
@@ -185,10 +191,11 @@ class BraveVpnServiceImpl : public BraveVpnService
   void OnConnectionStateChanged(
       mojom::VpnConnectionState state,
       const std::optional<std::string>& error_message) override;
-  void OnSelectedRegionChanged(mojom::VpnRegionPtr region) override;
+  void OnRegionSelectionChanged(
+      mojom::VpnRegionSelectionPtr selection) override;
   void OnAutoReconnectStateChanged(bool enabled) override;
   void OnSmartProxyRoutingStateChanged(bool enabled) override;
-  void OnAllowLanTrafficStateChanged(bool available, bool enabled) override;
+  void OnAllowLanTrafficStateChanged(bool enabled) override;
   void OnLastHostnameChanged(const std::string& hostname) override;
 
   // Makes the connection state the agent last reported this service's own.
@@ -225,6 +232,7 @@ class BraveVpnServiceImpl : public BraveVpnService
   std::unique_ptr<AgentLauncher> agent_launcher_;
   std::optional<AgentState> agent_state_;
 #endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
+  std::unique_ptr<MetricsReporter> metrics_reporter_;
   std::unique_ptr<PurchasedStateManager> purchased_state_manager_;
 #if !BUILDFLAG(IS_ANDROID)
   mojom::ConnectionState connection_state_ =

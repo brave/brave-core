@@ -42,12 +42,9 @@ class BraveAdsHttpClientTest : public testing::Test {
     scoped_feature_list_.InitAndEnableFeatureWithParameters(
         kAdsObliviousHttpFeature, {{"should_support", "true"}});
 
-    // Not joined Brave Rewards and no connected wallet by default, so OHTTP
-    // is needed by default.
+    // Sponsored ads are enabled by default, so OHTTP is needed by default.
     prefs_.registry()->RegisterBooleanPref(brave_rewards::prefs::kEnabled,
                                            false);
-    prefs_.registry()->RegisterStringPref(
-        brave_rewards::prefs::kExternalWalletType, "");
     prefs_.registry()->RegisterBooleanPref(prefs::kSponsoredEnabled, true);
     prefs_.registry()->RegisterBooleanPref(prefs::kNotificationsEnabled, false);
     prefs_.registry()->RegisterBooleanPref(
@@ -66,11 +63,6 @@ class BraveAdsHttpClientTest : public testing::Test {
         base::BindRepeating(&NoNetworkContext), /*use_ohttp_staging=*/false);
   }
 
-  void JoinRewardsAndConnectWallet() {
-    prefs_.SetBoolean(brave_rewards::prefs::kEnabled, true);
-    prefs_.SetString(brave_rewards::prefs::kExternalWalletType, "uphold");
-  }
-
   base::test::ScopedFeatureList scoped_feature_list_;
   base::test::TaskEnvironment task_environment_;
 
@@ -83,8 +75,7 @@ class BraveAdsHttpClientTest : public testing::Test {
           &url_loader_factory_)};
 };
 
-TEST_F(BraveAdsHttpClientTest,
-       FetchesKeyConfigOnConstructionWhenNotJoinedRewardsOrNoConnectedWallet) {
+TEST_F(BraveAdsHttpClientTest, FetchesKeyConfigByDefault) {
   // Act
   const std::unique_ptr<HttpClient> http_client = CreateHttpClient();
 
@@ -92,8 +83,7 @@ TEST_F(BraveAdsHttpClientTest,
   EXPECT_EQ(1, url_loader_factory_.NumPending());
 }
 
-TEST_F(BraveAdsHttpClientTest,
-       FetchesKeyConfigOnConstructionWhenJoinedRewardsButNoConnectedWallet) {
+TEST_F(BraveAdsHttpClientTest, FetchesKeyConfigWhenJoinedBraveRewards) {
   // Arrange
   prefs_.SetBoolean(brave_rewards::prefs::kEnabled, true);
 
@@ -105,80 +95,7 @@ TEST_F(BraveAdsHttpClientTest,
 }
 
 TEST_F(BraveAdsHttpClientTest,
-       FetchesKeyConfigOnConstructionWhenConnectedWalletButNotJoinedRewards) {
-  // Arrange
-  prefs_.SetString(brave_rewards::prefs::kExternalWalletType, "uphold");
-
-  // Act
-  const std::unique_ptr<HttpClient> http_client = CreateHttpClient();
-
-  // Assert
-  EXPECT_EQ(1, url_loader_factory_.NumPending());
-}
-
-TEST_F(BraveAdsHttpClientTest,
-       DoesNotFetchKeyConfigOnConstructionWhenJoinedRewardsAndConnectedWallet) {
-  // Arrange
-  JoinRewardsAndConnectWallet();
-
-  // Act
-  const std::unique_ptr<HttpClient> http_client = CreateHttpClient();
-
-  // Assert
-  EXPECT_EQ(0, url_loader_factory_.NumPending());
-}
-
-TEST_F(BraveAdsHttpClientTest,
-       StartsFetchingKeyConfigWhenWalletDisconnectedAfterConstruction) {
-  // Arrange
-  JoinRewardsAndConnectWallet();
-  const std::unique_ptr<HttpClient> http_client = CreateHttpClient();
-  ASSERT_EQ(0, url_loader_factory_.NumPending());
-
-  // Act
-  prefs_.SetString(brave_rewards::prefs::kExternalWalletType, "");
-
-  // Assert
-  EXPECT_EQ(1, url_loader_factory_.NumPending());
-}
-
-TEST_F(BraveAdsHttpClientTest,
-       StartsFetchingKeyConfigWhenRewardsDisabledAfterConstruction) {
-  // Arrange
-  JoinRewardsAndConnectWallet();
-  const std::unique_ptr<HttpClient> http_client = CreateHttpClient();
-  ASSERT_EQ(0, url_loader_factory_.NumPending());
-
-  // Act
-  prefs_.SetBoolean(brave_rewards::prefs::kEnabled, false);
-
-  // Assert
-  EXPECT_EQ(1, url_loader_factory_.NumPending());
-}
-
-TEST_F(
-    BraveAdsHttpClientTest,
-    StopsFetchingKeyConfigWhenRewardsJoinedAndWalletConnectedAfterConstruction) {
-  // Arrange
-  const std::unique_ptr<HttpClient> http_client = CreateHttpClient();
-  ASSERT_EQ(1, url_loader_factory_.NumPending());
-  const GURL pending_url =
-      url_loader_factory_.GetPendingRequest(0)->request.url;
-
-  // Act
-  JoinRewardsAndConnectWallet();
-  url_loader_factory_.AddResponse(pending_url.spec(), "key-config");
-
-  // Assert
-  base::RunLoop run_loop;
-  base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
-      FROM_HERE, run_loop.QuitClosure());
-  run_loop.Run();
-  EXPECT_TRUE(local_state_.GetString(prefs::kObliviousHttpKeyConfig).empty());
-}
-
-TEST_F(BraveAdsHttpClientTest,
-       DoesNotFetchKeyConfigOnConstructionWhenOhttpFeatureIsDisabled) {
+       DoesNotFetchKeyConfigWhenOhttpFeatureIsDisabled) {
   // Arrange
   scoped_feature_list_.Reset();
   scoped_feature_list_.InitAndDisableFeature(kAdsObliviousHttpFeature);
@@ -195,12 +112,12 @@ TEST_F(BraveAdsHttpClientTest,
   // Arrange
   scoped_feature_list_.Reset();
   scoped_feature_list_.InitAndDisableFeature(kAdsObliviousHttpFeature);
-  JoinRewardsAndConnectWallet();
+  prefs_.SetBoolean(prefs::kSponsoredEnabled, false);
   const std::unique_ptr<HttpClient> http_client = CreateHttpClient();
   ASSERT_EQ(0, url_loader_factory_.NumPending());
 
   // Act
-  prefs_.SetString(brave_rewards::prefs::kExternalWalletType, "");
+  prefs_.SetBoolean(prefs::kSponsoredEnabled, true);
 
   // Assert
   EXPECT_EQ(0, url_loader_factory_.NumPending());
@@ -211,10 +128,11 @@ TEST_F(BraveAdsHttpClientTest,
   // Arrange
   const std::unique_ptr<HttpClient> http_client = CreateHttpClient();
   ASSERT_EQ(1, url_loader_factory_.NumPending());
-  JoinRewardsAndConnectWallet();
+  prefs_.SetBoolean(prefs::kSponsoredEnabled, false);
+  ASSERT_EQ(1, url_loader_factory_.NumPending());
 
   // Act
-  prefs_.SetString(brave_rewards::prefs::kExternalWalletType, "");
+  prefs_.SetBoolean(prefs::kSponsoredEnabled, true);
 
   // Assert
   EXPECT_EQ(2, url_loader_factory_.NumPending());
@@ -223,7 +141,7 @@ TEST_F(BraveAdsHttpClientTest,
 TEST_F(BraveAdsHttpClientTest,
        DoesNotFetchKeyConfigWhenAnUnrelatedPrefChanges) {
   // Arrange
-  JoinRewardsAndConnectWallet();
+  prefs_.SetBoolean(prefs::kSponsoredEnabled, false);
   const std::unique_ptr<HttpClient> http_client = CreateHttpClient();
   ASSERT_EQ(0, url_loader_factory_.NumPending());
 
@@ -254,21 +172,6 @@ TEST_F(
   // Arrange
   prefs_.SetBoolean(prefs::kSponsoredEnabled, false);
   prefs_.SetBoolean(prefs::kNotificationsEnabled, true);
-
-  // Act
-  const std::unique_ptr<HttpClient> http_client = CreateHttpClient();
-
-  // Assert
-  EXPECT_EQ(0, url_loader_factory_.NumPending());
-}
-
-TEST_F(
-    BraveAdsHttpClientTest,
-    DoesNotFetchKeyConfigOnConstructionWhenNotificationAdsEnabledAndWalletConnected) {
-  // Arrange
-  prefs_.SetBoolean(prefs::kSponsoredEnabled, false);
-  prefs_.SetBoolean(prefs::kNotificationsEnabled, true);
-  JoinRewardsAndConnectWallet();
 
   // Act
   const std::unique_ptr<HttpClient> http_client = CreateHttpClient();
@@ -337,17 +240,17 @@ TEST_F(BraveAdsHttpClientTest,
 TEST_F(BraveAdsHttpClientTest,
        StillStartsFetchingKeyConfigAfterCancelRequestsWhenNeedsOhttpAgain) {
   // Arrange
-  JoinRewardsAndConnectWallet();
+  prefs_.SetBoolean(prefs::kSponsoredEnabled, false);
   const std::unique_ptr<HttpClient> http_client = CreateHttpClient();
   ASSERT_EQ(0, url_loader_factory_.NumPending());
 
   // `CancelRequests` is called whenever the ads service shuts down, e.g. when
-  // the user disconnects their wallet. It must not permanently break the pref
+  // the user disables sponsored ads. It must not permanently break the pref
   // observer that resumes fetching when OHTTP is needed again.
   http_client->CancelRequests();
 
   // Act
-  prefs_.SetString(brave_rewards::prefs::kExternalWalletType, "");
+  prefs_.SetBoolean(prefs::kSponsoredEnabled, true);
 
   // Assert
   EXPECT_EQ(1, url_loader_factory_.NumPending());

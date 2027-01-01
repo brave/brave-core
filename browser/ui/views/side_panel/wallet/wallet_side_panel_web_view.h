@@ -14,6 +14,10 @@ class Profile;
 class SidePanelEntryScope;
 class WalletSidePanelContentsWrapper;
 
+namespace brave_wallet {
+class WalletPanelOcclusionDetector;
+}  // namespace brave_wallet
+
 // Hosts WalletPanelUI in the side panel with auto-resize disabled so content
 // fills the panel. Ownership of the contents wrapper lives on this view.
 class WalletSidePanelWebView : public SidePanelWebUIView {
@@ -30,8 +34,20 @@ class WalletSidePanelWebView : public SidePanelWebUIView {
   WalletSidePanelWebView& operator=(const WalletSidePanelWebView&) = delete;
   ~WalletSidePanelWebView() override;
 
+  // views::View:
+  void AddedToWidget() override;
+  void RemovedFromWidget() override;
+
  private:
+  // Tells the panel whether another window covers it, so that it can ask the
+  // user to continue before showing anything they may not have been able to
+  // see.
+  void ReportOcclusion(bool occluded);
+
   std::unique_ptr<WalletSidePanelContentsWrapper> contents_wrapper_;
+  // Only exists while the view is in a widget.
+  std::unique_ptr<brave_wallet::WalletPanelOcclusionDetector>
+      occlusion_detector_;
 };
 
 #endif  // BRAVE_BROWSER_UI_VIEWS_SIDE_PANEL_WALLET_WALLET_SIDE_PANEL_WEB_VIEW_H_

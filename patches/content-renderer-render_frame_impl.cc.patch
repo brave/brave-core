@@ -1,8 +1,8 @@
 diff --git a/content/renderer/render_frame_impl.cc b/content/renderer/render_frame_impl.cc
-index 4d740159bbf7665963ecce0afc82ef2c34a517bb..963e43f9c2237030d13f9a3e95ed60e46079c7bb 100644
+index 05d01edc807390d33b87e47021cd5c4d4dbce364..9bc6193b3446ccc05f497168da7222c09682a356 100644
 --- a/content/renderer/render_frame_impl.cc
 +++ b/content/renderer/render_frame_impl.cc
-@@ -5072,6 +5072,7 @@ bool RenderFrameImpl::ShouldUseUserAgentOverride() const {
+@@ -4675,6 +4675,7 @@ bool RenderFrameImpl::ShouldUseUserAgentOverride() const {
    // Temporarily return early and fix properly as part of
    // https://crbug.com/426555.
    if (web_view->MainFrame()->IsWebRemoteFrame()) {

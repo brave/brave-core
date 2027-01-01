@@ -3,7 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { BraveWallet } from '../constants/types'
+import { uint128 } from 'gen/brave/components/brave_wallet/common/brave_wallet.mojom.m.js'
 
 export const U128_MAX = BigInt('0xffffffffffffffffffffffffffffffff')
 
@@ -15,14 +15,14 @@ export function bigIntToUint128(amount: bigint) {
   const high = amount >> BigInt(64)
   const low = amount & BigInt('0xffffffffffffffff')
 
-  const sendAmount = new BraveWallet.uint128()
+  const sendAmount = new uint128()
   sendAmount.high = high
   sendAmount.low = low
 
   return sendAmount
 }
 
-export function Uint128ToBigInt(amount: BraveWallet.uint128 | undefined) {
+export function Uint128ToBigInt(amount: uint128 | undefined) {
   if (!amount) return
   const high = amount.high
   const low = amount.low

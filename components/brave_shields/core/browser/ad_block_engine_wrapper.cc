@@ -5,6 +5,7 @@
 
 #include "brave/components/brave_shields/core/browser/ad_block_engine_wrapper.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -170,6 +171,30 @@ std::optional<std::string> AdBlockEngineWrapper::GetCspDirectives(
   return csp_directives;
 }
 
+std::vector<adblock::ReplaceRule> AdBlockEngineWrapper::GetReplaceRules(
+    const GURL& url,
+    AdBlockRequestType request_type,
+    const url::Origin& first_party_origin,
+    const std::string& method) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  TRACE_EVENT("brave.adblock", "GetReplaceRules", "url", url);
+  auto rules = default_engine_->GetReplaceRules(url, request_type,
+                                                first_party_origin, method);
+  for (auto& rule : additional_filters_engine_->GetReplaceRules(
+           url, request_type, first_party_origin, method)) {
+    const bool is_duplicate = std::ranges::any_of(
+        rules, [&rule](const adblock::ReplaceRule& existing) {
+          return existing.pattern == rule.pattern &&
+                 existing.replacement == rule.replacement &&
+                 existing.flags == rule.flags;
+        });
+    if (!is_duplicate) {
+      rules.push_back(std::move(rule));
+    }
+  }
+  return rules;
+}
+
 void AdBlockEngineWrapper::UseResources(
     const adblock::BraveCoreResourceStorage& storage) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
@@ -192,7 +217,7 @@ void AdBlockEngineWrapper::DiscardRegex(uint64_t regex_id) {
 }
 
 void AdBlockEngineWrapper::SetupDiscardPolicy(
-    const adblock::RegexManagerDiscardPolicy& policy) {
+    const adblock::RegexDiscardPolicy& policy) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   default_engine_->SetupDiscardPolicy(policy);
   additional_filters_engine_->SetupDiscardPolicy(policy);

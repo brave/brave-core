@@ -16,6 +16,8 @@ import subprocess
 import sys
 import toml
 
+sys.path.append(str(Path(__file__).resolve().parents[2] / 'script'))
+
 import brave_chromium_utils
 
 PRESERVE_PATTERNS = [

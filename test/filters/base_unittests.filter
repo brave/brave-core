@@ -5,12 +5,14 @@
 ## why the filter is required and create an associated tracking issue.
 ##
 
+# #rust-log-severity
 # rust logs severity has been tamed in brave, as crates were spamming CI with
 # logs.
 -RustLogIntegrationTest.CheckAllSeverity
 -RustLogIntegrationTest.CheckVerboseSeverity
 -RustLogIntegrationTest.DynamicMinLogLevel
 
+# #pkey-pool-exhausted
 # Pkey pool tests exhaust the 256MB ThreadIsolatedPool size. The test allocates
 # up to 250 random-sized blocks (up to 2MB each) simultaneously, which exceeds
 # the pool capacity. This is an upstream test limitation - the test works with
@@ -20,6 +22,7 @@
 -AlternateTestParams/PartitionAllocWithSizedFreeTest.SchedulerLoopQuarantine/2
 -AlternateTestParams/PartitionAllocWithSizedFreeTest.SchedulerLoopQuarantine/3
 
+# #upstream-race-delayed-task
 # Upstream Chromium test racing against upstream test infrastructure, not Brave
 # code. DelayedTaskManager::ProcessRipeTasks() pops a ripe ThreadPool delayed
 # task off delayed_task_queue_ and releases queue_lock_ before the callback

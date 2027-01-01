@@ -32,7 +32,7 @@ describe('useIsDragging', () => {
     )
   }
 
-  const renderUseIsDragging = () => {
+  const renderUseIsDragging = (threadUuid: string | null = null) => {
     const wrapper = createWrapper()
     return renderHook(
       () => ({
@@ -40,6 +40,7 @@ describe('useIsDragging', () => {
           setDragActive: mockSetDragActive,
           setDragOver: mockSetDragOver,
           clearDragState: mockClearDragState,
+          threadUuid,
         }),
         useAIChat: useAIChat(),
       }),
@@ -430,11 +431,55 @@ describe('useIsDragging', () => {
       // Simulate iframe drag start by calling the observer method directly
       // This is what happens when the child iframe sends a drag event to the parent
       await act(() =>
-        renderResult.result.current.useAIChat.api.emitEvent('dragStart', []),
+        renderResult.result.current.useAIChat.api.emitEvent('dragStart', [
+          null,
+        ]),
       )
 
       expect(mockSetDragActive).toHaveBeenCalledWith(true)
       expect(mockSetDragOver).toHaveBeenCalledWith(true)
+    })
+
+    it('main conversation ignores drags from thread frames', async () => {
+      const renderResult = renderUseIsDragging()
+
+      await act(() =>
+        renderResult.result.current.useAIChat.api.emitEvent('dragStart', [
+          'thread-uuid',
+        ]),
+      )
+
+      expect(mockSetDragActive).not.toHaveBeenCalled()
+      expect(mockSetDragOver).not.toHaveBeenCalled()
+    })
+
+    it('thread activates drag state for its own frame drags', async () => {
+      const renderResult = renderUseIsDragging('thread-uuid')
+
+      await act(() =>
+        renderResult.result.current.useAIChat.api.emitEvent('dragStart', [
+          'thread-uuid',
+        ]),
+      )
+
+      expect(mockSetDragActive).toHaveBeenCalledWith(true)
+      expect(mockSetDragOver).toHaveBeenCalledWith(true)
+    })
+
+    it('thread ignores drags from other frames', async () => {
+      const renderResult = renderUseIsDragging('thread-uuid')
+
+      await act(async () => {
+        await renderResult.result.current.useAIChat.api.emitEvent('dragStart', [
+          null,
+        ])
+        await renderResult.result.current.useAIChat.api.emitEvent('dragStart', [
+          'other-thread-uuid',
+        ])
+      })
+
+      expect(mockSetDragActive).not.toHaveBeenCalled()
+      expect(mockSetDragOver).not.toHaveBeenCalled()
     })
   })
 })

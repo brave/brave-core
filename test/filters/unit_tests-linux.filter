@@ -5,28 +5,35 @@
 ## why the filter is required and create an associated tracking issue.
 ##
 
+# #regional-country-override
 # These tests fail because we override RegionalCapabilitiesServiceClientLinux::
 # FetchCountryId to get locale from device instead of the variations service.
 -RegionalCapabilitiesServiceClientLinuxTest.FetchCountryId
 
+# #brave-shortcut-name
 # These fail because OsIntegrationTestOverride::GetShortcutPath and
 # OsIntegrationTestOverride::IsRunOnOsLoginEnabled on Linux hard-codes "chrome-"
 # into the shortcut name but our shortcut starts with "brave-".
+# These expect `chrome-` launcher and icon names, but Brave's executable name
+# gives `brave-` ones.
 -All/ShortcutSubManagerExecuteTest.*
+-All/WebAppShortcutLinuxSnapTest.CreateUpdateAndDeleteShortcuts/*
+-All/WebAppShortcutLinuxTest.*
 -ApplyManifestMigrationCommandTest.*
+-InstallAppLocallyCommandTest.BasicBehavior
 -RunOnOsLoginSubManagerExecuteTest.*
 -ShortcutCreatorLinuxTest.ShortcutCreatedWithCorrectFile
 -ShortcutSubManagerExecuteTest.*
--InstallAppLocallyCommandTest.BasicBehavior
 -WebAppPolicyForceUnregistrationTest.*
 
-
+# #brave-colors-omnibox-chip
 # These fail because Brave intentionally sets kColorOmniboxIconBackground to
 # transparent (brave_color_mixer.cc), while upstream expects the chip background
 # to equal kColorToolbar and be readable against it
 -NativeChromeColorMixerLinuxChipTest.DarkToolbarDarkModeReadable
 -NativeChromeColorMixerLinuxChipTest.LightToolbarLightModeReadable
 
+# #undiagnosed
+# Tests below this point have not been diagnosed or had issues created yet.
 -ChromePaths.*
 -ShellIntegrationTest.*
--WebAppShortcutLinuxTest.*

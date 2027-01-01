@@ -21,12 +21,10 @@
 #include "base/task/thread_pool.h"
 #include "brave/browser/brave_stats/first_run_util.h"
 #include "brave/components/playlist/content/browser/media_detector_component_manager.h"
-#include "brave/components/playlist/content/browser/playlist_constants.h"
+#include "brave/components/playlist/content/browser/playlist_p3a.h"
 #include "brave/components/playlist/content/browser/playlist_service.h"
-#include "brave/components/playlist/content/browser/type_converter.h"
 #include "brave/components/playlist/core/common/buildflags/buildflags.h"
 #include "brave/components/playlist/core/common/features.h"
-#include "brave/components/playlist/core/common/pref_names.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
 #include "components/keyed_service/content/browser_context_dependency_manager.h"
@@ -69,14 +67,19 @@ class PlaylistServiceDelegateImpl : public PlaylistService::Delegate {
 
   content::WebContents* GetActiveWebContents() override {
 #if BUILDFLAG(IS_ANDROID)
-    auto tab_models = TabModelList::models();
-    auto iter = std::ranges::find_if(
-        tab_models, [](const auto& model) { return model->IsActiveModel(); });
-    if (iter == tab_models.end()) {
+    TabModel* active_model = nullptr;
+    TabModelList::ForEach(profile_, [&](TabModel* model) {
+      if (!model->IsActiveModel()) {
+        return true;
+      }
+      active_model = model;
+      return false;
+    });
+    if (!active_model) {
       return nullptr;
     }
 
-    auto* active_contents = (*iter)->GetActiveWebContents();
+    auto* active_contents = active_model->GetActiveWebContents();
     DCHECK(active_contents);
     DCHECK_EQ(active_contents->GetBrowserContext(), profile_.get());
     return active_contents;
@@ -235,32 +238,12 @@ PlaylistServiceFactory::GetRemoteForProfile(Profile* profile) {
 // static
 void PlaylistServiceFactory::RegisterLocalStatePrefs(
     PrefRegistrySimple* registry) {
-  // Prefs for P3A
-  registry->RegisterTimePref(kPlaylistFirstUsageTime, base::Time());
-  registry->RegisterTimePref(kPlaylistLastUsageTime, base::Time());
-  registry->RegisterBooleanPref(kPlaylistUsedSecondDay, false);
-  registry->RegisterListPref(kPlaylistUsageWeeklyStorage);
+  PlaylistP3A::RegisterLocalStatePrefs(registry);
 }
 
 void PlaylistServiceFactory::RegisterProfilePrefs(
     user_prefs::PrefRegistrySyncable* registry) {
-  auto default_list = mojom::Playlist::New();
-  default_list->id = kDefaultPlaylistID;
-
-  base::DictValue playlists_value;
-  playlists_value.Set(kDefaultPlaylistID,
-                      playlist::ConvertPlaylistToValue(default_list));
-  registry->RegisterDictionaryPref(kPlaylistsPref, std::move(playlists_value));
-
-  auto order_list = base::ListValue();
-  order_list.Append(kDefaultPlaylistID);
-  registry->RegisterListPref(kPlaylistOrderPref, std::move(order_list));
-
-  registry->RegisterDictionaryPref(kPlaylistItemsPref);
-  registry->RegisterBooleanPref(kPlaylistEnabledPref, true);
-  registry->RegisterBooleanPref(kPlaylistCacheByDefault, true);
-  registry->RegisterStringPref(kPlaylistDefaultSaveTargetListID,
-                               kDefaultPlaylistID);
+  PlaylistService::RegisterProfilePrefs(registry);
 }
 
 PlaylistServiceFactory::PlaylistServiceFactory()

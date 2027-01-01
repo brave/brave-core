@@ -43,6 +43,7 @@ class BraveTabStripCollection : public TabStripCollection {
   // Sets the delegate used to override tab strip collection behaviors.
   // Ownership of the |delegate| is transferred to the BraveTabStripCollection.
   void SetDelegate(std::unique_ptr<BraveTabStripCollectionDelegate> delegate);
+  BraveTabStripCollectionDelegate* delegate() { return delegate_.get(); }
 
   // Exposes APIs for delegate to override behaviors ---------------------------
   // Theses methods do what TabStripCollection does on behalf of the delegate,
@@ -106,7 +107,7 @@ class BraveTabStripCollection : public TabStripCollection {
       std::optional<tab_groups::TabGroupId> new_group_id,
       bool new_pinned_state,
       const TabCollection::TypeEnumSet retain_collection_types) override;
-  ScopedTab RemoveTabAtIndexRecursive(size_t index) override;
+  ScopedTab RemoveTab(TabInterface* tab, bool remove_for_detach) override;
   void CreateSplit(split_tabs::SplitTabId split_id,
                    const std::vector<TabInterface*>& tabs,
                    split_tabs::SplitTabVisualData visual_data) override;

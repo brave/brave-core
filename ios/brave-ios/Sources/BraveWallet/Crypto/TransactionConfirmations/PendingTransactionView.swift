@@ -35,6 +35,16 @@ struct PendingTransactionView: View {
 
   @State private var viewMode: ViewMode = .transaction
 
+  /// The transaction whose confirm button has been visible long enough to
+  /// accept a tap. Nil until the delay elapses, and stale as soon as a new
+  /// transaction becomes active, so a tap aimed elsewhere cannot approve a
+  /// confirmation that was just drawn.
+  @State private var confirmEnabledTxId: BraveWallet.TransactionInfo.ID?
+
+  private var isConfirmDelayed: Bool {
+    confirmEnabledTxId != confirmationStore.activeTransactionId
+  }
+
   private var transactionType: String {
     if confirmationStore.activeParsedTransaction.transaction.txType == .erc20Approve {
       return Strings.Wallet.transactionTypeApprove
@@ -595,6 +605,7 @@ struct PendingTransactionView: View {
       isLoading: isTxSubmitting
     ) {
       Task {
+        guard !isConfirmDelayed else { return }
         await confirmationStore.confirm(
           transaction: confirmationStore.activeParsedTransaction.transaction
         )
@@ -606,6 +617,7 @@ struct PendingTransactionView: View {
     .controlSize(.large)
     .disabled(
       !confirmationStore.isBalanceSufficient || confirmationStore.activeTxStatus == .approved
+        || isConfirmDelayed
     )
     .transaction { transaction in
       transaction.animation = nil
@@ -699,6 +711,12 @@ struct PendingTransactionView: View {
       },
       alignment: .bottom
     )
+    .task(id: confirmationStore.activeTransactionId) {
+      let txId = confirmationStore.activeTransactionId
+      try? await Task.sleep(for: WalletConstants.confirmationDisabledDelay)
+      guard !Task.isCancelled else { return }
+      confirmEnabledTxId = txId
+    }
   }
 }
 

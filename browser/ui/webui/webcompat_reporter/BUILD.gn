@@ -1,0 +1,55 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//brave/components/brave_vpn/common/buildflags/buildflags.gni")
+
+assert(!is_android)
+
+source_set("webcompat_reporter") {
+  sources = [
+    "webcompat_reporter_dialog.cc",
+    "webcompat_reporter_dialog.h",
+    "webcompat_reporter_ui.cc",
+    "webcompat_reporter_ui.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//brave/components/constants",
+    "//brave/components/webcompat_reporter/common:mojom",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/webui",
+    "//content/public/browser",
+    "//content/public/common",
+    "//ui/gfx/geometry",
+    "//ui/views",
+  ]
+
+  deps = [
+    "//brave/browser:browser_process",
+    "//brave/browser/brave_shields",
+    "//brave/browser/ui/webui:brave_webui_source",
+    "//brave/browser/webcompat_reporter",
+    "//brave/common",
+    "//brave/components/brave_shields/core/browser",
+    "//brave/components/brave_shields/core/common",
+    "//brave/components/brave_vpn/common/buildflags",
+    "//brave/components/resources:static_resources",
+    "//brave/components/webcompat_reporter/browser",
+    "//brave/components/webcompat_reporter/ui:generated_resources",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//components/language/core/browser",
+    "//components/prefs",
+    "//ui/web_dialogs",
+  ]
+
+  if (enable_brave_vpn) {
+    deps += [
+      "//brave/browser/brave_vpn",
+      "//brave/components/brave_vpn/browser",
+    ]
+  }
+}

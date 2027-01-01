@@ -9,6 +9,8 @@
 #include <optional>
 
 #include "base/check.h"
+#include "base/functional/bind.h"
+#include "base/functional/callback_helpers.h"
 #include "base/i18n/rtl.h"
 #include "base/i18n/test/scoped_rtl_for_testing.h"
 #include "base/location.h"
@@ -27,6 +29,7 @@
 #include "brave/browser/ui/sidebar/sidebar_web_panel_controller.h"
 #include "brave/browser/ui/tabs/brave_tab_menu_model.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
+#include "brave/browser/ui/tabs/public/pinned_tab_reset_utils.h"
 #include "brave/browser/ui/views/animations/web_panel_animations.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
 #include "brave/browser/ui/views/frame/split_view/brave_multi_contents_view.h"
@@ -36,7 +39,6 @@
 #include "brave/browser/ui/views/tabs/brave_browser_tab_strip_controller.h"
 #include "brave/common/pref_names.h"
 #include "brave/components/brave_talk/buildflags/buildflags.h"
-#include "brave/components/sidebar/browser/constants.h"
 #include "brave/components/sidebar/browser/pref_names.h"
 #include "brave/components/sidebar/browser/sidebar_item.h"
 #include "brave/components/sidebar/browser/sidebar_service.h"
@@ -51,7 +53,10 @@
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
+#include "chrome/browser/ui/side_panel/side_panel_entry.h"
 #include "chrome/browser/ui/side_panel/side_panel_entry_id.h"
+#include "chrome/browser/ui/side_panel/side_panel_entry_scope.h"
+#include "chrome/browser/ui/side_panel/side_panel_registry.h"
 #include "chrome/browser/ui/side_panel/side_panel_ui.h"
 #include "chrome/browser/ui/tabs/split_tab_metrics.h"
 #include "chrome/browser/ui/tabs/tab_menu_model_delegate.h"
@@ -65,6 +70,7 @@
 #include "chrome/browser/ui/views/tabs/tab_strip.h"
 #include "chrome/common/pref_names.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "components/autofill/content/browser/content_autofill_client.h"
 #include "components/prefs/pref_service.h"
 #include "components/sessions/core/serialized_navigation_entry.h"
 #include "components/sessions/core/tab_restore_service.h"
@@ -73,6 +79,8 @@
 #include "components/split_tabs/split_tab_visual_data.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/context_menu_params.h"
+#include "content/public/browser/navigation_controller.h"
+#include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
@@ -90,8 +98,15 @@
 #include "ui/views/controls/button/image_button.h"
 #include "ui/views/controls/resize_area.h"
 #include "ui/views/test/button_test_api.h"
+#include "ui/views/view.h"
 #include "ui/views/view_utils.h"
 #include "url/gurl.h"
+
+#if BUILDFLAG(ENABLE_BRAVE_TALK)
+#include "brave/components/brave_talk/constants.h"
+#endif
+
+using ContextMenuIDs = SidebarItemsContentsView::ContextMenuIDs;
 
 namespace sidebar {
 
@@ -186,6 +201,15 @@ class WebPanelDisabledBrowserTest : public SidebarBrowserTest {
   base::test::ScopedFeatureList scoped_features_;
 };
 
+IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest,
+                       OpeningWebPanelDoesNotRecordPinnedUrl) {
+  OpenWebPanel(GURL(kTestWebPanelURL));
+  auto* panel_contents = tab_model()->GetTabAtIndex(0)->GetContents();
+  ASSERT_TRUE(panel_contents);
+  content::WaitForLoadStopWithoutSuccessCheck(panel_contents);
+  EXPECT_FALSE(pinned_tab_reset::GetPinnedUrl(panel_contents));
+}
+
 // Setting the startup preference to LAST makes the relaunch in the non-PRE_
 // test restore the previous session.
 class WebPanelSessionRestoreBrowserTest : public WebPanelBrowserTest {
@@ -204,7 +228,7 @@ IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest, BraveTalkOpensWebPanel) {
       model()->GetIndexOf(SidebarItem::BuiltInItemType::kBraveTalk);
   ASSERT_TRUE(talk_index);
   const auto talk_item = model()->GetAllSidebarItems()[*talk_index];
-  EXPECT_EQ(GURL(kBraveTalkURL), talk_item.url);
+  EXPECT_EQ(GURL(brave_talk::kBraveTalkURL), talk_item.url);
   EXPECT_EQ(SidebarItem::PanelType::kWebPanel, talk_item.panel_type);
   EXPECT_TRUE(talk_item.is_web_panel_type());
   EXPECT_TRUE(talk_item.opens_in_panel());
@@ -224,7 +248,7 @@ IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest, BraveTalkOpensWebPanel) {
   auto* panel_contents = tab_strip_model->GetTabAtIndex(0)->GetContents();
   EXPECT_TRUE(tab_strip_model->GetTabAtIndex(0)->IsPinned());
   EXPECT_EQ(panel_contents, web_panel_controller()->panel_contents());
-  EXPECT_EQ(GURL(kBraveTalkURL), panel_contents->GetVisibleURL());
+  EXPECT_EQ(GURL(brave_talk::kBraveTalkURL), panel_contents->GetVisibleURL());
   EXPECT_EQ(initial_url,
             tab_strip_model->GetActiveWebContents()->GetVisibleURL());
   EXPECT_EQ(talk_index, model()->active_index());
@@ -255,11 +279,11 @@ IN_PROC_BROWSER_TEST_F(WebPanelDisabledBrowserTest, BraveTalkOpensInTab) {
 
   auto* tab_strip_model = browser()->tab_strip_model();
   ASSERT_EQ(1, tab_strip_model->count());
-  ASSERT_NE(GURL(kBraveTalkURL),
+  ASSERT_NE(GURL(brave_talk::kBraveTalkURL),
             tab_strip_model->GetActiveWebContents()->GetVisibleURL());
 
   controller()->OnItemPressed(*talk_index);
-  EXPECT_EQ(GURL(kBraveTalkURL),
+  EXPECT_EQ(GURL(brave_talk::kBraveTalkURL),
             tab_strip_model->GetActiveWebContents()->GetVisibleURL());
   EXPECT_EQ(1, tab_strip_model->count());
   EXPECT_FALSE(model()->active_index());
@@ -290,6 +314,22 @@ IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest, SidePanelAfterHidingBraveTalk) {
   EXPECT_FALSE(GetBraveMultiContentsView()->IsWebPanelVisible());
 }
 #endif  // BUILDFLAG(ENABLE_BRAVE_TALK)
+
+// A chrome:// url creates its WebUI controller synchronously from the panel's
+// LoadURLWithParams(), so the panel's contents has to be a fully set up tab by
+// then. SettingsUI, for one, dereferences the tab's autofill client.
+IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest, WebUIUrlOpensWebPanel) {
+  const GURL panel_url("chrome://settings/");
+  OpenWebPanel(panel_url);
+
+  auto* panel_contents = tab_model()->GetTabAtIndex(0)->GetContents();
+  ASSERT_EQ(panel_contents, web_panel_controller()->panel_contents());
+  EXPECT_TRUE(tabs::TabInterface::MaybeGetFromContents(panel_contents));
+  EXPECT_TRUE(autofill::ContentAutofillClient::FromWebContents(panel_contents));
+
+  ASSERT_TRUE(content::WaitForLoadStop(panel_contents));
+  EXPECT_EQ(panel_url, panel_contents->GetLastCommittedURL());
+}
 
 IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest, WebPanelForcesRoundedCornersTest) {
   browser()->GetProfile()->GetPrefs()->SetBoolean(kWebViewRoundedCorners,
@@ -701,6 +741,160 @@ IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest, WebPanelItemActiveStateTest) {
   EXPECT_EQ(views::InkDropState::ACTIVATED, ink_drop_state_at(index_b));
 }
 
+IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest,
+                       UpdateItemFromWebPanelToTabClosesOpenPanel) {
+  auto* service = SidebarServiceFactory::GetForProfile(browser()->GetProfile());
+
+  const GURL url(kTestWebPanelURL);
+  const std::u16string title(u"title");
+  OpenWebPanel(url);
+  const size_t index = model()->GetAllSidebarItems().size() - 1;
+  ASSERT_EQ(model()->active_index(), index);
+
+  // This is what the sidebar item's context menu's "Open in tab" entry does
+  // when toggled on an open web panel.
+  service->UpdateItem(SidebarItem::CreateWebPanelItem(url, title),
+                      SidebarItem::CreateWebTabItem(url, title));
+
+  ASSERT_TRUE(base::test::RunUntil(
+      [&]() { return !web_panel_controller()->HasOpenPanel(); }));
+  EXPECT_FALSE(model()->active_index());
+}
+
+IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest,
+                       TogglingMobileUserAgentReloadsOpenPanelInPlace) {
+  auto* service = SidebarServiceFactory::GetForProfile(browser()->GetProfile());
+
+  const GURL url(kTestWebPanelURL);
+  const std::u16string title(u"title");
+  OpenWebPanel(url);
+  const size_t index = model()->GetAllSidebarItems().size() - 1;
+  ASSERT_EQ(model()->active_index(), index);
+
+  auto* panel_contents = tab_model()->GetTabAtIndex(0)->GetContents();
+  ASSERT_EQ(panel_contents, web_panel_controller()->panel_contents());
+
+  // Navigate within the panel, away from the item's original url.
+  const GURL navigated_url(kRegularTabURL);
+  ASSERT_TRUE(content::NavigateToURL(panel_contents, navigated_url));
+
+  auto new_item = SidebarItem::CreateWebPanelItem(url, title);
+  new_item.use_mobile_user_agent = true;
+  service->UpdateItem(SidebarItem::CreateWebPanelItem(url, title), new_item);
+
+  // The panel stays open, on the same WebContents - not recreated.
+  EXPECT_TRUE(web_panel_controller()->HasOpenPanel());
+  EXPECT_EQ(model()->active_index(), index);
+  EXPECT_EQ(panel_contents, tab_model()->GetTabAtIndex(0)->GetContents());
+  EXPECT_EQ(panel_contents, web_panel_controller()->panel_contents());
+
+  // The in-panel navigation survived the reload - it wasn't reset back to
+  // the item's original url.
+  ASSERT_TRUE(content::WaitForLoadStop(panel_contents));
+  EXPECT_EQ(navigated_url, panel_contents->GetLastCommittedURL());
+
+  auto* entry = panel_contents->GetController().GetLastCommittedEntry();
+  ASSERT_TRUE(entry);
+  EXPECT_TRUE(entry->GetIsOverridingUserAgent());
+}
+
+// Both the "Open in panel"/"Open in tab" and the "Show mobile version"/"Show
+// desktop version" menu entries are for user-added web items only.
+// is_web_panel_type() alone isn't enough to exclude built-ins - a built-in
+// item can be PanelType::kWebPanel too (e.g. Brave Talk) - so
+// IsCommandIdVisible() must additionally require is_web_type() for both.
+// Fabricate a built-in item that's also a web panel directly, rather than
+// relying on Brave Talk, so this test doesn't need
+// BUILDFLAG(ENABLE_BRAVE_TALK). The open-in-panel entry differs in that it must
+// also show for a plain web-tab item, since that's what switches it to a panel
+// in the first place.
+IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest,
+                       MenuEntriesExcludeBuiltInWebPanelItems) {
+  // To prevent item added bubble launching.
+  browser()->GetProfile()->GetPrefs()->SetInteger(
+      kSidebarItemAddedFeedbackBubbleShowCount, 3);
+
+  auto* service = SidebarServiceFactory::GetForProfile(browser()->GetProfile());
+  auto items_contents_view = GetSidebarItemsContentsView(controller());
+
+  // A real built-in item (kBookmarks) reused with a fabricated, otherwise
+  // impossible PanelType::kWebPanel + url combination - just enough to
+  // exercise the built-in exclusion without depending on Brave Talk. Added
+  // first: built-in items are inserted among the other built-ins rather than
+  // appended at the end, which would shift web_panel_index and web_tab_index
+  // if they were captured before this item is added.
+  const SidebarItem builtin_web_panel_item = SidebarItem::CreateBuiltInItem(
+      SidebarItem::BuiltInItemType::kBookmarks, u"fake built-in web panel",
+      SidebarItem::PanelType::kWebPanel,
+      GURL("https://builtin-web-panel.test/"));
+  service->AddItem(builtin_web_panel_item);
+  const auto builtin_index = model()->GetIndexOf(builtin_web_panel_item);
+  ASSERT_TRUE(builtin_index);
+  ASSERT_TRUE(
+      model()->GetAllSidebarItems()[*builtin_index].is_web_panel_type());
+
+  service->AddItem(
+      SidebarItem::CreateWebPanelItem(GURL(kTestWebPanelURL), u"title"));
+  const size_t web_panel_index = model()->GetAllSidebarItems().size() - 1;
+  service->AddItem(
+      SidebarItem::CreateWebTabItem(GURL(kRegularTabURL), u"title"));
+  const size_t web_tab_index = model()->GetAllSidebarItems().size() - 1;
+
+  EXPECT_TRUE(items_contents_view->IsMenuEntryVisibleForTesting(
+      items_contents_view->children()[web_panel_index].get(),
+      ContextMenuIDs::kItemToggleOpenInPanel));
+  EXPECT_TRUE(items_contents_view->IsMenuEntryVisibleForTesting(
+      items_contents_view->children()[web_tab_index].get(),
+      ContextMenuIDs::kItemToggleOpenInPanel));
+  EXPECT_FALSE(items_contents_view->IsMenuEntryVisibleForTesting(
+      items_contents_view->children()[*builtin_index].get(),
+      ContextMenuIDs::kItemToggleOpenInPanel));
+
+  EXPECT_TRUE(items_contents_view->IsMenuEntryVisibleForTesting(
+      items_contents_view->children()[web_panel_index].get(),
+      ContextMenuIDs::kItemToggleMobileUserAgent));
+  EXPECT_FALSE(items_contents_view->IsMenuEntryVisibleForTesting(
+      items_contents_view->children()[web_tab_index].get(),
+      ContextMenuIDs::kItemToggleMobileUserAgent));
+  EXPECT_FALSE(items_contents_view->IsMenuEntryVisibleForTesting(
+      items_contents_view->children()[*builtin_index].get(),
+      ContextMenuIDs::kItemToggleMobileUserAgent));
+}
+
+// The "Mute tab" entry only makes sense while there's an open tab to mute, so
+// it should only show for the item whose panel is currently open. Toggling it
+// is what the context menu's "Mute tab"/"Unmute tab" entry does.
+IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest, MuteTabMenuEntryTest) {
+  auto* service = SidebarServiceFactory::GetForProfile(browser()->GetProfile());
+  service->AddItem(
+      SidebarItem::CreateWebPanelItem(GURL(kTestWebPanelURL), u"title"));
+  const size_t index = model()->GetAllSidebarItems().size() - 1;
+  auto items_contents_view = GetSidebarItemsContentsView(controller());
+
+  EXPECT_FALSE(items_contents_view->IsMenuEntryVisibleForTesting(
+      items_contents_view->children()[index].get(),
+      ContextMenuIDs::kItemToggleMuteTab));
+
+  controller()->OnItemPressed(index);
+  ASSERT_TRUE(web_panel_controller()->HasOpenPanel());
+  EXPECT_TRUE(items_contents_view->IsMenuEntryVisibleForTesting(
+      items_contents_view->children()[index].get(),
+      ContextMenuIDs::kItemToggleMuteTab));
+
+  auto* panel_contents = tab_model()->GetTabAtIndex(0)->GetContents();
+  ASSERT_EQ(panel_contents, web_panel_controller()->panel_contents());
+  ASSERT_FALSE(panel_contents->IsAudioMuted());
+  ASSERT_FALSE(web_panel_controller()->IsWebPanelMuted());
+
+  web_panel_controller()->ToggleWebPanelAudioMute();
+  EXPECT_TRUE(panel_contents->IsAudioMuted());
+  EXPECT_TRUE(web_panel_controller()->IsWebPanelMuted());
+
+  web_panel_controller()->ToggleWebPanelAudioMute();
+  EXPECT_FALSE(panel_contents->IsAudioMuted());
+  EXPECT_FALSE(web_panel_controller()->IsWebPanelMuted());
+}
+
 // The mini toolbar's close button has to dismiss the panel the same way the
 // sidebar item does. It is the another way out once the user has removed the
 // item.
@@ -784,6 +978,11 @@ IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest,
   ASSERT_TRUE(side_panel->GetVisible());
   // Showing the side panel is what closed the web panel.
   ASSERT_FALSE(GetBraveMultiContentsView()->IsWebPanelVisible());
+  // The panel leaves the screen in that same frame, but its tab is closed from
+  // a posted task. Let that finish, as it would before the next item press
+  // reaches the sidebar.
+  ASSERT_TRUE(base::test::RunUntil(
+      [&]() { return !web_panel_controller()->HasPanelTab(); }));
 
   // Closing on its own animates out and stays on screen meanwhile.
   panel_ui->Close();
@@ -797,6 +996,46 @@ IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest,
   EXPECT_EQ(SidePanel::State::kClosed, side_panel->state());
   EXPECT_FALSE(side_panel->GetVisible());
   EXPECT_TRUE(GetBraveMultiContentsView()->IsWebPanelVisible());
+}
+
+// Activating a tab re-shows that tab's contextual side panel entry from inside
+// a TabStripModel notification, and showing a side panel closes the web panel.
+// The panel is a real pinned tab, so closing it there mutates the strip while
+// ActivateTab() holds the re-entrancy guard.
+IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest,
+                       ContextualSidePanelRestoredOnTabActivation) {
+  auto* panel_ui = SidePanelUI::From(browser());
+  panel_ui->SetNoDelaysForTesting(true);
+
+  // Only a tab-scoped entry is restored this way. Closing the side panel
+  // resets the active entry of the active tab's registry and of the window's,
+  // so a background tab's survives - which is what makes coming back re-show
+  // it.
+  auto* first_tab = tab_model()->GetActiveTab();
+  auto* registry = SidePanelRegistry::From(first_tab);
+  const SidePanelEntry::Key key(SidePanelEntry::Id::kBookmarks);
+  ASSERT_TRUE(registry->Register(std::make_unique<SidePanelEntry>(
+      key, base::BindRepeating([](SidePanelEntryScope&) {
+        return std::make_unique<views::View>();
+      }),
+      /*default_content_width_callback=*/base::NullCallback())));
+  registry->SetActiveEntry(registry->GetEntryForKey(key));
+
+  chrome::AddTabAt(browser(), GURL(kRegularTabURL), -1, /*foreground=*/true);
+  ASSERT_FALSE(panel_ui->IsSidePanelShowing());
+
+  OpenWebPanel(GURL(kTestWebPanelURL));
+
+  // Must not trip TabStripModel's re-entrancy CHECK.
+  tab_model()->ActivateTab(first_tab);
+
+  // The panel has to be off screen in the frame the side panel takes its space,
+  // even though its tab is closed from a posted task.
+  EXPECT_FALSE(GetBraveMultiContentsView()->IsWebPanelVisible());
+
+  EXPECT_TRUE(base::test::RunUntil(
+      [&]() { return !web_panel_controller()->HasPanelTab(); }));
+  EXPECT_TRUE(panel_ui->IsSidePanelShowing());
 }
 
 // The web panel is backed by a pinned tab, so it has to be closed while the
@@ -1033,6 +1272,39 @@ IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest,
   ASSERT_EQ(2, tab_model()->count()) << "a new tab was added anyway";
   EXPECT_TRUE(tab_model()->GetTabAtIndex(1)->IsPinned());
   EXPECT_TRUE(web_panel_controller()->HasOpenPanel());
+}
+
+// Closing the tab behind an active panel doesn't change the active tab, so
+// nothing else would refill the main pane.
+IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest,
+                       ClosingTabBehindActivePanelRefillsMainPane) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL(kRegularTabURL)));
+  auto* tab_to_close = tab_model()->GetActiveWebContents();
+  chrome::AddTabAt(browser(), GURL(kUserPinnedTabURL), -1,
+                   /*foreground=*/false);
+  auto* other_contents = tab_model()->GetWebContentsAt(1);
+  ASSERT_NE(tab_to_close, other_contents);
+
+  OpenWebPanel(GURL(kTestWebPanelURL));
+  ASSERT_EQ(3, tab_model()->count());
+  auto* main_view = GetBraveMultiContentsView()->GetMainContentsView();
+  ASSERT_EQ(tab_to_close, main_view->web_contents());
+
+  // Simulates focusing the panel: its tab becomes active, but the main
+  // pane keeps showing |tab_to_close|.
+  tab_model()->ActivateTabAt(0);
+  ASSERT_EQ(web_panel_controller()->panel_contents(),
+            tab_model()->GetActiveWebContents());
+
+  content::WebContentsDestroyedWatcher destroyed_watcher(tab_to_close);
+  tab_to_close->Close();
+  destroyed_watcher.Wait();
+
+  // Must show the remaining tab, not go blank, with the panel still active.
+  EXPECT_EQ(other_contents, main_view->web_contents());
+  EXPECT_TRUE(GetBraveMultiContentsView()->IsWebPanelVisible());
+  EXPECT_EQ(web_panel_controller()->panel_contents(),
+            tab_model()->GetActiveWebContents());
 }
 
 // Moving the last ordinary tab to another window has to close this one rather
@@ -1583,8 +1855,12 @@ IN_PROC_BROWSER_TEST_F(WebPanelAnimationBrowserTest,
   EXPECT_FALSE(IsPanelAnimating())
       << "the web panel should not animate out from under the side panel";
   EXPECT_FALSE(multi_contents_view->IsWebPanelVisible());
-  EXPECT_FALSE(web_panel_controller()->HasPanelTab());
   EXPECT_EQ(SidePanel::State::kOpen, side_panel->state());
+
+  // The panel leaves the screen in the same frame, but its tab is closed from
+  // a posted task.
+  EXPECT_TRUE(base::test::RunUntil(
+      [&]() { return !web_panel_controller()->HasPanelTab(); }));
 
   RunScheduledLayouts();
   EXPECT_EQ(multi_contents_view->width(), LaidOutContentsWidth())
@@ -1610,9 +1886,10 @@ IN_PROC_BROWSER_TEST_F(WebPanelAnimationBrowserTest,
   panel_ui->Show(SidePanelEntryId::kBookmarks);
   EXPECT_FALSE(IsPanelAnimating());
   EXPECT_FALSE(multi_contents_view->IsWebPanelVisible());
-  EXPECT_FALSE(web_panel_controller()->HasPanelTab());
   EXPECT_EQ(SidePanel::State::kOpen, GetSidePanel()->state())
       << "the side panel should not animate in over the closing web panel";
+  EXPECT_TRUE(base::test::RunUntil(
+      [&]() { return !web_panel_controller()->HasPanelTab(); }));
 
   RunScheduledLayouts();
   EXPECT_EQ(multi_contents_view->width(), LaidOutContentsWidth())
@@ -1736,11 +2013,13 @@ class WebPanelSplitViewBrowserTest : public WebPanelBrowserTest {
         BrowserView::GetBrowserViewForBrowser(browser())
             ->horizontal_tab_strip_for_testing()
             ->controller());
-    menu_controller_ = std::make_unique<TabContextMenuController>(
-        tab_model()->GetTabAtIndex(tab_index)->GetHandle(), strip_controller);
+    const tabs::TabHandle tab =
+        tab_model()->GetTabAtIndex(tab_index)->GetHandle();
+    menu_controller_ =
+        std::make_unique<TabContextMenuController>(tab, strip_controller);
     return std::make_unique<BraveTabMenuModel>(
         menu_controller_.get(), TabMenuModelDelegate::From(browser()),
-        tab_model(), tab_index);
+        tab_model(), tab);
   }
 
   static bool HasAnySplitEntry(const BraveTabMenuModel& model) {
@@ -1768,6 +2047,37 @@ class WebPanelSplitViewBrowserTest : public WebPanelBrowserTest {
   int PanelIndex() {
     return tab_model()->GetIndexOfWebContents(
         web_panel_controller()->panel_contents());
+  }
+
+  // Creates a split, then opens and activates the panel beside it. Shared
+  // setup for ClosingEitherSplitTabBehindActivePanelKeepsSurvivor.
+  void CreateSplitAndActivatePanel(content::WebContents** main_contents,
+                                   content::WebContents** other_contents,
+                                   const base::Location& location = FROM_HERE) {
+    SCOPED_TRACE(location.ToString());
+    chrome::AddTabAt(browser(), GURL(kRegularTabURL), -1, /*foreground=*/true);
+    chrome::NewSplitTab(browser(), split_tabs::SplitTabLayout::kSideBySide,
+                        split_tabs::SplitTabCreatedSource::kTabContextMenu);
+    *main_contents = tab_model()->GetActiveWebContents();
+    ASSERT_TRUE(tab_model()->GetActiveTab()->IsSplit());
+
+    std::vector<tabs::TabInterface*> split_tabs =
+        tab_model()
+            ->GetSplitData(tab_model()->GetActiveTab()->GetSplit().value())
+            ->ListTabs();
+    ASSERT_EQ(2u, split_tabs.size());
+    *other_contents = split_tabs[0]->GetContents() == *main_contents
+                          ? split_tabs[1]->GetContents()
+                          : split_tabs[0]->GetContents();
+    ASSERT_NE(*main_contents, *other_contents);
+
+    OpenWebPanel(GURL(kTestWebPanelURL));
+    tab_model()->ActivateTabAt(PanelIndex());
+    ASSERT_TRUE(IsWebPanelTabActive(browser()));
+    ASSERT_TRUE(GetBraveMultiContentsView()->IsInSplitView());
+    ASSERT_EQ(
+        *main_contents,
+        GetBraveMultiContentsView()->GetMainContentsView()->web_contents());
   }
 
  private:
@@ -1841,6 +2151,37 @@ IN_PROC_BROWSER_TEST_F(WebPanelSplitViewBrowserTest,
   EXPECT_FALSE(tab_model()->GetTabAtIndex(PanelIndex())->IsSplit());
 }
 
+// The command-level refusal only covers the IDC_NEW_SPLIT_TAB accelerator.
+// chrome::NewSplitTab() itself refuses too, which covers every other caller
+// (toolbar button, WebUI control, tab context menu, etc.), and keeps working
+// normally once a regular tab is active again.
+IN_PROC_BROWSER_TEST_F(WebPanelSplitViewBrowserTest,
+                       NewSplitTabRefusedWhilePanelIsActive) {
+  OpenWebPanel(GURL(kTestWebPanelURL));
+  chrome::AddTabAt(browser(), GURL(kRegularTabURL), -1, /*foreground=*/true);
+  const int normal_index = tab_model()->active_index();
+
+  tab_model()->ActivateTabAt(PanelIndex());
+  ASSERT_TRUE(IsWebPanelTabActive(browser()));
+  const int count_before = tab_model()->count();
+
+  chrome::NewSplitTab(browser(), split_tabs::SplitTabLayout::kSideBySide,
+                      split_tabs::SplitTabCreatedSource::kTabContextMenu);
+
+  EXPECT_EQ(count_before, tab_model()->count())
+      << "NewSplitTab() created a split while the panel was active";
+  EXPECT_FALSE(tab_model()->GetTabAtIndex(PanelIndex())->IsSplit());
+
+  tab_model()->ActivateTabAt(normal_index);
+  ASSERT_FALSE(IsWebPanelTabActive(browser()));
+
+  chrome::NewSplitTab(browser(), split_tabs::SplitTabLayout::kSideBySide,
+                      split_tabs::SplitTabCreatedSource::kTabContextMenu);
+
+  EXPECT_EQ(count_before + 1, tab_model()->count());
+  EXPECT_TRUE(tab_model()->GetActiveTab()->IsSplit());
+}
+
 // Rearranging an existing split doesn't add a tab, so it has to keep working
 // while the panel is open and active beside it.
 IN_PROC_BROWSER_TEST_F(WebPanelSplitViewBrowserTest,
@@ -1861,6 +2202,45 @@ IN_PROC_BROWSER_TEST_F(WebPanelSplitViewBrowserTest,
   ASSERT_NE(TabStripModel::kNoTab, split_index);
   EXPECT_TRUE(CreateTabMenuModelAt(split_index)
                   ->GetIndexOfCommandId(TabStripModel::CommandArrangeSplit));
+}
+
+// Closing either half of the split while the panel is active must still
+// collapse the split onto the survivor. Upstream's OnSplitTabChanged() can't
+// tell on its own, since GetActiveContentsView() is redirected to the panel;
+// closing the main half additionally requires OnTabWillBeRemoved() to swap
+// which half is main first, or the split would collapse onto the half being
+// destroyed instead.
+IN_PROC_BROWSER_TEST_F(WebPanelSplitViewBrowserTest,
+                       ClosingEitherSplitTabBehindActivePanelKeepsSurvivor) {
+  // Avoid the "item added" feedback bubble interfering with the test.
+  browser()->GetProfile()->GetPrefs()->SetInteger(
+      kSidebarItemAddedFeedbackBubbleShowCount, 3);
+
+  for (const bool close_main : {false, true}) {
+    SCOPED_TRACE(close_main ? "closing main half" : "closing inactive half");
+
+    content::WebContents* main_contents = nullptr;
+    content::WebContents* other_contents = nullptr;
+    ASSERT_NO_FATAL_FAILURE(
+        CreateSplitAndActivatePanel(&main_contents, &other_contents));
+
+    content::WebContents* closing_contents =
+        close_main ? main_contents : other_contents;
+    content::WebContents* surviving_contents =
+        close_main ? other_contents : main_contents;
+
+    content::WebContentsDestroyedWatcher destroyed_watcher(closing_contents);
+    closing_contents->Close();
+    destroyed_watcher.Wait();
+
+    EXPECT_FALSE(GetBraveMultiContentsView()->IsInSplitView());
+    EXPECT_EQ(
+        surviving_contents,
+        GetBraveMultiContentsView()->GetMainContentsView()->web_contents());
+    EXPECT_TRUE(GetBraveMultiContentsView()->IsWebPanelVisible());
+    EXPECT_TRUE(IsWebPanelTabActive(browser()));
+    web_panel_controller()->CloseWebPanel();
+  }
 }
 
 // The third command upstream can offer on the panel's tab. With a split

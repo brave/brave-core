@@ -1,0 +1,16 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Add profile_to_check parameter to BuildDeviceSelector
+
+      MediaDialogView passes the original (non-OTR) profile it was created
+      with so the device selector can be skipped for Tor profiles. regex is
+      used because no rewriter edits a free function's parameter list.
+    regex:
+      re_pattern: (BuildDeviceSelector\(.*?)(\);)
+      re_flags: [DOTALL]
+      replace: '\1, Profile* profile_to_check = nullptr\2'

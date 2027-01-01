@@ -1,22 +1,22 @@
 diff --git a/third_party/blink/renderer/core/script_tools/model_context.cc b/third_party/blink/renderer/core/script_tools/model_context.cc
-index ed8d801832f345cee091d06ad523db0cbe849568..9bdc7628c9540ea57e0bd4d3968d91e2a54a0128 100644
+index 89e4607a21c4ca642ff95946d674a9b937c049f0..46f64c6d136ddccc0ce876f3a840592a1c469136 100644
 --- a/third_party/blink/renderer/core/script_tools/model_context.cc
 +++ b/third_party/blink/renderer/core/script_tools/model_context.cc
-@@ -35,6 +35,7 @@
- #include "third_party/blink/renderer/core/execution_context/agent.h"
+@@ -37,6 +37,7 @@
  #include "third_party/blink/renderer/core/execution_context/execution_context.h"
  #include "third_party/blink/renderer/core/frame/local_dom_window.h"
+ #include "third_party/blink/renderer/core/frame/local_frame.h"
 +#include "third_party/blink/renderer/core/frame/web_local_frame_impl.h"
  #include "third_party/blink/renderer/core/html/html_script_element.h"
+ #include "third_party/blink/renderer/core/html/parser/html_parser_idioms.h"
  #include "third_party/blink/renderer/core/inspector/console_message.h"
- #include "third_party/blink/renderer/core/probe/core_probes.h"
-@@ -948,6 +949,9 @@ void ModelContext::PauseExecution() {
+@@ -1098,6 +1099,9 @@ void ModelContext::PauseExecution() {
  }
  
  void ModelContext::NotifyToolChange() {
 +  if (auto* web_frame = WebLocalFrameImpl::FromFrame(document_->GetFrame())) {
 +    web_frame->NotifyScriptToolsChanged();
 +  }
-   DispatchEvent(*Event::Create(event_type_names::kToolchange));
- }
- 
+   if (DOMModelContext* dom_model_context =
+           ModelContextSupplement::DOMModelContextIfExists(*document_)) {
+     dom_model_context->DispatchEvent(

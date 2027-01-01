@@ -19,6 +19,7 @@
   'path_excludes': [
     'check_chromium_src_config.json5',
     'chrome/browser/devtools/url_constants_unittest.cc',
+    'chrome/browser/glic/public/glic_enabling_disabled_unittest.cc',
     'chrome/browser/resources/side_panel/customize_chrome/close_panel_button.html.ts',
     'chrome/browser/resources/side_panel/customize_chrome/darker_theme_toggle.html.ts',
     'chrome/browser/safe_browsing/download_protection/check_client_download_request_base_browsertest.cc',
@@ -40,6 +41,7 @@
     'chrome/install_static/brave_restore_google_update_integration.h',
     'chrome/install_static/brave_stash_google_update_integration.h',
     'chrome/install_static/brave_user_data_dir_win_unittest.cc',
+    'components/password_manager/core/browser/features/brave_account_storage_flag_unittest.cc',
     'components/search_engines/brave_template_url_prepopulate_data_unittest.cc',
     'components/search_engines/brave_template_url_service_util_unittest.cc',
     'components/variations/service/field_trial_unittest.cc',

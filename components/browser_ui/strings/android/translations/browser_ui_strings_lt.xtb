@@ -31,6 +31,7 @@
 <translation id="1321110954513621549">Leidžiama • Apytikslė</translation>
 <translation id="1323433172918577554">Rodyti daugiau</translation>
 <translation id="1333965224356556482">Neleisti svetainėms peržiūrėti vietovės informacijos</translation>
+<translation id="1352358548984352201">Pridėkite skirtukų, vaizdų ir kt. kaip kontekstą, kad patobulintumėte paiešką</translation>
 <translation id="1369915414381695676">Pridėta svetainė <ph name="SITE_NAME"/></translation>
 <translation id="1371239764779356792">Leiskite svetainei išsaugoti duomenis įrenginyje</translation>
 <translation id="1383876407941801731">Ieškoti</translation>
@@ -62,7 +63,6 @@
 <translation id="1615755956145364867">Svetainėse gali būti prašoma leisti apsaugotą turinį</translation>
 <translation id="1620510694547887537">Kamera</translation>
 <translation id="1621729191093924223">Funkcijos, kurioms reikalingas mikrofonas, neveiks</translation>
-<translation id="1633720957382884102">Susijusios svetainės</translation>
 <translation id="1644574205037202324">Istorija</translation>
 <translation id="1652197001188145583">Įjungus svetainėse gali būti prašoma naudoti NFC įrenginius. Išjungus svetainėse negalima naudoti NFC įrenginių.</translation>
 <translation id="1660204651932907780">Leisti svetainėms leisti garsą (rekomenduojama)</translation>
@@ -76,6 +76,7 @@
 <translation id="1717996979683942279">Įjungus svetainėse gali būti prašoma tvarkyti langus visuose ekranuose. Išjungus svetainės negali tvarkyti langų visuose ekranuose.</translation>
 <translation id="1738912554587725807">Naujo skirtuko puslapio išvaizdos temų rinkinių apatinis lapas</translation>
 <translation id="1743802530341753419">Paklausti prieš leidžiant svetainėms prisijungti prie įrenginio (rekomenduojama)</translation>
+<translation id="2534291364429593865">Gaukite „Brave“ patarimų pranešimus</translation>
 <translation id="1777815584158991902">„Discover“ sklaidos kanalo apatinis lapas</translation>
 <translation id="1779089405699405702">Vaizdų dekoderis</translation>
 <translation id="1781533683087883868">Išjungti Teksto perskaitymo režimo nuorodas</translation>
@@ -87,6 +88,7 @@
 <translation id="1848033246551405023">Šriftas: be užraitų</translation>
 <translation id="1861244985839668297">Įjungus svetainėse gali būti prašoma naudoti ŽSĮ įrenginius. Išjungus svetainėse negalima naudoti ŽSĮ įrenginių.</translation>
 <translation id="1861262398884155592">Šis aplankas tuščias</translation>
+<translation id="1871213582159462941">Klauskite apie puslapį arba nuotrauką</translation>
 <translation id="1881806992065048905">Naujo skirtuko puslapio išvaizdos apatinis lapas</translation>
 <translation id="1887786770086287077">Vietos prieiga išjungta šiame įrenginyje. Įjunkite ją skiltyje <ph name="BEGIN_LINK"/>„Android“ nustatymai“<ph name="END_LINK"/>.</translation>
 <translation id="1906181697255754968">Paprastai svetainės pasiekia failus ir aplankus jūsų įrenginyje vykdydamos tokias funkcijas kaip automatinis darbo išsaugojimas</translation>
@@ -184,6 +186,7 @@
 <translation id="2750481671343847896">Svetainėse gali būti rodomi raginimai prisijungti iš tapatybės nustatymo paslaugų.</translation>
 <translation id="2789132527330338807">Svetainės gali prašyti leidimo sukurti aplinkos 3D žemėlapį ir stebėti vaizdo kameros padėtį</translation>
 <translation id="2790501146643349491">Įjungus neseniai uždarytose svetainėse galima baigti siųsti ir gauti duomenis. Išjungus neseniai uždarytose svetainėse negalima baigti siųsti ar gauti duomenų.</translation>
+<translation id="1708222144403389505">Įjunkite pranešimus, kad gautumėte naudingų patarimų, padedančių išnaudoti visas „Brave“ galimybes</translation>
 <translation id="2795716239552913152">Paprastai svetainėse naudojama jūsų vietovės informacija norint vykdyti atitinkamas funkcijas ar gauti informacijos, pvz., sužinoti vietines naujienas ar netoliese esančias parduotuves</translation>
 <translation id="2800760947029405028">Įkelti vaizdą</translation>
 <translation id="2802908157808345702">Neleisti svetainėms siųsti iššokančiųjų langų ir naudoti peradresavimų</translation>
@@ -211,7 +214,6 @@
 <translation id="3069226013421428034">Leisti trečiajai šaliai prisijungti prie konkrečios svetainės.</translation>
 <translation id="3084983642903364837">Redaguokite pagrindinį puslapį vėliau naudodamiesi trijų taškų meniu.</translation>
 <translation id="310297983047869047">Ankstesnė skaidrė</translation>
-<translation id="3108122610701115301">Nustatyti numatytuosius nustatymus</translation>
 <translation id="310979712355504754">Ištrinti viską</translation>
 <translation id="311394601889664316">Neleisti svetainėms redaguoti failų ar aplankų jūsų įrenginyje</translation>
 <translation id="3114012059975132928">Vaizdo įrašų leistuvė</translation>
@@ -232,7 +234,6 @@
 <translation id="3232293466644486101">Ištrinti naršymo duomenis…</translation>
 <translation id="3242646949159196181">Įjungus svetainėse galima leisti garsą. Išjungus svetainėse negalima leisti garso.</translation>
 <translation id="3273479183583863618">Sumažintos kainos skirtukuose</translation>
-<translation id="3285500645985761267">Leisti susijusioms svetainėms peržiūrėti jūsų veiklą grupėje</translation>
 <translation id="3295019059349372795">11 skyrius. Nuostabusis Smaragdo miestas</translation>
 <translation id="3295602654194328831">Slėpti informaciją</translation>
 <translation id="3333961966071413176">Visi kontaktai</translation>
@@ -261,7 +262,6 @@
 <translation id="363748948745453283">Naudojama apytikslė vietovė</translation>
 <translation id="3641456520301071208">Svetainės gali klausti jūsų vietovės</translation>
 <translation id="3658847490588580244">Numatytosios naršyklės apatinis lapas</translation>
-<translation id="3669841141196828854">{COUNT,plural, =1{<ph name="RWS_MEMBERS_COUNT"/> svetainė, priklausanti <ph name="RWS_OWNER"/> svetainių grupei, gali matyti jūsų veiklą grupėje}one{<ph name="RWS_MEMBERS_COUNT"/> svetainė, priklausanti <ph name="RWS_OWNER"/> svetainių grupei, gali matyti jūsų veiklą grupėje}few{<ph name="RWS_MEMBERS_COUNT"/> svetainės, priklausančios <ph name="RWS_OWNER"/> svetainių grupei, gali matyti jūsų veiklą grupėje}many{<ph name="RWS_MEMBERS_COUNT"/> svetainės, priklausančios <ph name="RWS_OWNER"/> svetainių grupei, gali matyti jūsų veiklą grupėje}other{<ph name="RWS_MEMBERS_COUNT"/> svetainių, priklausančių <ph name="RWS_OWNER"/> svetainių grupei, gali matyti jūsų veiklą grupėje}}</translation>
 <translation id="3676777756440746804">Svetainės blokuojamos, kad neprašytų naudoti savo išsaugotos informacijos apie jus</translation>
 <translation id="3677897809642449131">Svetainėse gali būti prašoma naudoti judesio jutiklius</translation>
 <translation id="3678318839615834650">Naujų skirtukų puslapio kortelių apatinis lapas atidarytas per visą aukštį</translation>
@@ -343,6 +343,7 @@
 <translation id="443552056913301231">Atlikus šį veiksmą bus ištrinti visi vietiniai duomenys, įskaitant slapukus, iš naujo nustatyti visi<ph name="ORIGIN"/> leidimai</translation>
 <translation id="43076815069546662">Apatinis „Brave“ spalvų lapas atidarytas per visą aukštį</translation>
 <translation id="4468959413250150279">Konkrečios svetainės garso išjungimas.</translation>
+<translation id="4472575034687746823">Pradėkite</translation>
 <translation id="4475912480633855319">{COOKIES,plural, =1{# slapukas}one{# slapukas}few{# slapukai}many{# slapuko}other{# slapukų}}</translation>
 <translation id="4478158430052450698">Lengviau tinkinti mastelį skirtingose svetainėse</translation>
 <translation id="4479647676395637221">Pirmiausia klausti prieš leidžiant svetainėms naudoti kamerą (rekomenduojama)</translation>
@@ -535,16 +536,15 @@
 <translation id="656065428026159829">Žr. daugiau</translation>
 <translation id="6561560012278703671">Naudoti tylesnio susirašinėjimo funkcijas (blokuojami pranešimų įspėjimai, kad jūsų neblaškytų)</translation>
 <translation id="6593061639179217415">Svetainė kompiuteriams</translation>
-<translation id="659938948789980540">{COUNT,plural, =1{Slapukai leidžiami <ph name="RWS_MEMBERS_COUNT"/> <ph name="RWS_OWNER"/> svetainėje}one{Slapukai leidžiami <ph name="RWS_MEMBERS_COUNT"/> <ph name="RWS_OWNER"/> svetainėje}few{Slapukai leidžiami <ph name="RWS_MEMBERS_COUNT"/> <ph name="RWS_OWNER"/> svetainėse}many{Slapukai leidžiami <ph name="RWS_MEMBERS_COUNT"/> <ph name="RWS_OWNER"/> svetainės}other{Slapukai leidžiami <ph name="RWS_MEMBERS_COUNT"/> <ph name="RWS_OWNER"/> svetainių}}</translation>
 <translation id="6608650720463149374"><ph name="GIGABYTES"/> GB</translation>
 <translation id="6612358246767739896">Apsaugotas turinys</translation>
 <translation id="6619015782482868078">Akvamarino tema</translation>
 <translation id="662080504995468778">Likti</translation>
 <translation id="6630443592285535486">Čia įveskite šešioliktainį kodą</translation>
 <translation id="6635327442719709864">Įjungus svetainėse gali būti prašoma naudoti nuosekliuosius prievadus. Išjungus svetainėse negalima naudoti nuosekliųjų prievadų.</translation>
+<translation id="6669390930482049506">Pranešti man</translation>
 <translation id="6678072580827808850">Žr. Saugos patikrą</translation>
 <translation id="6682057173375416470">Gaukite siūlomų straipsnių naujo skirtuko puslapyje</translation>
-<translation id="6683865262523156564">Ši svetainė yra grupėje, kuri gali peržiūrėti jūsų veiklą. Grupę nustato <ph name="RWS_OWNER"/></translation>
 <translation id="6689172468748959065">Profilio nuotraukos</translation>
 <translation id="6697925417670533197">Aktyvūs atsisiuntimai</translation>
 <translation id="6709432001666529933">Klausti prieš leidžiant svetainėms stebėti jūsų rankas (rekomenduojama)</translation>

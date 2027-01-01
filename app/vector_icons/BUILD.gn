@@ -38,6 +38,12 @@ aggregate_vector_icons("brave_vector_icons") {
       "sidebar_trash.icon",
     ]
     sources += rebase_path([
+                             "leo_monitor.icon",
+                             "leo_open_in_tab.icon",
+                             "leo_sidepanel_open.icon",
+                             "leo_smartphone.icon",
+                             "leo_volume_off.icon",
+                             "leo_volume_on.icon",
                              "leo_window_tabs_vertical_collapsed.icon",
                              "leo_window_tabs_vertical_expanded.icon",
                            ],
@@ -72,8 +78,8 @@ aggregate_vector_icons("brave_vector_icons") {
 source_set("vector_icons") {
   sources = get_target_outputs(":brave_vector_icons")
 
+  public_deps = [ ":brave_vector_icons" ]
   deps = [
-    ":brave_vector_icons",
     "//base",
     "//skia",
     "//ui/gfx",

@@ -21,7 +21,7 @@ namespace {
 using LoginFinalizeTestCase = EndpointTestCase<LoginFinalize>;
 
 const LoginFinalizeTestCase* Success() {
-  static const base::NoDestructor<LoginFinalizeTestCase> kSuccess(
+  static const base::NoDestructor<LoginFinalizeTestCase> kTestCase(
       {.test_name = "success",
        .http_status_code = net::HTTP_OK,
        .raw_response_body = R"({ "authToken": "eyJhbGciOiJFUz",
@@ -33,7 +33,7 @@ const LoginFinalizeTestCase* Success() {
              body.email = "email";
              return body;
            }()}});
-  return kSuccess.get();
+  return kTestCase.get();
 }
 
 // clang-format off
@@ -51,56 +51,53 @@ const LoginFinalizeTestCase* Success() {
 //   - { "code": null, "error": "Internal Server Error", "status": <5xx> }
 // clang-format on
 const LoginFinalizeTestCase* ApplicationJsonErrorCodeIsNull() {
-  static const base::NoDestructor<LoginFinalizeTestCase>
-      kApplicationJsonErrorCodeIsNull(
-          {.test_name = "application_json_error_code_is_null",
-           .http_status_code = net::HTTP_BAD_REQUEST,
-           .raw_response_body =
-               R"({ "code": null,
-                    "error": "Bad Request",
-                    "status": 400 })",
-           .expected_response = {.net_error = net::OK,
-                                 .status_code = net::HTTP_BAD_REQUEST,
-                                 .body = base::unexpected([] {
-                                   LoginFinalize::Response::ErrorBody body;
-                                   body.code = base::Value();
-                                   return body;
-                                 }())}});
-  return kApplicationJsonErrorCodeIsNull.get();
+  static const base::NoDestructor<LoginFinalizeTestCase> kTestCase(
+      {.test_name = "application_json_error_code_is_null",
+       .http_status_code = net::HTTP_BAD_REQUEST,
+       .raw_response_body =
+           R"({ "code": null,
+                "error": "Bad Request",
+                "status": 400 })",
+       .expected_response = {.net_error = net::OK,
+                             .status_code = net::HTTP_BAD_REQUEST,
+                             .body = base::unexpected([] {
+                               LoginFinalize::Response::ErrorBody body;
+                               body.code = base::Value();
+                               return body;
+                             }())}});
+  return kTestCase.get();
 }
 
 const LoginFinalizeTestCase* ApplicationJsonErrorCodeIsNotNull() {
-  static const base::NoDestructor<LoginFinalizeTestCase>
-      kApplicationJsonErrorCodeIsNotNull(
-          {.test_name = "application_json_error_code_is_not_null",
-           .http_status_code = net::HTTP_UNAUTHORIZED,
-           .raw_response_body =
-               R"({ "code": 14004,
-                    "error": "incorrect credentials",
-                    "status": 401 })",
-           .expected_response = {.net_error = net::OK,
-                                 .status_code = net::HTTP_UNAUTHORIZED,
-                                 .body = base::unexpected([] {
-                                   LoginFinalize::Response::ErrorBody body;
-                                   body.code = base::Value(14004);
-                                   return body;
-                                 }())}});
-  return kApplicationJsonErrorCodeIsNotNull.get();
+  static const base::NoDestructor<LoginFinalizeTestCase> kTestCase(
+      {.test_name = "application_json_error_code_is_not_null",
+       .http_status_code = net::HTTP_UNAUTHORIZED,
+       .raw_response_body =
+           R"({ "code": 14004,
+                "error": "incorrect credentials",
+                "status": 401 })",
+       .expected_response = {.net_error = net::OK,
+                             .status_code = net::HTTP_UNAUTHORIZED,
+                             .body = base::unexpected([] {
+                               LoginFinalize::Response::ErrorBody body;
+                               body.code = base::Value(14004);
+                               return body;
+                             }())}});
+  return kTestCase.get();
 }
 
 // non-application/json errors:
 // - HTTP 5XX:
 //   - plain text errors returned by AWS/load balancer
 const LoginFinalizeTestCase* NonApplicationJsonError() {
-  static const base::NoDestructor<LoginFinalizeTestCase>
-      kNonApplicationJsonError(
-          {.test_name = "non_application_json_error",
-           .http_status_code = net::HTTP_INTERNAL_SERVER_ERROR,
-           .raw_response_body = "non-application/json error",
-           .expected_response = {.net_error = net::OK,
-                                 .status_code = net::HTTP_INTERNAL_SERVER_ERROR,
-                                 .body = std::nullopt}});
-  return kNonApplicationJsonError.get();
+  static const base::NoDestructor<LoginFinalizeTestCase> kTestCase(
+      {.test_name = "non_application_json_error",
+       .http_status_code = net::HTTP_INTERNAL_SERVER_ERROR,
+       .raw_response_body = "non-application/json error",
+       .expected_response = {.net_error = net::OK,
+                             .status_code = net::HTTP_INTERNAL_SERVER_ERROR,
+                             .body = std::nullopt}});
+  return kTestCase.get();
 }
 
 using LoginFinalizeTest = EndpointTest<LoginFinalize>;

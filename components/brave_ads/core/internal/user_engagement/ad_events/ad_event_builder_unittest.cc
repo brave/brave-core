@@ -38,7 +38,8 @@ TEST_F(BraveAdsAdEventBuilderTest, BuildAdEvent) {
           mojom::ConfirmationType::kViewedImpression, test::kPlacementId,
           test::kCreativeInstanceId, test::kCreativeSetId, test::kCampaignId,
           test::kAdvertiserId, test::kSegment, GURL(test::kTargetUrl),
-          /*created_at*/ test::Now()));
+          /*created_at*/ test::Now(), /*has_order_id=*/false,
+          /*has_order_value=*/false));
 }
 
 TEST_F(BraveAdsAdEventBuilderTest, RebuildAdEvent) {
@@ -62,7 +63,8 @@ TEST_F(BraveAdsAdEventBuilderTest, RebuildAdEvent) {
           mojom::AdType::kNotificationAd, mojom::ConfirmationType::kConversion,
           test::kPlacementId, test::kCreativeInstanceId, test::kCreativeSetId,
           test::kCampaignId, test::kAdvertiserId, test::kSegment,
-          GURL(test::kTargetUrl), /*created_at*/ test::DistantFuture()));
+          GURL(test::kTargetUrl), /*created_at*/ test::DistantFuture(),
+          /*has_order_id=*/false, /*has_order_value=*/false));
 }
 
 }  // namespace brave_ads

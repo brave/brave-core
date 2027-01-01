@@ -35,18 +35,24 @@
 #include "content/public/common/url_constants.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
 #include "third_party/metrics_proto/omnibox_event.pb.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 
 namespace {
 
-content::WebContents* GetActiveWebContents() {
-  const TabModelList::TabModelVector& tab_models = TabModelList::models();
-  const auto iter = std::ranges::find_if(
-      tab_models, [](const auto& model) { return model->IsActiveModel(); });
-  if (iter == tab_models.cend()) {
+content::WebContents* GetActiveWebContents(const Profile* profile) {
+  TabModel* active_model = nullptr;
+  TabModelList::ForEach(profile, [&](TabModel* model) {
+    if (!model->IsActiveModel()) {
+      return true;
+    }
+    active_model = model;
+    return false;
+  });
+  if (!active_model) {
     return nullptr;
   }
 
-  return (*iter)->GetActiveWebContents();
+  return active_model->GetActiveWebContents();
 }
 
 }  // namespace
@@ -161,7 +167,8 @@ void NewTabTakeoverUI::NavigateToUrl(const GURL& url) {
   // so it is not connected to the Android Tab, i.e. WebContents::GetDelegate()
   // returns nullptr. Therefore to do a Tab navigation, we need to locate
   // the current Android Tab and open the URL in it.
-  content::WebContents* web_contents = GetActiveWebContents();
+  content::WebContents* web_contents =
+      GetActiveWebContents(Profile::FromWebUI(web_ui()));
   if (!web_contents) {
     return;
   }
@@ -169,7 +176,7 @@ void NewTabTakeoverUI::NavigateToUrl(const GURL& url) {
   // Set navigation as renderer initiated to open links in their app/PWA (if
   // installed).
   content::OpenURLParams params(
-      url, content::Referrer(), WindowOpenDisposition::kCurrentTab,
+      url, content::Referrer(), ui::mojom::WindowOpenDisposition::kCurrentTab,
       ui::PAGE_TRANSITION_LINK, /*is_renderer_initiated=*/true);
   params.user_gesture = true;
   params.initiator_origin = url::Origin();

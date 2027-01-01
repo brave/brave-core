@@ -21,14 +21,14 @@ namespace {
 using AccountsDeleteTestCase = EndpointTestCase<AccountsDelete>;
 
 const AccountsDeleteTestCase* Success() {
-  static const base::NoDestructor<AccountsDeleteTestCase> kSuccess(
+  static const base::NoDestructor<AccountsDeleteTestCase> kTestCase(
       {.test_name = "success",
        .http_status_code = net::HTTP_NO_CONTENT,
        .raw_response_body = "",
        .expected_response = {.net_error = net::OK,
                              .status_code = net::HTTP_NO_CONTENT,
                              .body = std::nullopt}});
-  return kSuccess.get();
+  return kTestCase.get();
 }
 
 // clang-format off
@@ -39,33 +39,35 @@ const AccountsDeleteTestCase* Success() {
 //   - { "code": null, "error": "Internal Server Error", "status": <5xx> }
 // clang-format on
 const AccountsDeleteTestCase* ApplicationJsonErrorCodeIsNull() {
-  static const base::NoDestructor<AccountsDeleteTestCase> kUnauthorized(
+  static const base::NoDestructor<AccountsDeleteTestCase> kTestCase(
       {.test_name = "application_json_error_code_is_null",
        .http_status_code = net::HTTP_UNAUTHORIZED,
        .raw_response_body =
            R"({ "code": null,
                 "error": "Unauthorized",
                 "status": 401 })",
-       .expected_response = {
-           .net_error = net::OK,
-           .status_code = net::HTTP_UNAUTHORIZED,
-           .body = base::unexpected(AccountsDelete::Response::ErrorBody())}});
-  return kUnauthorized.get();
+       .expected_response = {.net_error = net::OK,
+                             .status_code = net::HTTP_UNAUTHORIZED,
+                             .body = base::unexpected([] {
+                               AccountsDelete::Response::ErrorBody body;
+                               body.code = base::Value();
+                               return body;
+                             }())}});
+  return kTestCase.get();
 }
 
 // non-application/json errors:
 // - HTTP 5XX:
 //   - plain text errors returned by AWS/load balancer
 const AccountsDeleteTestCase* NonApplicationJsonError() {
-  static const base::NoDestructor<AccountsDeleteTestCase>
-      kNonApplicationJsonError(
-          {.test_name = "non_application_json_error",
-           .http_status_code = net::HTTP_INTERNAL_SERVER_ERROR,
-           .raw_response_body = "non-application/json error",
-           .expected_response = {.net_error = net::OK,
-                                 .status_code = net::HTTP_INTERNAL_SERVER_ERROR,
-                                 .body = std::nullopt}});
-  return kNonApplicationJsonError.get();
+  static const base::NoDestructor<AccountsDeleteTestCase> kTestCase(
+      {.test_name = "non_application_json_error",
+       .http_status_code = net::HTTP_INTERNAL_SERVER_ERROR,
+       .raw_response_body = "non-application/json error",
+       .expected_response = {.net_error = net::OK,
+                             .status_code = net::HTTP_INTERNAL_SERVER_ERROR,
+                             .body = std::nullopt}});
+  return kTestCase.get();
 }
 
 using AccountsDeleteTest = EndpointTest<AccountsDelete>;

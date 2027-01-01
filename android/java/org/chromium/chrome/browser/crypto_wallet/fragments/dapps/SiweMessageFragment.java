@@ -47,6 +47,7 @@ import org.chromium.chrome.browser.crypto_wallet.fragments.WalletBottomSheetDial
 import org.chromium.chrome.browser.crypto_wallet.util.AndroidUtils;
 import org.chromium.chrome.browser.crypto_wallet.util.Utils;
 import org.chromium.chrome.browser.crypto_wallet.util.WalletConstants;
+import org.chromium.chrome.browser.custom_layout.DelayedButton;
 import org.chromium.url.mojom.Url;
 
 import java.lang.ref.WeakReference;
@@ -72,7 +73,7 @@ public class SiweMessageFragment extends WalletBottomSheetDialogFragment {
     private ImageView mIvFavNetwork;
     private TextView mNetworkName;
     private Button mBtCancel;
-    protected Button mBtSign;
+    protected DelayedButton mBtSign;
     private ExecutorService mExecutor;
     private Handler mHandler;
     private View mIvFavNetworkContainer;
@@ -145,6 +146,7 @@ public class SiweMessageFragment extends WalletBottomSheetDialogFragment {
                             }
                             mCurrentSignMessageRequest = request;
                             mSiweMessageData = request.signData.getEthSiweData();
+                            mBtSign.restartDelay();
                             if (init) {
                                 mBtCancel.setOnClickListener(
                                         v -> notifySignMessageRequestProcessed(false));

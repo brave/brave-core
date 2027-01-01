@@ -4,7 +4,6 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import * as React from 'react'
-import Button from '@brave/nala/react/button'
 
 // Hooks
 import { useLocalStorage } from '$wallet/common/hooks/use_local_storage'
@@ -24,6 +23,7 @@ import { WalletCardOptions } from '$wallet/options/wallet-card-options'
 // Styles
 import { Dialog } from './hide_card_popup.style'
 import { Row } from '$wallet/components/shared/style'
+import { Button } from '$wallet/card_hub/card_hub.style'
 
 interface Props {
   card: WalletCardIds | undefined

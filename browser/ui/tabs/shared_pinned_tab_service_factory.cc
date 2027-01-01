@@ -44,3 +44,10 @@ SharedPinnedTabServiceFactory::BuildServiceInstanceForBrowserContext(
 bool SharedPinnedTabServiceFactory::ServiceIsCreatedWithBrowserContext() const {
   return true;
 }
+
+// The service observes every browser window and tab strip in the profile.
+// Unit tests create fake or partial windows, e.g. without a tab strip model
+// or without tabs, that it doesn't support.
+bool SharedPinnedTabServiceFactory::ServiceIsNULLWhileTesting() const {
+  return true;
+}

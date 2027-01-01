@@ -17,7 +17,7 @@ namespace {
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
 std::optional<browsing_data::BrowsingDataType>
-GetAIChatDataTypeFromDeletionPreference(const std::string& pref_name) {
+GetAIChatDataTypeFromDeletionPreference(std::string_view pref_name) {
   static constexpr auto kPreferenceToDataType =
       base::MakeFixedFlatMap<std::string_view, browsing_data::BrowsingDataType>(
           {{browsing_data::prefs::kDeleteBraveLeoHistory,

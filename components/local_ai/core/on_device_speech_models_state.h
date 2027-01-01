@@ -6,30 +6,24 @@
 #ifndef BRAVE_COMPONENTS_LOCAL_AI_CORE_ON_DEVICE_SPEECH_MODELS_STATE_H_
 #define BRAVE_COMPONENTS_LOCAL_AI_CORE_ON_DEVICE_SPEECH_MODELS_STATE_H_
 
+#include <optional>
 #include <string_view>
 
-#include "base/byte_size.h"
 #include "base/files/file_path.h"
 #include "base/no_destructor.h"
 #include "base/observer_list.h"
 #include "base/observer_list_types.h"
 #include "base/sequence_checker.h"
+#include "brave/components/local_ai/core/on_device_speech_recognition.mojom-forward.h"
 
 namespace local_ai {
 
-// Brave's on-device speech recognition models.
-enum class OnDeviceSpeechModel {
-  kEnglish,
-  kMultilingual,
-};
+// Brave's on-device speech recognition models. The mojom defines the values.
+using OnDeviceSpeechModel = mojom::OnDeviceSpeechModel;
 
 // Subdirectory of `model`'s install dir holding its files. Shared so that the
 // installer policy verifies the directory this class hands out.
 std::string_view GetModelDirName(OnDeviceSpeechModel model);
-
-// About how much the model takes on disk, for telling a user what they would
-// download. Only has to be close, so it need not follow every model update.
-inline constexpr base::ByteSize kApproxModelSize = base::MiB(636);
 
 // Singleton holding the install directory of each of Brave's on-device speech
 // recognition models. The component installer of each model populates its
@@ -67,6 +61,10 @@ class OnDeviceSpeechModelsState {
   // Whether `model` is there to use, which is the same as the last directory
   // published for it to `OnSpeechModelDirChanged` not being empty.
   bool IsModelInstalled(OnDeviceSpeechModel model) const;
+
+  // The model on disk, or std::nullopt when no model is on disk. The component
+  // registrars keep at most one model on disk: the model that the user enabled.
+  std::optional<OnDeviceSpeechModel> GetInstalledModel() const;
 
   // Returns the subdirectory of `model` within its install dir, or an empty
   // path when its component is not installed.

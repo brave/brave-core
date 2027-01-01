@@ -7,12 +7,10 @@ substitutions:
   - description: |-
       Start the group header chip where a Brave horizontal tab's contents do.
     after_function_impl:
-      function_name: TabGroupStyle::GetTitleChipOffset
+      function_name: TabGroupStyle::GetHeaderOffset
       result_var: offset
       code: |-
-        if (tabs::HorizontalTabsUpdateEnabled()) {
-          offset.set_x(tabs::kHorizontalTabInset);
-        }
+        offset.set_x(tabs::GetHorizontalTabInset());
         return offset;
 
   - description: |-

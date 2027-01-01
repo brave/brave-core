@@ -12,6 +12,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # pylint: disable=wrong-import-position
+import recipes_repo
 from recipe_test_api import (
     DisabledTestData,
     PlaceholderTestData,
@@ -20,6 +21,8 @@ from recipe_test_api import (
     TestData,
     placeholder_step_data,
 )
+
+recipes_repo.install()
 
 
 def _step_test_data(retcode=None, **placeholders):
@@ -258,7 +261,7 @@ def _module_api(name):
     """A module test api instance (as the runner would build it)."""
     from importlib import import_module
 
-    module = import_module(f'recipe_modules.{name}.test_api')
+    module = import_module(f'recipe_modules.base.{name}.test_api')
     for value in vars(module).values():
         if (
             isinstance(value, type)

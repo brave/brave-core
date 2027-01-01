@@ -201,25 +201,26 @@ IN_PROC_BROWSER_TEST_F(WebDiscoveryContentScraperTest, RendererScrape) {
 
   ASSERT_EQ(fields->size(), 2u);
 
-  EXPECT_THAT((*fields)[0],
-              IsSupersetOfValue(base::DictValue()
-                                    .Set("href", "https://example.com/foo1")
-                                    .Set("text", "Foo1")
-                                    .Set("q", "A query")));
+  EXPECT_THAT((*fields)[0], IsSupersetOfValue(base::test::ParseJsonDict(R"({
+                "href": "https://example.com/foo1",
+                "text": "Foo1",
+                "q": "A query"
+              })")));
 
-  EXPECT_THAT((*fields)[1],
-              IsSupersetOfValue(base::DictValue()
-                                    .Set("href", "https://example.com/foo2")
-                                    .Set("text", "Foo2")
-                                    .Set("q", base::Value())));
+  EXPECT_THAT((*fields)[1], IsSupersetOfValue(base::test::ParseJsonDict(R"({
+                "href": "https://example.com/foo2",
+                "text": "Foo2",
+                "q": null
+              })")));
 
   field_map_it = scrape_result->fields.find("dont>match");
   ASSERT_TRUE(field_map_it != scrape_result->fields.end());
   fields = &field_map_it->second;
 
   ASSERT_EQ(fields->size(), 1u);
-  EXPECT_THAT((*fields)[0],
-              IsSupersetOfValue(base::DictValue().Set("q2", "testquery")));
+  EXPECT_THAT(
+      (*fields)[0],
+      IsSupersetOfValue(base::test::ParseJsonDict(R"({"q2": "testquery"})")));
 }
 
 IN_PROC_BROWSER_TEST_F(WebDiscoveryContentScraperTest, RustParseAndScrape) {
@@ -244,17 +245,17 @@ IN_PROC_BROWSER_TEST_F(WebDiscoveryContentScraperTest, RustParseAndScrape) {
 
   ASSERT_EQ(fields->size(), 1u);
 
-  EXPECT_THAT((*fields)[0],
-              IsSupersetOfValue(
-                  base::DictValue().Set("text", "Foo3").Set("input", "Foo4")));
+  EXPECT_THAT((*fields)[0], IsSupersetOfValue(base::test::ParseJsonDict(
+                                R"({"text": "Foo3", "input": "Foo4"})")));
 
   field_map_it = scrape_result->fields.find("dont>match");
   ASSERT_TRUE(field_map_it != scrape_result->fields.end());
   fields = &field_map_it->second;
 
   ASSERT_EQ(fields->size(), 1u);
-  EXPECT_THAT((*fields)[0],
-              IsSupersetOfValue(base::DictValue().Set("ctry", "us")));
+  EXPECT_THAT(
+      (*fields)[0],
+      IsSupersetOfValue(base::test::ParseJsonDict(R"({"ctry": "us"})")));
 }
 
 }  // namespace web_discovery

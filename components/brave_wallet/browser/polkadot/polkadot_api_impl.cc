@@ -15,6 +15,7 @@
 #include "base/json/json_reader.h"
 #include "base/json/json_writer.h"
 #include "base/strings/string_number_conversions.h"
+#include "brave/components/brave_wallet/browser/blockchain_registry.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/keyring_service.h"
 #include "brave/components/brave_wallet/browser/polkadot/polkadot_dapp_utils.h"
@@ -29,6 +30,7 @@ namespace brave_wallet {
 namespace {
 
 constexpr std::string_view kAddress = "address";
+constexpr std::string_view kAssetId = "assetId";
 constexpr std::string_view kGenesisHash = "genesisHash";
 constexpr std::string_view kSpecVersion = "specVersion";
 
@@ -68,8 +70,7 @@ PolkadotApiImpl::~PolkadotApiImpl() {
 }
 
 bool PolkadotApiImpl::IsGrantedAccountAllowed() {
-  return delegate_->IsAccountAllowed(
-      mojom::CoinType::DOT, GetAccountPermissionIdentifier(granted_account_));
+  return delegate_->IsAccountAllowed(granted_account_);
 }
 
 void PolkadotApiImpl::GetAccounts(bool any_type, GetAccountsCallback callback) {
@@ -147,12 +148,28 @@ void PolkadotApiImpl::SignPayload(const std::string& payload_json,
     return;
   }
 
+  if (BlockchainRegistry::GetInstance()->IsRestrictedSubstratePublicKey(
+          *pubkey)) {
+    std::move(callback).Run(nullptr, InternalError());
+    return;
+  }
+
   std::optional<std::string_view> chain_id =
       PolkadotWalletService::GetChainIdFromGenesisHash(*genesis_hash);
 
   // If we were given an unknown genesis hash, we can safely reject the
   // transaction.
   if (!chain_id.has_value()) {
+    std::move(callback).Run(nullptr, InternalError());
+    return;
+  }
+
+  // An `assetId` tells ChargeAssetTxPayment to settle the fee, and the tip
+  // folded into it, by swapping the native total for that asset. We currently
+  // don't support this so fail the transaction instead of letting it go
+  // through.
+  if (const auto* asset_id = payload->Find(kAssetId);
+      asset_id && !asset_id->is_none()) {
     std::move(callback).Run(nullptr, InternalError());
     return;
   }

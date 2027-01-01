@@ -13,19 +13,24 @@ static_library("psst") {
     "brave_psst_dialog_handler.h",
     "brave_psst_dialog_ui.cc",
     "brave_psst_dialog_ui.h",
+    "psst_internals_handler.cc",
+    "psst_internals_handler.h",
+    "psst_internals_ui.cc",
+    "psst_internals_ui.h",
   ]
 
   public_deps = [
     "//brave/browser/psst",
+    "//brave/components/psst/core/browser",
     "//brave/components/psst/core/common",
     "//brave/components/psst/core/common:mojom",
   ]
 
   deps = [
     "//brave/browser/ui",
-    "//brave/browser/ui/tabs:tabs_public",
     "//brave/browser/ui/webui:brave_webui_source",
     "//brave/components/psst/resources:psst_dialog_generated_resources_grit",
+    "//brave/components/psst/resources:psst_internals_generated_resources",
     "//brave/components/psst/resources:static_resources_grit",
     "//brave/components/resources:strings_grit",
     "//chrome/browser/ui:browser_window_header",
@@ -35,6 +40,7 @@ static_library("psst") {
     "//chrome/browser/ui/webui:favicon_source",
     "//chrome/browser/ui/webui/top_chrome",
     "//components/constrained_window",
+    "//components/tabs:public",
     "//components/web_modal",
     "//ui/web_dialogs",
   ]
@@ -44,12 +50,26 @@ source_set("browser_tests") {
   testonly = true
   defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
 
-  sources = [ "brave_psst_dialog_ui_browsertest.cc" ]
+  sources = [
+    "brave_psst_dialog_ui_browsertest.cc",
+    "psst_internals_ui_browsertest.cc",
+  ]
 
   deps = [
+    "//brave/browser/psst",
+    "//brave/components/psst/core/browser",
     "//brave/components/psst/core/common",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/tabs",
     "//chrome/test:test_support",
+    "//chrome/test/base:chrome_test_utils",
+    "//chrome/test/base:in_process_browser_test",
+    "//chrome/test/base:platform_browser_test",
+    "//chrome/test/base:ui_test_utils",
+    "//components/tabs:public",
     "//content/public/browser",
+    "//content/public/common",
     "//content/test:test_support",
     "//url",
   ]

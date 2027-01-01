@@ -51,3 +51,16 @@ substitutions:
                   _unprocessed_jar_path = _bytecode_rewriter_output_jar
                 }
               }
+
+  - description: |-
+      Keep the Brave bytecode rewriter in the processed jar deps
+
+      When `enable_java_location_rewrite` is on (official builds on the
+      `default` and `canary` channels) upstream owns
+      `_process_jar_target_name`, and taking that branch drops the Brave
+      rewriter, which is what writes `_processed_jar_path` there. Nothing then
+      builds the `.bytecode-rewritten.jar` every classpath points at.
+    regex:
+      re_pattern: |-
+        ( *)(if \(defined\(_process_jar_target_name\))\) \{(\n *_processed_jar_deps)
+      replace: '\1\2 &&\n\1    !defined(_bytecode_rewriter_output_jar)) {\3'

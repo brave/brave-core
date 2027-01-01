@@ -1,12 +1,12 @@
 diff --git a/chrome/browser/ui/navigator/browser_navigator_params_utils.cc b/chrome/browser/ui/navigator/browser_navigator_params_utils.cc
-index 647d62113c20fce469092d75f4ab75c763708bae..6bd3b54d3dec07b9a175cd75dd812ee324b83d3d 100644
+index 32528693dfdab93af1eb7e00e25795813c7fa107..143505e1eb1876ada8a990d941b4e3ac06a97bbc 100644
 --- a/chrome/browser/ui/navigator/browser_navigator_params_utils.cc
 +++ b/chrome/browser/ui/navigator/browser_navigator_params_utils.cc
-@@ -79,7 +79,6 @@ content::NavigationController::LoadURLParams LoadURLParamsFromNavigateParams(
-   // |frame_tree_node_id| is invalid for main frame navigations.
-   if (params->frame_tree_node_id.is_null() && target_contents) {
-     bool force_no_https_upgrade =
--        params->url_typed_with_http_scheme ||
-         params->captive_portal_window_type !=
-             captive_portal::CaptivePortalWindowType::kNone;
-     std::unique_ptr<ChromeNavigationUIData> navigation_ui_data =
+@@ -94,7 +94,6 @@ std::unique_ptr<ChromeNavigationUIData> CreateMainFrameNavigationUIData(
+   }
+ 
+   const bool force_no_https_upgrade =
+-      params.url_typed_with_http_scheme ||
+       params.captive_portal_window_type !=
+           captive_portal::CaptivePortalWindowType::kNone;
+   if (force_no_https_upgrade) {

@@ -5,7 +5,7 @@
 
 syntax = "proto3";
 
-package recipes.brave.gerrit.mirror_brave_core;
+package recipes.browser.gerrit.mirror_brave_core;
 
 message InputProperties {
   // Gerrit SSH user the pushes authenticate as.

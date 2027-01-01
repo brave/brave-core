@@ -18,7 +18,6 @@ import android.provider.Browser;
 import android.view.ContextThemeWrapper;
 import android.view.MenuItem;
 import android.view.View;
-import android.widget.FrameLayout;
 import android.widget.PopupMenu;
 
 import androidx.browser.customtabs.CustomTabsIntent;
@@ -34,10 +33,8 @@ import org.chromium.chrome.browser.ChromeTabbedActivity;
 import org.chromium.chrome.browser.LaunchIntentDispatcher;
 import org.chromium.chrome.browser.app.BraveActivity;
 import org.chromium.chrome.browser.night_mode.GlobalNightModeStateProviderHolder;
-import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.tab.TabLaunchType;
 import org.chromium.chrome.browser.tabmodel.TabModelSelector;
-import org.chromium.chrome.browser.tasks.tab_management.BraveTabUiFeatureUtilities;
 import org.chromium.content_public.browser.LoadUrlParams;
 import org.chromium.ui.util.ColorUtils;
 
@@ -75,18 +72,7 @@ public class TabUtils {
             });
             popup.show(); // showing popup menu
         } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "showTabPopupMenu " + e);
-        }
-    }
-
-    public static void openNewTab() {
-        try {
-            BraveActivity braveActivity = BraveActivity.getBraveActivity();
-            boolean isIncognito =
-                    braveActivity != null && braveActivity.getCurrentTabModel().isIncognito();
-            openNewTab(braveActivity, isIncognito);
-        } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "openNewTab " + e);
+            Log.e(TAG, "showTabPopupMenu", e);
         }
     }
 
@@ -108,29 +94,7 @@ public class TabUtils {
             BraveActivity braveActivity = BraveActivity.getBraveActivity();
             braveActivity.getTabCreator(isIncognito).launchUrl(url, TabLaunchType.FROM_CHROME_UI);
         } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "openUrlInNewTab " + e);
-        }
-    }
-
-    public static void openUrlInNewTabInBackground(boolean isIncognito, String url) {
-        try {
-            BraveActivity braveActivity = BraveActivity.getBraveActivity();
-
-            MonotonicObservableSupplier<TabModelSelector> supplier =
-                    braveActivity.getTabModelSelectorSupplier();
-            TabModelSelector selector = supplier.get();
-
-            if (selector != null && braveActivity.getActivityTab() != null) {
-                selector.openNewTab(
-                        new LoadUrlParams(url),
-                        BraveTabUiFeatureUtilities.isBraveTabGroupsEnabled()
-                                ? TabLaunchType.FROM_LONGPRESS_BACKGROUND_IN_GROUP
-                                : TabLaunchType.FROM_LONGPRESS_BACKGROUND,
-                        braveActivity.getActivityTab(),
-                        isIncognito);
-            }
-        } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "openUrlInNewTabInBackground " + e);
+            Log.e(TAG, "openUrlInNewTab", e);
         }
     }
 
@@ -142,7 +106,7 @@ public class TabUtils {
                 braveActivity.getActivityTab().loadUrl(loadUrlParams);
             }
         } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "openUrlInSameTab " + e);
+            Log.e(TAG, "openUrlInSameTab", e);
         }
     }
 
@@ -153,27 +117,7 @@ public class TabUtils {
                 braveActivity.getActivityTab().reloadIgnoringCache();
             }
         } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "reloadIgnoringCache " + e);
-        }
-    }
-
-    public static void enableRewardsButton() {
-        try {
-            BraveActivity braveActivity = BraveActivity.getBraveActivity();
-            if (braveActivity.getToolbarManager() == null) {
-                return;
-            }
-            View toolbarView = braveActivity.findViewById(R.id.toolbar);
-            if (toolbarView == null) {
-                return;
-            }
-            FrameLayout rewardsLayout = toolbarView.findViewById(R.id.brave_rewards_button_layout);
-            if (rewardsLayout == null) {
-                return;
-            }
-            rewardsLayout.setVisibility(View.VISIBLE);
-        } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "enableRewardsButton " + e);
+            Log.e(TAG, "reloadIgnoringCache", e);
         }
     }
 
@@ -188,16 +132,6 @@ public class TabUtils {
         braveActivityIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         braveActivityIntent.setAction(Intent.ACTION_VIEW);
         activity.startActivity(braveActivityIntent);
-    }
-
-    /**
-     * Open link in a (normal/non-incognito) tab
-     * @param activity packageContext/source of the intent
-     * @param link to be opened
-     */
-    public static void openLinkWithFocus(Activity activity, String link) {
-        TabUtils.openUrlInNewTab(false, link);
-        TabUtils.bringChromeTabbedActivityToTheTop(activity);
     }
 
     /**
@@ -241,21 +175,5 @@ public class TabUtils {
         IntentUtils.addTrustedIntentExtras(intent);
 
         context.startActivity(intent);
-    }
-
-    /** Returns transition for the given tab */
-    public static int getTransition(Tab tab) {
-        if (tab != null
-                && tab.getWebContents() != null
-                && tab.getWebContents().getNavigationController() != null
-                && tab.getWebContents().getNavigationController().getVisibleEntry() != null) {
-            int transition =
-                    tab.getWebContents()
-                            .getNavigationController()
-                            .getVisibleEntry()
-                            .getTransition();
-            return transition;
-        }
-        return 0;
     }
 }

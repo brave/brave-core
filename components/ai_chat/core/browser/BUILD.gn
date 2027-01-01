@@ -114,6 +114,8 @@ static_library("browser") {
     "types.h",
     "utils.cc",
     "utils.h",
+    "workspace_data_deleter.cc",
+    "workspace_data_deleter.h",
   ]
 
   if (is_android) {
@@ -131,12 +133,12 @@ static_library("browser") {
 
   deps = [
     ":generated_brave_search_responses",
-    "//brave/brave_domains",
     "//brave/components/ai_chat/core/common",
     "//brave/components/ai_chat/core/common/buildflags",
     "//brave/components/ai_chat/core/common/mojom",
     "//brave/components/ai_chat/core/proto",
     "//brave/components/api_request_helper",
+    "//brave/components/brave_domains",
     "//brave/components/brave_service_keys",
     "//brave/components/brave_stats/browser",
     "//brave/components/constants",
@@ -228,6 +230,7 @@ source_set("unit_tests") {
     ":test_support",
     "//base/test:test_support",
     "//brave/components/ai_chat/core/browser",
+    "//brave/components/ai_chat/core/browser/mcp:unit_tests",
     "//brave/components/ai_chat/core/common",
     "//brave/components/ai_chat/core/common:test_support",
     "//brave/components/ai_chat/core/common/mojom",
@@ -312,7 +315,7 @@ source_set("test_support") {
 }
 
 generated_types("generated_brave_search_responses") {
-  sources = [ "brave_search_responses.idl" ]
+  sources = [ "brave_search_responses.webidl" ]
   deps = [ "//base" ]
   root_namespace = "ai_chat::%(namespace)s"
   visibility = [ ":browser" ]

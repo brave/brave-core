@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/views/omnibox/omnibox_view_views.h b/chrome/browser/ui/views/omnibox/omnibox_view_views.h
+index dd7350ba1dccccc3445b4c21793803b76ad3fdf9..375753ccc7289c8b0ba8a2380560928821c630b3 100644
+--- a/chrome/browser/ui/views/omnibox/omnibox_view_views.h
++++ b/chrome/browser/ui/views/omnibox/omnibox_view_views.h
+@@ -569,6 +569,7 @@ class OmniboxViewViews
+   PrefChangeRegistrar pref_change_registrar_;
+ 
+   base::WeakPtrFactory<OmniboxViewViews> weak_factory_{this};
++  friend class BraveOmniboxViewViews;
+ };
+ 
+ #endif  // CHROME_BROWSER_UI_VIEWS_OMNIBOX_OMNIBOX_VIEW_VIEWS_H_

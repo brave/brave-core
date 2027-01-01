@@ -1,8 +1,8 @@
 diff --git a/content/browser/gpu/gpu_process_host.cc b/content/browser/gpu/gpu_process_host.cc
-index 1b29f20028bf25a1f6fa1084c05b4917f87313e4..c3e180a8b85a85cb01a1f4835f3e5731078e9e80 100644
+index 4da92c4168f24c6299207501c3b7bc7a00c666a2..1e8d43c25d1a176037a8ab8c127512c72258bbf3 100644
 --- a/content/browser/gpu/gpu_process_host.cc
 +++ b/content/browser/gpu/gpu_process_host.cc
-@@ -457,6 +457,8 @@ class GpuSandboxedProcessLauncherDelegate
+@@ -452,6 +452,8 @@ class GpuSandboxedProcessLauncherDelegate
  
      // Block this DLL even if it is not loaded by the browser process.
      config->AddDllToUnload(L"cmsetac.dll");

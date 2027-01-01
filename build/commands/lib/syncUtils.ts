@@ -3,12 +3,12 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import chalk from 'chalk'
 import config from './config.ts'
 import { checkoutChromiumRef } from './chromiumFetch.ts'
 import { isCI } from './ciDetect.ts'
 import fs from 'node:fs'
 import path from 'node:path'
+import { styleText } from 'node:util'
 import * as Log from './log.ts'
 import util from './util.ts'
 
@@ -189,13 +189,16 @@ function shouldUpdateChromium(
   if (needsUpdate) {
     const currentRef = util.getGitReadableLocalRef(config.srcDir)
     Log.detail(
-      `Chromium repo ${chalk.blue.bold(
+      `Chromium repo ${styleText(
+        ['blue', 'bold'],
         'needs sync',
-      )}.\n  target is ${chalk.italic(chromiumRef)} at commit ${
+      )}.\n  target is ${styleText('italic', chromiumRef)} at commit ${
         targetSHA || '[missing]'
-      }\n  current commit is ${chalk.italic(
+      }\n  current commit is ${styleText(
+        'italic',
         currentRef || '[unknown]',
-      )} at commit ${chalk.inverse(
+      )} at commit ${styleText(
+        'inverse',
         headSHA || '[missing]',
       )}\n  latest successful sync is ${JSON.stringify(
         latestSyncInfo,
@@ -205,8 +208,10 @@ function shouldUpdateChromium(
     )
   } else {
     Log.detail(
-      chalk.green.bold(
-        `Chromium repo does not need sync as it is already ${chalk.italic(
+      styleText(
+        ['green', 'bold'],
+        `Chromium repo does not need sync as it is already ${styleText(
+          'italic',
           chromiumRef,
         )} at commit ${targetSHA || '[missing]'}.`,
       ),

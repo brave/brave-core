@@ -8,6 +8,7 @@
 #include <memory>
 
 #include "base/apple/foundation_util.h"
+#include "base/i18n/language_tag.h"
 #include "brave/ios/browser/api/profile/profile_bridge_impl.h"
 #include "brave/ios/browser/safari_data_import/safari_data_import_client_bridge.h"
 #include "brave/ios/browser/safari_data_import/safari_data_importer_bridge_impl.h"
@@ -61,10 +62,8 @@
     PrefService* prefService = profile->GetPrefs();
     std::unique_ptr<user_data_importer::IOSBookmarkParser> bookmarkParser =
         std::make_unique<user_data_importer::IOSBookmarkParser>();
-    std::string locale(GetApplicationContext()
-                           ->GetApplicationLocaleStorage()
-                           ->GetTag()
-                           .tag_string());
+    const base::i18n::LanguageTag& locale =
+        GetApplicationContext()->GetApplicationLocaleStorage()->GetTag();
     auto* paymentsDataManager = &personalDataManager->payments_data_manager();
 
     _savedPasswordsPresenter =

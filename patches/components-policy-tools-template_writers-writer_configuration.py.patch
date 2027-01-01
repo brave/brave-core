@@ -1,9 +1,10 @@
 diff --git a/components/policy/tools/template_writers/writer_configuration.py b/components/policy/tools/template_writers/writer_configuration.py
-index 4a4dc51a09ccaaa1ae592e6dec8b656c7b09296e..3b672fefd3523ec42c9150611ed32d3ba185f4e5 100755
+index 4a4dc51a09ccaaa1ae592e6dec8b656c7b09296e..c80107d7383d03e96f893f42d0f3792382fbe299 100755
 --- a/components/policy/tools/template_writers/writer_configuration.py
 +++ b/components/policy/tools/template_writers/writer_configuration.py
-@@ -128,3 +128,4 @@ def GetConfigurationForBuild(defines):
+@@ -128,3 +128,5 @@ def GetConfigurationForBuild(defines):
      config['mac_bundle_id'] = defines['mac_bundle_id']
    config['android_webview_restriction_prefix'] = 'com.android.browser:'
    return config
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
 +from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())

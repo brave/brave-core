@@ -31,6 +31,7 @@
 <translation id="1321110954513621549">Dozvoljeno • Približno</translation>
 <translation id="1323433172918577554">Prikaži više</translation>
 <translation id="1333965224356556482">Ne dozvoljavaj sajtovima da vide vašu lokaciju</translation>
+<translation id="1352358548984352201">Dodajte kartice, slike i drugo kao kontekst da biste poboljšali pretragu</translation>
 <translation id="1369915414381695676">Sajt <ph name="SITE_NAME"/> je dodat</translation>
 <translation id="1371239764779356792">Dozvolite da sajt čuva podatke na uređaju</translation>
 <translation id="1383876407941801731">Pretraži</translation>
@@ -62,7 +63,6 @@
 <translation id="1615755956145364867">Sajtovi mogu da traže da puštaju zaštićen sadržaj</translation>
 <translation id="1620510694547887537">Kamera</translation>
 <translation id="1621729191093924223">Funkcije kojima je potreban mikrofon neće raditi</translation>
-<translation id="1633720957382884102">Srodni sajtovi</translation>
 <translation id="1644574205037202324">Istorija</translation>
 <translation id="1652197001188145583">Kada je uključeno, sajtovi mogu da traže da koriste NFC uređaje. Kada je isključeno, sajtovi ne mogu da koriste NFC uređaje.</translation>
 <translation id="1660204651932907780">Dozvoli sajtovima da puštaju zvuk (preporučeno)</translation>
@@ -76,6 +76,7 @@
 <translation id="1717996979683942279">Kada je uključeno, sajtovi mogu da traže da upravljaju prozorima na svim ekranima. Kada je isključeno, sajtovi ne mogu da upravljaju prozorima na svim ekranima.</translation>
 <translation id="1738912554587725807">Donja tabela sa kolekcijama tema za izgled stranice nove kartice</translation>
 <translation id="1743802530341753419">Pitaj pre nego što dozvoliš sajtovima da se povezuju sa uređajem (preporučeno)</translation>
+<translation id="2534291364429593865">Dobijajte obaveštenja o savetima za Brave</translation>
 <translation id="1777815584158991902">Donja tabela Discover fida</translation>
 <translation id="1779089405699405702">Dekoder slika</translation>
 <translation id="1781533683087883868">Isključi linkove Režima čitanja</translation>
@@ -87,6 +88,7 @@
 <translation id="1848033246551405023">Font Sans Serif</translation>
 <translation id="1861244985839668297">Kada je uključeno, sajtovi mogu da traže da koriste HID uređaje. Kada je isključeno, sajtovi ne mogu da koriste HID uređaje.</translation>
 <translation id="1861262398884155592">Ovaj folder je prazan</translation>
+<translation id="1871213582159462941">Postavite pitanje o stranici ili slici</translation>
 <translation id="1881806992065048905">Donja tabela za izgled stranice nove kartice</translation>
 <translation id="1887786770086287077">Pristup lokaciji je isključen za ovaj uređaj. Uključite ga u <ph name="BEGIN_LINK"/>Android podešavanjima<ph name="END_LINK"/>.</translation>
 <translation id="1906181697255754968">Sajtovi obično pristupaju fajlovima i folderima na uređaju da bi vam bile dostupne funkcije poput automatskog čuvanja stavki na kojima radite</translation>
@@ -184,6 +186,7 @@
 <translation id="2750481671343847896">Sajtovi mogu da prikazuju upite za prijavljivanje iz usluga za identitet.</translation>
 <translation id="2789132527330338807">Sajtovi mogu da traže da prave 3D mapu okruženja ili da prate položaj kamere</translation>
 <translation id="2790501146643349491">Kada je uključeno, nedavno zatvoreni sajtovi mogu da završe slanje i prijem podataka. Kada je isključeno, nedavno zatvoreni sajtovi ne mogu da završe slanje niti prijem podataka.</translation>
+<translation id="1708222144403389505">Uključite obaveštenja o korisnim savetima koji će vam pomoći da iskoristite Brave na najbolji način</translation>
 <translation id="2795716239552913152">Sajtovi obično koriste vašu lokaciju za relevantne funkcije ili informacije, poput lokalnih vesti ili prodavnica u blizini</translation>
 <translation id="2800760947029405028">Otpremi sliku</translation>
 <translation id="2802908157808345702">Ne dozvoljavaj sajtovima da šalju iskačuće prozore i koriste preusmeravanja</translation>
@@ -211,7 +214,6 @@
 <translation id="3069226013421428034">Dozvolite prijavljivanje trećih strana za određeni sajt.</translation>
 <translation id="3084983642903364837">Izmenite početnu stranicu kasnije preko menija sa 3 tačke.</translation>
 <translation id="310297983047869047">Prethodni slajd</translation>
-<translation id="3108122610701115301">Postavi na podrazumevano</translation>
 <translation id="310979712355504754">Izbriši sve</translation>
 <translation id="311394601889664316">Ne dozvoljavaj sajtovima da menjaju fajlove ili foldere na uređaju</translation>
 <translation id="3114012059975132928">Video plejer</translation>
@@ -232,7 +234,6 @@
 <translation id="3232293466644486101">Izbriši podatke pregledanja…</translation>
 <translation id="3242646949159196181">Kada je uključeno, sajtovi mogu da puštaju zvuk. Kada je isključeno, sajtovi ne mogu da puštaju zvuk.</translation>
 <translation id="3273479183583863618">Sniženja na karticama</translation>
-<translation id="3285500645985761267">Dozvolite srodnim sajtovima da vide vaše aktivnosti u grupi</translation>
 <translation id="3295019059349372795">11. poglavlje: Čudesni Smaragdni grad Oza</translation>
 <translation id="3295602654194328831">Sakrij informacije</translation>
 <translation id="3333961966071413176">Svi kontakti</translation>
@@ -261,7 +262,6 @@
 <translation id="363748948745453283">Koristi se približna lokacija</translation>
 <translation id="3641456520301071208">Sajtovi mogu da vam traže lokaciju</translation>
 <translation id="3658847490588580244">Donja tabela podrazumevanog pregledača</translation>
-<translation id="3669841141196828854">{COUNT,plural, =1{<ph name="RWS_MEMBERS_COUNT"/> sajt u grupi sajtova vlasnika <ph name="RWS_OWNER"/> koji mogu da vide vaše aktivnosti u grupi}one{<ph name="RWS_MEMBERS_COUNT"/> sajt u grupi sajtova vlasnika <ph name="RWS_OWNER"/> koji mogu da vide vaše aktivnosti u grupi}few{<ph name="RWS_MEMBERS_COUNT"/> sajta u grupi sajtova vlasnika <ph name="RWS_OWNER"/> koji mogu da vide vaše aktivnosti u grupi}other{<ph name="RWS_MEMBERS_COUNT"/> sajtova u grupi sajtova vlasnika <ph name="RWS_OWNER"/> koji mogu da vide vaše aktivnosti u grupi}}</translation>
 <translation id="3676777756440746804">Sajtovima je onemogućeno da traže da koriste informacije koje su sačuvali o vama</translation>
 <translation id="3677897809642449131">Sajtovi mogu da traže da koriste senzore pokreta</translation>
 <translation id="3678318839615834650">Donja tabela kartica na stranici nove kartice je otvorena na celom ekranu</translation>
@@ -343,6 +343,7 @@
 <translation id="443552056913301231">Ovom radnjom ćete izbrisati sve lokalne podatke, uključujući kolačiće, i resetovati sve dozvole za <ph name="ORIGIN"/></translation>
 <translation id="43076815069546662">Donja tabela Brave boja je otvorena na celom ekranu</translation>
 <translation id="4468959413250150279">Isključi zvuk za određeni sajt</translation>
+<translation id="4472575034687746823">Započnimo</translation>
 <translation id="4475912480633855319">{COOKIES,plural, =1{# kolačić}one{# kolačić}few{# kolačića}other{# kolačića}}</translation>
 <translation id="4478158430052450698">Olakšajte prilagođavanje zumiranja za različite sajtove</translation>
 <translation id="4479647676395637221">Pitaj pre nego što dozvoliš sajtovima da koriste kameru (preporučeno)</translation>
@@ -535,16 +536,15 @@
 <translation id="656065428026159829">Prikaži još</translation>
 <translation id="6561560012278703671">Koristite nenametljivu razmenu poruka (sprečava upite sa obaveštenjima da vas ometaju)</translation>
 <translation id="6593061639179217415">Verzija sajta za računar</translation>
-<translation id="659938948789980540">{COUNT,plural, =1{Kolačići su dozvoljeni za <ph name="RWS_MEMBERS_COUNT"/> <ph name="RWS_OWNER"/> sajt}one{Kolačići su dozvoljeni za <ph name="RWS_MEMBERS_COUNT"/> <ph name="RWS_OWNER"/> sajt}few{Kolačići su dozvoljeni za <ph name="RWS_MEMBERS_COUNT"/> <ph name="RWS_OWNER"/> sajta}other{Kolačići su dozvoljeni za <ph name="RWS_MEMBERS_COUNT"/> <ph name="RWS_OWNER"/> sajtova}}</translation>
 <translation id="6608650720463149374"><ph name="GIGABYTES"/> GB</translation>
 <translation id="6612358246767739896">Zaštićeni sadržaj</translation>
 <translation id="6619015782482868078">Vodena tema</translation>
 <translation id="662080504995468778">Ne zatvaraj</translation>
 <translation id="6630443592285535486">Ovde unesite heksadecimalni kôd</translation>
 <translation id="6635327442719709864">Kada je uključeno, sajtovi mogu da zatraže da koriste serijske portove. Kada je isključeno, sajtovi ne mogu da koriste serijske portove.</translation>
+<translation id="6669390930482049506">Obaveštavaj me</translation>
 <translation id="6678072580827808850">Pregledajte Proveru bezbednosti</translation>
 <translation id="6682057173375416470">Dobijajte predložene članke na stranici Nova kartica</translation>
-<translation id="6683865262523156564">Ovaj sajt je u grupi koja može da vidi vaše aktivnosti. Grupu definiše <ph name="RWS_OWNER"/></translation>
 <translation id="6689172468748959065">Slike profila</translation>
 <translation id="6697925417670533197">Aktivna preuzimanja</translation>
 <translation id="6709432001666529933">Pitaj pre nego što dozvoliš sajtovima da prate moje ruke (preporučeno)</translation>

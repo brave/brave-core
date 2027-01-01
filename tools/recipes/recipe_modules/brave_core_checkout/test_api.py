@@ -59,25 +59,35 @@ class BraveCoreCheckoutTestApi(RecipeTestApi):
         """Enable remote execution through the module's properties."""
         return self.properties(
             **{
-                '$brave_core_checkout': {
+                '$browser/brave_core_checkout': {
                     'use_remoteexec': True,
                     'siso_cache_dir': siso_cache_dir,
                 }
             }
         )
 
+    def secrets_dotenv(self, path: str) -> TestData:
+        """Give the builder's secrets through the module's properties."""
+        return self.properties(
+            **{'$browser/brave_core_checkout': {'secrets_dotenv': path}}
+        )
+
     def disable_deprecated_dotenv(self) -> TestData:
         """Disable the deprecated `.env` mode through the module's
         properties."""
         return self.properties(
-            **{'$brave_core_checkout': {'disable_deprecated_dotenv': True}}
+            **{
+                '$browser/brave_core_checkout': {
+                    'disable_deprecated_dotenv': True
+                }
+            }
         )
 
     def brave_core_ref(self, ref: str) -> TestData:
         """Set the module's default brave-core ref (its `brave_core_ref`
         property)."""
         return self.properties(
-            **{'$brave_core_checkout': {'brave_core_ref': ref}}
+            **{'$browser/brave_core_checkout': {'brave_core_ref': ref}}
         )
 
     def deployed(self, *paths: str) -> TestData:

@@ -26,8 +26,6 @@ public class SponsoredContentUtil {
     public static final int BR_ON_ADS_OFF_BG_IMAGE = 3;
     public static final int BR_ON_ADS_ON = 4;
 
-    public static final int MAX_TABS = 10;
-
     private static final List<BackgroundImage> sBackgroundImages =
             new ArrayList<BackgroundImage>(
                     Arrays.asList(

@@ -24,8 +24,14 @@
       "[WORKSPACE]/rc/claude/claude.jsonl",
       "--logs",
       "[WORKSPACE]/rc/claude",
+      "--must-read",
+      "[WORKSPACE]/b/src/brave/tools/cr/autolift/SKILL.md",
+      "--report",
+      "[WORKSPACE]/rc/claude/report.md",
       "--",
       "claude",
+      "--model",
+      "sonnet",
       "--print",
       "Fix the build.\n\nThe checkout is in `src`.",
       "--permission-mode",
@@ -37,6 +43,8 @@
       "[WORKSPACE]/b/src",
       "--add-dir",
       "[WORKSPACE]/rc/tmp",
+      "--settings",
+      "{\"autoMode\": {\"environment\": [\"$defaults\", \"`[WORKSPACE]/b/src`, `[WORKSPACE]/rc/tmp`: directories this CI job created for the run and throws away after it. The run works on everything in them, repositories and upstream sources included.\"], \"allow\": [\"$defaults\", \"Creating, editing, moving or deleting any file under `[WORKSPACE]/b/src`, `[WORKSPACE]/rc/tmp`, untracked files and upstream sources included, with shell commands, wherever it is relative to the working directory.\"]}}",
       "--allowedTools",
       "Edit(/[WORKSPACE]/b/src/**)",
       "Write(/[WORKSPACE]/b/src/**)",
@@ -44,6 +52,8 @@
       "Write(/[WORKSPACE]/rc/tmp/**)"
     ],
     "env": {
+      "ANTHROPIC_DEFAULT_OPUS_MODEL": "opus-profile",
+      "ANTHROPIC_DEFAULT_SONNET_MODEL": "sonnet-profile",
       "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR": "1",
       "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS": "0",
       "CLAUDE_CODE_TMPDIR": "[WORKSPACE]/rc/tmp"

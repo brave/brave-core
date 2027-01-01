@@ -7,19 +7,20 @@
 
 #include <optional>
 #include <string>
-#include <string_view>
 #include <vector>
 
 #include "base/containers/flat_map.h"
 #include "base/functional/bind.h"
+#include "base/functional/callback_helpers.h"
 #include "base/json/json_reader.h"
-#include "base/json/json_writer.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/run_loop.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/test/task_environment.h"
+#include "base/test/test_future.h"
 #include "base/test/values_test_util.h"
 #include "base/types/expected.h"
+#include "brave/components/ai_chat/core/browser/constants.h"
 #include "brave/components/ai_chat/core/browser/engine/oai_message_utils.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom-forward.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
@@ -32,6 +33,7 @@
 #include "net/traffic_annotation/network_traffic_annotation.h"
 #include "net/traffic_annotation/network_traffic_annotation_test_helper.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
+#include "services/network/public/cpp/simple_url_loader.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
@@ -116,24 +118,6 @@ class OAIAPIUnitTest : public testing::Test {
 
   void TearDown() override { client_.reset(); }
 
-  std::string GetMessagesJson(std::string_view body_json) {
-    auto dict = base::test::ParseJsonDict(body_json);
-    base::ListValue* events = dict.FindList("messages");
-    EXPECT_TRUE(events);
-    std::string events_json;
-    base::JSONWriter::WriteWithOptions(
-        *events, base::JSONWriter::OPTIONS_PRETTY_PRINT, &events_json);
-    return events_json;
-  }
-
-  std::string FormatComparableEventsJson(std::string_view formatted_json) {
-    auto messages = base::test::ParseJson(formatted_json);
-    std::string json;
-    base::JSONWriter::WriteWithOptions(
-        messages, base::JSONWriter::OPTIONS_PRETTY_PRINT, &json);
-    return json;
-  }
-
  protected:
   base::test::TaskEnvironment task_environment_;
   std::unique_ptr<TestOAIAPIClient> client_;
@@ -174,8 +158,10 @@ TEST_F(OAIAPIUnitTest, PerformRequest) {
         EXPECT_EQ(url, expected_url);
         EXPECT_EQ(headers.contains("Authorization"), true);
         EXPECT_EQ(method, net::HttpRequestHeaders::kPostMethod);
-        EXPECT_EQ(GetMessagesJson(body),
-                  FormatComparableEventsJson(expected_conversation_body));
+        EXPECT_THAT(
+            base::test::ParseJsonDict(body),
+            base::test::DictionaryHasValue(
+                "messages", base::test::ParseJson(expected_conversation_body)));
 
         auto chunk = base::test::ParseJson(server_chunk);
         data_received_callback.Run(base::ok(std::move(chunk)));
@@ -242,6 +228,7 @@ TEST_F(OAIAPIUnitTest, PerformRequest_WithStopSequences) {
       client_->GetMockAPIRequestHelper();
   testing::StrictMock<MockCallbacks> mock_callbacks;
   base::RunLoop run_loop;
+  std::string request_body;
 
   EXPECT_CALL(*mock_request_helper, RequestSSE(_, _, _, _, _, _, _, _))
       .WillOnce([&](const std::string& method, const GURL& url,
@@ -250,12 +237,7 @@ TEST_F(OAIAPIUnitTest, PerformRequest_WithStopSequences) {
                     ResultCallback result_callback,
                     const base::flat_map<std::string, std::string>& headers,
                     const api_request_helper::APIRequestOptions& options) {
-        auto dict = base::test::ParseJsonDict(body);
-        base::ListValue* stop_list = dict.FindList("stop");
-        EXPECT_TRUE(stop_list);
-        EXPECT_EQ(stop_list->size(), 2u);
-        EXPECT_EQ((*stop_list)[0].GetString(), "/title");
-        EXPECT_EQ((*stop_list)[1].GetString(), "END");
+        request_body = body;
 
         std::move(result_callback)
             .Run(api_request_helper::APIRequestResult(200, base::Value(), {},
@@ -284,6 +266,10 @@ TEST_F(OAIAPIUnitTest, PerformRequest_WithStopSequences) {
       stop_sequences);
 
   run_loop.Run();
+
+  auto dict = base::test::ParseJsonDict(request_body);
+  EXPECT_THAT(dict, base::test::DictionaryHasValue(
+                        "stop", base::test::ParseJson(R"(["/title", "END"])")));
 }
 
 TEST_F(OAIAPIUnitTest, PerformRequest_WithEmptyStopSequences) {
@@ -336,6 +322,86 @@ TEST_F(OAIAPIUnitTest, PerformRequest_WithEmptyStopSequences) {
       empty_stop_sequences);
 
   run_loop.Run();
+}
+
+// A response over the size limit keeps its HTTP status, and fails with an error
+// that isn't retried.
+TEST_F(OAIAPIUnitTest, PerformRequest_StreamOverSizeLimitFails) {
+  EXPECT_CALL(*client_->GetMockAPIRequestHelper(),
+              RequestSSE(_, _, _, _, _, _, _, _))
+      .WillOnce([](const std::string& method, const GURL& url,
+                   const std::string& body, const std::string& content_type,
+                   DataReceivedCallback data_received_callback,
+                   ResultCallback result_callback,
+                   const base::flat_map<std::string, std::string>& headers,
+                   const api_request_helper::APIRequestOptions& options) {
+        EXPECT_EQ(options.max_body_size, kMaxStreamedResponseBytes);
+        std::move(result_callback)
+            .Run(api_request_helper::APIRequestResult(
+                200, base::Value(), {}, net::ERR_INSUFFICIENT_RESOURCES,
+                GURL()));
+        return Ticket();
+      });
+
+  std::vector<OAIMessage> messages;
+  OAIMessage user_msg;
+  user_msg.role = "user";
+  user_msg.content.push_back(mojom::ContentBlock::NewTextContentBlock(
+      mojom::TextContentBlock::New("Test message")));
+  messages.push_back(std::move(user_msg));
+  auto model_options =
+      mojom::ModelOptions::NewCustomModelOptions(mojom::CustomModelOptions::New(
+          "test_api_key", 0, 0, 0, "test_system_prompt",
+          GURL("https://test.com"), "test_model"));
+  base::test::TestFuture<GenerationResult> future;
+  // With a data callback, the response is streamed.
+  client_->PerformRequest(*model_options, std::move(messages), std::nullopt,
+                          base::DoNothing(), future.GetCallback());
+
+  GenerationResult result = future.Take();
+  ASSERT_FALSE(result.has_value());
+  EXPECT_EQ(result.error().api_error, mojom::APIError::InternalError);
+  ASSERT_TRUE(result.error().details);
+  EXPECT_EQ(result.error().details->status_code,
+            net::ERR_INSUFFICIENT_RESOURCES);
+}
+
+TEST_F(OAIAPIUnitTest, PerformRequest_ResponseOverSizeLimitFails) {
+  EXPECT_CALL(*client_->GetMockAPIRequestHelper(),
+              Request(_, _, _, _, _, _, _, _))
+      .WillOnce([](const std::string& method, const GURL& url,
+                   const std::string& body, const std::string& content_type,
+                   ResultCallback result_callback,
+                   const base::flat_map<std::string, std::string>& headers,
+                   const api_request_helper::APIRequestOptions& options,
+                   MockAPIRequestHelper::ResponseConversionCallback) {
+        EXPECT_EQ(options.max_body_size,
+                  network::SimpleURLLoader::kMaxBoundedStringDownloadSize);
+        std::move(result_callback)
+            .Run(api_request_helper::APIRequestResult(
+                200, base::Value(), {}, net::ERR_INSUFFICIENT_RESOURCES,
+                GURL()));
+        return Ticket();
+      });
+
+  std::vector<OAIMessage> messages;
+  OAIMessage user_msg;
+  user_msg.role = "user";
+  user_msg.content.push_back(mojom::ContentBlock::NewTextContentBlock(
+      mojom::TextContentBlock::New("Test message")));
+  messages.push_back(std::move(user_msg));
+  auto model_options =
+      mojom::ModelOptions::NewCustomModelOptions(mojom::CustomModelOptions::New(
+          "test_api_key", 0, 0, 0, "test_system_prompt",
+          GURL("https://test.com"), "test_model"));
+  base::test::TestFuture<GenerationResult> future;
+  // Without a data callback, the response isn't streamed.
+  client_->PerformRequest(*model_options, std::move(messages), std::nullopt,
+                          base::NullCallback(), future.GetCallback());
+
+  GenerationResult result = future.Take();
+  ASSERT_FALSE(result.has_value());
+  EXPECT_EQ(result.error().api_error, mojom::APIError::InternalError);
 }
 
 TEST_F(OAIAPIUnitTest, SerializeOAIMessages) {
@@ -734,6 +800,7 @@ TEST_F(OAIAPIUnitTest, PerformRequest_WithToolUseResponse) {
       client_->GetMockAPIRequestHelper();
   testing::StrictMock<MockCallbacks> mock_callbacks;
   base::RunLoop run_loop;
+  std::string request_body;
 
   // Build tool definitions
   base::ListValue tool_defs;
@@ -752,17 +819,8 @@ TEST_F(OAIAPIUnitTest, PerformRequest_WithToolUseResponse) {
                     ResultCallback result_callback,
                     const base::flat_map<std::string, std::string>& headers,
                     const api_request_helper::APIRequestOptions& options) {
-        // Verify tools are included in the request body
-        auto dict = base::test::ParseJsonDict(body);
-        base::ListValue* tools = dict.FindList("tools");
-        EXPECT_TRUE(tools);
-        EXPECT_EQ(tools->size(), 1u);
-        const base::DictValue* tool = (*tools)[0].GetIfDict();
-        EXPECT_TRUE(tool);
-        EXPECT_EQ(*tool->FindString("type"), "function");
-        const base::DictValue* func = tool->FindDict("function");
-        EXPECT_TRUE(func);
-        EXPECT_EQ(*func->FindString("name"), "get_weather");
+        // The tools are verified from the test body after the run loop.
+        request_body = body;
 
         // Send a tool call response chunk
         auto chunk = base::test::ParseJson(R"({
@@ -844,6 +902,22 @@ TEST_F(OAIAPIUnitTest, PerformRequest_WithToolUseResponse) {
                      base::Unretained(&mock_callbacks)));
 
   run_loop.Run();
+
+  // Verify tools are included in the request body
+  auto dict = base::test::ParseJsonDict(request_body);
+  const base::ListValue* tools = dict.FindList("tools");
+  ASSERT_TRUE(tools);
+  ASSERT_EQ(tools->size(), 1u);
+  const base::DictValue* tool = (*tools)[0].GetIfDict();
+  ASSERT_TRUE(tool);
+  const std::string* tool_type = tool->FindString("type");
+  ASSERT_TRUE(tool_type);
+  EXPECT_EQ(*tool_type, "function");
+  const base::DictValue* func = tool->FindDict("function");
+  ASSERT_TRUE(func);
+  const std::string* func_name = func->FindString("name");
+  ASSERT_TRUE(func_name);
+  EXPECT_EQ(*func_name, "get_weather");
 
   testing::Mock::VerifyAndClearExpectations(mock_request_helper);
   testing::Mock::VerifyAndClearExpectations(&mock_callbacks);

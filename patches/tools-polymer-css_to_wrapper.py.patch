@@ -1,5 +1,5 @@
 diff --git a/tools/polymer/css_to_wrapper.py b/tools/polymer/css_to_wrapper.py
-index ea1c4b935d7fc2ae8af02d7a74f6aec47ae2113f..f45a5df416f5fe8a374d457a2c563290d8ddc2ae 100644
+index ea1c4b935d7fc2ae8af02d7a74f6aec47ae2113f..83e682c3ef533cdf3d4fc79519039f3373f5fc6f 100644
 --- a/tools/polymer/css_to_wrapper.py
 +++ b/tools/polymer/css_to_wrapper.py
 @@ -271,7 +271,7 @@ def main(argv):
@@ -11,10 +11,11 @@ index ea1c4b935d7fc2ae8af02d7a74f6aec47ae2113f..f45a5df416f5fe8a374d457a2c563290
      if metadata['type'] == 'style' and lit_in_file in args.in_files:
        # When a Polymer file has an equivalent "_lit.css" file, use the latter to
        # extract the CSS content from, to facilitate migration without having to
-@@ -349,5 +349,6 @@ def main(argv):
+@@ -349,5 +349,7 @@ def main(argv):
    return
  
  
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
 +from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
  if __name__ == '__main__':
    main(sys.argv[1:])

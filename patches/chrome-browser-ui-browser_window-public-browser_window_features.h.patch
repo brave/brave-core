@@ -1,9 +1,9 @@
 diff --git a/chrome/browser/ui/browser_window/public/browser_window_features.h b/chrome/browser/ui/browser_window/public/browser_window_features.h
-index ad03f3e0b0dbe98eba8c1f41c54fc38aa023ed4e..9bba89706e9da79cb47907732dca882642b9cb40 100644
+index 89012e564ddd01281398f8823c93a183145e08d2..9012eb5dc69583388c72af0a5b3d52a462099454 100644
 --- a/chrome/browser/ui/browser_window/public/browser_window_features.h
 +++ b/chrome/browser/ui/browser_window/public/browser_window_features.h
-@@ -31,6 +31,9 @@
- #include "extensions/buildflags/buildflags.h"
+@@ -33,6 +33,9 @@
+ #include "services/on_device_model/public/cpp/buildflags.h"
  #include "ui/base/unowned_user_data/user_data_factory.h"
  
 +class FocusModeController;
@@ -12,7 +12,7 @@ index ad03f3e0b0dbe98eba8c1f41c54fc38aa023ed4e..9bba89706e9da79cb47907732dca8826
  class ActorBorderViewController;
  class ActorUiWindowController;
  class AvatarToolbarIphController;
-@@ -298,7 +301,12 @@ class BrowserWindowFeatures {
+@@ -312,7 +315,12 @@ class BrowserWindowFeatures {
    static ui::UserDataFactoryWithOwner<BrowserWindowInterface>&
    GetUserDataFactoryForTesting();
  

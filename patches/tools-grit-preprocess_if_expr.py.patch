@@ -1,11 +1,12 @@
 diff --git a/tools/grit/preprocess_if_expr.py b/tools/grit/preprocess_if_expr.py
-index 37ae315a57098537a2ccde8aed9c283598083dec..20caeeb0171c43581b5643c6661fdb56a64c0d13 100644
+index 37ae315a57098537a2ccde8aed9c283598083dec..8eeaecbceec1cabf3f732b7d7c6fef3db330b498 100644
 --- a/tools/grit/preprocess_if_expr.py
 +++ b/tools/grit/preprocess_if_expr.py
-@@ -156,5 +156,6 @@ def main(argv):
+@@ -156,5 +156,7 @@ def main(argv):
    return
  
  
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
 +from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
  if __name__ == '__main__':
    main(sys.argv[1:])

@@ -7,7 +7,7 @@
 #include "base/strings/pattern.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/test/scoped_feature_list.h"
-#include "brave/browser/ui/brave_ui_features.h"
+#include "brave/components/brave_recap/common/features.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/constants/brave_paths.h"
 #include "build/build_config.h"
@@ -28,6 +28,7 @@
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/no_renderer_crashes_assertion.h"
 #include "net/dns/mock_host_resolver.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
 #include "brave/components/brave_wallet/browser/pref_names.h"
@@ -65,7 +66,7 @@ class BraveSchemeLoadBrowserTest : public InProcessBrowserTest,
     ui_test_utils::UrlLoadObserver load_complete(url);
     browser()->OpenURL(
         content::OpenURLParams(url, content::Referrer(),
-                               WindowOpenDisposition::kCurrentTab,
+                               ui::mojom::WindowOpenDisposition::kCurrentTab,
                                ui::PAGE_TRANSITION_TYPED, false),
         /*navigation_handle_callback=*/{});
     load_complete.Wait();
@@ -292,7 +293,7 @@ IN_PROC_BROWSER_TEST_F(BraveSchemeLoadBrowserTest, MAYBE_CrashURLTest) {
   content::ScopedAllowRendererCrashes allow_renderer_crashes(active_contents());
   browser()->OpenURL(
       content::OpenURLParams(GURL("brave://crash"), content::Referrer(),
-                             WindowOpenDisposition::kCurrentTab,
+                             ui::mojom::WindowOpenDisposition::kCurrentTab,
                              ui::PAGE_TRANSITION_TYPED, false),
       /*navigation_handle_callback=*/{});
   crash_observer.Wait();
@@ -324,7 +325,7 @@ IN_PROC_BROWSER_TEST_F(BraveSchemeLoadBrowserTest,
 class BraveSchemeLoadRecapBrowserTest : public BraveSchemeLoadBrowserTest {
  public:
   BraveSchemeLoadRecapBrowserTest() {
-    feature_list_.InitAndEnableFeature(features::kBraveRecap);
+    feature_list_.InitAndEnableFeature(brave_recap::features::kBraveRecap);
   }
 
  private:

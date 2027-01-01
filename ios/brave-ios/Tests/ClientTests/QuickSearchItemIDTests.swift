@@ -18,6 +18,7 @@ class QuickSearchItemIDTests: XCTestCase {
     Preferences.Search.disabledEngines.reset()
     Preferences.Search.quickSearchOrder.reset()
     Preferences.Search.quickSearchDisabled.reset()
+    Preferences.Search.quickSearchLegacyMigrationCompleted.reset()
   }
 
   // MARK: - Helpers
@@ -145,6 +146,41 @@ class QuickSearchItemIDTests: XCTestCase {
     searchEngines.migrateQuickSearchIfNeeded(engines: engines)
 
     XCTAssertEqual(Preferences.Search.quickSearchOrder.value, afterFirstRun)
+  }
+
+  func testMigrationImportsLegacyPrefsWhenQuickSearchOrderWasAlreadySeeded() {
+    let engines = [
+      makeEngine(engineID: "google.com", shortName: "Google"),
+      makeEngine(engineID: "bing.com", shortName: "Bing"),
+      makeEngine(engineID: "duckduckgo", shortName: "DuckDuckGo"),
+    ]
+    // Seeded by a build that still read and wrote the legacy prefs.
+    Preferences.Search.quickSearchOrder.value = [
+      "engine:google.com", "engine:bing.com", "engine:duckduckgo",
+    ]
+    Preferences.Search.quickSearchDisabled.value = []
+    // Choices made in that build after the order was seeded.
+    Preferences.Search.orderedEngines.value = ["Google", "DuckDuckGo", "Bing"]
+    Preferences.Search.disabledEngines.value = ["Bing", "DuckDuckGo"]
+
+    SearchEngines().migrateQuickSearchIfNeeded(engines: engines)
+
+    XCTAssertEqual(
+      Preferences.Search.quickSearchOrder.value,
+      ["engine:google.com", "engine:duckduckgo", "engine:bing.com"]
+    )
+    XCTAssertEqual(
+      Preferences.Search.quickSearchDisabled.value,
+      ["engine:bing.com", "engine:duckduckgo"]
+    )
+    XCTAssertTrue(Preferences.Search.quickSearchLegacyMigrationCompleted.value)
+  }
+
+  func testMigrationDoesNotRunWithoutEngines() {
+    SearchEngines().migrateQuickSearchIfNeeded(engines: [])
+
+    XCTAssertNil(Preferences.Search.quickSearchOrder.value)
+    XCTAssertFalse(Preferences.Search.quickSearchLegacyMigrationCompleted.value)
   }
 
   func testMigrationIsFirstWinsOnDuplicateShortName() {

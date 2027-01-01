@@ -9,8 +9,6 @@
 #include "chrome/browser/download/bubble/download_bubble_update_service_factory.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
-#include "chrome/browser/ui/views/frame/toolbar_button_provider.h"
-#include "chrome/browser/ui/views/toolbar/toolbar_button.h"
 #include "components/vector_icons/vector_icons.h"
 
 namespace {
@@ -65,31 +63,15 @@ void UpdateIcon_BraveImpl(BrowserView* browser_view,
                           DownloadDisplay::IconState state,
                           DownloadDisplay::IconActive active,
                           actions::ActionItem* action_item) {
-  if (!action_item) {
-    return;
-  }
-
-  auto* toolbar_button_provider = browser_view->toolbar_button_provider();
-  auto* button = toolbar_button_provider
-                     ? toolbar_button_provider->GetDownloadButton()
-                     : nullptr;
-  if (!button) {
-    return;
-  }
-
   // Use an exclamation point icon while there's an insecure download in the
   // download models.
   if (HasInsecureDownloads(browser_view)) {
     auto icon_color = browser_view->GetColorProvider()->GetColor(
         ui::kColorAlertMediumSeverityIcon);
-    button->SetIconEnabledColorsOverride(icon_color);
-    button->SetVectorIcon(vector_icons::kNotSecureWarningOldIcon);
-    const gfx::VectorIcon* new_icon = &vector_icons::kNotSecureWarningOldIcon;
     const int icon_size = action_item->GetImage().Size().height();
-    action_item->SetImage(
-        ui::ImageModel::FromVectorIcon(*new_icon, icon_color, icon_size));
+    action_item->SetImage(ui::ImageModel::FromVectorIcon(
+        vector_icons::kNotSecureWarningOldIcon, icon_color, icon_size));
   } else {
-    button->SetIconEnabledColorsOverride(std::nullopt);
     action_item->SetImage(ui::ImageModel::FromVectorIcon(
         icon, GetIconColor(state, active, browser_view->GetColorProvider())));
   }

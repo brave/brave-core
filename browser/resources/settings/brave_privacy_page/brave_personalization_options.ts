@@ -8,11 +8,11 @@ import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_
 import {
   PrefServiceObserverMixin,
   PrefServiceObserverMixinInterface,
-} from '/shared/settings/prefs2/pref_service_observer_mixin.js'
+} from '../pref_service_observer_mixin.js'
 import {
   WebUiListenerMixin,
   WebUiListenerMixinInterface,
-} from '/shared/settings/web_ui_listener_mixin.js'
+} from '../web_ui_listener_mixin.js'
 import { loadTimeData } from '../i18n_setup.js'
 
 import { getTemplate } from './brave_personalization_options.html.js'
@@ -24,7 +24,7 @@ import {
 import { assert } from 'chrome://resources/js/assert.js'
 import { SettingsToggleButtonElement } from '../controls/settings_toggle_button.js'
 
-import '/shared/settings/md_select.css.js'
+import '../site_settings/md_select.css.js'
 import 'chrome://resources/cr_elements/cr_icon/cr_icon.js'
 import '../controls/settings_dropdown_menu.js'
 import '../privacy_page/do_not_track_toggle.js'
@@ -144,6 +144,30 @@ export class SettingsBravePersonalizationOptions extends SettingsBravePersonaliz
         },
       },
       semanticHistorySearchPref_: Object,
+      // The values of `local_ai::OnDeviceSpeechModel`, and 0 for no model. The
+      // multilingual model also serves English.
+      onDeviceSpeechModelOptions_: {
+        readOnly: true,
+        type: Array,
+        value: function () {
+          const options = [
+            { value: 0, name: loadTimeData.getString('onDeviceSpeechModelOff') },
+            {
+              value: 1,
+              name: loadTimeData.getString('onDeviceSpeechModelEnglish'),
+            },
+          ]
+          if (
+            loadTimeData.getBoolean('isOnDeviceSpeechMultilingualModelAvailable')
+          ) {
+            options.push({
+              value: 2,
+              name: loadTimeData.getString('onDeviceSpeechModelMultilingual'),
+            })
+          }
+          return options
+        },
+      },
       // </if>
       requestOTRActions_: {
         readOnly: true,
@@ -179,6 +203,7 @@ export class SettingsBravePersonalizationOptions extends SettingsBravePersonaliz
   declare private isSemanticHistorySearchAvailable_: boolean
   declare private isOnDeviceSpeechModelAvailable_: boolean
   declare private semanticHistorySearchPref_: chrome.settingsPrivate.PrefObject<boolean>
+  declare private onDeviceSpeechModelOptions_: Object[]
   // </if>
   declare private requestOTRActions_: Object[]
   declare private requestOTRAction_: String

@@ -21,7 +21,7 @@ namespace {
 using VerifyInitTestCase = EndpointTestCase<VerifyInit>;
 
 const VerifyInitTestCase* Success() {
-  static const base::NoDestructor<VerifyInitTestCase> kSuccess(
+  static const base::NoDestructor<VerifyInitTestCase> kTestCase(
       {.test_name = "success",
        .http_status_code = net::HTTP_OK,
        .raw_response_body = R"({ "verificationToken": "eyJhbGciOiJFUz" })",
@@ -31,7 +31,7 @@ const VerifyInitTestCase* Success() {
              body.verification_token = "eyJhbGciOiJFUz";
              return body;
            }()}});
-  return kSuccess.get();
+  return kTestCase.get();
 }
 
 // clang-format off
@@ -52,55 +52,53 @@ const VerifyInitTestCase* Success() {
 //   - { "code": null, "error": "Internal Server Error", "status": <5xx> }
 // clang-format on
 const VerifyInitTestCase* ApplicationJsonErrorCodeIsNull() {
-  static const base::NoDestructor<VerifyInitTestCase>
-      kApplicationJsonErrorCodeIsNull(
-          {.test_name = "application_json_error_code_is_null",
-           .http_status_code = net::HTTP_BAD_REQUEST,
-           .raw_response_body =
-               R"({ "code": null,
-                    "error": "Bad Request",
-                    "status": 400 })",
-           .expected_response = {.net_error = net::OK,
-                                 .status_code = net::HTTP_BAD_REQUEST,
-                                 .body = base::unexpected([] {
-                                   VerifyInit::Response::ErrorBody body;
-                                   body.code = base::Value();
-                                   return body;
-                                 }())}});
-  return kApplicationJsonErrorCodeIsNull.get();
+  static const base::NoDestructor<VerifyInitTestCase> kTestCase(
+      {.test_name = "application_json_error_code_is_null",
+       .http_status_code = net::HTTP_BAD_REQUEST,
+       .raw_response_body =
+           R"({ "code": null,
+                "error": "Bad Request",
+                "status": 400 })",
+       .expected_response = {.net_error = net::OK,
+                             .status_code = net::HTTP_BAD_REQUEST,
+                             .body = base::unexpected([] {
+                               VerifyInit::Response::ErrorBody body;
+                               body.code = base::Value();
+                               return body;
+                             }())}});
+  return kTestCase.get();
 }
 
 const VerifyInitTestCase* ApplicationJsonErrorCodeIsNotNull() {
-  static const base::NoDestructor<VerifyInitTestCase>
-      kApplicationJsonErrorCodeIsNotNull(
-          {.test_name = "application_json_error_code_is_not_null",
-           .http_status_code = net::HTTP_FORBIDDEN,
-           .raw_response_body =
-               R"({ "code": 14007,
-                    "error": "invalid token audience",
-                    "status": 403 })",
-           .expected_response = {.net_error = net::OK,
-                                 .status_code = net::HTTP_FORBIDDEN,
-                                 .body = base::unexpected([] {
-                                   VerifyInit::Response::ErrorBody body;
-                                   body.code = base::Value(14007);
-                                   return body;
-                                 }())}});
-  return kApplicationJsonErrorCodeIsNotNull.get();
+  static const base::NoDestructor<VerifyInitTestCase> kTestCase(
+      {.test_name = "application_json_error_code_is_not_null",
+       .http_status_code = net::HTTP_FORBIDDEN,
+       .raw_response_body =
+           R"({ "code": 14007,
+                "error": "invalid token audience",
+                "status": 403 })",
+       .expected_response = {.net_error = net::OK,
+                             .status_code = net::HTTP_FORBIDDEN,
+                             .body = base::unexpected([] {
+                               VerifyInit::Response::ErrorBody body;
+                               body.code = base::Value(14007);
+                               return body;
+                             }())}});
+  return kTestCase.get();
 }
 
 // non-application/json errors:
 // - HTTP 5XX:
 //   - plain text errors returned by AWS/load balancer
 const VerifyInitTestCase* NonApplicationJsonError() {
-  static const base::NoDestructor<VerifyInitTestCase> kNonApplicationJsonError(
+  static const base::NoDestructor<VerifyInitTestCase> kTestCase(
       {.test_name = "non_application_json_error",
        .http_status_code = net::HTTP_INTERNAL_SERVER_ERROR,
        .raw_response_body = "non-application/json error",
        .expected_response = {.net_error = net::OK,
                              .status_code = net::HTTP_INTERNAL_SERVER_ERROR,
                              .body = std::nullopt}});
-  return kNonApplicationJsonError.get();
+  return kTestCase.get();
 }
 
 using VerifyInitTest = EndpointTest<VerifyInit>;

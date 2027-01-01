@@ -1,0 +1,24 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+// The ZCash wallet core runs in a hidden chrome-untrusted://zcash-core/ page.
+// The page binds ZCashCoreHost and hands the browser a ZCashCore remote.
+module brave_wallet.mojom;
+
+// Implemented by the browser, bound by the zcash-core page on start.
+interface ZCashCoreHost {
+  BindCore(pending_remote<ZCashCore> core);
+};
+
+// Implemented by the zcash-core page. Every reply carries either a value or
+// an `error`.
+interface ZCashCore {
+  // Placeholder until the wasm core lands: replies with a string made from
+  // `input`.
+  MockCall(string input) => (string? result, string? error);
+
+  // Keeps a request in flight until the browser test kills the renderer.
+  PlaceholderCallForTesting() => (string? result, string? error);
+};

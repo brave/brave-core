@@ -30,6 +30,7 @@ export default function AIChatContextsProvider(props: {
       createNewConversation: () => {},
       createNewConversationWithWorkspace: () => {},
       isMainConversation: false,
+      openThread: () => {},
     }
   }, [])
 
@@ -43,6 +44,7 @@ export default function AIChatContextsProvider(props: {
         <ConversationProvider
           {...conversationDetails}
           isNTPWidget
+          threadUuid={null}
         >
           {props.children}
         </ConversationProvider>

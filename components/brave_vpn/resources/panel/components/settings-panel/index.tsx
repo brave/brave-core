@@ -10,7 +10,8 @@ import { PanelHeader } from '../select-region-list'
 import getPanelBrowserAPI, { ManageURLType } from '../../api/panel_browser_api'
 import { getLocale } from '$web-common/locale'
 import Toggle from '@brave/nala/react/toggle'
-import { useSelector } from '../../state/hooks'
+import { useDispatch, useSelector } from '../../state/hooks'
+import * as Actions from '../../state/actions'
 
 interface Props {
   closeSettingsPanel: () => void
@@ -18,16 +19,28 @@ interface Props {
 }
 
 function SettingsPanel(props: Props) {
-  const [autoReconnect, setAutoReconnect] = React.useState({
-    available: false,
-    enabled: false
-  })
+  const [autoReconnectAvailable, setAutoReconnectAvailable] = React.useState(false)
+  const [allowLanTrafficAvailable, setAllowLanTrafficAvailable] = React.useState(false)
+  const dispatch = useDispatch()
 
+  const autoReconnectEnabled = useSelector((state) => state.autoReconnectEnabled)
   const smartProxyRoutingEnabled = useSelector((state) => state.smartProxyRoutingEnabled)
+  const allowLanTrafficEnabled = useSelector((state) => state.allowLanTrafficEnabled)
 
   React.useEffect(() => {
-    getPanelBrowserAPI().serviceHandler.getAutoReconnectState().then(setAutoReconnect)
-  }, [])
+    getPanelBrowserAPI()
+      .serviceHandler.getAutoReconnectState()
+      .then(({ available, enabled }) => {
+        setAutoReconnectAvailable(available)
+        dispatch(Actions.autoReconnectStateChanged(enabled))
+      })
+    getPanelBrowserAPI()
+      .serviceHandler.getAllowLanTraffic()
+      .then(({ available, allowed }) => {
+        setAllowLanTrafficAvailable(available)
+        dispatch(Actions.allowLanTrafficStateChanged(allowed))
+      })
+  }, [dispatch])
 
   const handleClick = (entry: ManageURLType) => {
     getPanelBrowserAPI().panelHandler.openVpnUI(entry)
@@ -47,13 +60,19 @@ function SettingsPanel(props: Props) {
     handleClick(entry)
   }
 
-  const handleToggleChange = ({ checked }: { checked: boolean }) => {
-    setAutoReconnect({ ...autoReconnect, enabled: checked })
+  const handleAutoReconnectChange = ({ checked }: { checked: boolean }) => {
+    dispatch(Actions.autoReconnectStateChanged(checked))
     getPanelBrowserAPI().serviceHandler.enableAutoReconnect(checked)
   }
 
   const handleSmartProxyRoutingChange = ({ checked }: { checked: boolean }) => {
+    dispatch(Actions.smartProxyRoutingStateChanged(checked))
     getPanelBrowserAPI().serviceHandler.enableSmartProxyRouting(checked)
+  }
+
+  const handleAllowLanTrafficChange = ({ checked }: { checked: boolean }) => {
+    dispatch(Actions.allowLanTrafficStateChanged(checked))
+    getPanelBrowserAPI().serviceHandler.allowLanTraffic(checked)
   }
 
   return (
@@ -68,11 +87,11 @@ function SettingsPanel(props: Props) {
         />
         <Styles.Divider />
         <Styles.SettingsList>
-          {autoReconnect.available && (
+          {autoReconnectAvailable && (
             <>
               <Styles.Setting
                 onClick={
-                  e => handleToggleChange({ checked: !autoReconnect.enabled })
+                  e => handleAutoReconnectChange({ checked: !autoReconnectEnabled })
                 }
               >
                 <Styles.StyledIcon name='refresh'></Styles.StyledIcon>
@@ -82,10 +101,37 @@ function SettingsPanel(props: Props) {
                   </Styles.SettingLabel>
                 </Styles.SettingLabelBox>
                 <Toggle
-                  checked={autoReconnect.enabled}
-                  onChange={handleToggleChange}
+                  checked={autoReconnectEnabled}
+                  onChange={handleAutoReconnectChange}
                   size='small'
                   aria-label={getLocale(S.BRAVE_VPN_RECONNECT_AUTOMATICALLY)}
+                />
+              </Styles.Setting>
+            </>
+          )}
+          {allowLanTrafficAvailable && (
+            <>
+              <Styles.Setting
+                onClick={
+                  e => handleAllowLanTrafficChange({
+                    checked: !allowLanTrafficEnabled
+                  })
+                }
+              >
+                <Styles.StyledIcon name='hierarchy-structure'></Styles.StyledIcon>
+                <Styles.SettingLabelBox>
+                  <Styles.SettingLabel>
+                    {getLocale(S.BRAVE_VPN_ALLOW_LAN_TRAFFIC)}
+                  </Styles.SettingLabel>
+                  <Styles.SettingDesc>
+                    {getLocale(S.BRAVE_VPN_ALLOW_LAN_TRAFFIC_DESC)}
+                  </Styles.SettingDesc>
+                </Styles.SettingLabelBox>
+                <Toggle
+                  checked={allowLanTrafficEnabled}
+                  onChange={handleAllowLanTrafficChange}
+                  size='small'
+                  aria-label={getLocale(S.BRAVE_VPN_ALLOW_LAN_TRAFFIC)}
                 />
               </Styles.Setting>
             </>

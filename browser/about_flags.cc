@@ -10,6 +10,7 @@
 #include "brave/browser/brave_browser_features.h"
 #include "brave/browser/net/features.h"
 #include "brave/browser/ui/brave_ui_features.h"
+#include "brave/browser/ui/peek/buildflags/buildflags.h"
 #include "brave/browser/updater/buildflags.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/brave_ads/buildflags/buildflags.h"
@@ -17,6 +18,7 @@
 #include "brave/components/brave_education/buildflags.h"
 #include "brave/components/brave_news/common/buildflags/buildflags.h"
 #include "brave/components/brave_origin/features.h"
+#include "brave/components/brave_recap/common/features.h"
 #include "brave/components/brave_rewards/core/buildflags/buildflags.h"
 #include "brave/components/brave_rewards/core/features.h"
 #include "brave/components/brave_shields/core/common/features.h"
@@ -159,6 +161,10 @@
 #include "brave/browser/ui/page_info/features.h"
 #include "brave/browser/ui/screenshot/features.h"
 #include "brave/components/sidebar/common/features.h"
+#endif
+
+#if BUILDFLAG(ENABLE_PEEK)
+#include "brave/browser/ui/peek/peek_features.h"
 #endif
 
 #define EXPAND_FEATURE_ENTRIES(...) __VA_ARGS__,
@@ -601,6 +607,25 @@ const char* const kBraveSyncImplLink[1] = {"https://github.com/brave/go-sync"};
       FEATURE_VALUE_TYPE(                                                     \
           features::kBraveAndroidMergeInstallPwaAndCreateShortcut),           \
   })
+#define BRAVE_ANDROID_EXTENSIONS                               \
+  EXPAND_FEATURE_ENTRIES({                                     \
+      "brave-android-extensions",                              \
+      "Brave extension support",                               \
+      "Enable browser extension support. Requires a restart.", \
+      kOsAndroid,                                              \
+      FEATURE_VALUE_TYPE(features::kBraveAndroidExtensions),   \
+  })
+#define BRAVE_ANDROID_SYNC_PASSWORDS_IN_PROFILE_STORE                      \
+  EXPAND_FEATURE_ENTRIES({                                                 \
+      "brave-android-sync-passwords-in-profile-store",                     \
+      "Sync passwords in profile store",                                   \
+      "Sync passwords via the profile store (like desktop) instead of "    \
+      "the account store, migrating existing passwords on startup. Not "   \
+      "cleanly reversible once enabled.",                                  \
+      kOsAndroid,                                                          \
+      FEATURE_VALUE_TYPE(                                                  \
+          brave_sync::features::kBraveAndroidSyncPasswordsInProfileStore), \
+  })
 #else
 #define BRAVE_BACKGROUND_VIDEO_PLAYBACK_ANDROID
 #define BRAVE_YOUTUBE_FULLSCREEN_SETTINGS_WORKAROUND_ANDROID
@@ -610,6 +635,8 @@ const char* const kBraveSyncImplLink[1] = {"https://github.com/brave/go-sync"};
 #define BRAVE_CUSTOM_SEARCH_ENGINES
 #define BRAVE_ANDROID_TAB_GROUPS_SETTINGS
 #define BRAVE_ANDROID_MERGE_INSTALL_PWA_AND_CREATE_SHORTCUT
+#define BRAVE_ANDROID_EXTENSIONS
+#define BRAVE_ANDROID_SYNC_PASSWORDS_IN_PROFILE_STORE
 #endif  // BUILDFLAG(IS_ANDROID)
 
 #if !BUILDFLAG(IS_ANDROID)
@@ -655,13 +682,6 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
           "Pinned tabs are shared across windows",                            \
           kOsWin | kOsMac | kOsLinux,                                         \
           FEATURE_VALUE_TYPE(tabs::kBraveSharedPinnedTabs),                   \
-      },                                                                      \
-      {                                                                       \
-          "brave-horizontal-tabs-update",                                     \
-          "Updated horizontal tabs design",                                   \
-          "Updates the look and feel or horizontal tabs",                     \
-          kOsWin | kOsMac | kOsLinux,                                         \
-          FEATURE_VALUE_TYPE(tabs::kBraveHorizontalTabsUpdate),               \
       },                                                                      \
       {                                                                       \
           "brave-vertical-tab-scroll-bar",                                    \
@@ -781,14 +801,15 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
 #define BRAVE_PAGE_INFO_FEATURE_ENTRIES
 #endif  // defined(TOOLKIT_VIEWS)
 
-#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
-#define BRAVE_MIDDLE_CLICK_AUTOSCROLL_FEATURE_ENTRY                      \
-  EXPAND_FEATURE_ENTRIES({                                               \
-      "middle-button-autoscroll",                                        \
-      "Middle button autoscroll",                                        \
-      "Enables autoscrolling when the middle mouse button is clicked",   \
-      kOsMac | kOsLinux,                                                 \
-      FEATURE_VALUE_TYPE(blink::features::kMiddleButtonClickAutoscroll), \
+// Exposes upstream's Linux-only #middle-click-autoscroll feature on Mac.
+#if BUILDFLAG(IS_MAC)
+#define BRAVE_MIDDLE_CLICK_AUTOSCROLL_FEATURE_ENTRY                    \
+  EXPAND_FEATURE_ENTRIES({                                             \
+      "middle-button-autoscroll",                                      \
+      "Middle button autoscroll",                                      \
+      "Enables autoscrolling when the middle mouse button is clicked", \
+      kOsMac,                                                          \
+      FEATURE_VALUE_TYPE(blink::features::kMiddleClickAutoscroll),     \
   })
 #else
 #define BRAVE_MIDDLE_CLICK_AUTOSCROLL_FEATURE_ENTRY
@@ -957,6 +978,15 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
           "Renders LaTeX expressions in assistant responses as typeset math.", \
           kOsWin | kOsMac | kOsLinux | kOsAndroid,                             \
           FEATURE_VALUE_TYPE(ai_chat::features::kAIChatMathRendering),         \
+      },                                                                       \
+      {                                                                        \
+          "brave-ai-chat-completion-notifications",                            \
+          "Brave AI Chat Completion Notifications",                            \
+          "Shows a notification when a response finishes in a conversation "   \
+          "that isn't open.",                                                  \
+          kOsWin | kOsMac | kOsLinux,                                          \
+          FEATURE_VALUE_TYPE(                                                  \
+              ai_chat::features::kAIChatCompletionNotifications),              \
       })
 #else
 #define BRAVE_AI_CHAT_FEATURE_ENTRIES
@@ -977,13 +1007,13 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
 // different name to bypass the expiry system while controlling the
 // same underlying kHistoryEmbeddings feature.
 #if BUILDFLAG(ENABLE_LOCAL_AI)
-#define BRAVE_HISTORY_EMBEDDINGS_FLAG                                   \
-  EXPAND_FEATURE_ENTRIES({                                              \
-      "brave-history-embeddings",                                       \
-      "History Embeddings",                                             \
-      "Enables semantic history search using local embeddings.",        \
-      kOsDesktop,                                                       \
-      FEATURE_VALUE_TYPE(brave_history_embeddings::kHistoryEmbeddings), \
+#define BRAVE_HISTORY_EMBEDDINGS_FLAG                             \
+  EXPAND_FEATURE_ENTRIES({                                        \
+      "brave-history-embeddings",                                 \
+      "History Embeddings",                                       \
+      "Enables semantic history search using local embeddings.",  \
+      kOsDesktop,                                                 \
+      FEATURE_VALUE_TYPE(history_embeddings::kHistoryEmbeddings), \
   })
 #else
 #define BRAVE_HISTORY_EMBEDDINGS_FLAG
@@ -998,8 +1028,18 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
       kOsDesktop,                                                     \
       FEATURE_VALUE_TYPE(local_ai::kBraveOnDeviceSpeechRecognition),  \
   })
+#define BRAVE_ON_DEVICE_SPEECH_MULTILINGUAL_FLAG                      \
+  EXPAND_FEATURE_ENTRIES({                                            \
+      "brave-on-device-speech-multilingual",                          \
+      "Brave On-Device Multilingual Speech Recognition",              \
+      "Enables on-device speech recognition in languages other than " \
+      "English. Needs Brave On-Device Speech Recognition.",           \
+      kOsDesktop,                                                     \
+      FEATURE_VALUE_TYPE(local_ai::kBraveOnDeviceSpeechMultilingual), \
+  })
 #else
 #define BRAVE_ON_DEVICE_SPEECH_RECOGNITION_FLAG
+#define BRAVE_ON_DEVICE_SPEECH_MULTILINGUAL_FLAG
 #endif  // BUILDFLAG(ENABLE_LOCAL_AI)
 
 #define BRAVE_OMNIBOX_FEATURES                                                \
@@ -1123,13 +1163,13 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
       }))
 
 #if !BUILDFLAG(IS_ANDROID)
-#define BRAVE_WORKSPACE_FEATURE_ENTRY                            \
-  EXPAND_FEATURE_ENTRIES({                                       \
-      "brave-workspace",                                         \
-      "Brave Workspace",                                         \
-      "Save sets of windows and tabs into loadable workspaces.", \
-      kOsWin | kOsLinux | kOsMac,                                \
-      FEATURE_VALUE_TYPE(features::kWorkspaces),                 \
+#define BRAVE_WORKSPACE_FEATURE_ENTRY                    \
+  EXPAND_FEATURE_ENTRIES({                               \
+      "brave-workspace",                                 \
+      "Brave Workspace",                                 \
+      "Group tabs into distinct Workspaces by category", \
+      kOsWin | kOsLinux | kOsMac,                        \
+      FEATURE_VALUE_TYPE(features::kWorkspaces),         \
   })
 #else
 #define BRAVE_WORKSPACE_FEATURE_ENTRY
@@ -1175,6 +1215,18 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
 #else
 #define BRAVE_SPLIT_VIEW_LINK_FEATURE_ENTRY
 #endif
+
+#define BRAVE_PEEK_FEATURE_ENTRY                                              \
+  IF_BUILDFLAG(ENABLE_PEEK,                                                   \
+               EXPAND_FEATURE_ENTRIES({                                       \
+                   "brave-peek",                                              \
+                   "Brave Peek",                                              \
+                   "Opens links in a floating preview over the current tab. " \
+                   "Triggered by "                                            \
+                   "Shift+click and the link context menu.",                  \
+                   kOsDesktop,                                                \
+                   FEATURE_VALUE_TYPE(peek::features::kBravePeek),            \
+               }))
 
 // Keep the last item empty.
 #define LAST_BRAVE_FEATURE_ENTRIES_ITEM
@@ -1234,8 +1286,8 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
           "Brave Recap",                                                       \
           "Enables brave://recap, a shareable summary of what Shields has "    \
           "blocked over the lifetime of the profile",                          \
-          kOsDesktop,                                                          \
-          FEATURE_VALUE_TYPE(features::kBraveRecap),                           \
+          kOsAll,                                                              \
+          FEATURE_VALUE_TYPE(brave_recap::features::kBraveRecap),              \
       },                                                                       \
       {                                                                        \
           "brave-ntp-refresh-enabled",                                         \
@@ -1295,6 +1347,15 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
           "been loaded from a filter list",                                    \
           kOsAll,                                                              \
           FEATURE_VALUE_TYPE(brave_shields::features::kBraveAdblockCspRules),  \
+      },                                                                       \
+      {                                                                        \
+          "brave-adblock-replace-rules",                                       \
+          "Enable support for replace rules",                                  \
+          "Applies additional replace rules to pages for which a $replace "    \
+          "rule has been loaded from a filter list",                           \
+          kOsAll,                                                              \
+          FEATURE_VALUE_TYPE(                                                  \
+              brave_shields::features::kBraveAdblockReplaceRules),             \
       },                                                                       \
       {                                                                        \
           "brave-adblock-default-1p-blocking",                                 \
@@ -1468,6 +1529,14 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
               net::features::kBraveProvisionalTLDEphemeralLifetime),           \
       },                                                                       \
       {                                                                        \
+          "brave-cookie-jar-shared-version",                                   \
+          "CookieJar shared-memory version",                                   \
+          "Use shared memory to skip document.cookie IPCs when cookies have "  \
+          "not changed. Disable to force the sync IPC path.",                  \
+          kOsAll,                                                              \
+          FEATURE_VALUE_TYPE(net::features::kBraveCookieJarSharedVersion),     \
+      },                                                                       \
+      {                                                                        \
           "brave-ephemeral-storage-keep-alive",                                \
           "Ephemeral Storage Keep Alive",                                      \
           "Keep ephemeral storage partitions alive for a specified time "      \
@@ -1590,17 +1659,6 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
               blink::features::kBraveBlockScreenFingerprinting),               \
       },                                                                       \
       {                                                                        \
-          "brave-webgl-balanced-fingerprinting-protections",                   \
-          "Add more protections for graphics in balanced fingerprinting",      \
-          "Adds extra protections when sites asks for device specific "        \
-          "information from the graphics APIs. It also adds noise to APIs "    \
-          "that enumerates webgl extensions which can be used to fingerprint " \
-          "users across sites.",                                               \
-          kOsDesktop | kOsAndroid,                                             \
-          FEATURE_VALUE_TYPE(                                                  \
-              blink::features::kWebGLBalancedFingerprintingProtection),        \
-      },                                                                       \
-      {                                                                        \
           "brave-tor-windows-https-only",                                      \
           "Use HTTPS-Only Mode in Private Windows with Tor",                   \
           "Prevents Private Windows with Tor from making any insecure HTTP "   \
@@ -1615,6 +1673,16 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
           "by rounding all DOMHighResTimeStamps to the nearest millisecond.",  \
           kOsAll,                                                              \
           FEATURE_VALUE_TYPE(blink::features::kBraveRoundTimeStamps),          \
+      },                                                                       \
+      {                                                                        \
+          "brave-reporting-api",                                               \
+          "Enable Reporting API",                                              \
+          "Controls whether the Chromium Reporting API is enabled. When "      \
+          "enabled, the Reporting API ignores Background Sync site "           \
+          "permission "                                                        \
+          "checks.",                                                           \
+          kOsDesktop | kOsAndroid,                                             \
+          FEATURE_VALUE_TYPE(blink::features::kBraveReportingAPI),             \
       },                                                                       \
       {                                                                        \
           "restrict-event-source-pool",                                        \
@@ -1632,20 +1700,21 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
           FEATURE_VALUE_TYPE(features::kBraveCopyCleanLinkByDefault),          \
       },                                                                       \
       {                                                                        \
-          "brave-clean-link-js-api",                                           \
-          "Sanitize URLs in the clipboard",                                    \
-          "Sanitize URLs in the clipboard when they are added via the JS API " \
-          "(share/copy buttons). ",                                            \
-          kOsWin | kOsLinux | kOsMac,                                          \
-          FEATURE_VALUE_TYPE(features::kBraveCopyCleanLinkFromJs),             \
-      },                                                                       \
-      {                                                                        \
           "brave-global-privacy-control-enabled",                              \
           "Enable Global Privacy Control",                                     \
           "Enable the Sec-GPC request header and the "                         \
           "navigator.globalPrivacyControl JS API",                             \
           kOsAll,                                                              \
           FEATURE_VALUE_TYPE(blink::features::kBraveGlobalPrivacyControl),     \
+      },                                                                       \
+      {                                                                        \
+          "brave-window-management",                                           \
+          "Enable Window Management API",                                      \
+          "Expose Window.getScreenDetails(), Screen.isExtended and "           \
+          "Screen.onchange to websites. They reveal the screens attached "     \
+          "to your device, which can be used to fingerprint you.",             \
+          kOsAll,                                                              \
+          FEATURE_VALUE_TYPE(blink::features::kBraveWindowManagement),         \
       },                                                                       \
       {                                                                        \
           "https-by-default",                                                  \
@@ -1781,6 +1850,8 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
   BRAVE_SAFE_BROWSING_ANDROID                                                  \
   BRAVE_ANDROID_TAB_GROUPS_SETTINGS                                            \
   BRAVE_ANDROID_MERGE_INSTALL_PWA_AND_CREATE_SHORTCUT                          \
+  BRAVE_ANDROID_EXTENSIONS                                                     \
+  BRAVE_ANDROID_SYNC_PASSWORDS_IN_PROFILE_STORE                                \
   BRAVE_CUSTOM_PROFILE_IMAGE_FEATURE_ENTRY                                     \
   BRAVE_CUSTOM_SEARCH_ENGINES                                                  \
   BRAVE_CHANGE_ACTIVE_TAB_ON_SCROLL_EVENT_FEATURE_ENTRIES                      \
@@ -1793,6 +1864,7 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
   BRAVE_AI_CHAT_TAB_MANAGEMENT_TOOL_ENTRY                                      \
   BRAVE_HISTORY_EMBEDDINGS_FLAG                                                \
   BRAVE_ON_DEVICE_SPEECH_RECOGNITION_FLAG                                      \
+  BRAVE_ON_DEVICE_SPEECH_MULTILINGUAL_FLAG                                     \
   BRAVE_OMNIBOX_FEATURES                                                       \
   BRAVE_MIDDLE_CLICK_AUTOSCROLL_FEATURE_ENTRY                                  \
   BRAVE_UPGRADE_WHEN_IDLE_FEATURE_ENTRY                                        \
@@ -1818,6 +1890,7 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
   BRAVE_SCREENSHOT_FEATURE_ENTRY                                               \
   BRAVE_SIDEBAR_WEB_PANEL_FEATURE_ENTRY                                        \
   BRAVE_SPLIT_VIEW_LINK_FEATURE_ENTRY                                          \
+  BRAVE_PEEK_FEATURE_ENTRY                                                     \
   LAST_BRAVE_FEATURE_ENTRIES_ITEM  // Keep it as the last item.
 namespace flags_ui {
 namespace {

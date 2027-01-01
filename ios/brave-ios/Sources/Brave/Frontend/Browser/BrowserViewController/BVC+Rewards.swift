@@ -139,7 +139,7 @@ extension BrowserViewController {
 
 extension TabBrowserData {
   func reportPageLoad(to rewards: BraveRewards) {
-    guard let tab, let url = tab.visibleURL, !url.isLocal, !tab.isPrivate
+    guard let tab, let url = tab.lastCommittedURL, !url.isLocal, !tab.isPrivate
     else {
       return
     }

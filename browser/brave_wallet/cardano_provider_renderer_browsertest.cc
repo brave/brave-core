@@ -3,9 +3,11 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+#include <memory>
 #include <optional>
 
 #include "base/functional/callback_helpers.h"
+#include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/path_service.h"
 #include "brave/browser/brave_content_browser_client.h"
@@ -16,6 +18,8 @@
 #include "brave/components/brave_wallet/browser/test_utils.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/brave_wallet/common/features.h"
+#include "brave/components/brave_wallet/renderer/js_cardano_provider.h"
+#include "brave/components/brave_wallet/renderer/v8_helper.h"
 #include "brave/components/constants/brave_paths.h"
 #include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
@@ -23,14 +27,19 @@
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "content/public/common/content_client.h"
+#include "content/public/renderer/render_frame.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/content_mock_cert_verifier.h"
+#include "content/public/test/render_view_test.h"
 #include "mojo/public/cpp/bindings/binder_map.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
+#include "third_party/blink/public/web/web_frame.h"
+#include "third_party/blink/public/web/web_local_frame.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 
 namespace brave_wallet {
 
@@ -222,7 +231,8 @@ class CardanoProviderRendererTest : public InProcessBrowserTest {
     // the navigations below.
     ASSERT_TRUE(GetKeyringService()->RestoreWalletSync(
         kMnemonicScarePiece, kTestWalletPassword, false));
-    content::SetBrowserClientForTesting(&test_content_browser_client_);
+    old_client_ =
+        content::SetBrowserClientForTesting(&test_content_browser_client_);
     base::FilePath test_data_dir =
         base::PathService::CheckedGet(brave::DIR_TEST_DATA);
     https_server_.ServeFilesFromDirectory(test_data_dir);
@@ -241,12 +251,19 @@ class CardanoProviderRendererTest : public InProcessBrowserTest {
     ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
   }
 
+  void TearDownOnMainThread() override {
+    if (old_client_) {
+      content::SetBrowserClientForTesting(old_client_);
+    }
+    InProcessBrowserTest::TearDownOnMainThread();
+  }
+
   content::WebContents* web_contents(BrowserWindowInterface* browser) const {
     return browser->tab_strip_model()->GetActiveWebContents();
   }
 
   void ReloadAndWaitForLoadStop(BrowserWindowInterface* browser) {
-    chrome::Reload(browser, WindowOpenDisposition::kCurrentTab);
+    chrome::Reload(browser, ui::mojom::WindowOpenDisposition::kCurrentTab);
     ASSERT_TRUE(content::WaitForLoadStop(web_contents(browser)));
   }
 
@@ -264,6 +281,7 @@ class CardanoProviderRendererTest : public InProcessBrowserTest {
   base::test::ScopedFeatureList scoped_feature_list_;
   content::ContentMockCertVerifier mock_cert_verifier_;
   net::test_server::EmbeddedTestServerHandle test_server_handle_;
+  raw_ptr<content::ContentBrowserClient> old_client_ = nullptr;
 };
 
 class CardanoProviderDisabledRendererTest : public CardanoProviderRendererTest {
@@ -821,9 +839,8 @@ IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, GetUtxos) {
         .WillByDefault([&](const std::optional<std::string>& amount,
                            mojom::CardanoProviderPaginationPtr paginate,
                            TestCardanoApi::GetUtxosCallback callback) {
-          EXPECT_EQ("1", amount.value());
-          EXPECT_EQ(2, paginate->page);
-          EXPECT_EQ(3, paginate->limit);
+          EXPECT_EQ("1", amount);
+          EXPECT_EQ(mojom::CardanoProviderPagination::New(2, 3), paginate);
           std::move(callback).Run(std::vector<std::string>({"1", "2"}),
                                   nullptr);
         });
@@ -890,8 +907,7 @@ IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, GetUtxos) {
                            mojom::CardanoProviderPaginationPtr paginate,
                            TestCardanoApi::GetUtxosCallback callback) {
           EXPECT_FALSE(amount);
-          EXPECT_EQ(2, paginate->page);
-          EXPECT_EQ(3, paginate->limit);
+          EXPECT_EQ(mojom::CardanoProviderPagination::New(2, 3), paginate);
           std::move(callback).Run(std::vector<std::string>({"1", "2"}),
                                   nullptr);
         });
@@ -1735,6 +1751,101 @@ IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, NotInstalled) {
 
   auto result = EvalJs(web_contents(browser()), kCheckCardanoProviderScript);
   EXPECT_EQ(base::Value(false), result);
+}
+
+// The installer is called directly, not from DidClearWindowObject(), so that a
+// frame removed by the test doesn't also reach Blink code that doesn't expect
+// it.
+class CardanoFrameRemovalTest : public content::RenderViewTest {
+ public:
+  void SetUp() override {
+    content::RenderViewTest::SetUp();
+    LoadHTMLWithUrlOverride(
+        R"(<html><body><iframe id="child"></iframe></body></html>)",
+        "https://example.test");
+    blink::WebFrame* child = GetMainFrame()->FirstChild();
+    ASSERT_TRUE(child);
+    lifetime_observer_ = std::make_unique<RenderFrameLifetimeObserver>(
+        content::RenderFrame::FromWebFrame(child->ToWebLocalFrame()));
+  }
+
+  void TearDown() override {
+    lifetime_observer_.reset();
+    content::RenderViewTest::TearDown();
+  }
+
+ protected:
+  std::unique_ptr<RenderFrameLifetimeObserver> lifetime_observer_;
+};
+
+// The install goes through when the page defines nothing, so
+// DoesNotRunPageScript and DoesNotRunPageProxyTrap don't pass just because the
+// installer can't run here.
+TEST_F(CardanoFrameRemovalTest, InstallsWhenFrameIsNotRemoved) {
+  base::WeakPtr<content::RenderFrame> frame = lifetime_observer_->GetWeakPtr();
+  ASSERT_TRUE(frame.get());
+
+  JSCardanoProvider::Install(frame);
+
+  EXPECT_NE(nullptr, frame.get());
+  int installed = 0;
+  ASSERT_TRUE(ExecuteJavaScriptAndReturnIntValue(
+      u"Number(!!document.getElementById('child').contentWindow.cardano && "
+      u"!!document.getElementById('child').contentWindow.cardano.brave)",
+      &installed));
+  EXPECT_EQ(1, installed);
+}
+
+// An installer that runs after another one that removed the frame is called
+// with a frame that is already gone.
+TEST_F(CardanoFrameRemovalTest, SkipsAFrameThatIsAlreadyGone) {
+  base::WeakPtr<content::RenderFrame> frame = lifetime_observer_->GetWeakPtr();
+  ASSERT_TRUE(frame.get());
+  ExecuteJavaScriptForTests("document.getElementById('child').remove()");
+  ASSERT_EQ(nullptr, frame.get());
+
+  JSCardanoProvider::Install(frame);
+}
+
+// A page's accessor on window.cardano must not run: it could remove the frame.
+TEST_F(CardanoFrameRemovalTest, DoesNotRunPageScript) {
+  ExecuteJavaScriptForTests(R"((() => {
+    const f = document.getElementById('child');
+    window.getterRuns = 0;
+    Object.defineProperty(f.contentWindow, 'cardano', {
+      get() { ++window.getterRuns; f.remove(); }
+    });
+  })())");
+  base::WeakPtr<content::RenderFrame> frame = lifetime_observer_->GetWeakPtr();
+  ASSERT_TRUE(frame.get());
+
+  JSCardanoProvider::Install(frame);
+
+  EXPECT_NE(nullptr, frame.get());
+  int runs = -1;
+  ASSERT_TRUE(ExecuteJavaScriptAndReturnIntValue(u"window.getterRuns", &runs));
+  EXPECT_EQ(0, runs);
+}
+
+// window.cardano can be a page's Proxy. Its trap must not run when the
+// installer defines window.cardano.brave on it.
+TEST_F(CardanoFrameRemovalTest, DoesNotRunPageProxyTrap) {
+  ExecuteJavaScriptForTests(R"((() => {
+    const f = document.getElementById('child');
+    window.trapRuns = 0;
+    f.contentWindow.cardano = new Proxy({}, {
+      defineProperty() { ++window.trapRuns; f.remove(); return true; }
+    });
+  })())");
+  base::WeakPtr<content::RenderFrame> frame = lifetime_observer_->GetWeakPtr();
+  ASSERT_TRUE(frame.get());
+
+  JSCardanoProvider::Install(frame);
+
+  EXPECT_NE(nullptr, frame.get());
+  int runs = -1;
+  ASSERT_TRUE(ExecuteJavaScriptAndReturnIntValue(u"window.trapRuns", &runs));
+  EXPECT_EQ(0, runs);
 }
 
 }  // namespace brave_wallet

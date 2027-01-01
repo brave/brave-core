@@ -10,7 +10,7 @@
 #include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
 #include "brave/browser/ui/views/side_panel/ai_chat/ai_chat_movable_side_panel_web_view.h"
-#include "brave/browser/ui/views/side_panel/ai_chat/ai_chat_side_panel_link_opener.h"
+#include "brave/browser/ui/views/side_panel/side_panel_link_opener.h"
 #include "brave/browser/ui/webui/ai_chat/ai_chat_ui.h"
 #include "brave/components/ai_chat/core/common/ai_chat_urls.h"
 #include "brave/components/ai_chat/core/common/features.h"
@@ -28,8 +28,8 @@
 #include "content/public/browser/web_contents_delegate.h"
 #include "content/public/common/referrer.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/base/page_transition_types.h"
-#include "ui/base/window_open_disposition.h"
 #include "ui/views/widget/widget.h"
 #include "url/gurl.h"
 
@@ -152,7 +152,7 @@ content::WebContents* AIChatSidePanelWebView::AddNewContents(
     content::WebContents* source,
     std::unique_ptr<content::WebContents> new_contents,
     const GURL& target_url,
-    WindowOpenDisposition disposition,
+    ui::mojom::WindowOpenDisposition disposition,
     const blink::mojom::WindowFeatures& window_features,
     bool user_gesture,
     bool* was_blocked) {
@@ -166,9 +166,12 @@ content::WebContents* AIChatSidePanelWebView::AddNewContents(
     return nullptr;
   }
 
-  return ai_chat::OpenSidePanelLinkContents(browser, std::move(new_contents),
-                                            target_url, window_features,
-                                            user_gesture);
+  return brave::OpenSidePanelLinkContents(
+      browser, std::move(new_contents), target_url, window_features,
+      user_gesture,
+      ai_chat::features::IsAIChatGlobalSidePanelEverywhereEnabled()
+          ? brave::SidePanelLinkTarget::kActiveTab
+          : brave::SidePanelLinkTarget::kNewForegroundTab);
 }
 
 void AIChatSidePanelWebView::DidOpenRequestedURL(
@@ -176,12 +179,12 @@ void AIChatSidePanelWebView::DidOpenRequestedURL(
     content::RenderFrameHost* source_render_frame_host,
     const GURL& url,
     const content::Referrer& referrer,
-    WindowOpenDisposition disposition,
+    ui::mojom::WindowOpenDisposition disposition,
     ui::PageTransition transition,
     bool started_from_context_menu,
     bool renderer_initiated) {
-  ai_chat::RecordSidePanelLinkOpener(new_contents, source_render_frame_host,
-                                     referrer);
+  brave::RecordSidePanelLinkOpener(new_contents, source_render_frame_host,
+                                   referrer);
 }
 
 void AIChatSidePanelWebView::RunFileChooser(
@@ -205,10 +208,12 @@ content::WebContents* AIChatSidePanelWebView::OpenURLFromTab(
         navigation_handle_callback) {
   auto* browser = FindNormalBrowser(source->GetBrowserContext());
   if (browser &&
-      (params.disposition == WindowOpenDisposition::kNewForegroundTab ||
-       params.disposition == WindowOpenDisposition::kNewBackgroundTab ||
-       params.disposition == WindowOpenDisposition::kNewWindow ||
-       params.disposition == WindowOpenDisposition::kOffTheRecord)) {
+      (params.disposition ==
+           ui::mojom::WindowOpenDisposition::kNewForegroundTab ||
+       params.disposition ==
+           ui::mojom::WindowOpenDisposition::kNewBackgroundTab ||
+       params.disposition == ui::mojom::WindowOpenDisposition::kNewWindow ||
+       params.disposition == ui::mojom::WindowOpenDisposition::kOffTheRecord)) {
     return browser->OpenURL(params, std::move(navigation_handle_callback));
   }
   return WebUIContentsWrapper::Host::OpenURLFromTab(

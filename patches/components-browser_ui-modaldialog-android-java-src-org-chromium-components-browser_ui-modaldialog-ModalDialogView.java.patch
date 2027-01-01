@@ -1,0 +1,12 @@
+diff --git a/components/browser_ui/modaldialog/android/java/src/org/chromium/components/browser_ui/modaldialog/ModalDialogView.java b/components/browser_ui/modaldialog/android/java/src/org/chromium/components/browser_ui/modaldialog/ModalDialogView.java
+index 8af19b4beedb3510cb80c1158ce868a6dea68007..6dae494d7051b2d575dc646c9feaef0751d43eca 100644
+--- a/components/browser_ui/modaldialog/android/java/src/org/chromium/components/browser_ui/modaldialog/ModalDialogView.java
++++ b/components/browser_ui/modaldialog/android/java/src/org/chromium/components/browser_ui/modaldialog/ModalDialogView.java
+@@ -839,6 +839,7 @@ public class ModalDialogView extends BoundedLinearLayout implements View.OnClick
+     @Override
+     public boolean dispatchTouchEvent(MotionEvent e) {
+         if (mBlockInput) return true;
++        BraveModalDialogTouchFilter.onDispatchTouchEvent(this, e, mOnTouchFilteredCallback);
+ 
+         return super.dispatchTouchEvent(e);
+     }

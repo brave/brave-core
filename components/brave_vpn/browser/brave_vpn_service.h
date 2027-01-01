@@ -24,6 +24,7 @@
 class BraveAppMenuBrowserTest;
 class BraveAppMenuModelBrowserTest;
 class BraveBrowserCommandControllerTest;
+class BraveVPNControllerTest;
 #endif  // !BUILDFLAG(IS_ANDROID)
 
 namespace brave_vpn {
@@ -123,7 +124,9 @@ class BraveVpnService : public mojom::ServiceHandler, public KeyedService {
 #if !BUILDFLAG(IS_ANDROID)
   void NotifyConnectionStateChanged(mojom::ConnectionState state);
   void NotifySelectedRegionChanged(mojom::RegionPtr region);
+  void NotifyAutoReconnectStateChanged(bool enabled);
   void NotifySmartProxyRoutingStateChanged(bool enabled);
+  void NotifyAllowLanTrafficStateChanged(bool enabled);
   void NotifyAgentFailure();
 #endif  // !BUILDFLAG(IS_ANDROID)
 
@@ -135,6 +138,7 @@ class BraveVpnService : public mojom::ServiceHandler, public KeyedService {
   friend class ::BraveAppMenuBrowserTest;
   friend class ::BraveAppMenuModelBrowserTest;
   friend class ::BraveBrowserCommandControllerTest;
+  friend class ::BraveVPNControllerTest;
 #endif  // !BUILDFLAG(IS_ANDROID)
 
 #if !BUILDFLAG(IS_ANDROID)

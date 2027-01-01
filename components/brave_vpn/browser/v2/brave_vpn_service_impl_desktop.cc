@@ -7,12 +7,15 @@
 #include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "base/functional/bind.h"
-#include "base/notimplemented.h"
+#include "base/logging.h"
+#include "base/notreached.h"
 #include "base/types/expected.h"
 #include "brave/components/brave_vpn/browser/v2/api/brave_vpn_api_client.h"
 #include "brave/components/brave_vpn/browser/v2/brave_vpn_service_impl.h"
+#include "brave/components/brave_vpn/browser/v2/metrics_reporter.h"
 #include "brave/components/brave_vpn/browser/v2/purchased_state_manager.h"
 #include "brave/components/brave_vpn/common/brave_vpn_constants.h"
 #include "brave/components/brave_vpn/common/brave_vpn_utils.h"
@@ -20,7 +23,12 @@
 #include "brave/components/brave_vpn/common/mojom/browser_agent.mojom.h"
 #include "brave/components/version_info/version_info.h"
 #include "components/version_info/version_info.h"
+#include "mojo/public/cpp/bindings/callback_helpers.h"
 #include "third_party/icu/source/i18n/unicode/timezone.h"
+
+#if BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
+#include "brave/components/brave_vpn/browser/v2/region_conversions.h"
+#endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
 
 namespace brave_vpn::v2 {
 namespace {
@@ -43,6 +51,33 @@ void RunCreateSupportTicketCallback(
                           success ? std::string() : std::move(result).error());
 }
 }  // namespace
+
+void BraveVpnServiceImpl::GetAllRegions(GetAllRegionsCallback callback) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  auto* host = GetConnectedBrowserHost();
+  if (!host) {
+    VLOG(1) << __func__ << ": agent not available";
+    std::move(callback).Run({});
+    return;
+  }
+#if BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
+  host->GetAllRegions(base::BindOnce(
+      [](GetAllRegionsCallback callback,
+         std::vector<mojom::VpnRegionPtr> agent_regions) {
+        std::vector<mojom::RegionPtr> regions;
+        regions.reserve(agent_regions.size());
+        for (auto& agent_region : agent_regions) {
+          regions.push_back(BrowserRegionFromAgent(std::move(agent_region)));
+        }
+        std::move(callback).Run(std::move(regions));
+      },
+      mojo::WrapCallbackWithDefaultInvokeIfNotRun(
+          std::move(callback), std::vector<mojom::RegionPtr>())));
+#else
+  // GetConnectedBrowserHost() always returns nullptr without V2 apps.
+  NOTREACHED();
+#endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
+}
 
 bool BraveVpnServiceImpl::IsConnected() const {
   return connection_state_ == mojom::ConnectionState::CONNECTED &&
@@ -67,7 +102,9 @@ std::string BraveVpnServiceImpl::GetLastConnectionError() const {
 }
 
 void BraveVpnServiceImpl::RecordWidgetUsageMetrics(bool new_usage) {
-  NOTIMPLEMENTED();
+  if (metrics_reporter_) {
+    metrics_reporter_->RecordWidgetUsage(new_usage);
+  }
 }
 
 void BraveVpnServiceImpl::GetConnectionState(
@@ -96,19 +133,32 @@ void BraveVpnServiceImpl::Disconnect() {
 
 void BraveVpnServiceImpl::GetSelectedRegion(
     GetSelectedRegionCallback callback) {
-  // TODO(https://github.com/brave/brave-browser/issues/54624)
-  NOTIMPLEMENTED();
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+#if BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
+  if (agent_state_) {
+    std::move(callback).Run(agent_state_->selected_region.Clone());
+    return;
+  }
+#endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
   std::move(callback).Run(mojom::Region::New());
 }
 
 void BraveVpnServiceImpl::SetSelectedRegion(mojom::RegionPtr region) {
-  // TODO(https://github.com/brave/brave-browser/issues/54624)
-  NOTIMPLEMENTED();
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (auto* host = GetConnectedBrowserHost()) {
+    host->SelectRegion(region->name);
+  } else {
+    VLOG(1) << __func__ << ": agent not available";
+  }
 }
 
 void BraveVpnServiceImpl::ClearSelectedRegion() {
-  // TODO(https://github.com/brave/brave-browser/issues/54624)
-  NOTIMPLEMENTED();
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (auto* host = GetConnectedBrowserHost()) {
+    host->SelectRegionAutomatically();
+  } else {
+    VLOG(1) << __func__ << ": agent not available";
+  }
 }
 
 void BraveVpnServiceImpl::GetProductUrls(GetProductUrlsCallback callback) {
@@ -143,7 +193,7 @@ void BraveVpnServiceImpl::GetSupportData(GetSupportDataCallback callback) {
   if (agent_state_) {
     last_hostname = agent_state_->last_hostname;
   }
-#endif
+#endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
   std::move(callback).Run(
       version_info::GetBraveVersionWithoutChromiumMajorVersion(),
       std::string(version_info::GetOSType()), std::move(last_hostname),
@@ -162,6 +212,11 @@ void BraveVpnServiceImpl::ResetConnectionState() {
 void BraveVpnServiceImpl::EnableAutoReconnect(bool enable) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   if (auto* host = GetConnectedBrowserHost()) {
+#if BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
+    if (agent_state_) {
+      agent_state_->auto_reconnect.Request(enable);
+    }
+#endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
     host->SetAutoReconnectState(enable);
   } else {
     VLOG(1) << __func__ << ": agent not available";
@@ -176,15 +231,20 @@ void BraveVpnServiceImpl::GetAutoReconnectState(
 #if BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
   if (agent_state_) {
     auto_reconnect_available = true;
-    auto_reconnect_enabled = agent_state_->auto_reconnect_enabled;
+    auto_reconnect_enabled = agent_state_->auto_reconnect.enabled();
   }
-#endif
+#endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
   std::move(callback).Run(auto_reconnect_available, auto_reconnect_enabled);
 }
 
 void BraveVpnServiceImpl::EnableSmartProxyRouting(bool enable) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   if (auto* host = GetConnectedBrowserHost()) {
+#if BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
+    if (agent_state_) {
+      agent_state_->smart_proxy_routing.Request(enable);
+    }
+#endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
     host->SetSmartProxyRoutingState(enable);
   } else {
     VLOG(1) << __func__ << ": agent not available";
@@ -197,15 +257,20 @@ void BraveVpnServiceImpl::GetSmartProxyRoutingState(
   bool smart_proxy_routing_enabled = false;
 #if BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
   if (agent_state_) {
-    smart_proxy_routing_enabled = agent_state_->smart_proxy_routing_enabled;
+    smart_proxy_routing_enabled = agent_state_->smart_proxy_routing.enabled();
   }
-#endif
+#endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
   std::move(callback).Run(smart_proxy_routing_enabled);
 }
 
 void BraveVpnServiceImpl::AllowLanTraffic(bool allow) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   if (auto* host = GetConnectedBrowserHost()) {
+#if BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
+    if (agent_state_) {
+      agent_state_->allow_lan_traffic.Request(allow);
+    }
+#endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
     host->SetAllowLanTrafficState(allow);
   } else {
     VLOG(1) << __func__ << ": agent not available";
@@ -219,10 +284,10 @@ void BraveVpnServiceImpl::GetAllowLanTraffic(
   bool allow_lan_traffic_enabled = false;
 #if BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
   if (agent_state_) {
-    allow_lan_traffic_available = agent_state_->allow_lan_traffic_available;
-    allow_lan_traffic_enabled = agent_state_->allow_lan_traffic_enabled;
+    allow_lan_traffic_available = true;
+    allow_lan_traffic_enabled = agent_state_->allow_lan_traffic.enabled();
   }
-#endif
+#endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
   std::move(callback).Run(allow_lan_traffic_available,
                           allow_lan_traffic_enabled);
 }
@@ -263,6 +328,10 @@ void BraveVpnServiceImpl::UpdateConnectionState(
   connection_state_ = state;
   if (connection_error) {
     last_connection_error_ = std::move(*connection_error);
+  }
+  if (metrics_reporter_) {
+    metrics_reporter_->OnConnectionStateChanged(
+        state == mojom::ConnectionState::CONNECTED);
   }
   NotifyConnectionStateChanged(state);
 }

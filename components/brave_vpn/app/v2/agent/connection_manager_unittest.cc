@@ -19,13 +19,16 @@
 #include "base/location.h"
 #include "base/run_loop.h"
 #include "base/scoped_observation.h"
+#include "base/strings/strcat.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/test/power_monitor_test.h"
 #include "base/test/task_environment.h"
 #include "base/time/time.h"
 #include "brave/components/brave_vpn/app/v2/agent/connection_api.h"
+#include "brave/components/brave_vpn/app/v2/agent/helper_client.h"
 #include "brave/components/brave_vpn/app/v2/agent/test/fake_connection_api.h"
 #include "brave/components/brave_vpn/app/v2/agent/test/fake_connection_manager.h"
+#include "brave/components/brave_vpn/app/v2/agent/test/vpn_region_test_util.h"
 #include "brave/components/brave_vpn/common/mojom/browser_agent.mojom.h"
 #include "net/base/mock_network_change_notifier.h"
 #include "net/base/network_change_notifier.h"
@@ -40,11 +43,6 @@ class TestObserver : public ConnectionManager::Observer {
   struct ConnectionStateUpdate {
     mojom::VpnConnectionState state;
     std::optional<std::string> error_message;
-  };
-
-  struct AllowLanTrafficStateUpdate {
-    bool available = false;
-    bool enabled = false;
   };
 
   explicit TestObserver(ConnectionManager& manager) {
@@ -65,8 +63,14 @@ class TestObserver : public ConnectionManager::Observer {
       std::move(quit_on_awaited_state_).Run();
     }
   }
-  void OnSelectedRegionChanged(const mojom::VpnRegion& region) override {
-    selected_region_name_updates_.push_back(region.name);
+  void OnRegionSelectionChanged(
+      const mojom::VpnRegionSelection& selection) override {
+    region_selection_updates_.push_back(
+        selection.is_automatic
+            ? base::StrCat({"auto(",
+                            selection.region ? selection.region->name : "",
+                            ")"})
+            : selection.region->name);
   }
   void OnAutoReconnectStateChanged(bool enabled) override {
     auto_reconnect_state_updates_.push_back(enabled);
@@ -74,9 +78,8 @@ class TestObserver : public ConnectionManager::Observer {
   void OnSmartProxyRoutingStateChanged(bool enabled) override {
     smart_proxy_routing_state_updates_.push_back(enabled);
   }
-  void OnAllowLanTrafficStateChanged(bool available, bool enabled) override {
-    allow_lan_traffic_state_updates_.push_back(
-        AllowLanTrafficStateUpdate{.available = available, .enabled = enabled});
+  void OnAllowLanTrafficStateChanged(bool enabled) override {
+    allow_lan_traffic_state_updates_.push_back(enabled);
   }
   void OnLastHostnameChanged(const std::string& hostname) override {
     last_hostname_updates_.push_back(hostname);
@@ -85,8 +88,8 @@ class TestObserver : public ConnectionManager::Observer {
   const std::vector<ConnectionStateUpdate>& connection_state_updates() const {
     return connection_state_updates_;
   }
-  const std::vector<std::string>& selected_region_name_updates() const {
-    return selected_region_name_updates_;
+  const std::vector<std::string>& region_selection_updates() const {
+    return region_selection_updates_;
   }
   const std::vector<bool>& auto_reconnect_state_updates() const {
     return auto_reconnect_state_updates_;
@@ -94,8 +97,7 @@ class TestObserver : public ConnectionManager::Observer {
   const std::vector<bool>& smart_proxy_routing_state_updates() const {
     return smart_proxy_routing_state_updates_;
   }
-  const std::vector<AllowLanTrafficStateUpdate>&
-  allow_lan_traffic_state_updates() const {
+  const std::vector<bool>& allow_lan_traffic_state_updates() const {
     return allow_lan_traffic_state_updates_;
   }
   const std::vector<std::string>& last_hostname_updates() const {
@@ -116,10 +118,10 @@ class TestObserver : public ConnectionManager::Observer {
   mojom::VpnConnectionState awaited_state_ =
       mojom::VpnConnectionState::kDisconnected;
   base::OnceClosure quit_on_awaited_state_;
-  std::vector<std::string> selected_region_name_updates_;
+  std::vector<std::string> region_selection_updates_;
   std::vector<bool> auto_reconnect_state_updates_;
   std::vector<bool> smart_proxy_routing_state_updates_;
-  std::vector<AllowLanTrafficStateUpdate> allow_lan_traffic_state_updates_;
+  std::vector<bool> allow_lan_traffic_state_updates_;
   std::vector<std::string> last_hostname_updates_;
   base::ScopedObservation<ConnectionManager, ConnectionManager::Observer>
       observation_{this};
@@ -183,40 +185,44 @@ TEST_F(ConnectionManagerTest, UpdatesErrorMessageAtSameConnectionState) {
   EXPECT_EQ(std::nullopt, manager_.error_message());
 }
 
-// Regions are compared by value, not by pointer: a new but equal region is no
-// change.
-TEST_F(ConnectionManagerTest, UpdatesSelectedRegion) {
-  EXPECT_EQ("", manager_.current_region().name);
+// Region selections are compared by value, not by pointer: a new but equal
+// region selection is no change.
+TEST_F(ConnectionManagerTest, UpdatesRegionSelection) {
+  EXPECT_TRUE(manager_.region_selection().is_automatic);
+  EXPECT_TRUE(manager_.region_selection().region.is_null());
 
-  manager_.UpdateSelectedRegion(mojom::VpnRegion::New("Europe"));
-  manager_.UpdateSelectedRegion(mojom::VpnRegion::New("Europe"));
-  manager_.UpdateSelectedRegion(mojom::VpnRegion::New("Asia"));
+  manager_.UpdateRegionSelection(MakeTestPickedSelection("Europe"));
+  manager_.UpdateRegionSelection(MakeTestPickedSelection("Europe"));
+  manager_.UpdateRegionSelection(MakeTestPickedSelection("Asia"));
+  EXPECT_FALSE(manager_.region_selection().is_automatic);
+  ASSERT_TRUE(manager_.region_selection().region);
+  EXPECT_EQ("Asia", manager_.region_selection().region->name);
 
-  EXPECT_EQ("Asia", manager_.current_region().name);
-  EXPECT_EQ((std::vector<std::string>{"Europe", "Asia"}),
-            observer_.selected_region_name_updates());
+  manager_.UpdateRegionSelection(MakeTestAutomaticSelection(std::nullopt));
+  manager_.UpdateRegionSelection(MakeTestAutomaticSelection("America"));
+  EXPECT_TRUE(manager_.region_selection().is_automatic);
+  ASSERT_TRUE(manager_.region_selection().region);
+  EXPECT_EQ("America", manager_.region_selection().region->name);
+
+  manager_.UpdateRegionSelection(MakeTestPickedSelection("America"));
+  EXPECT_FALSE(manager_.region_selection().is_automatic);
+  ASSERT_TRUE(manager_.region_selection().region);
+  EXPECT_EQ("America", manager_.region_selection().region->name);
+  EXPECT_EQ((std::vector<std::string>{"Europe", "Asia", "auto()",
+                                      "auto(America)", "America"}),
+            observer_.region_selection_updates());
 }
 
-// Both fields count: a change to either one alone must notify.
 TEST_F(ConnectionManagerTest, UpdatesAllowLanTrafficState) {
-  EXPECT_FALSE(manager_.allow_lan_traffic_available());
   EXPECT_FALSE(manager_.allow_lan_traffic_enabled());
 
-  // Only |available| changes from the initial {false, false}.
-  manager_.UpdateAllowLanTrafficState(true, false);
-  // Only |enabled| changes.
-  manager_.UpdateAllowLanTrafficState(true, true);
-  manager_.UpdateAllowLanTrafficState(true, true);
+  manager_.UpdateAllowLanTrafficState(true);
+  manager_.UpdateAllowLanTrafficState(true);
+  manager_.UpdateAllowLanTrafficState(false);
 
-  EXPECT_TRUE(manager_.allow_lan_traffic_available());
-  EXPECT_TRUE(manager_.allow_lan_traffic_enabled());
-
-  const auto& updates = observer_.allow_lan_traffic_state_updates();
-  ASSERT_EQ(2u, updates.size());
-  EXPECT_TRUE(updates[0].available);
-  EXPECT_FALSE(updates[0].enabled);
-  EXPECT_TRUE(updates[1].available);
-  EXPECT_TRUE(updates[1].enabled);
+  EXPECT_FALSE(manager_.allow_lan_traffic_enabled());
+  EXPECT_EQ((std::vector<bool>{true, false}),
+            observer_.allow_lan_traffic_state_updates());
 }
 
 TEST_F(ConnectionManagerTest, UpdatesAutoReconnectState) {
@@ -261,6 +267,9 @@ class ConnectionManagerSessionTest : public testing::Test {
  protected:
   using State = mojom::VpnConnectionState;
   using FailureReason = ConnectionApi::FailureReason;
+
+  // The helper is there unless a test takes it away.
+  ConnectionManagerSessionTest() { HelperConnects(); }
 
   std::unique_ptr<ConnectionApi> CreateConnectionApi(
       ConnectionApi::Delegate* delegate) {
@@ -357,6 +366,15 @@ class ConnectionManagerSessionTest : public testing::Test {
   void DeliverNetworkChangeNow(
       net::NetworkChangeNotifier::ConnectionType type) {
     manager_.OnNetworkChanged(type);
+  }
+
+  // Each hands the manager what HelperClient reports about the helper.
+  void HelperConnects() { manager_.OnHelperConnected(); }
+  void HelperDisconnects() { manager_.OnHelperDisconnected(); }
+  void HelperNotRunning() { manager_.OnHelperNotRunning(); }
+  void HelperConnectionFails() {
+    manager_.OnHelperConnectionFailed(
+        HelperClient::Error::kServerNotResponding);
   }
 
   // Puts the system to sleep, as PowerMonitor reports it.
@@ -718,11 +736,33 @@ TEST_F(ConnectionManagerSessionTest, CallbacksWithoutSessionAreIgnored) {
 }
 
 TEST_F(ConnectionManagerSessionTest, SetAutoReconnectStateNotifies) {
+  manager_.SetAutoReconnectState(false);
+  manager_.SetAutoReconnectState(true);
   manager_.SetAutoReconnectState(true);
 
   EXPECT_TRUE(manager_.auto_reconnect_enabled());
-  EXPECT_EQ((std::vector<bool>{true}),
+  EXPECT_EQ((std::vector<bool>{false, true, true}),
             observer_.auto_reconnect_state_updates());
+}
+
+TEST_F(ConnectionManagerSessionTest, SetSmartProxyRoutingStateNotifies) {
+  manager_.SetSmartProxyRoutingState(false);
+  manager_.SetSmartProxyRoutingState(true);
+  manager_.SetSmartProxyRoutingState(true);
+
+  EXPECT_TRUE(manager_.smart_proxy_routing_enabled());
+  EXPECT_EQ((std::vector<bool>{false, true, true}),
+            observer_.smart_proxy_routing_state_updates());
+}
+
+TEST_F(ConnectionManagerSessionTest, SetAllowLanTrafficStateNotifies) {
+  manager_.SetAllowLanTrafficState(false);
+  manager_.SetAllowLanTrafficState(true);
+  manager_.SetAllowLanTrafficState(true);
+
+  EXPECT_TRUE(manager_.allow_lan_traffic_enabled());
+  EXPECT_EQ((std::vector<bool>{false, true, true}),
+            observer_.allow_lan_traffic_state_updates());
 }
 
 TEST_F(ConnectionManagerSessionTest, DroppedTunnelIsRestored) {
@@ -1254,6 +1294,337 @@ TEST_F(ConnectionManagerSessionTest, ConnectAfterTeardownSurvivesSuspend) {
 
   WaitForAttemptAfterTeardown();
   EXPECT_EQ(2, api_log_.connect_requests);
+}
+
+// A session started before the helper is there waits for it, and is shown as
+// connecting meanwhile.
+TEST_F(ConnectionManagerSessionTest, ConnectWaitsForHelper) {
+  HelperDisconnects();
+
+  manager_.Connect();
+  EXPECT_EQ(State::kConnecting, state());
+  EXPECT_EQ(0, api_log_.created);
+
+  HelperConnects();
+  EXPECT_EQ(1, api_log_.connect_requests);
+
+  api().ReportEstablished();
+  EXPECT_EQ((std::vector<State>{State::kConnecting, State::kConnected}),
+            ObservedStates());
+}
+
+// A helper already known to be unavailable fails the session right away.
+TEST_F(ConnectionManagerSessionTest, ConnectFailsWhenHelperIsUnavailable) {
+  HelperDisconnects();
+  HelperNotRunning();
+
+  manager_.Connect();
+  EXPECT_EQ(State::kInternalError, state());
+
+  FastForwardBy(kSessionLongTime);
+  EXPECT_EQ(State::kInternalError, state());
+  EXPECT_EQ(0, api_log_.created);
+}
+
+TEST_F(ConnectionManagerSessionTest, HelperFailureEndsWaitForHelper) {
+  HelperDisconnects();
+  manager_.Connect();
+
+  HelperConnectionFails();
+  EXPECT_EQ(State::kInternalError, state());
+
+  // Nothing is waiting for the helper anymore once it is back.
+  HelperConnects();
+  EXPECT_EQ(State::kInternalError, state());
+  EXPECT_EQ(0, api_log_.created);
+}
+
+TEST_F(ConnectionManagerSessionTest, WaitForHelperTimesOut) {
+  HelperDisconnects();
+  manager_.Connect();
+
+  FastForwardBy(kTransitionTimeout - kSessionTick);
+  EXPECT_EQ(State::kConnecting, state());
+
+  FastForwardBy(kSessionTick);
+  EXPECT_EQ(State::kInternalError, state());
+  EXPECT_EQ(0, api_log_.created);
+}
+
+// Time spent waiting for the helper doesn't count against the API.
+TEST_F(ConnectionManagerSessionTest, HelperArrivalRestartsTransitionTimeout) {
+  HelperDisconnects();
+  manager_.Connect();
+  FastForwardBy(kTransitionTimeout - kSessionTick);
+  HelperConnects();
+
+  FastForwardBy(kTransitionTimeout - kSessionTick);
+  EXPECT_EQ(State::kConnecting, state());
+
+  FastForwardBy(kSessionTick);
+  EXPECT_EQ(State::kConnectFailed, state());
+}
+
+// With auto-reconnect on, the tunnel comes back with the helper however long
+// its restart takes, even once it has been reported as not running.
+TEST_F(ConnectionManagerSessionTest, AutoReconnectOutlastsHelperRestart) {
+  manager_.SetAutoReconnectState(true);
+  ConnectAndEstablish();
+  HelperDisconnects();
+  api().ReportTerminated();
+  HelperNotRunning();
+
+  FastForwardBy(kSessionLongTime);
+  EXPECT_EQ(State::kInternalError, state());
+  EXPECT_EQ(1, api_log_.connect_requests);
+
+  HelperConnects();
+  EXPECT_EQ(State::kConnecting, state());
+  EXPECT_EQ(2, api_log_.connect_requests);
+}
+
+// A Connect() while the helper is unavailable is kept the same way.
+TEST_F(ConnectionManagerSessionTest, AutoReconnectConnectsOnceHelperIsBack) {
+  manager_.SetAutoReconnectState(true);
+  HelperDisconnects();
+  HelperNotRunning();
+
+  manager_.Connect();
+  EXPECT_EQ(State::kInternalError, state());
+
+  HelperConnects();
+  EXPECT_EQ(State::kConnecting, state());
+  EXPECT_EQ(1, api_log_.connect_requests);
+}
+
+TEST_F(ConnectionManagerSessionTest, DisconnectWhileWaitingForHelper) {
+  HelperDisconnects();
+  manager_.Connect();
+
+  manager_.Disconnect();
+  EXPECT_EQ(State::kDisconnected, state());
+
+  HelperConnects();
+  FastForwardBy(kSessionLongTime);
+  EXPECT_EQ(State::kDisconnected, state());
+  EXPECT_EQ(0, api_log_.created);
+}
+
+// What a helper reported before it connected no longer counts once it has.
+TEST_F(ConnectionManagerSessionTest, ReturningHelperIsAvailableAgain) {
+  HelperDisconnects();
+  HelperNotRunning();
+  HelperConnects();
+
+  manager_.Connect();
+  EXPECT_EQ(State::kConnecting, state());
+  EXPECT_EQ(1, api_log_.connect_requests);
+}
+
+// The tunnel may survive the helper, but its protections don't, so it is taken
+// down. Without auto-reconnect that is an error, and the helper coming back
+// doesn't restore the tunnel: that is left to the user.
+TEST_F(ConnectionManagerSessionTest, HelperLossTakesTunnelDown) {
+  ConnectAndEstablish();
+
+  HelperDisconnects();
+  EXPECT_EQ(State::kDisconnecting, state());
+  EXPECT_EQ(1, api_log_.disconnect_requests);
+
+  api().ReportTerminated();
+  EXPECT_EQ(State::kInternalError, state());
+
+  HelperConnects();
+  FastForwardBy(kSessionLongTime);
+  EXPECT_EQ(State::kInternalError, state());
+  EXPECT_EQ(1, api_log_.connect_requests);
+}
+
+// An attempt in progress is aborted the same way.
+TEST_F(ConnectionManagerSessionTest, HelperLossAbortsAttempt) {
+  manager_.Connect();
+
+  HelperDisconnects();
+  EXPECT_EQ(State::kDisconnecting, state());
+  EXPECT_EQ(1, api_log_.disconnect_requests);
+
+  // The attempt completing just before the teardown changes nothing.
+  api().ReportEstablished();
+  EXPECT_EQ(State::kDisconnecting, state());
+
+  api().ReportTerminated();
+  EXPECT_EQ(State::kInternalError, state());
+}
+
+// A teardown the API never answers is given up on, as any other.
+TEST_F(ConnectionManagerSessionTest, UnansweredTeardownAfterHelperLossFails) {
+  ConnectAndEstablish();
+  HelperDisconnects();
+
+  FastForwardBy(kTransitionTimeout);
+  EXPECT_EQ(State::kInternalError, state());
+  EXPECT_EQ(1, api_log_.destroyed);
+}
+
+// With auto-reconnect on, losing the helper is still shown as an error once the
+// tunnel is down, and nothing is retried without the helper. The tunnel is
+// restored as soon as the helper is back.
+TEST_F(ConnectionManagerSessionTest, AutoReconnectRestoresTunnelWithHelper) {
+  manager_.SetAutoReconnectState(true);
+  ConnectAndEstablish();
+
+  HelperDisconnects();
+  api().ReportTerminated();
+  EXPECT_EQ(State::kInternalError, state());
+
+  FastForwardBy(MaxRetryDelay(1));
+  EXPECT_EQ(1, api_log_.connect_requests);
+
+  HelperConnects();
+  EXPECT_EQ(2, api_log_.connect_requests);
+
+  api().ReportEstablished();
+  EXPECT_EQ((std::vector<State>{State::kConnecting, State::kConnected,
+                                State::kDisconnecting, State::kInternalError,
+                                State::kConnecting, State::kConnected}),
+            ObservedStates());
+}
+
+TEST_F(ConnectionManagerSessionTest, WaitingRetryResumesWithHelper) {
+  manager_.SetAutoReconnectState(true);
+  manager_.Connect();
+  FailAttempt();
+  ASSERT_EQ(State::kWaitingRetry, state());
+
+  HelperDisconnects();
+  EXPECT_EQ(State::kInternalError, state());
+
+  FastForwardBy(MaxRetryDelay(1));
+  EXPECT_EQ(1, api_log_.connect_requests);
+
+  HelperConnects();
+  EXPECT_EQ(2, api_log_.connect_requests);
+}
+
+// Clearing the error drops the intent that auto-reconnect kept.
+TEST_F(ConnectionManagerSessionTest, ResetDropsIntentKeptForHelper) {
+  manager_.SetAutoReconnectState(true);
+  ConnectAndEstablish();
+  HelperDisconnects();
+  api().ReportTerminated();
+  ASSERT_EQ(State::kInternalError, state());
+
+  manager_.ResetConnectionState();
+  EXPECT_EQ(State::kDisconnected, state());
+
+  HelperConnects();
+  EXPECT_EQ(State::kDisconnected, state());
+  EXPECT_EQ(1, api_log_.connect_requests);
+}
+
+// So does turning auto-reconnect off, while the error stays.
+TEST_F(ConnectionManagerSessionTest, DisablingAutoReconnectDropsKeptIntent) {
+  manager_.SetAutoReconnectState(true);
+  ConnectAndEstablish();
+  HelperDisconnects();
+  api().ReportTerminated();
+  ASSERT_EQ(State::kInternalError, state());
+
+  manager_.SetAutoReconnectState(false);
+  EXPECT_EQ(State::kInternalError, state());
+
+  HelperConnects();
+  EXPECT_EQ(State::kInternalError, state());
+  EXPECT_EQ(1, api_log_.connect_requests);
+}
+
+// The teardown the user asked for goes on, and ends as a plain disconnect.
+TEST_F(ConnectionManagerSessionTest, HelperLossDuringTeardownDisconnects) {
+  ConnectAndEstablish();
+  manager_.Disconnect();
+
+  HelperDisconnects();
+  EXPECT_EQ(State::kDisconnecting, state());
+  EXPECT_EQ(1, api_log_.disconnect_requests);
+
+  api().ReportTerminated();
+  EXPECT_EQ(State::kDisconnected, state());
+}
+
+// A Connect() that arrived during the teardown still happens, once the helper
+// is back.
+TEST_F(ConnectionManagerSessionTest, ConnectAfterTeardownWaitsForHelper) {
+  ConnectAndEstablish();
+  manager_.Disconnect();
+  manager_.Connect();
+
+  HelperDisconnects();
+  api().ReportTerminated();
+  EXPECT_EQ(State::kConnecting, state());
+
+  HelperConnects();
+  EXPECT_EQ(2, api_log_.connect_requests);
+}
+
+// Without a session, losing the helper changes nothing the user sees.
+TEST_F(ConnectionManagerSessionTest, HelperLossWithoutSessionIsSilent) {
+  manager_.Connect();
+  FailAttempt();
+  ASSERT_EQ(State::kConnectFailed, state());
+  const auto updates = ObservedStates().size();
+
+  HelperDisconnects();
+  EXPECT_EQ(State::kConnectFailed, state());
+  EXPECT_EQ(updates, ObservedStates().size());
+}
+
+// The helper coming back before the teardown is answered doesn't change why the
+// tunnel went down.
+TEST_F(ConnectionManagerSessionTest, HelperFlipDuringTeardownIsStillAnError) {
+  ConnectAndEstablish();
+  HelperDisconnects();
+  ASSERT_EQ(State::kDisconnecting, state());
+
+  HelperConnects();
+  EXPECT_EQ(State::kDisconnecting, state());
+
+  api().ReportTerminated();
+  EXPECT_EQ(State::kInternalError, state());
+
+  FastForwardBy(kSessionLongTime);
+  EXPECT_EQ(1, api_log_.connect_requests);
+}
+
+// With auto-reconnect on and the helper back, the tunnel is restored right
+// away: it didn't fail, so there is no backoff to wait out.
+TEST_F(ConnectionManagerSessionTest, HelperFlipDuringTeardownReconnectsNow) {
+  manager_.SetAutoReconnectState(true);
+  ConnectAndEstablish();
+  HelperDisconnects();
+  HelperConnects();
+
+  api().ReportTerminated();
+  WaitForAttemptAfterTeardown();
+  EXPECT_EQ(2, api_log_.connect_requests);
+}
+
+// The effects of helper connection loss do not carry over between sessions.
+TEST_F(ConnectionManagerSessionTest, HelperLossDoesNotOutliveItsTeardown) {
+  ConnectAndEstablish();
+  HelperDisconnects();
+  HelperConnects();
+  manager_.Disconnect();
+  api().ReportTerminated();
+  ASSERT_EQ(State::kDisconnected, state());
+
+  // The next session connects as usual.
+  ConnectAndEstablish();
+  ASSERT_EQ(State::kConnected, state());
+
+  // Its tunnel then drops on its own. Without auto-reconnect that is a plain
+  // disconnect, not the error left over from the helper's loss.
+  api().ReportTerminated();
+  EXPECT_EQ(State::kDisconnected, state());
 }
 
 }  // namespace brave_vpn::v2

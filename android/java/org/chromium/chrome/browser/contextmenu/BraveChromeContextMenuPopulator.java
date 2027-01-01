@@ -18,6 +18,7 @@ import org.chromium.components.embedder_support.contextmenu.ContextMenuItemDeleg
 import org.chromium.components.embedder_support.contextmenu.ContextMenuNativeDelegate;
 import org.chromium.components.embedder_support.contextmenu.ContextMenuParams;
 import org.chromium.ui.modelutil.MVCListAdapter.ModelList;
+import org.chromium.ui.mojom.MenuSourceType;
 
 import java.util.List;
 import java.util.function.Supplier;
@@ -74,6 +75,14 @@ public class BraveChromeContextMenuPopulator extends ChromeContextMenuPopulator 
                                         result, ContextMenuItemDelegate.ClipboardType.LINK_URL));
 
         return true;
+    }
+
+    // Extension page items open a menu on any touch long-press, which cancels
+    // page gestures such as hold-for-2x in video players.
+    static boolean shouldAddMenuModelBridgeItems(ContextMenuParams params) {
+        return !params.isPage()
+                || params.getSourceType() == MenuSourceType.MOUSE
+                || params.getSourceType() == MenuSourceType.KEYBOARD;
     }
 
     private Profile getProfile() {

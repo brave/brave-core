@@ -15,3 +15,10 @@ substitutions:
       target: java
       list_name: sources
       literal: brave_browser_bookmarks_android_sources
+
+  - description: Depend on the bookmark parser the bookmark bridge declares.
+    insert_into_list:
+      target: android
+      list_name: deps
+      values:
+        - //components/user_data_importer/utility:bookmarks

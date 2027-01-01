@@ -24,6 +24,10 @@ namespace ai_chat {
 base::span<const webui::LocalizedString> GetLocalizedStrings();
 std::vector<mojom::ActionGroupPtr> GetActionMenuList();
 
+// The most a streamed Leo or BYOM response may be. At about 200 bytes per
+// streamed token, this is well above any model's output limit.
+inline constexpr size_t kMaxStreamedResponseBytes = 64 * 1024 * 1024;
+
 // Serialized into the `brave_capability` request field. Any capability a
 // conversation can enable needs an entry, or CreateJSONRequestBody CHECKs.
 inline constexpr auto kCapabilityStringMap =

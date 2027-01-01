@@ -26,12 +26,20 @@ BUILDER_SPEC = {
         'target_cpu': [],
         'custom_deps': {},
         'custom_vars': {},
+        'global_vars': {},
+    },
+    'brave_config': {
+        'is_brave_release_build': False,
+        'ignore_patch_version_number': False,
+        'use_brave_hermetic_toolchain': False,
     },
 }
 
-SYNC = {'target_os': [], 'target_cpu': []}
-
-TARGETS = {'compile': ['brave:all'], 'tests': ['a_test']}
+# A builder's entry in its group's targets spec.
+TARGETS_SPEC = {
+    'additional_compile_targets': ['brave:all'],
+    'gtest_tests': [{'name': 'a_test', 'test': 'a_test'}],
+}
 
 
 def properties(
@@ -43,7 +51,7 @@ def properties(
     `builder_ids` unless they are given."""
     builder_id = {'builder': name}
     return {
-        '$brave_tests_builder_config': {
+        '$browser/brave_tests_builder_config': {
             'builder_config': {
                 'builder_db': {
                     'entries': [
@@ -67,8 +75,7 @@ def write_builder(
     *,
     gn_args: dict | None = None,
     properties_json: dict | None = None,
-    sync: dict | None = None,
-    targets: dict | None = None,
+    targets_spec: dict | None = None,
     omit: tuple[str, ...] = (),
 ) -> None:
     """Writes a builder's generated output under *output_dir*.
@@ -83,14 +90,15 @@ def write_builder(
         'properties.json': (
             properties(name) if properties_json is None else properties_json
         ),
-        'sync.json': SYNC if sync is None else sync,
-        'targets.json': TARGETS if targets is None else targets,
+        'targets/brave.test.json': {
+            name: TARGETS_SPEC if targets_spec is None else targets_spec
+        },
     }
     for filename, content in files.items():
         if filename not in omit:
-            (builder_dir / filename).write_text(
-                json.dumps(content), encoding='utf-8'
-            )
+            path = builder_dir / filename
+            path.parent.mkdir(exist_ok=True)
+            path.write_text(json.dumps(content), encoding='utf-8')
 
 
 def _use(test_case: unittest.TestCase, module, attr: str, value) -> None:
@@ -120,7 +128,7 @@ def use_src_dir(test_case: unittest.TestCase) -> Path:
 
 
 def use_dotenv(test_case: unittest.TestCase, contents: str) -> None:
-    """Points the secrets `.env` at a file with *contents* for the test."""
+    """Points the secrets file at one with *contents* for the test."""
     path = _scratch_dir(test_case) / '.env'
     path.write_text(contents, encoding='utf-8')
     _use(test_case, dotenv, 'DEFAULT_PATH', path)

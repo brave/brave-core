@@ -9,6 +9,8 @@ import os
 import re
 import sys
 
+sys.path.append(os.path.abspath('script'))
+
 import brave_chromium_utils
 import chromium_presubmit_overrides
 import override_utils
@@ -241,7 +243,6 @@ def CheckChangeLintsClean(input_api, output_api):
 
 
 def CheckPylint(input_api, output_api):
-    extra_paths_list = os.environ['PYTHONPATH'].split(os.pathsep)
     disabled_warnings = [
         'import-outside-toplevel',
         'line-too-long',
@@ -268,7 +269,7 @@ def CheckPylint(input_api, output_api):
     return input_api.canned_checks.RunPylint(
         input_api,
         output_api,
-        extra_paths_list=extra_paths_list,
+        extra_paths_list=[brave_chromium_utils.wspath('//brave/script')],
         disabled_warnings=disabled_warnings,
         version='3.2',
     )
@@ -279,6 +280,7 @@ def CheckLicense(input_api, output_api):
 
     files_to_check = input_api.DEFAULT_FILES_TO_CHECK + (r'.+\.gni?$',)
     files_to_skip = input_api.DEFAULT_FILES_TO_SKIP + (
+        r'infra/config/generated/',
         r"ios/browser/api/brave_rewards/legacy_database/core_data_models/",
         r'win_build_output/',
     )
@@ -821,6 +823,33 @@ def CheckNoCommittedSecretsFiles(input_api, output_api):
     ]
 
 
+def CheckBotsSnapshotForFilterChanges(input_api, output_api):
+    """Verifies the builders' specs carry the test filter files changed."""
+    if not any(
+        f.LocalPath().startswith(input_api.os_path.join('test', 'filters', ''))
+        for f in input_api.AffectedFiles()
+    ):
+        return []
+    bots_py = input_api.os_path.join(
+        input_api.PresubmitLocalPath(), 'infra', 'bots', 'bots.py'
+    )
+    return input_api.RunTests(
+        [
+            input_api.Command(
+                name='bots.py snapshot --check',
+                cmd=[
+                    input_api.python3_executable,
+                    bots_py,
+                    'snapshot',
+                    '--check',
+                ],
+                kwargs={},
+                message=output_api.PresubmitError,
+            ),
+        ]
+    )
+
+
 # DON'T ADD NEW BRAVE CHECKS AFTER THIS LINE.
 #
 # This call inlines Chromium checks into current scope from src/PRESUBMIT.py. We
@@ -1164,6 +1193,13 @@ def CheckTodoBugReferences(_original_check, input_api, output_api):
             )
         ]
     return []
+
+
+@chromium_presubmit_overrides.override_check(globals())
+def CheckRuff(_original_check, input_api, output_api):
+    # Upstream skips Chromium directories that run Ruff in their own PRESUBMIT,
+    # which here would skip Brave's chrome/, components/, tools/, etc.
+    return input_api.canned_checks.RunRuff(input_api, output_api)
 
 
 # DON'T ADD NEW CHECKS HERE, ADD THEM BEFORE FIRST inline_presubmit().

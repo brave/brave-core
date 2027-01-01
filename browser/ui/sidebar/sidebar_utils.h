@@ -7,7 +7,9 @@
 #define BRAVE_BROWSER_UI_SIDEBAR_SIDEBAR_UTILS_H_
 
 #include <optional>
+#include <vector>
 
+#include "base/containers/span.h"
 #include "brave/components/sidebar/browser/sidebar_item.h"
 #include "brave/components/sidebar/browser/sidebar_service.h"
 #include "components/version_info/channel.h"
@@ -20,6 +22,10 @@ class Profile;
 class SidebarWebPanelController;
 class TabStripModel;
 enum class SidePanelEntryId;
+
+namespace gfx {
+struct VectorIcon;
+}  // namespace gfx
 
 namespace content {
 class WebContents;
@@ -47,6 +53,11 @@ bool IsWebPanelRelatedFocusChange(
 bool HiddenDefaultSidebarItemsContains(SidebarService* service,
                                        const GURL& url);
 GURL ConvertURLToBuiltInItemURL(const GURL& url);
+
+// The sidebar strip icon for `type`. CHECKs for a type this build ships no
+// catalog row for; callers only ask about items the provider offered them.
+const gfx::VectorIcon& GetBuiltInItemIcon(SidebarItem::BuiltInItemType type);
+
 SidePanelEntryId SidePanelIdFromSideBarItemType(
     SidebarItem::BuiltInItemType type);
 SidePanelEntryId SidePanelIdFromSideBarItem(const SidebarItem& item);
@@ -61,8 +72,12 @@ std::optional<SidePanelEntryId> GetLastUsedSidePanel(
 std::optional<SidebarItem> AddItemForSidePanelIdIfNeeded(Profile* profile,
                                                          SidePanelEntryId id);
 
-bool IsDisabledItemForPrivate(SidebarItem::BuiltInItemType type);
-bool IsDisabledItemForGuest(SidebarItem::BuiltInItemType type);
+// The panel item to open when the sidebar is opened without a specific target,
+// or nullopt when `items` holds no panel item. Ranks the built-in panels by
+// preference, which is a separate decision from the default display order in
+// ProfileBuiltInItemProvider.
+std::optional<SidebarItem> GetDefaultPanelItem(
+    base::span<const SidebarItem> items);
 
 SidebarService::ShowSidebarOption GetDefaultShowSidebarOption(
     version_info::Channel channel);

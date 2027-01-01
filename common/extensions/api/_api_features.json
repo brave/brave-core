@@ -22,7 +22,6 @@
     "channel": "stable",
     "contexts": ["webui"],
     "matches": [
-      "chrome://welcome/*",
       "chrome://settings/*",
       "chrome://newtab/*",
       "chrome://webcompat/*",

@@ -26,3 +26,13 @@ substitutions:
       replace: |-
         if (\1 || is_android) {
           source_set("favicon_source")
+
+  - description: |-
+      Brave addition to
+      `source_set("policy_indicator_localized_strings_provider")` deps
+
+    insert_into_list:
+      target: policy_indicator_localized_strings_provider
+      list_name: deps
+      values:
+        - //brave/app:brave_generated_resources_grit

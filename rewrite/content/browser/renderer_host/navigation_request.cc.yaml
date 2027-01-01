@@ -28,3 +28,13 @@ substitutions:
             browser_context, common_params_->url,
             GetTopDocumentGURL(frame_tree_node_), &common_params_->referrer);
         \1
+
+  - description: |
+      Let the embedder record state from the navigating frame's current
+      document when the navigation is created, before any asynchronous
+      beforeunload can let another navigation replace that document.
+    after_function_impl:
+      function_name: NavigationRequest::NavigationRequest
+      code: |-
+        GetContentClient()->browser()->OnNavigationCreated(
+            *this, *frame_tree_node_->current_frame_host());

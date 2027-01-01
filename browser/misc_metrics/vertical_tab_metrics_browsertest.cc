@@ -23,7 +23,7 @@ class VerticalTabMetricsTest : public InProcessBrowserTest {
  protected:
   void SetVerticalTabsEnabled(bool enabled) {
     return browser()->GetProfile()->GetPrefs()->SetBoolean(
-        brave_tabs::kVerticalTabsEnabled, enabled);
+        prefs::kBraveVerticalTabsEnabled, enabled);
   }
 
   base::HistogramTester histogram_tester_;

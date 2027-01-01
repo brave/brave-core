@@ -16,6 +16,8 @@ extension Preferences {
     public static let imagesCount = Option<Int>(key: "stats.images", default: 0)
     public static let phishingCount = Option<Int>(key: "stats.phishing", default: 0)
     public static let fingerprintingCount = Option<Int>(key: "stats.fingerprinting", default: 0)
+    /// Mirror of the profile's bandwidth saved pref for extensions without a profile
+    public static let bandwidthSavedBytes = Option<Int?>(key: "stats.bandwidth-saved", default: nil)
   }
 
   public final class BlockFileVersion {
@@ -32,18 +34,9 @@ extension Preferences {
       key: "rewards.rewards-toggled-once",
       default: false
     )
-    public static let isUsingBAP = Option<Bool?>(key: "rewards.is-using-bap", default: nil)
     public static let adaptiveCaptchaFailureCount = Option<Int>(
       key: "rewards.adaptive-captcha-failure-count",
       default: 0
-    )
-    public static let adsEnabledTimestamp = Option<Date?>(
-      key: "rewards.ads.last-time-enabled",
-      default: nil
-    )
-    public static let adsDisabledTimestamp = Option<Date?>(
-      key: "rewards.ads.last-time-disabled",
-      default: nil
     )
 
     public enum EnvironmentOverride: Int {

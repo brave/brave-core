@@ -8,6 +8,10 @@
 
 #include <chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h>  // IWYU pragma: export
 
+#include <optional>
+
+#include "base/callback_list.h"
+
 class VerticalTabStripRegionView
     : public VerticalTabStripRegionView_ChromiumImpl {
   METADATA_HEADER(VerticalTabStripRegionView,
@@ -38,6 +42,8 @@ class VerticalTabStripRegionView
       DropArrow::Direction* direction) override;
 
  private:
+  void ObserveFloatingMode();
+  void UpdateForcedFloatingMode();
   void ObserveHideCompletelyPref();
   void OnHideCompletelyPrefChanged();
   bool IsMouseInHotCorner() const;
@@ -45,8 +51,18 @@ class VerticalTabStripRegionView
   void ObserveVerticalTabOnRightPref();
   void OnVerticalTabOnRightPrefChanged();
 
+  void ObserveShowToggleButtonPref();
+  void OnShowToggleButtonPrefChanged();
+
   PrefChangeRegistrar hide_completely_pref_registrar_;
   PrefChangeRegistrar vertical_tab_on_right_pref_registrar_;
+  PrefChangeRegistrar show_toggle_button_pref_registrar_;
+
+  // Collapsed state to restore when the strip stops floating (focus mode or
+  // browser fullscreen).
+  std::optional<bool> collapsed_before_floating_;
+  base::CallbackListSubscription focus_mode_subscription_;
+  base::CallbackListSubscription fullscreen_subscription_;
 };
 
 #endif  // BRAVE_CHROMIUM_SRC_CHROME_BROWSER_UI_VIEWS_FRAME_VERTICAL_TAB_STRIP_REGION_VIEW_H_

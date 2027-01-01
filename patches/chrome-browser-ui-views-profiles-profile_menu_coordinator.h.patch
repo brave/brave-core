@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/views/profiles/profile_menu_coordinator.h b/chrome/browser/ui/views/profiles/profile_menu_coordinator.h
+index 146a4d21a1a1ecdd454ff65f41bfb772cd7c1d3f..84fa62730b52bd64b6bfe120077f6d8c6686b80f 100644
+--- a/chrome/browser/ui/views/profiles/profile_menu_coordinator.h
++++ b/chrome/browser/ui/views/profiles/profile_menu_coordinator.h
+@@ -52,6 +52,7 @@ class ProfileMenuCoordinator {
+   ProfileMenuViewBase* GetProfileMenuViewBaseForTesting();
+ 
+  private:
++  friend class BraveProfileMenuViewTest;
+   ui::ScopedUnownedUserData<ProfileMenuCoordinator> scoped_unowned_user_data_;
+ 
+   BrowserWindowInterface* GetBrowser();

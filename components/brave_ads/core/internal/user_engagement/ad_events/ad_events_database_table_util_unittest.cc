@@ -28,7 +28,9 @@ mojom::DBRowInfoPtr BuildAdEventRow(const std::string& placement_id,
                                     const std::string& advertiser_id,
                                     const std::string& segment,
                                     const std::string& target_url,
-                                    base::Time created_at) {
+                                    base::Time created_at,
+                                    bool has_order_id,
+                                    bool has_order_value) {
   auto mojom_db_row = mojom::DBRowInfo::New();
   mojom_db_row->column_values_union.push_back(
       mojom::DBColumnValueUnion::NewStringValue(placement_id));
@@ -50,6 +52,10 @@ mojom::DBRowInfoPtr BuildAdEventRow(const std::string& placement_id,
       mojom::DBColumnValueUnion::NewStringValue(target_url));
   mojom_db_row->column_values_union.push_back(
       mojom::DBColumnValueUnion::NewTimeValue(created_at));
+  mojom_db_row->column_values_union.push_back(
+      mojom::DBColumnValueUnion::NewBoolValue(has_order_id));
+  mojom_db_row->column_values_union.push_back(
+      mojom::DBColumnValueUnion::NewBoolValue(has_order_value));
   return mojom_db_row;
 }
 
@@ -65,7 +71,8 @@ TEST_F(BraveAdsAdEventsDatabaseTableUtilTest, MapAllFieldsFromMojomRow) {
       "placement-id", /*ad_type=*/"ad_notification",
       /*confirmation_type=*/"view", "campaign-id", "creative-set-id",
       "creative-instance-id", "advertiser-id", "segment",
-      /*target_url=*/"https://example.com", created_at);
+      /*target_url=*/"https://example.com", created_at,
+      /*has_order_id=*/true, /*has_order_value=*/false);
 
   // Act
   const AdEventInfo ad_event = AdEventFromMojomRow(mojom_db_row);
@@ -77,7 +84,8 @@ TEST_F(BraveAdsAdEventsDatabaseTableUtilTest, MapAllFieldsFromMojomRow) {
                   mojom::ConfirmationType::kViewedImpression, "placement-id",
                   "creative-instance-id", "creative-set-id", "campaign-id",
                   "advertiser-id", "segment",
-                  /*target_url=*/GURL("https://example.com"), created_at));
+                  /*target_url=*/GURL("https://example.com"), created_at,
+                  /*has_order_id=*/true, /*has_order_value=*/false));
 }
 
 TEST_F(BraveAdsAdEventsDatabaseTableUtilTest, NoCreatedAtWhenNull) {
@@ -86,7 +94,8 @@ TEST_F(BraveAdsAdEventsDatabaseTableUtilTest, NoCreatedAtWhenNull) {
       "placement-id", /*ad_type=*/"ad_notification",
       /*confirmation_type=*/"view", "campaign-id", "creative-set-id",
       "creative-instance-id", "advertiser-id", "segment",
-      /*target_url=*/"https://example.com", /*created_at=*/base::Time());
+      /*target_url=*/"https://example.com", /*created_at=*/base::Time(),
+      /*has_order_id=*/false, /*has_order_value=*/false);
 
   // Act
   const AdEventInfo ad_event = AdEventFromMojomRow(mojom_db_row);
@@ -99,7 +108,9 @@ TEST_F(BraveAdsAdEventsDatabaseTableUtilTest, NoCreatedAtWhenNull) {
                                    "creative-set-id", "campaign-id",
                                    "advertiser-id", "segment",
                                    /*target_url=*/GURL("https://example.com"),
-                                   /*created_at=*/std::nullopt));
+                                   /*created_at=*/std::nullopt,
+                                   /*has_order_id=*/false,
+                                   /*has_order_value=*/false));
 }
 
 }  // namespace brave_ads::database::table

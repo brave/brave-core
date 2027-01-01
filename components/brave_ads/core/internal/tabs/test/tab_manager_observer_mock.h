@@ -34,11 +34,17 @@ class TabManagerObserverMock : public TabManagerObserver {
 
   MOCK_METHOD(void, OnTabDidChange, (const TabInfo&));
 
+  MOCK_METHOD(void, OnTabWillClearExtractedOrder, (const TabInfo&));
+
+  MOCK_METHOD(void, OnTabExtractedOrder, (const TabInfo&));
+
   MOCK_METHOD(void,
               OnTextContentDidChange,
               (int32_t, base::span<const GURL>, const std::string&));
 
   MOCK_METHOD(void, OnDidCloseTab, (int32_t));
+
+  MOCK_METHOD(void, OnTabOrderExtractionWillNotResolve, (int32_t));
 
   MOCK_METHOD(void, OnTabDidStartPlayingMedia, (int32_t));
   MOCK_METHOD(void, OnTabDidStopPlayingMedia, (int32_t));

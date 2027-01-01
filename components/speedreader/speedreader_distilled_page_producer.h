@@ -6,7 +6,9 @@
 #ifndef BRAVE_COMPONENTS_SPEEDREADER_SPEEDREADER_DISTILLED_PAGE_PRODUCER_H_
 #define BRAVE_COMPONENTS_SPEEDREADER_SPEEDREADER_DISTILLED_PAGE_PRODUCER_H_
 
+#include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 
 #include "base/memory/weak_ptr.h"
@@ -22,6 +24,7 @@ class SpeedreaderDistilledPageProducer : public body_sniffer::BodyProducer {
 
   static std::unique_ptr<SpeedreaderDistilledPageProducer> MaybeCreate(
       const GURL& request_url,
+      std::optional<int64_t> navigation_id,
       base::WeakPtr<SpeedreaderDelegate> speedreader_delegate);
 
   bool ShouldProcess(const GURL& response_url,
@@ -35,11 +38,13 @@ class SpeedreaderDistilledPageProducer : public body_sniffer::BodyProducer {
   void OnComplete() override;
 
  private:
-  explicit SpeedreaderDistilledPageProducer(
+  SpeedreaderDistilledPageProducer(
       const GURL& request_url,
+      int64_t navigation_id,
       base::WeakPtr<SpeedreaderDelegate> speedreader_delegate);
 
   GURL request_url_;
+  int64_t navigation_id_ = 0;
   base::WeakPtr<SpeedreaderDelegate> speedreader_delegate_;
 };
 

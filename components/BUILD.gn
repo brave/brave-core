@@ -4,6 +4,7 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import("//brave/components/ai_chat/core/common/buildflags/buildflags.gni")
+import("//brave/components/brave_rewards/core/buildflags/buildflags.gni")
 import("//brave/components/brave_vpn/common/buildflags/buildflags.gni")
 import("//brave/components/brave_wallet/common/buildflags/buildflags.gni")
 import("//brave/components/brave_wayback_machine/buildflags/buildflags.gni")
@@ -40,14 +41,17 @@ test("brave_components_unittests") {
     "//brave/components/brave_private_cdn:unit_tests",
     "//brave/components/brave_shields/core/browser:unit_tests",
     "//brave/components/brave_shields/core/common:unit_tests",
+    "//brave/components/brave_stats/browser:unit_tests",
     "//brave/components/brave_sync:unit_tests",
     "//brave/components/component_updater:unit_tests",
     "//brave/components/endpoint_client:unit_tests",
+    "//brave/components/global_privacy_control:unit_tests",
     "//brave/components/https_upgrade_exceptions/browser:unit_tests",
     "//brave/components/image_metadata_stripper/internal:unit_tests",
     "//brave/components/json:unit_tests",
     "//brave/components/oblivious_http:unit_tests",
     "//brave/components/screenshot/core/browser:unit_tests",
+    "//brave/components/sponsored_content:unit_tests",
     "//brave/components/static_redirect_helper:unit_tests",
     "//brave/components/time_period_storage:unit_tests",
     "//brave/components/translate/core/browser:unit_tests",
@@ -60,6 +64,7 @@ test("brave_components_unittests") {
     deps += [
       "//brave/components/brave_wallet/browser:unit_tests",
       "//brave/components/brave_wallet/common:unit_tests",
+      "//brave/components/decentralized_dns/core:unit_tests",
     ]
   }
 
@@ -114,6 +119,7 @@ test("brave_components_unittests") {
   if (enable_brave_vpn_v2_apps) {
     deps += [
       "//brave/components/brave_vpn/app/v2/agent:unit_tests",
+      "//brave/components/brave_vpn/app/v2/helper:unit_tests",
       "//brave/components/brave_vpn/app/v2/shared:unit_tests",
       "//brave/components/brave_vpn/browser/v2/agent:unit_tests",
     ]
@@ -132,6 +138,10 @@ test("brave_components_unittests") {
   }
 
   if (use_blink) {
+    if (!is_android) {
+      deps +=
+          [ "//brave/components/background_web_contents/content:unit_tests" ]
+    }
     if (enable_local_ai) {
       deps += [
         "//brave/components/history_embeddings:unit_tests",
@@ -146,12 +156,29 @@ test("brave_components_unittests") {
     if (enable_playlist) {
       deps += [ "//brave/components/playlist/content/browser:unit_tests" ]
     }
+    deps += [ "//brave/components/brave_shields/content/browser:unit_tests" ]
+    deps += [ "//brave/components/ephemeral_storage:unit_tests" ]
+    deps += [ "//brave/components/permissions:content_unit_tests" ]
     if (enable_brave_wallet) {
       deps += [
         "//brave/components/brave_wallet/browser:unit_tests",
         "//brave/components/brave_wallet/renderer/test:unit_tests",
+        "//brave/components/decentralized_dns/content:unit_tests",
       ]
     }
+    if (enable_brave_rewards) {
+      deps += [ "//brave/components/brave_rewards/content:unit_tests" ]
+    }
+  }
+
+  if (is_android) {
+    # Brave's IsAccountStorageActive override only changes behavior on Android,
+    # and upstream runs the sync tests in //components:components_unittests,
+    # which is not built for Android.
+    deps += [
+      "//brave/chromium_src/components/password_manager/core/browser/features:unit_tests",
+      "//brave/components/password_manager/core/browser/sync:unit_tests",
+    ]
   }
 
   if (is_ios) {
@@ -170,6 +197,7 @@ test("brave_components_unittests") {
 
   if (is_android) {
     deps += [
+      "//components/metrics:metrics_java",
       "//content/public/android:content_java",
       "//content/public/browser",
       "//gin:v8_snapshot_assets",

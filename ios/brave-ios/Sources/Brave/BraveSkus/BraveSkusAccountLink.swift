@@ -74,7 +74,7 @@ class BraveSkusAccountLink {
     product: BraveStoreProduct
   ) async -> Bool {
     // The WebView has no URL so do nothing
-    guard let url = tab.visibleURL else {
+    guard let url = tab.lastCommittedURL else {
       return false
     }
 

@@ -24,12 +24,12 @@ BraveRoundedOmniboxResultsFrame::BraveRoundedOmniboxResultsFrame(
   UpdateShadowBorder();
 
   show_vertical_tabs_.Init(
-      brave_tabs::kVerticalTabsEnabled,
+      prefs::kBraveVerticalTabsEnabled,
       browser_->GetProfile()->GetOriginalProfile()->GetPrefs(),
       base::BindRepeating(&BraveRoundedOmniboxResultsFrame::UpdateShadowBorder,
                           base::Unretained(this)));
   show_window_title_for_vertical_tabs_.Init(
-      brave_tabs::kVerticalTabsShowTitleOnWindow,
+      prefs::kVerticalTabsShowTitleOnWindow,
       browser_->GetProfile()->GetOriginalProfile()->GetPrefs(),
       base::BindRepeating(&BraveRoundedOmniboxResultsFrame::UpdateShadowBorder,
                           base::Unretained(this)));

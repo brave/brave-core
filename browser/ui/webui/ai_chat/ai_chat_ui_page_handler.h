@@ -16,13 +16,10 @@
 #include "base/memory/weak_ptr.h"
 #include "base/scoped_observation.h"
 #include "base/task/cancelable_task_tracker.h"
-#include "brave/browser/ai_chat/file_text_extractor_base.h"
+#include "brave/browser/ai_chat/file_text_extractor.h"
+#include "brave/browser/ai_chat/text_file_extractor.h"
 #include "build/build_config.h"
 #include "pdf/buildflags.h"
-
-#if !BUILDFLAG(IS_ANDROID)
-#include "brave/browser/ai_chat/text_file_extractor.h"
-#endif
 
 #if BUILDFLAG(ENABLE_PDF)
 #include "brave/browser/ai_chat/pdf_text_extractor.h"
@@ -180,14 +177,14 @@ class AIChatUIPageHandler : public mojom::AIChatUIHandler,
 
   // Shared helper for ProcessTextFile / ProcessPdfFile.
   void ExtractAndProcessFile(
-      std::unique_ptr<FileTextExtractorBase> extractor,
+      std::unique_ptr<FileTextExtractor> extractor,
       const std::vector<uint8_t>& file_data,
       const base::FilePath::StringType& extension,
       const std::string& filename,
       mojom::UploadedFileType file_type,
       base::OnceCallback<void(mojom::UploadedFilePtr)> callback);
   void OnFileExtracted(
-      FileTextExtractorBase* extractor_ptr,
+      FileTextExtractor* extractor_ptr,
       std::string filename,
       std::vector<uint8_t> file_data,
       mojom::UploadedFileType file_type,
@@ -217,7 +214,7 @@ class AIChatUIPageHandler : public mojom::AIChatUIHandler,
   base::CancelableTaskTracker favicon_task_tracker_;
 
   // Active file extractors (owned until extraction completes)
-  std::vector<std::unique_ptr<FileTextExtractorBase>> extractors_;
+  std::vector<std::unique_ptr<FileTextExtractor>> extractors_;
 
   // Active native folder picker for the workspace tools, if any.
   std::unique_ptr<WorkspaceFolderChooser> workspace_folder_chooser_;

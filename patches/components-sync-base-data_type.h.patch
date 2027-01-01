@@ -1,24 +1,26 @@
 diff --git a/components/sync/base/data_type.h b/components/sync/base/data_type.h
-index 8ac4a4acca3553461235442c5e86a9a41a78a651..205f64b346b5a06b8b92f199ba026f531ec677a9 100644
+index 8ac4a4acca3553461235442c5e86a9a41a78a651..465157a82599ea42e6a47b9cefeadd8fecd8a098 100644
 --- a/components/sync/base/data_type.h
 +++ b/components/sync/base/data_type.h
-@@ -202,7 +202,8 @@ enum DataType {
+@@ -202,7 +202,9 @@ enum DataType {
    // User entity suppression records for Autofill AI.
    AUTOFILL_ENTITY_SUPPRESSION,
  
 -  LAST_USER_DATA_TYPE = AUTOFILL_ENTITY_SUPPRESSION,
 +  AI_CHAT_CONVERSATION,
-+  LAST_USER_DATA_TYPE = AI_CHAT_CONVERSATION,
++  BRAVE_NEWS,
++  LAST_USER_DATA_TYPE = BRAVE_NEWS,
  
    // ---- Control Types ----
    // An object representing a set of Nigori keys.
-@@ -317,7 +318,8 @@ enum class DataTypeForHistograms {
+@@ -317,7 +319,9 @@ enum class DataTypeForHistograms {
    kNotebook = 83,
    kJourney = 84,
    kAutofillEntitySuppression = 85,
 -  kMaxValue = kAutofillEntitySuppression,
 +  kAIChatConversation = 85 + 1,
-+  kMaxValue = kAIChatConversation,
++  kBraveNews = 85 + 2,
++  kMaxValue = kBraveNews,
  };
  // LINT.ThenChange(/tools/metrics/histograms/metadata/sync/enums.xml:SyncDataTypes)
  

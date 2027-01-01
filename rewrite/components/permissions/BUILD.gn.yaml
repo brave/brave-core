@@ -22,3 +22,10 @@ substitutions:
       list_name: deps
       literal: brave_components_permissions_deps
       import: //brave/components/permissions/sources.gni
+
+  - description: Add the Brave permissions public deps.
+    add_literal_to_list:
+      target: permissions
+      list_name: public_deps
+      literal: brave_components_permissions_public_deps
+      import: //brave/components/permissions/sources.gni

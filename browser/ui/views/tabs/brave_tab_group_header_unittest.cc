@@ -8,9 +8,11 @@
 #include <memory>
 #include <utility>
 
+#include "base/test/scoped_feature_list.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/views/tabs/mock_browser_window_interface_with_vertical_tab_controller.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/tabs/features.h"
 #include "chrome/browser/ui/views/tabs/fake_base_tab_strip_controller.h"
 #include "chrome/browser/ui/views/tabs/fake_tab_slot_controller.h"
 #include "chrome/browser/ui/views/tabs/tab_group_header.h"
@@ -45,6 +47,11 @@ class MockTabSlotController : public FakeTabSlotController {
 
 class BraveTabGroupHeaderTest : public ChromeViewsTestBase {
  public:
+  BraveTabGroupHeaderTest() {
+    // Brave vertical tabs are unsupported when kTabStripUnification is on.
+    feature_list_.InitAndDisableFeature(tabs::kTabStripUnification);
+  }
+
   void SetUp() override {
     ChromeViewsTestBase::SetUp();
 
@@ -89,6 +96,7 @@ class BraveTabGroupHeaderTest : public ChromeViewsTestBase {
     return group_views_->header()->title_chip_for_testing();
   }
 
+  base::test::ScopedFeatureList feature_list_;
   std::unique_ptr<views::Widget> widget_;
   raw_ptr<views::View> tab_container_;
   raw_ptr<views::View> drag_context_;
@@ -107,7 +115,7 @@ class BraveTabGroupHeaderTest : public ChromeViewsTestBase {
 // brave_tab_group_header.cc's VisualsChanged().
 TEST_F(BraveTabGroupHeaderTest, TitleChipClipPathClearedInVerticalTabs) {
   TestingProfile profile;
-  profile.GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  profile.GetPrefs()->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
 
   testing::NiceMock<MockBrowserWindowInterfaceWithVerticalTabController>
       mock_browser_window(profile.GetPrefs());
@@ -130,12 +138,11 @@ TEST_F(BraveTabGroupHeaderTest, TitleChipClipPathClearedInVerticalTabs) {
   EXPECT_TRUE(title_chip()->clip_path().isEmpty());
 }
 
-// In vertical tabs, |title_chip_| should only be as wide as the group title,
-// not span the full width of the header, and should be capped to the header
-// width for long titles.
-TEST_F(BraveTabGroupHeaderTest, TitleChipFitsTitleInVerticalTabs) {
+// In vertical tabs, |title_chip_| should span the entire width of the header
+// (minus padding), regardless of the group title's length.
+TEST_F(BraveTabGroupHeaderTest, TitleChipSpansFullWidthInVerticalTabs) {
   TestingProfile profile;
-  profile.GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  profile.GetPrefs()->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
 
   testing::NiceMock<MockBrowserWindowInterfaceWithVerticalTabController>
       mock_browser_window(profile.GetPrefs());
@@ -155,15 +162,13 @@ TEST_F(BraveTabGroupHeaderTest, TitleChipFitsTitleInVerticalTabs) {
   group_views_->header()->SetBounds(0, 0, kHeaderWidth, 40);
 
   SetGroupTitle(u"Hola");
-  const int short_title_chip_width = title_chip()->width();
-  EXPECT_GT(short_title_chip_width, 0);
-  EXPECT_LT(short_title_chip_width, kAvailableWidth);
+  EXPECT_EQ(kAvailableWidth, title_chip()->width());
   EXPECT_EQ(BraveTabGroupHeader::kPaddingForGroup, title_chip()->x());
 
   // Re-running layout must not change the chip size.
   group_views_->header()->InvalidateLayout();
   views::test::RunScheduledLayout(group_views_->header());
-  EXPECT_EQ(short_title_chip_width, title_chip()->width());
+  EXPECT_EQ(kAvailableWidth, title_chip()->width());
 
   SetGroupTitle(
       u"A very long tab group title that needs much more space than is "
@@ -175,7 +180,7 @@ TEST_F(BraveTabGroupHeaderTest, TitleChipFitsTitleInVerticalTabs) {
 // a taller layout, e.g. one done with horizontal tab bounds before switching.
 TEST_F(BraveTabGroupHeaderTest, EmptyTitleChipDoesNotGrowInVerticalTabs) {
   TestingProfile profile;
-  profile.GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  profile.GetPrefs()->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
 
   testing::NiceMock<MockBrowserWindowInterfaceWithVerticalTabController>
       mock_browser_window(profile.GetPrefs());
@@ -216,13 +221,13 @@ TEST_F(BraveTabGroupHeaderTest, GetAnchorPositionReflectsTabOrientation) {
 
   // Horizontal tabs: delegate to TabGroupHeader::GetAnchorPosition() which
   // returns TOP_LEFT.
-  profile.GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, false);
+  profile.GetPrefs()->SetBoolean(prefs::kBraveVerticalTabsEnabled, false);
   EXPECT_EQ(views::BubbleBorder::Arrow::TOP_LEFT,
             group_views_->header()->GetAnchorPosition());
 
   // Vertical tabs: must return LEFT_TOP so the hover card appears to the
   // right of the tab strip.
-  profile.GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  profile.GetPrefs()->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
   EXPECT_EQ(views::BubbleBorder::Arrow::LEFT_TOP,
             group_views_->header()->GetAnchorPosition());
 }

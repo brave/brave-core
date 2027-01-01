@@ -67,8 +67,6 @@ inline constexpr char kNewTabPageClockFormat[] =
 inline constexpr char kNewTabPageShowStats[] = "brave.new_tab_page.show_stats";
 inline constexpr char kNewTabPageShowRewards[] =
     "brave.new_tab_page.show_rewards";
-inline constexpr char kNewTabPageShowBraveVPN[] =
-    "brave.new_tab_page.show_brave_vpn";
 inline constexpr char kNewTabPageHideAllWidgets[] =
     "brave.new_tab_page.hide_all_widgets";
 inline constexpr char kNewTabPageShowsOptions[] =
@@ -115,6 +113,10 @@ inline constexpr char kSafetynetStatus[] = "safetynet.status";
 // Google Ads click id from the Play Store install referrer.
 inline constexpr char kReferralAndroidGbraid[] =
     "brave.referral.android_gbraid";
+// Wall-clock time the first_open conversion was reported, so second_open
+// can echo back the identical value.
+inline constexpr char kReferralAndroidFirstOpenTimestamp[] =
+    "brave.referral.android_first_open_timestamp";
 #endif
 
 #if !BUILDFLAG(IS_ANDROID)

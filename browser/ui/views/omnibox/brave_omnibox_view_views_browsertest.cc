@@ -235,12 +235,15 @@ IN_PROC_BROWSER_TEST_F(BraveOmniboxViewViewsTest, CopyCleanURLToClipboardTest) {
   SetSanitizerRules(R"([
     { "include": [ "*://*/*"], "params": ["utm_content"] }
   ])");
-  const std::string test_url(
-      "https://dev-pages.bravesoftware.com/clean-urls/"
-      "?brave_testing1=foo&brave_testing2=bar&brave_testing3=keep&&;b&"
-      "d&utm_content=removethis&e=&f=g&=end");
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL(test_url)));
+  // Committed URL must differ from the omnibox selection so a fallthrough to
+  // GetVisibleURL() would copy the wrong value (brave-browser#62875).
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL("chrome://newtab")));
 
+  const std::u16string typed_url(
+      u"https://dev-pages.bravesoftware.com/clean-urls/"
+      u"?brave_testing1=foo&brave_testing2=bar&brave_testing3=keep&&;b&"
+      u"d&utm_content=removethis&e=&f=g&=end");
+  omnibox_view()->SetUserText(typed_url);
   omnibox_view()->SelectAll(true);
   omnibox_view()->ExecuteCommand(IDC_COPY_CLEAN_LINK, 0);
   ui::Clipboard* clipboard = ui::Clipboard::GetForCurrentThread();

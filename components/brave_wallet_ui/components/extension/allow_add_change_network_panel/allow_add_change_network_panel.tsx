@@ -12,6 +12,7 @@ import { BraveWallet } from '../../../constants/types'
 
 // utils
 import { getLocale } from '../../../../common/locale'
+import { useDisabledDelay } from '../../../common/hooks/use_disabled_delay'
 import {
   useAcknowledgePendingAddChainRequestMutation,
   useAcknowledgeSwitchChainRequestMutation,
@@ -109,8 +110,14 @@ export function AllowAddChangeNetworkPanel(props: Props) {
   const [acknowledgePendingAddChainRequest] =
     useAcknowledgePendingAddChainRequestMutation()
 
+  const isConfirmDelayed = useDisabledDelay(
+    addChainRequest
+      ? addChainRequest.networkInfo.chainId
+      : switchChainRequest?.requestId,
+  )
+
   const onApproveAddNetwork = async () => {
-    if (!addChainRequest) {
+    if (isConfirmDelayed || !addChainRequest) {
       return
     }
     await acknowledgePendingAddChainRequest({
@@ -120,7 +127,7 @@ export function AllowAddChangeNetworkPanel(props: Props) {
   }
 
   const onApproveChangeNetwork = async () => {
-    if (!switchChainRequest) {
+    if (isConfirmDelayed || !switchChainRequest) {
       return
     }
     await acknowledgeSwitchChainRequest({
@@ -360,6 +367,8 @@ export function AllowAddChangeNetworkPanel(props: Props) {
             <Button
               kind='filled'
               size='medium'
+              disabled={isConfirmDelayed}
+              isDisabled={isConfirmDelayed}
               onClick={
                 addChainRequest ? onApproveAddNetwork : onApproveChangeNetwork
               }

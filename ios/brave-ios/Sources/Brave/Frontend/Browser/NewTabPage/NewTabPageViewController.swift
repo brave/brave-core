@@ -6,6 +6,7 @@
 import BraveCore
 import BraveNews
 import BraveShared
+import BraveShields
 import BraveUI
 import Combine
 import CoreData
@@ -132,6 +133,7 @@ class NewTabPageViewController: UIViewController {
 
   /// The modules to show on the new tab page
   private var sections: [NTPSectionProvider] = []
+  private var recapPrefsChangeRegistrar: PrefChangeRegistrar?
 
   private let layout = NewTabPageFlowLayout()
   private let collectionView: NewTabCollectionView
@@ -178,6 +180,7 @@ class NewTabPageViewController: UIViewController {
     dataSource: NTPDataSource,
     feedDataSource: FeedDataSource,
     rewards: BraveRewards,
+    shieldStats: BraveGlobalShieldStats,
     privateBrowsingManager: PrivateBrowsingManager
   ) {
     self.browserTab = tab
@@ -197,6 +200,13 @@ class NewTabPageViewController: UIViewController {
     Preferences.NewTabPage.showNewTabPrivacyHub.observe(from: self)
     Preferences.NewTabPage.topSitesMode.observe(from: self)
 
+    let recapPrefsChangeRegistrar = PrefChangeRegistrar(prefService: tab.profile.prefs)
+    recapPrefsChangeRegistrar.addObserver(forPath: kNewTabPageRecapPromoDismissedVersionPrefName) {
+      [weak self] _ in
+      self?.collectionView.reloadData()
+    }
+    self.recapPrefsChangeRegistrar = recapPrefsChangeRegistrar
+
     let topSitesTileSource = TopSitesTileSource(
       mostVisitedSites: mostVisitedSites,
       isPrivateBrowsing: privateBrowsingManager.isPrivateBrowsing
@@ -204,6 +214,8 @@ class NewTabPageViewController: UIViewController {
     sections = [
       StatsSectionProvider(
         isPrivateBrowsing: tab.isPrivate,
+        prefs: tab.profile.prefs,
+        shieldStats: shieldStats,
         openPrivacyHubPressed: { [weak self] in
           guard let self, let tab = browserTab else { return }
           if privateBrowsingManager.isPrivateBrowsing == true {
@@ -241,6 +253,13 @@ class NewTabPageViewController: UIViewController {
         },
         hidePrivacyHubPressed: { [weak self] in
           self?.hidePrivacyHub()
+        },
+        openBraveRecapPressed: { [weak self] in
+          self?.delegate?.navigateToInput(
+            "brave://recap",
+            inNewTab: false,
+            switchingToPrivateMode: false
+          )
         }
       ),
       TopSitesSectionProvider(

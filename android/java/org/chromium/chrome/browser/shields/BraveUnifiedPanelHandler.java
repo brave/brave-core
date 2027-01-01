@@ -72,15 +72,17 @@ import org.chromium.chrome.R;
 import org.chromium.chrome.browser.app.BraveActivity;
 import org.chromium.chrome.browser.brave_shields.BraveFirstPartyStorageCleanerUtils;
 import org.chromium.chrome.browser.brave_shields.FirstPartyStorageCleanerAnimationFragment;
+import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider.ControlsPosition;
 import org.chromium.chrome.browser.cosmetic_filters.BraveCosmeticFiltersUtils;
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
+import org.chromium.chrome.browser.fullscreen.BrowserControlsManager;
+import org.chromium.chrome.browser.fullscreen.BrowserControlsManagerSupplier;
 import org.chromium.chrome.browser.preferences.website.BraveShieldsContentSettings;
 import org.chromium.chrome.browser.privacy.settings.BravePrivacySettings;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.settings.SettingsNavigationFactory;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.tab.TabFavicon;
-import org.chromium.chrome.browser.toolbar.bottom.BottomToolbarConfiguration;
 import org.chromium.chrome.browser.ui.favicon.FaviconHelper;
 import org.chromium.chrome.browser.util.ConfigurationUtils;
 import org.chromium.chrome.browser.webcompat_reporter.WebcompatReporterServiceFactory;
@@ -448,44 +450,75 @@ public class BraveUnifiedPanelHandler {
         mPopupView.setClipToOutline(true);
 
         mAnchorView = anchorView;
-        if (BottomToolbarConfiguration.isToolbarBottomAnchored()) {
+
+        int[] anchorLocation = new int[2];
+        mAnchorView.getLocationInWindow(anchorLocation);
+        BrowserControlsManager controls =
+                mCurrentTab != null
+                        ? BrowserControlsManagerSupplier.getValueOrNullFrom(
+                                mCurrentTab.getWindowAndroidChecked())
+                        : null;
+
+        boolean toolbarAtBottom = isToolbarAtBottom(controls);
+
+        // Convert to window-relative, matching anchorLocation: screen-absolute and
+        // window-relative only agree when the window starts at the top of the screen, which
+        // isn't true in split-screen. visibleFrame excludes the status bar and nav bar (3-button
+        // or gesture), unlike the raw decor view height.
+        Rect visibleFrame = new Rect();
+        ((Activity) mContext).getWindow().getDecorView().getWindowVisibleDisplayFrame(visibleFrame);
+        int[] decorViewScreenLocation = new int[2];
+        ((Activity) mContext)
+                .getWindow()
+                .getDecorView()
+                .getLocationOnScreen(decorViewScreenLocation);
+        int windowTop = visibleFrame.top - decorViewScreenLocation[1];
+        int windowBottom = visibleFrame.bottom - decorViewScreenLocation[1];
+
+        if (toolbarAtBottom) {
             popupWindow.setAnimationStyle(R.style.AnchoredPopupAnimEndBottom);
         } else {
             popupWindow.setAnimationStyle(R.style.AnchoredPopupAnimEndTop);
         }
 
         try {
-            int[] anchorLocation = new int[2];
-            mAnchorView.getLocationInWindow(anchorLocation);
-            int decorViewHeight = ((Activity) mContext).getWindow().getDecorView().getHeight();
-            int overlapPx = (int) (PANEL_OVERLAP_OFFSET_DP * density);
+            int maxHeightPx =
+                    computeMaxHeightPx(
+                            toolbarAtBottom,
+                            anchorLocation[1],
+                            mAnchorView.getHeight(),
+                            windowTop,
+                            windowBottom,
+                            density);
+            ((MaxHeightFrameLayout) mPopupView).setMaxHeightPx(maxHeightPx);
+            mPopupView.measure(
+                    View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(maxHeightPx, View.MeasureSpec.AT_MOST));
 
-            if (BottomToolbarConfiguration.isToolbarBottomAnchored()) {
-                // Mirror the top-toolbar rule: end the panel 7 dp above the toolbar top so
-                // its bottom edge lands in the browser-chrome space adjacent to the URL bar,
-                // which a web page cannot render into.
-                int anchorTop = anchorLocation[1];
-                int yOffset = decorViewHeight - anchorTop - overlapPx;
-                int panelBottom = anchorTop + overlapPx;
+            PanelGeometry geometry =
+                    computePanelGeometry(
+                            toolbarAtBottom,
+                            anchorLocation[1],
+                            mAnchorView.getHeight(),
+                            windowTop,
+                            windowBottom,
+                            mPopupView.getMeasuredHeight(),
+                            density);
 
-                ((MaxHeightFrameLayout) mPopupView)
-                        .setMaxHeightPx(panelBottom - marginPx);
+            popupWindow.showAtLocation(
+                    mAnchorView, geometry.mGravity, toolbarAtBottom ? 0 : marginPx, geometry.mY);
 
-                popupWindow.showAtLocation(
-                        mAnchorView, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, 0, yOffset);
-            } else {
-                // Position the panel 7 dp above the bottom of the toolbar (anchorView is the
-                // full toolbar FrameLayout). Starting in the browser-chrome space just below
-                // the URL bar is a spoofing deterrent: a web page cannot render into that
-                // gap. On phones the panel width is screenWidth - 2 * marginPx; on tablets
-                // it is capped at POPUP_MAX_WIDTH_DP, right-aligned under the Shields icon.
-                int panelTop = anchorLocation[1] + mAnchorView.getHeight() - overlapPx;
-
-                ((MaxHeightFrameLayout) mPopupView)
-                        .setMaxHeightPx(decorViewHeight - panelTop - marginPx);
-
-                popupWindow.showAtLocation(
-                        mAnchorView, Gravity.TOP | Gravity.END, marginPx, panelTop);
+            // Safety net for height changes we don't proactively handle (see
+            // repositionBottomAnchoredPanelIfShowing, called synchronously from the toggle sites
+            // themselves so the resize and reposition land in the same frame). This listener
+            // fires after the layout pass has already drawn, so on its own it's one frame late.
+            if (toolbarAtBottom) {
+                mPopupView.addOnLayoutChangeListener(
+                        (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+                            if (bottom - top != oldBottom - oldTop) {
+                                repositionBottomAnchoredPanelIfShowing();
+                            }
+                        });
             }
         } catch (Exception e) {
             Log.e(TAG, "Failed to show popup window", e);
@@ -496,6 +529,167 @@ public class BraveUnifiedPanelHandler {
         mDecorView.addOnLayoutChangeListener(mDecorViewLayoutChangeListener);
 
         return popupWindow;
+    }
+
+    /**
+     * Re-measures the bottom-anchored panel at its current visibility state and repositions the
+     * already-showing popup. Call this synchronously, right after changing a child's visibility
+     * (e.g. expanding "Advanced controls"), so the resize and reposition land in the same frame
+     * instead of the resize drawing first and the window snapping into place after a delay.
+     */
+    private void repositionBottomAnchoredPanelIfShowing() {
+        if (mContext == null
+                || mPopupWindow == null
+                || !mPopupWindow.isShowing()
+                || mPopupView == null
+                || mAnchorView == null
+                // Not laid out yet (e.g. called from updateValues() right after the initial
+                // showAtLocation()); re-measuring at width 0 would compute a bogus position.
+                // The pending first layout pass will position it correctly on its own.
+                || mPopupView.getWidth() == 0) {
+            return;
+        }
+
+        BrowserControlsManager controls =
+                mCurrentTab != null
+                        ? BrowserControlsManagerSupplier.getValueOrNullFrom(
+                                mCurrentTab.getWindowAndroidChecked())
+                        : null;
+        if (!isToolbarAtBottom(controls)) {
+            return;
+        }
+
+        float density = mContext.getResources().getDisplayMetrics().density;
+        int[] anchorLocation = new int[2];
+        mAnchorView.getLocationInWindow(anchorLocation);
+
+        Rect visibleFrame = new Rect();
+        ((Activity) mContext).getWindow().getDecorView().getWindowVisibleDisplayFrame(visibleFrame);
+        int[] decorViewScreenLocation = new int[2];
+        ((Activity) mContext)
+                .getWindow()
+                .getDecorView()
+                .getLocationOnScreen(decorViewScreenLocation);
+        int windowTop = visibleFrame.top - decorViewScreenLocation[1];
+        int windowBottom = visibleFrame.bottom - decorViewScreenLocation[1];
+
+        int maxHeightPx =
+                computeMaxHeightPx(
+                        true,
+                        anchorLocation[1],
+                        mAnchorView.getHeight(),
+                        windowTop,
+                        windowBottom,
+                        density);
+        ((MaxHeightFrameLayout) mPopupView).setMaxHeightPx(maxHeightPx);
+        mPopupView.measure(
+                View.MeasureSpec.makeMeasureSpec(mPopupView.getWidth(), View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(maxHeightPx, View.MeasureSpec.AT_MOST));
+
+        PanelGeometry geometry =
+                computePanelGeometry(
+                        true,
+                        anchorLocation[1],
+                        mAnchorView.getHeight(),
+                        windowTop,
+                        windowBottom,
+                        mPopupView.getMeasuredHeight(),
+                        density);
+        mPopupWindow.update(0, geometry.mY, -1, -1);
+    }
+
+    /** Whether the toolbar (and so the Shields panel's anchor) is currently bottom-anchored. */
+    @VisibleForTesting
+    static boolean isToolbarAtBottom(@Nullable BrowserControlsManager controls) {
+        return controls != null && controls.getControlsPosition() == ControlsPosition.BOTTOM;
+    }
+
+    /** Result of {@link #computePanelGeometry}. */
+    @VisibleForTesting
+    static final class PanelGeometry {
+        // Gravity to pass to PopupWindow#showAtLocation.
+        final int mGravity;
+        // Y to pass to PopupWindow#showAtLocation alongside gravity.
+        final int mY;
+        // Cap passed to MaxHeightFrameLayout#setMaxHeightPx.
+        final int mMaxHeightPx;
+
+        PanelGeometry(int gravity, int y, int maxHeightPx) {
+            mGravity = gravity;
+            mY = y;
+            mMaxHeightPx = maxHeightPx;
+        }
+    }
+
+    /**
+     * Height cap for the panel (brave/brave-browser#59894), independent of the content's measured
+     * height -- needed before measuring, since {@link #computePanelGeometry}'s position for a
+     * bottom-anchored toolbar depends on that measurement but the cap doesn't.
+     *
+     * <p>anchorTop, windowTop, and windowBottom must share one coordinate space (window-relative or
+     * screen-absolute, either is fine); only their differences are used, so split-screen windows
+     * that don't start at the top of the physical screen still work.
+     */
+    @VisibleForTesting
+    static int computeMaxHeightPx(
+            boolean toolbarAtBottom,
+            int anchorTop,
+            int anchorHeightPx,
+            int windowTop,
+            int windowBottom,
+            float density) {
+        if (toolbarAtBottom) {
+            int panelBottom = anchorTop + (int) (PANEL_OVERLAP_OFFSET_DP * density);
+            return panelBottom - windowTop;
+        }
+        int overlapPx = (int) (PANEL_OVERLAP_OFFSET_DP * density);
+        int y = anchorTop + anchorHeightPx - overlapPx;
+        return windowBottom - y - (int) (POPUP_MARGIN_DP * density);
+    }
+
+    /**
+     * Computes the panel's position (brave/brave-browser#59894) -- no PopupWindow, Activity, or
+     * layout inflation. Both branches use Gravity.TOP with a directly-computed y rather than
+     * Gravity.BOTTOM: Gravity.BOTTOM's resolved position turned out to depend on the device's
+     * navigation bar mode (3-button vs. gesture) in a way that made no single formula correct for
+     * both, whereas Gravity.TOP's y is just an absolute position with no such ambiguity.
+     *
+     * <p>Bottom-anchored: ends 7dp below the top of the toolbar (the same spoofing deterrent as the
+     * top-anchored case, mirrored); since content can grow after the panel is already showing (e.g.
+     * expanding "Advanced controls"), the caller must recompute y and call PopupWindow#update(0, y,
+     * -1, -1) whenever measuredHeightPx changes, to keep that edge pinned as the panel grows
+     * upward.
+     *
+     * <p>Top-anchored: starts 7dp above the toolbar's bottom (a spoofing deterrent -- a web page
+     * can't render into that browser-chrome gap); measuredHeightPx is unused since the panel grows
+     * downward, away from the toolbar, needing no re-pinning.
+     */
+    @VisibleForTesting
+    static PanelGeometry computePanelGeometry(
+            boolean toolbarAtBottom,
+            int anchorTop,
+            int anchorHeightPx,
+            int windowTop,
+            int windowBottom,
+            int measuredHeightPx,
+            float density) {
+        int maxHeightPx =
+                computeMaxHeightPx(
+                        toolbarAtBottom,
+                        anchorTop,
+                        anchorHeightPx,
+                        windowTop,
+                        windowBottom,
+                        density);
+        if (toolbarAtBottom) {
+            int panelBottom = anchorTop + (int) (PANEL_OVERLAP_OFFSET_DP * density);
+            int y = panelBottom - measuredHeightPx;
+            return new PanelGeometry(Gravity.TOP | Gravity.CENTER_HORIZONTAL, y, maxHeightPx);
+        }
+
+        int overlapPx = (int) (PANEL_OVERLAP_OFFSET_DP * density);
+        int y = anchorTop + anchorHeightPx - overlapPx;
+        return new PanelGeometry(Gravity.TOP | Gravity.END, y, maxHeightPx);
     }
 
     @Initializer
@@ -835,6 +1029,7 @@ public class BraveUnifiedPanelHandler {
             matrix.setSaturation(0f);
             mShieldIconUnified.setColorFilter(new ColorMatrixColorFilter(matrix));
         }
+        repositionBottomAnchoredPanelIfShowing();
     }
 
     private void showReportBrokenSitePanel() {
@@ -1051,7 +1246,7 @@ public class BraveUnifiedPanelHandler {
         BraveShieldsScreenshotUtil screenshotUtil =
                 new BraveShieldsScreenshotUtil(
                         mContext,
-                        (byte[] pngBytes) -> {
+                        (byte @Nullable [] pngBytes) -> {
                             if (pngBytes != null && pngBytes.length > 0) {
                                 mReportScreenshotBytes = pngBytes;
                             }
@@ -1193,6 +1388,7 @@ public class BraveUnifiedPanelHandler {
             mAdvancedOptionsContent.setVisibility(View.GONE);
             mAdvancedOptionsArrow.setRotation(0f);
         }
+        repositionBottomAnchoredPanelIfShowing();
     }
 
     public boolean isShowing() {
@@ -1326,6 +1522,7 @@ public class BraveUnifiedPanelHandler {
             mAdvancedOptionsContent.setVisibility(View.VISIBLE);
             mAdvancedOptionsArrow.setRotation(180f);
         }
+        repositionBottomAnchoredPanelIfShowing();
 
         updateResetButtonState();
     }

@@ -74,6 +74,37 @@ TEST_F(BraveAdsConfirmationUserDataBuilderTest, BuildConfirmationUserData) {
 }
 
 TEST_F(BraveAdsConfirmationUserDataBuilderTest,
+       BuildConfirmationUserDataForConversionWithRewardsUser) {
+  // Arrange
+  const TransactionInfo transaction = test::BuildTransaction(
+      /*value=*/0.01, mojom::AdType::kNotificationAd,
+      mojom::ConfirmationType::kConversion, /*reconciled_at=*/test::Now(),
+      /*use_random_uuids=*/false);
+
+  // Act
+  const UserDataInfo user_data = BuildConfirmationUserData(
+      transaction,
+      /*user_data=*/base::DictValue().Set("foo", "bar"));
+
+  // Assert
+
+  // Matches a genuine non-Rewards user's shape; see
+  // `BuildConfirmationUserDataForNonRewardsUser`.
+  UserDataInfo expected_user_data;
+  expected_user_data.fixed = base::test::ParseJsonDict(
+      R"JSON(
+          {
+            "buildChannel": "release",
+            "countryCode": "US",
+            "foo": "bar",
+            "platform": "windows",
+            "versionNumber": "1.2.0.0"
+          })JSON");
+
+  EXPECT_EQ(expected_user_data, user_data);
+}
+
+TEST_F(BraveAdsConfirmationUserDataBuilderTest,
        BuildConfirmationUserDataForNonRewardsUser) {
   // Arrange
   test::DisableBraveRewards();

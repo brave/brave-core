@@ -41,6 +41,9 @@ pub struct CommonState {
     pub(crate) may_receive_application_data: bool,
     pub(crate) early_traffic: bool,
     sent_fatal_alert: bool,
+    /// Set when a write cannot be encrypted because the traffic keys are
+    /// exhausted, so subsequent writes fail too.
+    write_failed: bool,
     /// If we signaled end of stream.
     pub(crate) has_sent_close_notify: bool,
     /// If the peer has signaled end of stream.
@@ -78,6 +81,7 @@ impl CommonState {
             may_receive_application_data: false,
             early_traffic: false,
             sent_fatal_alert: false,
+            write_failed: false,
             has_sent_close_notify: false,
             has_received_close_notify: false,
             #[cfg(feature = "std")]
@@ -233,6 +237,33 @@ impl CommonState {
         }
     }
 
+    /// Ask for a TLS 1.3 key update before encrypting `payload`, if one of its records would
+    /// take the last sequence number allowed by the current keys.
+    ///
+    /// The key update then takes that sequence number instead.
+    pub(crate) fn request_key_update_for(&mut self, payload: OutboundChunks<'_>) {
+        let records = self
+            .message_fragmenter
+            .fragment_payload(
+                ContentType::ApplicationData,
+                ProtocolVersion::TLSv1_2,
+                payload,
+            )
+            .len();
+
+        if records > 0
+            && self.negotiated_version == Some(ProtocolVersion::TLSv1_3)
+            && self.record_layer.write_seq() > 0
+            && self
+                .record_layer
+                .pre_encrypt_action(records as u64)
+                != PreEncryptAction::Nothing
+        {
+            // driven by caller, as we don't have the `State` here
+            self.refresh_traffic_keys_pending = true;
+        }
+    }
+
     pub(crate) fn write_plaintext(
         &mut self,
         payload: OutboundChunks<'_>,
@@ -317,7 +348,17 @@ impl CommonState {
     }
 
     /// Like send_msg_encrypt, but operate on an appdata directly.
-    fn send_appdata_encrypt(&mut self, payload: OutboundChunks<'_>, limit: Limit) -> usize {
+    ///
+    /// If `stop_for_key_update` is true, this stops before a TLS 1.3 record that would take
+    /// the last sequence number allowed by the current keys, so that the caller can first send
+    /// a `key_update` request with that sequence number. In that case, the return value is the
+    /// number of bytes sent so far.
+    fn send_appdata_encrypt(
+        &mut self,
+        payload: OutboundChunks<'_>,
+        limit: Limit,
+        stop_for_key_update: bool,
+    ) -> Result<usize, Error> {
         // Here, the limit on sendable_tls applies to encrypted data,
         // but we're respecting it for plaintext data -- so we'll
         // be out by whatever the cipher+record overhead is.  That's a
@@ -337,11 +378,40 @@ impl CommonState {
                 ProtocolVersion::TLSv1_2,
                 payload.split_at(len).0,
             );
+
+        // Check the record limit for the last fragment before encrypting any of them, so
+        // that a write crossing the limit is not sent in part.
+        if let Some(last) = (iter.len() as u64).checked_sub(1) {
+            if !self.check_pre_encrypt_action(last) {
+                // RefreshOrClose sets `write_failed`; the Refuse action does
+                // not, and preserves the historical silent drop.
+                return if self.write_failed {
+                    Err(Error::EncryptError)
+                } else {
+                    Ok(len)
+                };
+            }
+        }
+
+        let mut sent = 0;
         for m in iter {
+            // The key update takes the last sequence number allowed by the current keys,
+            // unless they have not been used yet (as updating them would not help then).
+            if stop_for_key_update
+                && self.negotiated_version == Some(ProtocolVersion::TLSv1_3)
+                && self.record_layer.write_seq() > 0
+                && self.record_layer.pre_encrypt_action(1) != PreEncryptAction::Nothing
+            {
+                // driven by caller, as we don't have the `State` here
+                self.refresh_traffic_keys_pending = true;
+                return Ok(sent);
+            }
+
+            sent += m.payload.len();
             self.send_single_fragment(m);
         }
 
-        len
+        Ok(len)
     }
 
     fn send_single_fragment(&mut self, m: OutboundPlainMessage<'_>) {
@@ -352,51 +422,63 @@ impl CommonState {
             return;
         }
 
-        match self
-            .record_layer
-            .next_pre_encrypt_action()
-        {
-            PreEncryptAction::Nothing => {}
-
-            // Close connection once we start to run out of
-            // sequence space.
-            PreEncryptAction::RefreshOrClose => {
-                match self.negotiated_version {
-                    Some(ProtocolVersion::TLSv1_3) => {
-                        // driven by caller, as we don't have the `State` here
-                        self.refresh_traffic_keys_pending = true;
-                    }
-                    _ => {
-                        error!(
-                            "traffic keys exhausted, closing connection to prevent security failure"
-                        );
-                        self.send_close_notify();
-                        return;
-                    }
-                }
-            }
-
-            // Refuse to wrap counter at all costs.  This
-            // is basically untestable unfortunately.
-            PreEncryptAction::Refuse => {
-                return;
-            }
-        };
+        if !self.check_pre_encrypt_action(0) {
+            return;
+        }
 
         let em = self.record_layer.encrypt_outgoing(m);
         self.queue_tls_message(em);
     }
 
-    fn send_plain_non_buffering(&mut self, payload: OutboundChunks<'_>, limit: Limit) -> usize {
+    /// Take the remedial action needed before encrypting the record `add` records after the next.
+    ///
+    /// Returns `false` if that record must not be encrypted.
+    fn check_pre_encrypt_action(&mut self, add: u64) -> bool {
+        match self
+            .record_layer
+            .pre_encrypt_action(add)
+        {
+            PreEncryptAction::Nothing => true,
+
+            // Close connection once we start to run out of
+            // sequence space.
+            PreEncryptAction::RefreshOrClose => match self.negotiated_version {
+                Some(ProtocolVersion::TLSv1_3) => {
+                    // driven by caller, as we don't have the `State` here
+                    self.refresh_traffic_keys_pending = true;
+                    true
+                }
+                _ => {
+                    error!(
+                        "traffic keys exhausted, closing connection to prevent security failure"
+                    );
+                    self.send_close_notify();
+                    self.write_failed = true;
+                    false
+                }
+            },
+
+            // Refuse to wrap counter at all costs.  This
+            // is basically untestable unfortunately.
+            PreEncryptAction::Refuse => false,
+        }
+    }
+
+    fn send_plain_non_buffering(
+        &mut self,
+        payload: OutboundChunks<'_>,
+        limit: Limit,
+        stop_for_key_update: bool,
+    ) -> Result<usize, Error> {
         debug_assert!(self.may_send_application_data);
         debug_assert!(self.record_layer.is_encrypting());
 
         if payload.is_empty() {
             // Don't send empty fragments.
-            return 0;
+            return Ok(0);
         }
 
-        self.send_appdata_encrypt(payload, limit)
+        self.send_appdata_encrypt(payload, limit, stop_for_key_update)
     }
 
     /// Mark the connection as ready to send application data.
@@ -428,7 +510,12 @@ impl CommonState {
         }
 
         while let Some(buf) = sendable_plaintext.pop() {
-            self.send_plain_non_buffering(buf.as_slice().into(), Limit::No);
+            if self
+                .send_plain_non_buffering(buf.as_slice().into(), Limit::No, false)
+                .is_err()
+            {
+                break;
+            }
         }
     }
 
@@ -732,27 +819,27 @@ impl CommonState {
     /// Send plaintext application data, fragmenting and
     /// encrypting it as it goes out.
     ///
-    /// If internal buffers are too small, this function will not accept
-    /// all the data.
+    /// If internal buffers are too small, or if the traffic keys must be
+    /// updated first, this function will not accept all the data.
     pub(crate) fn buffer_plaintext(
         &mut self,
         payload: OutboundChunks<'_>,
         sendable_plaintext: &mut ChunkVecBuffer,
-    ) -> usize {
+    ) -> Result<usize, Error> {
         self.perhaps_write_key_update();
         self.send_plain(payload, Limit::Yes, sendable_plaintext)
     }
 
-    pub(crate) fn send_early_plaintext(&mut self, data: &[u8]) -> usize {
+    pub(crate) fn send_early_plaintext(&mut self, data: &[u8]) -> Result<usize, Error> {
         debug_assert!(self.early_traffic);
         debug_assert!(self.record_layer.is_encrypting());
 
         if data.is_empty() {
             // Don't send empty fragments.
-            return 0;
+            return Ok(0);
         }
 
-        self.send_appdata_encrypt(data.into(), Limit::Yes)
+        self.send_appdata_encrypt(data.into(), Limit::Yes, false)
     }
 
     /// Encrypt and send some plaintext `data`.  `limit` controls
@@ -765,7 +852,7 @@ impl CommonState {
         payload: OutboundChunks<'_>,
         limit: Limit,
         sendable_plaintext: &mut ChunkVecBuffer,
-    ) -> usize {
+    ) -> Result<usize, Error> {
         if !self.may_send_application_data {
             // If we haven't completed handshaking, buffer
             // plaintext to send once we do.
@@ -773,10 +860,10 @@ impl CommonState {
                 Limit::Yes => sendable_plaintext.append_limited_copy(payload),
                 Limit::No => sendable_plaintext.append(payload.to_vec()),
             };
-            return len;
+            return Ok(len);
         }
 
-        self.send_plain_non_buffering(payload, limit)
+        self.send_plain_non_buffering(payload, limit, true)
     }
 }
 
@@ -908,6 +995,15 @@ impl Side {
 pub(crate) enum Protocol {
     Tcp,
     Quic,
+}
+
+impl Protocol {
+    pub(crate) fn supports_version(&self, version: ProtocolVersion) -> bool {
+        match self {
+            Self::Quic => version == ProtocolVersion::TLSv1_3,
+            Self::Tcp => true,
+        }
+    }
 }
 
 enum Limit {

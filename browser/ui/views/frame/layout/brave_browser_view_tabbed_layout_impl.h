@@ -82,8 +82,6 @@ class BraveBrowserViewTabbedLayoutImpl : public BrowserViewTabbedLayoutImpl {
   // chromium_src/.../browser_view_tabbed_layout_impl.cc where the struct
   // definition is visible from the included upstream .cc.
   SeparatorInfo CalculateSeparatorInfo() const override;
-  int GetHorizontalTabStripLeadingMargin(
-      const BrowserLayoutParams& params) const override;
 
   // Test-only accessors that expose individual SeparatorInfo bools without
   // requiring the caller to see the upstream's private struct definition.
@@ -98,6 +96,9 @@ class BraveBrowserViewTabbedLayoutImpl : public BrowserViewTabbedLayoutImpl {
 
   // Test-only accessor for GetInfobarMargins(), which is private.
   gfx::Insets GetInfobarMarginsForTesting() const;
+
+  // Test-only accessor for CalculateSidePanelInsets(), which is private.
+  gfx::Insets CalculateSidePanelInsetsForTesting() const;
 
   // Test-only accessor for GetUpstreamVerticalTabStripWidth(), which is
   // private.
@@ -142,6 +143,17 @@ class BraveBrowserViewTabbedLayoutImpl : public BrowserViewTabbedLayoutImpl {
   // tab strip abuts, as the strip pads itself from its neighbours.
   gfx::Insets GetInfobarMargins() const;
 
+  // Returns the border insets for the side panel: the margin its resize strip
+  // gets on the content-facing edge, and matching margins on the remaining
+  // edges for its 1px outline to sit in. The panel folds its own header height
+  // into these itself (see SidePanel::UpdateBorderInsets() in
+  // chromium_src/chrome/browser/ui/views/side_panel/side_panel.cc) -- the
+  // layout has no need to know the header exists.
+  gfx::Insets CalculateSidePanelInsets() const;
+
+  // Hands the side panel the insets from CalculateSidePanelInsets().
+  void UpdateSidePanelBorder();
+
   // Whether the contents area reaches the top edge of the window, which happens
   // when nothing above it (tab strip, toolbar, bookmark bar, infobar, focus
   // mode title bar) is laid out within the browser view.
@@ -168,6 +180,10 @@ class BraveBrowserViewTabbedLayoutImpl : public BrowserViewTabbedLayoutImpl {
   // sidebar / side panel. Neither is inside the contents area, so both corner
   // radii calculations start from this.
   AdjacentUi GetUiAtContentsEdges() const;
+
+  // Whether browser-initiated fullscreen is showing nothing but a single
+  // contents view, leaving no window frame for it to round against.
+  bool IsContentsAloneInBrowserFullscreen() const;
 
   // Builds the radii for one hosted area. A side with UI beyond it is an
   // interior edge and uses the smaller border radius; one reaching the window

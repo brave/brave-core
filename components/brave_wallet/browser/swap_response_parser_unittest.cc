@@ -250,6 +250,16 @@ TEST(SwapResponseParserUnitTest, ParseZeroExQuoteResponse) {
   EXPECT_EQ(quote->allowance_target,
             "0x0000000000001fF3684f28c67538d4D072C22734");
 
+  // AllowanceHolder is at the Cancun address on these chains too.
+  for (const char* chain_id : {mojom::kAvalancheMainnetChainId,
+                               mojom::kLineaChainId, mojom::kScrollChainId}) {
+    SCOPED_TRACE(chain_id);
+    quote = zeroex::ParseQuoteResponse(ParseJson(json), chain_id);
+    ASSERT_TRUE(quote);
+    EXPECT_EQ(quote->allowance_target,
+              "0x0000000000001fF3684f28c67538d4D072C22734");
+  }
+
   // Case 3: malformed fees field
   json = R"(
     {

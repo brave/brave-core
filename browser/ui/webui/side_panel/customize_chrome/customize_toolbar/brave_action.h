@@ -140,7 +140,7 @@ inline constexpr BraveAction kShowVerticalTabToggleButtonAction = {
     .anchor =
         side_panel::customize_chrome::mojom::ActionId::kShowAddBookmarkButton,
     .category = side_panel::customize_chrome::mojom::CategoryId::kNavigation,
-    .pref_name = brave_tabs::kVerticalTabsShowToggleButton,
+    .pref_name = prefs::kVerticalTabsShowToggleButton,
     .icon = kLeoWindowTabsVerticalExpandedIcon};
 
 inline constexpr BraveAction kShowPwaInstallAction = {

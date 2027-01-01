@@ -216,15 +216,20 @@ const gin::WrapperInfo* JSCardanoProvider::wrapper_info() const {
 }
 
 // static
-void JSCardanoProvider::Install(content::RenderFrame* render_frame) {
+void JSCardanoProvider::Install(
+    base::WeakPtr<content::RenderFrame> weak_render_frame) {
   // TODO(https://github.com/brave/brave-browser/issues/46369): Add proxy object
   // handler script
-  CHECK(render_frame);
+
+  // An earlier installer may have removed the frame.
+  if (!weak_render_frame) {
+    return;
+  }
   v8::Isolate* isolate =
-      render_frame->GetWebFrame()->GetAgentGroupScheduler()->Isolate();
+      weak_render_frame->GetWebFrame()->GetAgentGroupScheduler()->Isolate();
   v8::HandleScope handle_scope(isolate);
   v8::Local<v8::Context> context =
-      render_frame->GetWebFrame()->MainWorldScriptContext();
+      weak_render_frame->GetWebFrame()->MainWorldScriptContext();
   if (context.IsEmpty()) {
     return;
   }
@@ -234,22 +239,32 @@ void JSCardanoProvider::Install(content::RenderFrame* render_frame) {
   v8::Context::Scope context_scope(context);
   v8::Local<v8::Object> global = context->Global();
 
+  // Page script mustn't run while installing: it could remove the frame. A
+  // property operation that would run it fails instead.
   v8::Local<v8::Value> cardano_root;
-  if (!global->Get(context, gin::StringToV8(isolate, kCardano))
-           .ToLocal(&cardano_root)) {
+  {
+    ScopedDisallowPageScript no_page_script(isolate);
+    if (!global->Get(context, gin::StringToV8(isolate, kCardano))
+             .ToLocal(&cardano_root)) {
+      return;
+    }
+
+    if (cardano_root->IsUndefined() || !cardano_root->IsObject()) {
+      cardano_root = v8::Object::New(isolate);
+      // Set window.cardano
+      SetProviderNonWritable(context, global, cardano_root,
+                             gin::StringToV8(isolate, kCardano), true);
+    }
+  }
+
+  // The provider observes the frame, so it must still exist.
+  if (!weak_render_frame) {
     return;
   }
-
-  if (cardano_root->IsUndefined() || !cardano_root->IsObject()) {
-    cardano_root = v8::Object::New(isolate);
-    // Set window.cardano
-    SetProviderNonWritable(context, global, cardano_root,
-                           gin::StringToV8(isolate, kCardano), true);
-  }
-
   JSCardanoProvider* cardano_brave_provider =
       cppgc::MakeGarbageCollected<JSCardanoProvider>(
-          isolate->GetCppHeap()->GetAllocationHandle(), render_frame);
+          isolate->GetCppHeap()->GetAllocationHandle(),
+          weak_render_frame.get());
 
   v8::Local<v8::Object> cardano_brave_provider_object =
       cardano_brave_provider->GetWrapper(isolate).ToLocalChecked();
@@ -259,10 +274,15 @@ void JSCardanoProvider::Install(content::RenderFrame* render_frame) {
     return;
   }
 
-  // Set window.cardano.brave
-  SetProviderNonWritable(context, cardano_root_object,
-                         cardano_brave_provider_object,
-                         gin::StringToV8(isolate, kBrave), true);
+  {
+    // window.cardano can be a page's Proxy, whose trap would run script.
+    ScopedDisallowPageScript no_page_script(isolate);
+
+    // Set window.cardano.brave
+    SetProviderNonWritable(context, cardano_root_object,
+                           cardano_brave_provider_object,
+                           gin::StringToV8(isolate, kBrave), true);
+  }
 
   // Non-function properties are readonly guaranteed by gin::Wrappable
   for (const std::string& method : {"enable", "isEnabled"}) {

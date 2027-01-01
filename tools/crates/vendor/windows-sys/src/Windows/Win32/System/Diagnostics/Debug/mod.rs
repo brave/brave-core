@@ -1,13 +1,14 @@
 #[cfg(feature = "Win32_System_Diagnostics_Debug_Extensions")]
 pub mod Extensions;
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 windows_link::link!("kernel32.dll" "system" fn AddVectoredContinueHandler(first : u32, handler : PVECTORED_EXCEPTION_HANDLER) -> *mut core::ffi::c_void);
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 windows_link::link!("kernel32.dll" "system" fn AddVectoredExceptionHandler(first : u32, handler : PVECTORED_EXCEPTION_HANDLER) -> *mut core::ffi::c_void);
 windows_link::link!("kernel32.dll" "system" fn Beep(dwfreq : u32, dwduration : u32) -> windows_sys::core::BOOL);
 windows_link::link!("imagehlp.dll" "system" fn BindImage(imagename : windows_sys::core::PCSTR, dllpath : windows_sys::core::PCSTR, symbolpath : windows_sys::core::PCSTR) -> windows_sys::core::BOOL);
 windows_link::link!("imagehlp.dll" "system" fn BindImageEx(flags : u32, imagename : windows_sys::core::PCSTR, dllpath : windows_sys::core::PCSTR, symbolpath : windows_sys::core::PCSTR, statusroutine : PIMAGEHLP_STATUS_ROUTINE) -> windows_sys::core::BOOL);
-windows_link::link!("kernel32.dll" "system" fn CheckRemoteDebuggerPresent(hprocess : super::super::super::Foundation:: HANDLE, pbdebuggerpresent : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("kernel32.dll" "system" fn CheckRemoteDebuggerPresent(hprocess : super::super::super::Foundation::HANDLE, pbdebuggerpresent : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
 #[cfg(target_arch = "x86")]
 #[cfg(feature = "Win32_System_SystemInformation")]
 windows_link::link!("imagehlp.dll" "system" fn CheckSumMappedFile(baseaddress : *const core::ffi::c_void, filelength : u32, headersum : *mut u32, checksum : *mut u32) -> *mut IMAGE_NT_HEADERS32);
@@ -15,7 +16,8 @@ windows_link::link!("imagehlp.dll" "system" fn CheckSumMappedFile(baseaddress : 
 #[cfg(feature = "Win32_System_SystemInformation")]
 windows_link::link!("imagehlp.dll" "system" fn CheckSumMappedFile(baseaddress : *const core::ffi::c_void, filelength : u32, headersum : *mut u32, checksum : *mut u32) -> *mut IMAGE_NT_HEADERS64);
 windows_link::link!("advapi32.dll" "system" fn CloseThreadWaitChainSession(wcthandle : *const core::ffi::c_void));
-windows_link::link!("kernel32.dll" "system" fn ContinueDebugEvent(dwprocessid : u32, dwthreadid : u32, dwcontinuestatus : super::super::super::Foundation:: NTSTATUS) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("kernel32.dll" "system" fn ContinueDebugEvent(dwprocessid : u32, dwthreadid : u32, dwcontinuestatus : super::super::super::Foundation::NTSTATUS) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_System_Kernel")]
 windows_link::link!("kernel32.dll" "system" fn CopyContext(destination : *mut CONTEXT, contextflags : CONTEXT_FLAGS, source : *const CONTEXT) -> windows_sys::core::BOOL);
 windows_link::link!("dbghelp.dll" "system" fn DbgHelpCreateUserDump(filename : windows_sys::core::PCSTR, callback : PDBGHELP_CREATE_USER_DUMP_CALLBACK, userdata : *const core::ffi::c_void) -> windows_sys::core::BOOL);
@@ -23,68 +25,91 @@ windows_link::link!("dbghelp.dll" "system" fn DbgHelpCreateUserDumpW(filename : 
 windows_link::link!("kernel32.dll" "system" fn DebugActiveProcess(dwprocessid : u32) -> windows_sys::core::BOOL);
 windows_link::link!("kernel32.dll" "system" fn DebugActiveProcessStop(dwprocessid : u32) -> windows_sys::core::BOOL);
 windows_link::link!("kernel32.dll" "system" fn DebugBreak());
-windows_link::link!("kernel32.dll" "system" fn DebugBreakProcess(process : super::super::super::Foundation:: HANDLE) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("kernel32.dll" "system" fn DebugBreakProcess(process : super::super::super::Foundation::HANDLE) -> windows_sys::core::BOOL);
 windows_link::link!("kernel32.dll" "system" fn DebugSetProcessKillOnExit(killonexit : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
 windows_link::link!("kernel32.dll" "system" fn DecodePointer(ptr : *const core::ffi::c_void) -> *mut core::ffi::c_void);
-windows_link::link!("api-ms-win-core-util-l1-1-1.dll" "system" fn DecodeRemotePointer(processhandle : super::super::super::Foundation:: HANDLE, ptr : *const core::ffi::c_void, decodedptr : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("api-ms-win-core-util-l1-1-1.dll" "system" fn DecodeRemotePointer(processhandle : super::super::super::Foundation::HANDLE, ptr : *const core::ffi::c_void, decodedptr : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("kernel32.dll" "system" fn DecodeSystemPointer(ptr : *const core::ffi::c_void) -> *mut core::ffi::c_void);
 windows_link::link!("kernel32.dll" "system" fn EncodePointer(ptr : *const core::ffi::c_void) -> *mut core::ffi::c_void);
-windows_link::link!("api-ms-win-core-util-l1-1-1.dll" "system" fn EncodeRemotePointer(processhandle : super::super::super::Foundation:: HANDLE, ptr : *const core::ffi::c_void, encodedptr : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("api-ms-win-core-util-l1-1-1.dll" "system" fn EncodeRemotePointer(processhandle : super::super::super::Foundation::HANDLE, ptr : *const core::ffi::c_void, encodedptr : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("kernel32.dll" "system" fn EncodeSystemPointer(ptr : *const core::ffi::c_void) -> *mut core::ffi::c_void);
-windows_link::link!("dbghelp.dll" "system" fn EnumDirTree(hprocess : super::super::super::Foundation:: HANDLE, rootpath : windows_sys::core::PCSTR, inputpathname : windows_sys::core::PCSTR, outputpathbuffer : windows_sys::core::PSTR, cb : PENUMDIRTREE_CALLBACK, data : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn EnumDirTreeW(hprocess : super::super::super::Foundation:: HANDLE, rootpath : windows_sys::core::PCWSTR, inputpathname : windows_sys::core::PCWSTR, outputpathbuffer : windows_sys::core::PWSTR, cb : PENUMDIRTREE_CALLBACKW, data : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn EnumDirTree(hprocess : super::super::super::Foundation::HANDLE, rootpath : windows_sys::core::PCSTR, inputpathname : windows_sys::core::PCSTR, outputpathbuffer : windows_sys::core::PSTR, cb : PENUMDIRTREE_CALLBACK, data : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn EnumDirTreeW(hprocess : super::super::super::Foundation::HANDLE, rootpath : windows_sys::core::PCWSTR, inputpathname : windows_sys::core::PCWSTR, outputpathbuffer : windows_sys::core::PWSTR, cb : PENUMDIRTREE_CALLBACKW, data : *const core::ffi::c_void) -> windows_sys::core::BOOL);
 #[cfg(target_arch = "x86")]
-windows_link::link!("dbghelp.dll" "system" fn EnumerateLoadedModules(hprocess : super::super::super::Foundation:: HANDLE, enumloadedmodulescallback : PENUMLOADED_MODULES_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn EnumerateLoadedModules64(hprocess : super::super::super::Foundation:: HANDLE, enumloadedmodulescallback : PENUMLOADED_MODULES_CALLBACK64, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn EnumerateLoadedModulesEx(hprocess : super::super::super::Foundation:: HANDLE, enumloadedmodulescallback : PENUMLOADED_MODULES_CALLBACK64, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn EnumerateLoadedModulesExW(hprocess : super::super::super::Foundation:: HANDLE, enumloadedmodulescallback : PENUMLOADED_MODULES_CALLBACKW64, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn EnumerateLoadedModulesW64(hprocess : super::super::super::Foundation:: HANDLE, enumloadedmodulescallback : PENUMLOADED_MODULES_CALLBACKW64, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn EnumerateLoadedModules(hprocess : super::super::super::Foundation::HANDLE, enumloadedmodulescallback : PENUMLOADED_MODULES_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn EnumerateLoadedModules64(hprocess : super::super::super::Foundation::HANDLE, enumloadedmodulescallback : PENUMLOADED_MODULES_CALLBACK64, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn EnumerateLoadedModulesEx(hprocess : super::super::super::Foundation::HANDLE, enumloadedmodulescallback : PENUMLOADED_MODULES_CALLBACK64, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn EnumerateLoadedModulesExW(hprocess : super::super::super::Foundation::HANDLE, enumloadedmodulescallback : PENUMLOADED_MODULES_CALLBACKW64, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn EnumerateLoadedModulesW64(hprocess : super::super::super::Foundation::HANDLE, enumloadedmodulescallback : PENUMLOADED_MODULES_CALLBACKW64, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
 windows_link::link!("kernel32.dll" "system" fn FatalAppExitA(uaction : u32, lpmessagetext : windows_sys::core::PCSTR));
 windows_link::link!("kernel32.dll" "system" fn FatalAppExitW(uaction : u32, lpmessagetext : windows_sys::core::PCWSTR));
 windows_link::link!("kernel32.dll" "system" fn FatalExit(exitcode : i32) -> !);
-windows_link::link!("dbghelp.dll" "system" fn FindDebugInfoFile(filename : windows_sys::core::PCSTR, symbolpath : windows_sys::core::PCSTR, debugfilepath : windows_sys::core::PSTR) -> super::super::super::Foundation:: HANDLE);
-windows_link::link!("dbghelp.dll" "system" fn FindDebugInfoFileEx(filename : windows_sys::core::PCSTR, symbolpath : windows_sys::core::PCSTR, debugfilepath : windows_sys::core::PSTR, callback : PFIND_DEBUG_FILE_CALLBACK, callerdata : *const core::ffi::c_void) -> super::super::super::Foundation:: HANDLE);
-windows_link::link!("dbghelp.dll" "system" fn FindDebugInfoFileExW(filename : windows_sys::core::PCWSTR, symbolpath : windows_sys::core::PCWSTR, debugfilepath : windows_sys::core::PWSTR, callback : PFIND_DEBUG_FILE_CALLBACKW, callerdata : *const core::ffi::c_void) -> super::super::super::Foundation:: HANDLE);
-windows_link::link!("dbghelp.dll" "system" fn FindExecutableImage(filename : windows_sys::core::PCSTR, symbolpath : windows_sys::core::PCSTR, imagefilepath : windows_sys::core::PSTR) -> super::super::super::Foundation:: HANDLE);
-windows_link::link!("dbghelp.dll" "system" fn FindExecutableImageEx(filename : windows_sys::core::PCSTR, symbolpath : windows_sys::core::PCSTR, imagefilepath : windows_sys::core::PSTR, callback : PFIND_EXE_FILE_CALLBACK, callerdata : *const core::ffi::c_void) -> super::super::super::Foundation:: HANDLE);
-windows_link::link!("dbghelp.dll" "system" fn FindExecutableImageExW(filename : windows_sys::core::PCWSTR, symbolpath : windows_sys::core::PCWSTR, imagefilepath : windows_sys::core::PWSTR, callback : PFIND_EXE_FILE_CALLBACKW, callerdata : *const core::ffi::c_void) -> super::super::super::Foundation:: HANDLE);
-windows_link::link!("dbghelp.dll" "system" fn FindFileInPath(hprocess : super::super::super::Foundation:: HANDLE, searchpatha : windows_sys::core::PCSTR, filename : windows_sys::core::PCSTR, id : *const core::ffi::c_void, two : u32, three : u32, flags : u32, filepath : windows_sys::core::PSTR) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn FindFileInSearchPath(hprocess : super::super::super::Foundation:: HANDLE, searchpatha : windows_sys::core::PCSTR, filename : windows_sys::core::PCSTR, one : u32, two : u32, three : u32, filepath : windows_sys::core::PSTR) -> windows_sys::core::BOOL);
-windows_link::link!("kernel32.dll" "system" fn FlushInstructionCache(hprocess : super::super::super::Foundation:: HANDLE, lpbaseaddress : *const core::ffi::c_void, dwsize : usize) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn FindDebugInfoFile(filename : windows_sys::core::PCSTR, symbolpath : windows_sys::core::PCSTR, debugfilepath : windows_sys::core::PSTR) -> super::super::super::Foundation::HANDLE);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn FindDebugInfoFileEx(filename : windows_sys::core::PCSTR, symbolpath : windows_sys::core::PCSTR, debugfilepath : windows_sys::core::PSTR, callback : PFIND_DEBUG_FILE_CALLBACK, callerdata : *const core::ffi::c_void) -> super::super::super::Foundation::HANDLE);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn FindDebugInfoFileExW(filename : windows_sys::core::PCWSTR, symbolpath : windows_sys::core::PCWSTR, debugfilepath : windows_sys::core::PWSTR, callback : PFIND_DEBUG_FILE_CALLBACKW, callerdata : *const core::ffi::c_void) -> super::super::super::Foundation::HANDLE);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn FindExecutableImage(filename : windows_sys::core::PCSTR, symbolpath : windows_sys::core::PCSTR, imagefilepath : windows_sys::core::PSTR) -> super::super::super::Foundation::HANDLE);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn FindExecutableImageEx(filename : windows_sys::core::PCSTR, symbolpath : windows_sys::core::PCSTR, imagefilepath : windows_sys::core::PSTR, callback : PFIND_EXE_FILE_CALLBACK, callerdata : *const core::ffi::c_void) -> super::super::super::Foundation::HANDLE);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn FindExecutableImageExW(filename : windows_sys::core::PCWSTR, symbolpath : windows_sys::core::PCWSTR, imagefilepath : windows_sys::core::PWSTR, callback : PFIND_EXE_FILE_CALLBACKW, callerdata : *const core::ffi::c_void) -> super::super::super::Foundation::HANDLE);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn FindFileInPath(hprocess : super::super::super::Foundation::HANDLE, searchpatha : windows_sys::core::PCSTR, filename : windows_sys::core::PCSTR, id : *const core::ffi::c_void, two : u32, three : u32, flags : u32, filepath : windows_sys::core::PSTR) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn FindFileInSearchPath(hprocess : super::super::super::Foundation::HANDLE, searchpatha : windows_sys::core::PCSTR, filename : windows_sys::core::PCSTR, one : u32, two : u32, three : u32, filepath : windows_sys::core::PSTR) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("kernel32.dll" "system" fn FlushInstructionCache(hprocess : super::super::super::Foundation::HANDLE, lpbaseaddress : *const core::ffi::c_void, dwsize : usize) -> windows_sys::core::BOOL);
 windows_link::link!("kernel32.dll" "system" fn FormatMessageA(dwflags : FORMAT_MESSAGE_OPTIONS, lpsource : *const core::ffi::c_void, dwmessageid : u32, dwlanguageid : u32, lpbuffer : windows_sys::core::PSTR, nsize : u32, arguments : *const *const i8) -> u32);
 windows_link::link!("kernel32.dll" "system" fn FormatMessageW(dwflags : FORMAT_MESSAGE_OPTIONS, lpsource : *const core::ffi::c_void, dwmessageid : u32, dwlanguageid : u32, lpbuffer : windows_sys::core::PWSTR, nsize : u32, arguments : *const *const i8) -> u32);
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86", target_arch = "x86_64"))]
 windows_link::link!("kernel32.dll" "system" fn GetEnabledXStateFeatures() -> u64);
 windows_link::link!("kernel32.dll" "system" fn GetErrorMode() -> u32);
 #[cfg(target_arch = "x86")]
-#[cfg(all(feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
 windows_link::link!("imagehlp.dll" "system" fn GetImageConfigInformation(loadedimage : *const LOADED_IMAGE, imageconfiginformation : *mut IMAGE_LOAD_CONFIG_DIRECTORY32) -> windows_sys::core::BOOL);
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(all(feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
 windows_link::link!("imagehlp.dll" "system" fn GetImageConfigInformation(loadedimage : *const LOADED_IMAGE, imageconfiginformation : *mut IMAGE_LOAD_CONFIG_DIRECTORY64) -> windows_sys::core::BOOL);
-#[cfg(all(feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
 windows_link::link!("imagehlp.dll" "system" fn GetImageUnusedHeaderBytes(loadedimage : *const LOADED_IMAGE, sizeunusedheaderbytes : *mut u32) -> u32);
 windows_link::link!("dbghelp.dll" "system" fn GetSymLoadError() -> u32);
-#[cfg(feature = "Win32_System_Kernel")]
-windows_link::link!("kernel32.dll" "system" fn GetThreadContext(hthread : super::super::super::Foundation:: HANDLE, lpcontext : *mut CONTEXT) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
+windows_link::link!("kernel32.dll" "system" fn GetThreadContext(hthread : super::super::super::Foundation::HANDLE, lpcontext : *mut CONTEXT) -> windows_sys::core::BOOL);
 windows_link::link!("kernel32.dll" "system" fn GetThreadErrorMode() -> u32);
-windows_link::link!("kernel32.dll" "system" fn GetThreadSelectorEntry(hthread : super::super::super::Foundation:: HANDLE, dwselector : u32, lpselectorentry : *mut LDT_ENTRY) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("kernel32.dll" "system" fn GetThreadSelectorEntry(hthread : super::super::super::Foundation::HANDLE, dwselector : u32, lpselectorentry : *mut LDT_ENTRY) -> windows_sys::core::BOOL);
 windows_link::link!("advapi32.dll" "system" fn GetThreadWaitChain(wcthandle : *const core::ffi::c_void, context : usize, flags : WAIT_CHAIN_THREAD_OPTIONS, threadid : u32, nodecount : *mut u32, nodeinfoarray : *mut WAITCHAIN_NODE_INFO, iscycle : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn GetTimestampForLoadedLibrary(module : super::super::super::Foundation:: HMODULE) -> u32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn GetTimestampForLoadedLibrary(module : super::super::super::Foundation::HMODULE) -> u32);
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86", target_arch = "x86_64"))]
 #[cfg(feature = "Win32_System_Kernel")]
 windows_link::link!("kernel32.dll" "system" fn GetXStateFeaturesMask(context : *const CONTEXT, featuremask : *mut u64) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_Security_WinTrust")]
-windows_link::link!("imagehlp.dll" "system" fn ImageAddCertificate(filehandle : super::super::super::Foundation:: HANDLE, certificate : *const super::super::super::Security::WinTrust:: WIN_CERTIFICATE, index : *mut u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn ImageDirectoryEntryToData(base : *const core::ffi::c_void, mappedasimage : bool, directoryentry : IMAGE_DIRECTORY_ENTRY, size : *mut u32) -> *mut core::ffi::c_void);
-windows_link::link!("dbghelp.dll" "system" fn ImageDirectoryEntryToDataEx(base : *const core::ffi::c_void, mappedasimage : bool, directoryentry : IMAGE_DIRECTORY_ENTRY, size : *mut u32, foundheader : *mut *mut IMAGE_SECTION_HEADER) -> *mut core::ffi::c_void);
-windows_link::link!("imagehlp.dll" "system" fn ImageEnumerateCertificates(filehandle : super::super::super::Foundation:: HANDLE, typefilter : u16, certificatecount : *mut u32, indices : *mut u32, indexcount : u32) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_Security_WinTrust")]
-windows_link::link!("imagehlp.dll" "system" fn ImageGetCertificateData(filehandle : super::super::super::Foundation:: HANDLE, certificateindex : u32, certificate : *mut super::super::super::Security::WinTrust:: WIN_CERTIFICATE, requiredlength : *mut u32) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_Security_WinTrust")]
-windows_link::link!("imagehlp.dll" "system" fn ImageGetCertificateHeader(filehandle : super::super::super::Foundation:: HANDLE, certificateindex : u32, certificateheader : *mut super::super::super::Security::WinTrust:: WIN_CERTIFICATE) -> windows_sys::core::BOOL);
-windows_link::link!("imagehlp.dll" "system" fn ImageGetDigestStream(filehandle : super::super::super::Foundation:: HANDLE, digestlevel : u32, digestfunction : DIGEST_FUNCTION, digesthandle : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-#[cfg(all(feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_WinTrust"))]
+windows_link::link!("imagehlp.dll" "system" fn ImageAddCertificate(filehandle : super::super::super::Foundation::HANDLE, certificate : *const super::super::super::Security::WinTrust::WIN_CERTIFICATE, index : *mut u32) -> windows_sys::core::BOOL);
+windows_link::link!("dbghelp.dll" "system" fn ImageDirectoryEntryToData(base : *const core::ffi::c_void, mappedasimage : u8, directoryentry : IMAGE_DIRECTORY_ENTRY, size : *mut u32) -> *mut core::ffi::c_void);
+windows_link::link!("dbghelp.dll" "system" fn ImageDirectoryEntryToDataEx(base : *const core::ffi::c_void, mappedasimage : u8, directoryentry : IMAGE_DIRECTORY_ENTRY, size : *mut u32, foundheader : *mut *mut IMAGE_SECTION_HEADER) -> *mut core::ffi::c_void);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("imagehlp.dll" "system" fn ImageEnumerateCertificates(filehandle : super::super::super::Foundation::HANDLE, typefilter : u16, certificatecount : *mut u32, indices : *mut u32, indexcount : u32) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_WinTrust"))]
+windows_link::link!("imagehlp.dll" "system" fn ImageGetCertificateData(filehandle : super::super::super::Foundation::HANDLE, certificateindex : u32, certificate : *mut super::super::super::Security::WinTrust::WIN_CERTIFICATE, requiredlength : *mut u32) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_WinTrust"))]
+windows_link::link!("imagehlp.dll" "system" fn ImageGetCertificateHeader(filehandle : super::super::super::Foundation::HANDLE, certificateindex : u32, certificateheader : *mut super::super::super::Security::WinTrust::WIN_CERTIFICATE) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("imagehlp.dll" "system" fn ImageGetDigestStream(filehandle : super::super::super::Foundation::HANDLE, digestlevel : u32, digestfunction : DIGEST_FUNCTION, digesthandle : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
 windows_link::link!("imagehlp.dll" "system" fn ImageLoad(dllname : windows_sys::core::PCSTR, dllpath : windows_sys::core::PCSTR) -> *mut LOADED_IMAGE);
 #[cfg(target_arch = "x86")]
 #[cfg(feature = "Win32_System_SystemInformation")]
@@ -92,7 +117,8 @@ windows_link::link!("dbghelp.dll" "system" fn ImageNtHeader(base : *const core::
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
 #[cfg(feature = "Win32_System_SystemInformation")]
 windows_link::link!("dbghelp.dll" "system" fn ImageNtHeader(base : *const core::ffi::c_void) -> *mut IMAGE_NT_HEADERS64);
-windows_link::link!("imagehlp.dll" "system" fn ImageRemoveCertificate(filehandle : super::super::super::Foundation:: HANDLE, index : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("imagehlp.dll" "system" fn ImageRemoveCertificate(filehandle : super::super::super::Foundation::HANDLE, index : u32) -> windows_sys::core::BOOL);
 #[cfg(target_arch = "x86")]
 #[cfg(feature = "Win32_System_SystemInformation")]
 windows_link::link!("dbghelp.dll" "system" fn ImageRvaToSection(ntheaders : *const IMAGE_NT_HEADERS32, base : *const core::ffi::c_void, rva : u32) -> *mut IMAGE_SECTION_HEADER);
@@ -105,7 +131,7 @@ windows_link::link!("dbghelp.dll" "system" fn ImageRvaToVa(ntheaders : *const IM
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
 #[cfg(feature = "Win32_System_SystemInformation")]
 windows_link::link!("dbghelp.dll" "system" fn ImageRvaToVa(ntheaders : *const IMAGE_NT_HEADERS64, base : *const core::ffi::c_void, rva : u32, lastrvasection : *const *const IMAGE_SECTION_HEADER) -> *mut core::ffi::c_void);
-#[cfg(all(feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
 windows_link::link!("imagehlp.dll" "system" fn ImageUnload(loadedimage : *mut LOADED_IMAGE) -> windows_sys::core::BOOL);
 windows_link::link!("dbghelp.dll" "system" fn ImagehlpApiVersion() -> *mut API_VERSION);
 windows_link::link!("dbghelp.dll" "system" fn ImagehlpApiVersionEx(appversion : *const API_VERSION) -> *mut API_VERSION);
@@ -118,20 +144,20 @@ windows_link::link!("kernel32.dll" "system" fn IsDebuggerPresent() -> windows_sy
 #[cfg(feature = "Win32_System_Kernel")]
 windows_link::link!("kernel32.dll" "system" fn LocateXStateFeature(context : *const CONTEXT, featureid : u32, length : *mut u32) -> *mut core::ffi::c_void);
 windows_link::link!("dbghelp.dll" "system" fn MakeSureDirectoryPathExists(dirpath : windows_sys::core::PCSTR) -> windows_sys::core::BOOL);
-#[cfg(all(feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
 windows_link::link!("imagehlp.dll" "system" fn MapAndLoad(imagename : windows_sys::core::PCSTR, dllpath : windows_sys::core::PCSTR, loadedimage : *mut LOADED_IMAGE, dotdll : windows_sys::core::BOOL, readonly : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
 windows_link::link!("imagehlp.dll" "system" fn MapFileAndCheckSumA(filename : windows_sys::core::PCSTR, headersum : *mut u32, checksum : *mut u32) -> u32);
 windows_link::link!("imagehlp.dll" "system" fn MapFileAndCheckSumW(filename : windows_sys::core::PCWSTR, headersum : *mut u32, checksum : *mut u32) -> u32);
 #[cfg(feature = "Win32_UI_WindowsAndMessaging")]
-windows_link::link!("user32.dll" "system" fn MessageBeep(utype : super::super::super::UI::WindowsAndMessaging:: MESSAGEBOX_STYLE) -> windows_sys::core::BOOL);
+windows_link::link!("user32.dll" "system" fn MessageBeep(utype : super::super::super::UI::WindowsAndMessaging::MESSAGEBOX_STYLE) -> windows_sys::core::BOOL);
 windows_link::link!("dbghelp.dll" "system" fn MiniDumpReadDumpStream(baseofdump : *const core::ffi::c_void, streamnumber : u32, dir : *mut *mut MINIDUMP_DIRECTORY, streampointer : *mut *mut core::ffi::c_void, streamsize : *mut u32) -> windows_sys::core::BOOL);
-#[cfg(all(feature = "Win32_Storage_FileSystem", feature = "Win32_System_Kernel", feature = "Win32_System_Memory"))]
-windows_link::link!("dbghelp.dll" "system" fn MiniDumpWriteDump(hprocess : super::super::super::Foundation:: HANDLE, processid : u32, hfile : super::super::super::Foundation:: HANDLE, dumptype : MINIDUMP_TYPE, exceptionparam : *const MINIDUMP_EXCEPTION_INFORMATION, userstreamparam : *const MINIDUMP_USER_STREAM_INFORMATION, callbackparam : *const MINIDUMP_CALLBACK_INFORMATION) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Storage_FileSystem", feature = "Win32_System_Kernel", feature = "Win32_System_Memory"))]
+windows_link::link!("dbghelp.dll" "system" fn MiniDumpWriteDump(hprocess : super::super::super::Foundation::HANDLE, processid : u32, hfile : super::super::super::Foundation::HANDLE, dumptype : MINIDUMP_TYPE, exceptionparam : *const MINIDUMP_EXCEPTION_INFORMATION, userstreamparam : *const MINIDUMP_USER_STREAM_INFORMATION, callbackparam : *const MINIDUMP_CALLBACK_INFORMATION) -> windows_sys::core::BOOL);
 windows_link::link!("advapi32.dll" "system" fn OpenThreadWaitChainSession(flags : OPEN_THREAD_WAIT_CHAIN_SESSION_FLAGS, callback : PWAITCHAINCALLBACK) -> *mut core::ffi::c_void);
 windows_link::link!("kernel32.dll" "system" fn OutputDebugStringA(lpoutputstring : windows_sys::core::PCSTR));
 windows_link::link!("kernel32.dll" "system" fn OutputDebugStringW(lpoutputstring : windows_sys::core::PCWSTR));
 windows_link::link!("kernel32.dll" "system" fn RaiseException(dwexceptioncode : u32, dwexceptionflags : u32, nnumberofarguments : u32, lparguments : *const usize));
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 windows_link::link!("kernel32.dll" "system" fn RaiseFailFastException(pexceptionrecord : *const EXCEPTION_RECORD, pcontextrecord : *const CONTEXT, dwflags : u32));
 windows_link::link!("dbghelp.dll" "system" fn RangeMapAddPeImageSections(rmaphandle : *const core::ffi::c_void, imagename : windows_sys::core::PCWSTR, mappedimage : *const core::ffi::c_void, mappingbytes : u32, imagebase : u64, usertag : u64, mappingflags : u32) -> windows_sys::core::BOOL);
 windows_link::link!("dbghelp.dll" "system" fn RangeMapCreate() -> *mut core::ffi::c_void);
@@ -141,16 +167,19 @@ windows_link::link!("dbghelp.dll" "system" fn RangeMapRemove(rmaphandle : *const
 windows_link::link!("dbghelp.dll" "system" fn RangeMapWrite(rmaphandle : *const core::ffi::c_void, offset : u64, buffer : *const core::ffi::c_void, requestbytes : u32, flags : u32, donebytes : *mut u32) -> windows_sys::core::BOOL);
 windows_link::link!("imagehlp.dll" "system" fn ReBaseImage(currentimagename : windows_sys::core::PCSTR, symbolpath : windows_sys::core::PCSTR, frebase : windows_sys::core::BOOL, frebasesysfileok : windows_sys::core::BOOL, fgoingdown : windows_sys::core::BOOL, checkimagesize : u32, oldimagesize : *mut u32, oldimagebase : *mut usize, newimagesize : *mut u32, newimagebase : *mut usize, timestamp : u32) -> windows_sys::core::BOOL);
 windows_link::link!("imagehlp.dll" "system" fn ReBaseImage64(currentimagename : windows_sys::core::PCSTR, symbolpath : windows_sys::core::PCSTR, frebase : windows_sys::core::BOOL, frebasesysfileok : windows_sys::core::BOOL, fgoingdown : windows_sys::core::BOOL, checkimagesize : u32, oldimagesize : *mut u32, oldimagebase : *mut u64, newimagesize : *mut u32, newimagebase : *mut u64, timestamp : u32) -> windows_sys::core::BOOL);
-windows_link::link!("kernel32.dll" "system" fn ReadProcessMemory(hprocess : super::super::super::Foundation:: HANDLE, lpbaseaddress : *const core::ffi::c_void, lpbuffer : *mut core::ffi::c_void, nsize : usize, lpnumberofbytesread : *mut usize) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("kernel32.dll" "system" fn ReadProcessMemory(hprocess : super::super::super::Foundation::HANDLE, lpbaseaddress : *const core::ffi::c_void, lpbuffer : *mut core::ffi::c_void, nsize : usize, lpnumberofbytesread : *mut usize) -> windows_sys::core::BOOL);
 windows_link::link!("advapi32.dll" "system" fn RegisterWaitChainCOMCallback(callstatecallback : PCOGETCALLSTATE, activationstatecallback : PCOGETACTIVATIONSTATE));
-windows_link::link!("dbghelp.dll" "system" fn RemoveInvalidModuleList(hprocess : super::super::super::Foundation:: HANDLE));
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn RemoveInvalidModuleList(hprocess : super::super::super::Foundation::HANDLE));
 windows_link::link!("kernel32.dll" "system" fn RemoveVectoredContinueHandler(handle : *const core::ffi::c_void) -> u32);
 windows_link::link!("kernel32.dll" "system" fn RemoveVectoredExceptionHandler(handle : *const core::ffi::c_void) -> u32);
-windows_link::link!("dbghelp.dll" "system" fn ReportSymbolLoadSummary(hprocess : super::super::super::Foundation:: HANDLE, ploadmodule : windows_sys::core::PCWSTR, psymboldata : *const DBGHELP_DATA_REPORT_STRUCT) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn ReportSymbolLoadSummary(hprocess : super::super::super::Foundation::HANDLE, ploadmodule : windows_sys::core::PCWSTR, psymboldata : *const DBGHELP_DATA_REPORT_STRUCT) -> windows_sys::core::BOOL);
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
-windows_link::link!("kernel32.dll" "system" fn RtlAddFunctionTable(functiontable : *const IMAGE_RUNTIME_FUNCTION_ENTRY, entrycount : u32, baseaddress : u64) -> bool);
+windows_link::link!("kernel32.dll" "system" fn RtlAddFunctionTable(functiontable : *const IMAGE_RUNTIME_FUNCTION_ENTRY, entrycount : u32, baseaddress : u64) -> u8);
 #[cfg(target_arch = "aarch64")]
-windows_link::link!("kernel32.dll" "system" fn RtlAddFunctionTable(functiontable : *const IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY, entrycount : u32, baseaddress : usize) -> bool);
+windows_link::link!("kernel32.dll" "system" fn RtlAddFunctionTable(functiontable : *const IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY, entrycount : u32, baseaddress : usize) -> u8);
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
 windows_link::link!("ntdll.dll" "system" fn RtlAddGrowableFunctionTable(dynamictable : *mut *mut core::ffi::c_void, functiontable : *const IMAGE_RUNTIME_FUNCTION_ENTRY, entrycount : u32, maximumentrycount : u32, rangebase : usize, rangeend : usize) -> u32);
 #[cfg(target_arch = "aarch64")]
@@ -162,274 +191,437 @@ windows_link::link!("kernel32.dll" "system" fn RtlCaptureContext(contextrecord :
 windows_link::link!("kernel32.dll" "system" fn RtlCaptureContext2(contextrecord : *mut CONTEXT));
 windows_link::link!("kernel32.dll" "system" fn RtlCaptureStackBackTrace(framestoskip : u32, framestocapture : u32, backtrace : *mut *mut core::ffi::c_void, backtracehash : *mut u32) -> u16);
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
-windows_link::link!("kernel32.dll" "system" fn RtlDeleteFunctionTable(functiontable : *const IMAGE_RUNTIME_FUNCTION_ENTRY) -> bool);
+windows_link::link!("kernel32.dll" "system" fn RtlDeleteFunctionTable(functiontable : *const IMAGE_RUNTIME_FUNCTION_ENTRY) -> u8);
 #[cfg(target_arch = "aarch64")]
-windows_link::link!("kernel32.dll" "system" fn RtlDeleteFunctionTable(functiontable : *const IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY) -> bool);
+windows_link::link!("kernel32.dll" "system" fn RtlDeleteFunctionTable(functiontable : *const IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY) -> u8);
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
 windows_link::link!("ntdll.dll" "system" fn RtlDeleteGrowableFunctionTable(dynamictable : *const core::ffi::c_void));
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
 windows_link::link!("ntdll.dll" "system" fn RtlGrowFunctionTable(dynamictable : *mut core::ffi::c_void, newentrycount : u32));
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
-windows_link::link!("kernel32.dll" "system" fn RtlInstallFunctionTableCallback(tableidentifier : u64, baseaddress : u64, length : u32, callback : PGET_RUNTIME_FUNCTION_CALLBACK, context : *const core::ffi::c_void, outofprocesscallbackdll : windows_sys::core::PCWSTR) -> bool);
+windows_link::link!("kernel32.dll" "system" fn RtlInstallFunctionTableCallback(tableidentifier : u64, baseaddress : u64, length : u32, callback : PGET_RUNTIME_FUNCTION_CALLBACK, context : *const core::ffi::c_void, outofprocesscallbackdll : windows_sys::core::PCWSTR) -> u8);
 #[cfg(target_arch = "aarch64")]
-windows_link::link!("kernel32.dll" "system" fn RtlInstallFunctionTableCallback(tableidentifier : u64, baseaddress : u64, length : u32, callback : PGET_RUNTIME_FUNCTION_CALLBACK, context : *const core::ffi::c_void, outofprocesscallbackdll : windows_sys::core::PCWSTR) -> bool);
+windows_link::link!("kernel32.dll" "system" fn RtlInstallFunctionTableCallback(tableidentifier : u64, baseaddress : u64, length : u32, callback : PGET_RUNTIME_FUNCTION_CALLBACK, context : *const core::ffi::c_void, outofprocesscallbackdll : windows_sys::core::PCWSTR) -> u8);
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
 windows_link::link!("kernel32.dll" "system" fn RtlLookupFunctionEntry(controlpc : u64, imagebase : *mut u64, historytable : *mut UNWIND_HISTORY_TABLE) -> *mut IMAGE_RUNTIME_FUNCTION_ENTRY);
 #[cfg(target_arch = "aarch64")]
 windows_link::link!("kernel32.dll" "system" fn RtlLookupFunctionEntry(controlpc : usize, imagebase : *mut usize, historytable : *mut UNWIND_HISTORY_TABLE) -> *mut IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY);
 windows_link::link!("kernel32.dll" "system" fn RtlPcToFileHeader(pcvalue : *const core::ffi::c_void, baseofimage : *mut *mut core::ffi::c_void) -> *mut core::ffi::c_void);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("kernel32.dll" "system" fn RtlRaiseException(exceptionrecord : *const EXCEPTION_RECORD));
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 windows_link::link!("kernel32.dll" "C" fn RtlRestoreContext(contextrecord : *const CONTEXT, exceptionrecord : *const EXCEPTION_RECORD));
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("kernel32.dll" "system" fn RtlUnwind(targetframe : *const core::ffi::c_void, targetip : *const core::ffi::c_void, exceptionrecord : *const EXCEPTION_RECORD, returnvalue : *const core::ffi::c_void));
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 windows_link::link!("kernel32.dll" "system" fn RtlUnwindEx(targetframe : *const core::ffi::c_void, targetip : *const core::ffi::c_void, exceptionrecord : *const EXCEPTION_RECORD, returnvalue : *const core::ffi::c_void, contextrecord : *const CONTEXT, historytable : *const UNWIND_HISTORY_TABLE));
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_System_Kernel")]
-windows_link::link!("kernel32.dll" "system" fn RtlVirtualUnwind(handlertype : RTL_VIRTUAL_UNWIND_HANDLER_TYPE, imagebase : u64, controlpc : u64, functionentry : *const IMAGE_RUNTIME_FUNCTION_ENTRY, contextrecord : *mut CONTEXT, handlerdata : *mut *mut core::ffi::c_void, establisherframe : *mut u64, contextpointers : *mut KNONVOLATILE_CONTEXT_POINTERS) -> super::super::Kernel:: EXCEPTION_ROUTINE);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
+windows_link::link!("kernel32.dll" "system" fn RtlVirtualUnwind(handlertype : RTL_VIRTUAL_UNWIND_HANDLER_TYPE, imagebase : u64, controlpc : u64, functionentry : *const IMAGE_RUNTIME_FUNCTION_ENTRY, contextrecord : *mut CONTEXT, handlerdata : *mut *mut core::ffi::c_void, establisherframe : *mut u64, contextpointers : *mut KNONVOLATILE_CONTEXT_POINTERS) -> super::super::Kernel::EXCEPTION_ROUTINE);
 #[cfg(target_arch = "aarch64")]
-#[cfg(feature = "Win32_System_Kernel")]
-windows_link::link!("kernel32.dll" "system" fn RtlVirtualUnwind(handlertype : RTL_VIRTUAL_UNWIND_HANDLER_TYPE, imagebase : usize, controlpc : usize, functionentry : *const IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY, contextrecord : *mut CONTEXT, handlerdata : *mut *mut core::ffi::c_void, establisherframe : *mut usize, contextpointers : *mut KNONVOLATILE_CONTEXT_POINTERS) -> super::super::Kernel:: EXCEPTION_ROUTINE);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
+windows_link::link!("kernel32.dll" "system" fn RtlVirtualUnwind(handlertype : RTL_VIRTUAL_UNWIND_HANDLER_TYPE, imagebase : usize, controlpc : usize, functionentry : *const IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY, contextrecord : *mut CONTEXT, handlerdata : *mut *mut core::ffi::c_void, establisherframe : *mut usize, contextpointers : *mut KNONVOLATILE_CONTEXT_POINTERS) -> super::super::Kernel::EXCEPTION_ROUTINE);
 windows_link::link!("dbghelp.dll" "system" fn SearchTreeForFile(rootpath : windows_sys::core::PCSTR, inputpathname : windows_sys::core::PCSTR, outputpathbuffer : windows_sys::core::PSTR) -> windows_sys::core::BOOL);
 windows_link::link!("dbghelp.dll" "system" fn SearchTreeForFileW(rootpath : windows_sys::core::PCWSTR, inputpathname : windows_sys::core::PCWSTR, outputpathbuffer : windows_sys::core::PWSTR) -> windows_sys::core::BOOL);
 windows_link::link!("dbghelp.dll" "system" fn SetCheckUserInterruptShared(lpstartaddress : LPCALL_BACK_USER_INTERRUPT_ROUTINE));
 windows_link::link!("kernel32.dll" "system" fn SetErrorMode(umode : THREAD_ERROR_MODE) -> THREAD_ERROR_MODE);
 #[cfg(target_arch = "x86")]
-#[cfg(all(feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
 windows_link::link!("imagehlp.dll" "system" fn SetImageConfigInformation(loadedimage : *mut LOADED_IMAGE, imageconfiginformation : *const IMAGE_LOAD_CONFIG_DIRECTORY32) -> windows_sys::core::BOOL);
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(all(feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
 windows_link::link!("imagehlp.dll" "system" fn SetImageConfigInformation(loadedimage : *mut LOADED_IMAGE, imageconfiginformation : *const IMAGE_LOAD_CONFIG_DIRECTORY64) -> windows_sys::core::BOOL);
 windows_link::link!("dbghelp.dll" "system" fn SetSymLoadError(error : u32));
-#[cfg(feature = "Win32_System_Kernel")]
-windows_link::link!("kernel32.dll" "system" fn SetThreadContext(hthread : super::super::super::Foundation:: HANDLE, lpcontext : *const CONTEXT) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
+windows_link::link!("kernel32.dll" "system" fn SetThreadContext(hthread : super::super::super::Foundation::HANDLE, lpcontext : *const CONTEXT) -> windows_sys::core::BOOL);
 windows_link::link!("kernel32.dll" "system" fn SetThreadErrorMode(dwnewmode : THREAD_ERROR_MODE, lpoldmode : *mut THREAD_ERROR_MODE) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 windows_link::link!("kernel32.dll" "system" fn SetUnhandledExceptionFilter(lptoplevelexceptionfilter : LPTOP_LEVEL_EXCEPTION_FILTER) -> LPTOP_LEVEL_EXCEPTION_FILTER);
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86", target_arch = "x86_64"))]
 #[cfg(feature = "Win32_System_Kernel")]
 windows_link::link!("kernel32.dll" "system" fn SetXStateFeaturesMask(context : *mut CONTEXT, featuremask : u64) -> windows_sys::core::BOOL);
 #[cfg(target_arch = "x86")]
-windows_link::link!("dbghelp.dll" "system" fn StackWalk(machinetype : u32, hprocess : super::super::super::Foundation:: HANDLE, hthread : super::super::super::Foundation:: HANDLE, stackframe : *mut STACKFRAME, contextrecord : *mut core::ffi::c_void, readmemoryroutine : PREAD_PROCESS_MEMORY_ROUTINE, functiontableaccessroutine : PFUNCTION_TABLE_ACCESS_ROUTINE, getmodulebaseroutine : PGET_MODULE_BASE_ROUTINE, translateaddress : PTRANSLATE_ADDRESS_ROUTINE) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn StackWalk2(machinetype : u32, hprocess : super::super::super::Foundation:: HANDLE, hthread : super::super::super::Foundation:: HANDLE, stackframe : *mut STACKFRAME_EX, contextrecord : *mut core::ffi::c_void, readmemoryroutine : PREAD_PROCESS_MEMORY_ROUTINE64, functiontableaccessroutine : PFUNCTION_TABLE_ACCESS_ROUTINE64, getmodulebaseroutine : PGET_MODULE_BASE_ROUTINE64, translateaddress : PTRANSLATE_ADDRESS_ROUTINE64, gettargetattributevalue : PGET_TARGET_ATTRIBUTE_VALUE64, flags : u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn StackWalk64(machinetype : u32, hprocess : super::super::super::Foundation:: HANDLE, hthread : super::super::super::Foundation:: HANDLE, stackframe : *mut STACKFRAME64, contextrecord : *mut core::ffi::c_void, readmemoryroutine : PREAD_PROCESS_MEMORY_ROUTINE64, functiontableaccessroutine : PFUNCTION_TABLE_ACCESS_ROUTINE64, getmodulebaseroutine : PGET_MODULE_BASE_ROUTINE64, translateaddress : PTRANSLATE_ADDRESS_ROUTINE64) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn StackWalkEx(machinetype : u32, hprocess : super::super::super::Foundation:: HANDLE, hthread : super::super::super::Foundation:: HANDLE, stackframe : *mut STACKFRAME_EX, contextrecord : *mut core::ffi::c_void, readmemoryroutine : PREAD_PROCESS_MEMORY_ROUTINE64, functiontableaccessroutine : PFUNCTION_TABLE_ACCESS_ROUTINE64, getmodulebaseroutine : PGET_MODULE_BASE_ROUTINE64, translateaddress : PTRANSLATE_ADDRESS_ROUTINE64, flags : u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymAddSourceStream(hprocess : super::super::super::Foundation:: HANDLE, base : u64, streamfile : windows_sys::core::PCSTR, buffer : *const u8, size : usize) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymAddSourceStreamA(hprocess : super::super::super::Foundation:: HANDLE, base : u64, streamfile : windows_sys::core::PCSTR, buffer : *const u8, size : usize) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymAddSourceStreamW(hprocess : super::super::super::Foundation:: HANDLE, base : u64, filespec : windows_sys::core::PCWSTR, buffer : *const u8, size : usize) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymAddSymbol(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64, name : windows_sys::core::PCSTR, address : u64, size : u32, flags : u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymAddSymbolW(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64, name : windows_sys::core::PCWSTR, address : u64, size : u32, flags : u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymAddrIncludeInlineTrace(hprocess : super::super::super::Foundation:: HANDLE, address : u64) -> u32);
-windows_link::link!("dbghelp.dll" "system" fn SymCleanup(hprocess : super::super::super::Foundation:: HANDLE) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymCompareInlineTrace(hprocess : super::super::super::Foundation:: HANDLE, address1 : u64, inlinecontext1 : u32, retaddress1 : u64, address2 : u64, retaddress2 : u64) -> u32);
-windows_link::link!("dbghelp.dll" "system" fn SymDeleteSymbol(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64, name : windows_sys::core::PCSTR, address : u64, flags : u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymDeleteSymbolW(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64, name : windows_sys::core::PCWSTR, address : u64, flags : u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymEnumLines(hprocess : super::super::super::Foundation:: HANDLE, base : u64, obj : windows_sys::core::PCSTR, file : windows_sys::core::PCSTR, enumlinescallback : PSYM_ENUMLINES_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymEnumLinesW(hprocess : super::super::super::Foundation:: HANDLE, base : u64, obj : windows_sys::core::PCWSTR, file : windows_sys::core::PCWSTR, enumlinescallback : PSYM_ENUMLINES_CALLBACKW, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn StackWalk(machinetype : u32, hprocess : super::super::super::Foundation::HANDLE, hthread : super::super::super::Foundation::HANDLE, stackframe : *mut STACKFRAME, contextrecord : *mut core::ffi::c_void, readmemoryroutine : PREAD_PROCESS_MEMORY_ROUTINE, functiontableaccessroutine : PFUNCTION_TABLE_ACCESS_ROUTINE, getmodulebaseroutine : PGET_MODULE_BASE_ROUTINE, translateaddress : PTRANSLATE_ADDRESS_ROUTINE) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn StackWalk2(machinetype : u32, hprocess : super::super::super::Foundation::HANDLE, hthread : super::super::super::Foundation::HANDLE, stackframe : *mut STACKFRAME_EX, contextrecord : *mut core::ffi::c_void, readmemoryroutine : PREAD_PROCESS_MEMORY_ROUTINE64, functiontableaccessroutine : PFUNCTION_TABLE_ACCESS_ROUTINE64, getmodulebaseroutine : PGET_MODULE_BASE_ROUTINE64, translateaddress : PTRANSLATE_ADDRESS_ROUTINE64, gettargetattributevalue : PGET_TARGET_ATTRIBUTE_VALUE64, flags : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn StackWalk64(machinetype : u32, hprocess : super::super::super::Foundation::HANDLE, hthread : super::super::super::Foundation::HANDLE, stackframe : *mut STACKFRAME64, contextrecord : *mut core::ffi::c_void, readmemoryroutine : PREAD_PROCESS_MEMORY_ROUTINE64, functiontableaccessroutine : PFUNCTION_TABLE_ACCESS_ROUTINE64, getmodulebaseroutine : PGET_MODULE_BASE_ROUTINE64, translateaddress : PTRANSLATE_ADDRESS_ROUTINE64) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn StackWalkEx(machinetype : u32, hprocess : super::super::super::Foundation::HANDLE, hthread : super::super::super::Foundation::HANDLE, stackframe : *mut STACKFRAME_EX, contextrecord : *mut core::ffi::c_void, readmemoryroutine : PREAD_PROCESS_MEMORY_ROUTINE64, functiontableaccessroutine : PFUNCTION_TABLE_ACCESS_ROUTINE64, getmodulebaseroutine : PGET_MODULE_BASE_ROUTINE64, translateaddress : PTRANSLATE_ADDRESS_ROUTINE64, flags : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymAddSourceStream(hprocess : super::super::super::Foundation::HANDLE, base : u64, streamfile : windows_sys::core::PCSTR, buffer : *const u8, size : usize) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymAddSourceStreamA(hprocess : super::super::super::Foundation::HANDLE, base : u64, streamfile : windows_sys::core::PCSTR, buffer : *const u8, size : usize) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymAddSourceStreamW(hprocess : super::super::super::Foundation::HANDLE, base : u64, filespec : windows_sys::core::PCWSTR, buffer : *const u8, size : usize) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymAddSymbol(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64, name : windows_sys::core::PCSTR, address : u64, size : u32, flags : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymAddSymbolW(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64, name : windows_sys::core::PCWSTR, address : u64, size : u32, flags : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymAddrIncludeInlineTrace(hprocess : super::super::super::Foundation::HANDLE, address : u64) -> u32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymCleanup(hprocess : super::super::super::Foundation::HANDLE) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymCompareInlineTrace(hprocess : super::super::super::Foundation::HANDLE, address1 : u64, inlinecontext1 : u32, retaddress1 : u64, address2 : u64, retaddress2 : u64) -> u32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymDeleteSymbol(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64, name : windows_sys::core::PCSTR, address : u64, flags : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymDeleteSymbolW(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64, name : windows_sys::core::PCWSTR, address : u64, flags : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymEnumLines(hprocess : super::super::super::Foundation::HANDLE, base : u64, obj : windows_sys::core::PCSTR, file : windows_sys::core::PCSTR, enumlinescallback : PSYM_ENUMLINES_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymEnumLinesW(hprocess : super::super::super::Foundation::HANDLE, base : u64, obj : windows_sys::core::PCWSTR, file : windows_sys::core::PCWSTR, enumlinescallback : PSYM_ENUMLINES_CALLBACKW, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("dbghelp.dll" "system" fn SymEnumProcesses(enumprocessescallback : PSYM_ENUMPROCESSES_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymEnumSourceFileTokens(hprocess : super::super::super::Foundation:: HANDLE, base : u64, callback : PENUMSOURCEFILETOKENSCALLBACK) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymEnumSourceFiles(hprocess : super::super::super::Foundation:: HANDLE, modbase : u64, mask : windows_sys::core::PCSTR, cbsrcfiles : PSYM_ENUMSOURCEFILES_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymEnumSourceFilesW(hprocess : super::super::super::Foundation:: HANDLE, modbase : u64, mask : windows_sys::core::PCWSTR, cbsrcfiles : PSYM_ENUMSOURCEFILES_CALLBACKW, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymEnumSourceLines(hprocess : super::super::super::Foundation:: HANDLE, base : u64, obj : windows_sys::core::PCSTR, file : windows_sys::core::PCSTR, line : u32, flags : u32, enumlinescallback : PSYM_ENUMLINES_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymEnumSourceLinesW(hprocess : super::super::super::Foundation:: HANDLE, base : u64, obj : windows_sys::core::PCWSTR, file : windows_sys::core::PCWSTR, line : u32, flags : u32, enumlinescallback : PSYM_ENUMLINES_CALLBACKW, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymEnumSym(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymEnumSymbols(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64, mask : windows_sys::core::PCSTR, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymEnumSymbolsEx(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64, mask : windows_sys::core::PCSTR, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACK, usercontext : *const core::ffi::c_void, options : u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymEnumSymbolsExW(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64, mask : windows_sys::core::PCWSTR, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACKW, usercontext : *const core::ffi::c_void, options : u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymEnumSymbolsForAddr(hprocess : super::super::super::Foundation:: HANDLE, address : u64, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymEnumSymbolsForAddrW(hprocess : super::super::super::Foundation:: HANDLE, address : u64, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACKW, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymEnumSymbolsW(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64, mask : windows_sys::core::PCWSTR, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACKW, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymEnumTypes(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymEnumTypesByName(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64, mask : windows_sys::core::PCSTR, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymEnumTypesByNameW(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64, mask : windows_sys::core::PCWSTR, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACKW, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymEnumTypesW(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACKW, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymEnumSourceFileTokens(hprocess : super::super::super::Foundation::HANDLE, base : u64, callback : PENUMSOURCEFILETOKENSCALLBACK) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymEnumSourceFiles(hprocess : super::super::super::Foundation::HANDLE, modbase : u64, mask : windows_sys::core::PCSTR, cbsrcfiles : PSYM_ENUMSOURCEFILES_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymEnumSourceFilesW(hprocess : super::super::super::Foundation::HANDLE, modbase : u64, mask : windows_sys::core::PCWSTR, cbsrcfiles : PSYM_ENUMSOURCEFILES_CALLBACKW, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymEnumSourceLines(hprocess : super::super::super::Foundation::HANDLE, base : u64, obj : windows_sys::core::PCSTR, file : windows_sys::core::PCSTR, line : u32, flags : u32, enumlinescallback : PSYM_ENUMLINES_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymEnumSourceLinesW(hprocess : super::super::super::Foundation::HANDLE, base : u64, obj : windows_sys::core::PCWSTR, file : windows_sys::core::PCWSTR, line : u32, flags : u32, enumlinescallback : PSYM_ENUMLINES_CALLBACKW, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymEnumSym(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymEnumSymbols(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64, mask : windows_sys::core::PCSTR, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymEnumSymbolsEx(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64, mask : windows_sys::core::PCSTR, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACK, usercontext : *const core::ffi::c_void, options : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymEnumSymbolsExW(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64, mask : windows_sys::core::PCWSTR, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACKW, usercontext : *const core::ffi::c_void, options : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymEnumSymbolsForAddr(hprocess : super::super::super::Foundation::HANDLE, address : u64, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymEnumSymbolsForAddrW(hprocess : super::super::super::Foundation::HANDLE, address : u64, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACKW, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymEnumSymbolsW(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64, mask : windows_sys::core::PCWSTR, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACKW, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymEnumTypes(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymEnumTypesByName(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64, mask : windows_sys::core::PCSTR, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymEnumTypesByNameW(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64, mask : windows_sys::core::PCWSTR, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACKW, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymEnumTypesW(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACKW, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
 #[cfg(target_arch = "x86")]
-windows_link::link!("dbghelp.dll" "system" fn SymEnumerateModules(hprocess : super::super::super::Foundation:: HANDLE, enummodulescallback : PSYM_ENUMMODULES_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymEnumerateModules64(hprocess : super::super::super::Foundation:: HANDLE, enummodulescallback : PSYM_ENUMMODULES_CALLBACK64, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymEnumerateModulesW64(hprocess : super::super::super::Foundation:: HANDLE, enummodulescallback : PSYM_ENUMMODULES_CALLBACKW64, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymEnumerateModules(hprocess : super::super::super::Foundation::HANDLE, enummodulescallback : PSYM_ENUMMODULES_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymEnumerateModules64(hprocess : super::super::super::Foundation::HANDLE, enummodulescallback : PSYM_ENUMMODULES_CALLBACK64, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymEnumerateModulesW64(hprocess : super::super::super::Foundation::HANDLE, enummodulescallback : PSYM_ENUMMODULES_CALLBACKW64, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
 #[cfg(target_arch = "x86")]
-windows_link::link!("dbghelp.dll" "system" fn SymEnumerateSymbols(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u32, enumsymbolscallback : PSYM_ENUMSYMBOLS_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymEnumerateSymbols64(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64, enumsymbolscallback : PSYM_ENUMSYMBOLS_CALLBACK64, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymEnumerateSymbols(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u32, enumsymbolscallback : PSYM_ENUMSYMBOLS_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymEnumerateSymbols64(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64, enumsymbolscallback : PSYM_ENUMSYMBOLS_CALLBACK64, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
 #[cfg(target_arch = "x86")]
-windows_link::link!("dbghelp.dll" "system" fn SymEnumerateSymbolsW(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u32, enumsymbolscallback : PSYM_ENUMSYMBOLS_CALLBACKW, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymEnumerateSymbolsW64(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64, enumsymbolscallback : PSYM_ENUMSYMBOLS_CALLBACK64W, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymFindDebugInfoFile(hprocess : super::super::super::Foundation:: HANDLE, filename : windows_sys::core::PCSTR, debugfilepath : windows_sys::core::PSTR, callback : PFIND_DEBUG_FILE_CALLBACK, callerdata : *const core::ffi::c_void) -> super::super::super::Foundation:: HANDLE);
-windows_link::link!("dbghelp.dll" "system" fn SymFindDebugInfoFileW(hprocess : super::super::super::Foundation:: HANDLE, filename : windows_sys::core::PCWSTR, debugfilepath : windows_sys::core::PWSTR, callback : PFIND_DEBUG_FILE_CALLBACKW, callerdata : *const core::ffi::c_void) -> super::super::super::Foundation:: HANDLE);
-windows_link::link!("dbghelp.dll" "system" fn SymFindExecutableImage(hprocess : super::super::super::Foundation:: HANDLE, filename : windows_sys::core::PCSTR, imagefilepath : windows_sys::core::PSTR, callback : PFIND_EXE_FILE_CALLBACK, callerdata : *const core::ffi::c_void) -> super::super::super::Foundation:: HANDLE);
-windows_link::link!("dbghelp.dll" "system" fn SymFindExecutableImageW(hprocess : super::super::super::Foundation:: HANDLE, filename : windows_sys::core::PCWSTR, imagefilepath : windows_sys::core::PWSTR, callback : PFIND_EXE_FILE_CALLBACKW, callerdata : *const core::ffi::c_void) -> super::super::super::Foundation:: HANDLE);
-windows_link::link!("dbghelp.dll" "system" fn SymFindFileInPath(hprocess : super::super::super::Foundation:: HANDLE, searchpatha : windows_sys::core::PCSTR, filename : windows_sys::core::PCSTR, id : *const core::ffi::c_void, two : u32, three : u32, flags : SYM_FIND_ID_OPTION, foundfile : windows_sys::core::PSTR, callback : PFINDFILEINPATHCALLBACK, context : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymFindFileInPathW(hprocess : super::super::super::Foundation:: HANDLE, searchpatha : windows_sys::core::PCWSTR, filename : windows_sys::core::PCWSTR, id : *const core::ffi::c_void, two : u32, three : u32, flags : SYM_FIND_ID_OPTION, foundfile : windows_sys::core::PWSTR, callback : PFINDFILEINPATHCALLBACKW, context : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymFromAddr(hprocess : super::super::super::Foundation:: HANDLE, address : u64, displacement : *mut u64, symbol : *mut SYMBOL_INFO) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymFromAddrW(hprocess : super::super::super::Foundation:: HANDLE, address : u64, displacement : *mut u64, symbol : *mut SYMBOL_INFOW) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymFromIndex(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64, index : u32, symbol : *mut SYMBOL_INFO) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymFromIndexW(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64, index : u32, symbol : *mut SYMBOL_INFOW) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymFromInlineContext(hprocess : super::super::super::Foundation:: HANDLE, address : u64, inlinecontext : u32, displacement : *mut u64, symbol : *mut SYMBOL_INFO) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymFromInlineContextW(hprocess : super::super::super::Foundation:: HANDLE, address : u64, inlinecontext : u32, displacement : *mut u64, symbol : *mut SYMBOL_INFOW) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymFromName(hprocess : super::super::super::Foundation:: HANDLE, name : windows_sys::core::PCSTR, symbol : *mut SYMBOL_INFO) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymFromNameW(hprocess : super::super::super::Foundation:: HANDLE, name : windows_sys::core::PCWSTR, symbol : *mut SYMBOL_INFOW) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymFromToken(hprocess : super::super::super::Foundation:: HANDLE, base : u64, token : u32, symbol : *mut SYMBOL_INFO) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymFromTokenW(hprocess : super::super::super::Foundation:: HANDLE, base : u64, token : u32, symbol : *mut SYMBOL_INFOW) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymEnumerateSymbolsW(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u32, enumsymbolscallback : PSYM_ENUMSYMBOLS_CALLBACKW, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymEnumerateSymbolsW64(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64, enumsymbolscallback : PSYM_ENUMSYMBOLS_CALLBACK64W, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymFindDebugInfoFile(hprocess : super::super::super::Foundation::HANDLE, filename : windows_sys::core::PCSTR, debugfilepath : windows_sys::core::PSTR, callback : PFIND_DEBUG_FILE_CALLBACK, callerdata : *const core::ffi::c_void) -> super::super::super::Foundation::HANDLE);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymFindDebugInfoFileW(hprocess : super::super::super::Foundation::HANDLE, filename : windows_sys::core::PCWSTR, debugfilepath : windows_sys::core::PWSTR, callback : PFIND_DEBUG_FILE_CALLBACKW, callerdata : *const core::ffi::c_void) -> super::super::super::Foundation::HANDLE);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymFindExecutableImage(hprocess : super::super::super::Foundation::HANDLE, filename : windows_sys::core::PCSTR, imagefilepath : windows_sys::core::PSTR, callback : PFIND_EXE_FILE_CALLBACK, callerdata : *const core::ffi::c_void) -> super::super::super::Foundation::HANDLE);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymFindExecutableImageW(hprocess : super::super::super::Foundation::HANDLE, filename : windows_sys::core::PCWSTR, imagefilepath : windows_sys::core::PWSTR, callback : PFIND_EXE_FILE_CALLBACKW, callerdata : *const core::ffi::c_void) -> super::super::super::Foundation::HANDLE);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymFindFileInPath(hprocess : super::super::super::Foundation::HANDLE, searchpatha : windows_sys::core::PCSTR, filename : windows_sys::core::PCSTR, id : *const core::ffi::c_void, two : u32, three : u32, flags : SYM_FIND_ID_OPTION, foundfile : windows_sys::core::PSTR, callback : PFINDFILEINPATHCALLBACK, context : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymFindFileInPathW(hprocess : super::super::super::Foundation::HANDLE, searchpatha : windows_sys::core::PCWSTR, filename : windows_sys::core::PCWSTR, id : *const core::ffi::c_void, two : u32, three : u32, flags : SYM_FIND_ID_OPTION, foundfile : windows_sys::core::PWSTR, callback : PFINDFILEINPATHCALLBACKW, context : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymFromAddr(hprocess : super::super::super::Foundation::HANDLE, address : u64, displacement : *mut u64, symbol : *mut SYMBOL_INFO) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymFromAddrW(hprocess : super::super::super::Foundation::HANDLE, address : u64, displacement : *mut u64, symbol : *mut SYMBOL_INFOW) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymFromIndex(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64, index : u32, symbol : *mut SYMBOL_INFO) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymFromIndexW(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64, index : u32, symbol : *mut SYMBOL_INFOW) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymFromInlineContext(hprocess : super::super::super::Foundation::HANDLE, address : u64, inlinecontext : u32, displacement : *mut u64, symbol : *mut SYMBOL_INFO) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymFromInlineContextW(hprocess : super::super::super::Foundation::HANDLE, address : u64, inlinecontext : u32, displacement : *mut u64, symbol : *mut SYMBOL_INFOW) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymFromName(hprocess : super::super::super::Foundation::HANDLE, name : windows_sys::core::PCSTR, symbol : *mut SYMBOL_INFO) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymFromNameW(hprocess : super::super::super::Foundation::HANDLE, name : windows_sys::core::PCWSTR, symbol : *mut SYMBOL_INFOW) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymFromToken(hprocess : super::super::super::Foundation::HANDLE, base : u64, token : u32, symbol : *mut SYMBOL_INFO) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymFromTokenW(hprocess : super::super::super::Foundation::HANDLE, base : u64, token : u32, symbol : *mut SYMBOL_INFOW) -> windows_sys::core::BOOL);
 #[cfg(target_arch = "x86")]
-windows_link::link!("dbghelp.dll" "system" fn SymFunctionTableAccess(hprocess : super::super::super::Foundation:: HANDLE, addrbase : u32) -> *mut core::ffi::c_void);
-windows_link::link!("dbghelp.dll" "system" fn SymFunctionTableAccess64(hprocess : super::super::super::Foundation:: HANDLE, addrbase : u64) -> *mut core::ffi::c_void);
-windows_link::link!("dbghelp.dll" "system" fn SymFunctionTableAccess64AccessRoutines(hprocess : super::super::super::Foundation:: HANDLE, addrbase : u64, readmemoryroutine : PREAD_PROCESS_MEMORY_ROUTINE64, getmodulebaseroutine : PGET_MODULE_BASE_ROUTINE64) -> *mut core::ffi::c_void);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymFunctionTableAccess(hprocess : super::super::super::Foundation::HANDLE, addrbase : u32) -> *mut core::ffi::c_void);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymFunctionTableAccess64(hprocess : super::super::super::Foundation::HANDLE, addrbase : u64) -> *mut core::ffi::c_void);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymFunctionTableAccess64AccessRoutines(hprocess : super::super::super::Foundation::HANDLE, addrbase : u64, readmemoryroutine : PREAD_PROCESS_MEMORY_ROUTINE64, getmodulebaseroutine : PGET_MODULE_BASE_ROUTINE64) -> *mut core::ffi::c_void);
 windows_link::link!("dbghelp.dll" "system" fn SymGetExtendedOption(option : IMAGEHLP_EXTENDED_OPTIONS) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetFileLineOffsets64(hprocess : super::super::super::Foundation:: HANDLE, modulename : windows_sys::core::PCSTR, filename : windows_sys::core::PCSTR, buffer : *mut u64, bufferlines : u32) -> u32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetFileLineOffsets64(hprocess : super::super::super::Foundation::HANDLE, modulename : windows_sys::core::PCSTR, filename : windows_sys::core::PCSTR, buffer : *mut u64, bufferlines : u32) -> u32);
 windows_link::link!("dbghelp.dll" "system" fn SymGetHomeDirectory(r#type : u32, dir : windows_sys::core::PSTR, size : usize) -> windows_sys::core::PSTR);
 windows_link::link!("dbghelp.dll" "system" fn SymGetHomeDirectoryW(r#type : u32, dir : windows_sys::core::PWSTR, size : usize) -> windows_sys::core::PWSTR);
 #[cfg(target_arch = "x86")]
-windows_link::link!("dbghelp.dll" "system" fn SymGetLineFromAddr(hprocess : super::super::super::Foundation:: HANDLE, dwaddr : u32, pdwdisplacement : *mut u32, line : *mut IMAGEHLP_LINE) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetLineFromAddr64(hprocess : super::super::super::Foundation:: HANDLE, qwaddr : u64, pdwdisplacement : *mut u32, line64 : *mut IMAGEHLP_LINE64) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetLineFromAddrW64(hprocess : super::super::super::Foundation:: HANDLE, dwaddr : u64, pdwdisplacement : *mut u32, line : *mut IMAGEHLP_LINEW64) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetLineFromInlineContext(hprocess : super::super::super::Foundation:: HANDLE, qwaddr : u64, inlinecontext : u32, qwmodulebaseaddress : u64, pdwdisplacement : *mut u32, line64 : *mut IMAGEHLP_LINE64) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetLineFromInlineContextW(hprocess : super::super::super::Foundation:: HANDLE, dwaddr : u64, inlinecontext : u32, qwmodulebaseaddress : u64, pdwdisplacement : *mut u32, line : *mut IMAGEHLP_LINEW64) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetLineFromAddr(hprocess : super::super::super::Foundation::HANDLE, dwaddr : u32, pdwdisplacement : *mut u32, line : *mut IMAGEHLP_LINE) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetLineFromAddr64(hprocess : super::super::super::Foundation::HANDLE, qwaddr : u64, pdwdisplacement : *mut u32, line64 : *mut IMAGEHLP_LINE64) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetLineFromAddrW64(hprocess : super::super::super::Foundation::HANDLE, dwaddr : u64, pdwdisplacement : *mut u32, line : *mut IMAGEHLP_LINEW64) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetLineFromInlineContext(hprocess : super::super::super::Foundation::HANDLE, qwaddr : u64, inlinecontext : u32, qwmodulebaseaddress : u64, pdwdisplacement : *mut u32, line64 : *mut IMAGEHLP_LINE64) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetLineFromInlineContextW(hprocess : super::super::super::Foundation::HANDLE, dwaddr : u64, inlinecontext : u32, qwmodulebaseaddress : u64, pdwdisplacement : *mut u32, line : *mut IMAGEHLP_LINEW64) -> windows_sys::core::BOOL);
 #[cfg(target_arch = "x86")]
-windows_link::link!("dbghelp.dll" "system" fn SymGetLineFromName(hprocess : super::super::super::Foundation:: HANDLE, modulename : windows_sys::core::PCSTR, filename : windows_sys::core::PCSTR, dwlinenumber : u32, pldisplacement : *mut i32, line : *mut IMAGEHLP_LINE) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetLineFromName64(hprocess : super::super::super::Foundation:: HANDLE, modulename : windows_sys::core::PCSTR, filename : windows_sys::core::PCSTR, dwlinenumber : u32, pldisplacement : *mut i32, line : *mut IMAGEHLP_LINE64) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetLineFromNameW64(hprocess : super::super::super::Foundation:: HANDLE, modulename : windows_sys::core::PCWSTR, filename : windows_sys::core::PCWSTR, dwlinenumber : u32, pldisplacement : *mut i32, line : *mut IMAGEHLP_LINEW64) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetLineFromName(hprocess : super::super::super::Foundation::HANDLE, modulename : windows_sys::core::PCSTR, filename : windows_sys::core::PCSTR, dwlinenumber : u32, pldisplacement : *mut i32, line : *mut IMAGEHLP_LINE) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetLineFromName64(hprocess : super::super::super::Foundation::HANDLE, modulename : windows_sys::core::PCSTR, filename : windows_sys::core::PCSTR, dwlinenumber : u32, pldisplacement : *mut i32, line : *mut IMAGEHLP_LINE64) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetLineFromNameW64(hprocess : super::super::super::Foundation::HANDLE, modulename : windows_sys::core::PCWSTR, filename : windows_sys::core::PCWSTR, dwlinenumber : u32, pldisplacement : *mut i32, line : *mut IMAGEHLP_LINEW64) -> windows_sys::core::BOOL);
 #[cfg(target_arch = "x86")]
-windows_link::link!("dbghelp.dll" "system" fn SymGetLineNext(hprocess : super::super::super::Foundation:: HANDLE, line : *mut IMAGEHLP_LINE) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetLineNext64(hprocess : super::super::super::Foundation:: HANDLE, line : *mut IMAGEHLP_LINE64) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetLineNextW64(hprocess : super::super::super::Foundation:: HANDLE, line : *mut IMAGEHLP_LINEW64) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetLineNext(hprocess : super::super::super::Foundation::HANDLE, line : *mut IMAGEHLP_LINE) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetLineNext64(hprocess : super::super::super::Foundation::HANDLE, line : *mut IMAGEHLP_LINE64) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetLineNextW64(hprocess : super::super::super::Foundation::HANDLE, line : *mut IMAGEHLP_LINEW64) -> windows_sys::core::BOOL);
 #[cfg(target_arch = "x86")]
-windows_link::link!("dbghelp.dll" "system" fn SymGetLinePrev(hprocess : super::super::super::Foundation:: HANDLE, line : *mut IMAGEHLP_LINE) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetLinePrev64(hprocess : super::super::super::Foundation:: HANDLE, line : *mut IMAGEHLP_LINE64) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetLinePrevW64(hprocess : super::super::super::Foundation:: HANDLE, line : *mut IMAGEHLP_LINEW64) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetLinePrev(hprocess : super::super::super::Foundation::HANDLE, line : *mut IMAGEHLP_LINE) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetLinePrev64(hprocess : super::super::super::Foundation::HANDLE, line : *mut IMAGEHLP_LINE64) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetLinePrevW64(hprocess : super::super::super::Foundation::HANDLE, line : *mut IMAGEHLP_LINEW64) -> windows_sys::core::BOOL);
 #[cfg(target_arch = "x86")]
-windows_link::link!("dbghelp.dll" "system" fn SymGetModuleBase(hprocess : super::super::super::Foundation:: HANDLE, dwaddr : u32) -> u32);
-windows_link::link!("dbghelp.dll" "system" fn SymGetModuleBase64(hprocess : super::super::super::Foundation:: HANDLE, qwaddr : u64) -> u64);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetModuleBase(hprocess : super::super::super::Foundation::HANDLE, dwaddr : u32) -> u32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetModuleBase64(hprocess : super::super::super::Foundation::HANDLE, qwaddr : u64) -> u64);
 #[cfg(target_arch = "x86")]
-windows_link::link!("dbghelp.dll" "system" fn SymGetModuleInfo(hprocess : super::super::super::Foundation:: HANDLE, dwaddr : u32, moduleinfo : *mut IMAGEHLP_MODULE) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetModuleInfo64(hprocess : super::super::super::Foundation:: HANDLE, qwaddr : u64, moduleinfo : *mut IMAGEHLP_MODULE64) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetModuleInfo(hprocess : super::super::super::Foundation::HANDLE, dwaddr : u32, moduleinfo : *mut IMAGEHLP_MODULE) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetModuleInfo64(hprocess : super::super::super::Foundation::HANDLE, qwaddr : u64, moduleinfo : *mut IMAGEHLP_MODULE64) -> windows_sys::core::BOOL);
 #[cfg(target_arch = "x86")]
-windows_link::link!("dbghelp.dll" "system" fn SymGetModuleInfoW(hprocess : super::super::super::Foundation:: HANDLE, dwaddr : u32, moduleinfo : *mut IMAGEHLP_MODULEW) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetModuleInfoW64(hprocess : super::super::super::Foundation:: HANDLE, qwaddr : u64, moduleinfo : *mut IMAGEHLP_MODULEW64) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetOmaps(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64, omapto : *mut *mut OMAP, comapto : *mut u64, omapfrom : *mut *mut OMAP, comapfrom : *mut u64) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetModuleInfoW(hprocess : super::super::super::Foundation::HANDLE, dwaddr : u32, moduleinfo : *mut IMAGEHLP_MODULEW) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetModuleInfoW64(hprocess : super::super::super::Foundation::HANDLE, qwaddr : u64, moduleinfo : *mut IMAGEHLP_MODULEW64) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetOmaps(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64, omapto : *mut *mut OMAP, comapto : *mut u64, omapfrom : *mut *mut OMAP, comapfrom : *mut u64) -> windows_sys::core::BOOL);
 windows_link::link!("dbghelp.dll" "system" fn SymGetOptions() -> u32);
-windows_link::link!("dbghelp.dll" "system" fn SymGetScope(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64, index : u32, symbol : *mut SYMBOL_INFO) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetScopeW(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64, index : u32, symbol : *mut SYMBOL_INFOW) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetSearchPath(hprocess : super::super::super::Foundation:: HANDLE, searchpatha : windows_sys::core::PSTR, searchpathlength : u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetSearchPathW(hprocess : super::super::super::Foundation:: HANDLE, searchpatha : windows_sys::core::PWSTR, searchpathlength : u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetSourceFile(hprocess : super::super::super::Foundation:: HANDLE, base : u64, params : windows_sys::core::PCSTR, filespec : windows_sys::core::PCSTR, filepath : windows_sys::core::PSTR, size : u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetSourceFileChecksum(hprocess : super::super::super::Foundation:: HANDLE, base : u64, filespec : windows_sys::core::PCSTR, pchecksumtype : *mut u32, pchecksum : *mut u8, checksumsize : u32, pactualbyteswritten : *mut u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetSourceFileChecksumW(hprocess : super::super::super::Foundation:: HANDLE, base : u64, filespec : windows_sys::core::PCWSTR, pchecksumtype : *mut u32, pchecksum : *mut u8, checksumsize : u32, pactualbyteswritten : *mut u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetSourceFileFromToken(hprocess : super::super::super::Foundation:: HANDLE, token : *const core::ffi::c_void, params : windows_sys::core::PCSTR, filepath : windows_sys::core::PSTR, size : u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetSourceFileFromTokenByTokenName(hprocess : super::super::super::Foundation:: HANDLE, token : *const core::ffi::c_void, tokenname : windows_sys::core::PCSTR, params : windows_sys::core::PCSTR, filepath : windows_sys::core::PSTR, size : u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetSourceFileFromTokenByTokenNameW(hprocess : super::super::super::Foundation:: HANDLE, token : *const core::ffi::c_void, tokenname : windows_sys::core::PCWSTR, params : windows_sys::core::PCWSTR, filepath : windows_sys::core::PWSTR, size : u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetSourceFileFromTokenW(hprocess : super::super::super::Foundation:: HANDLE, token : *const core::ffi::c_void, params : windows_sys::core::PCWSTR, filepath : windows_sys::core::PWSTR, size : u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetSourceFileToken(hprocess : super::super::super::Foundation:: HANDLE, base : u64, filespec : windows_sys::core::PCSTR, token : *mut *mut core::ffi::c_void, size : *mut u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetSourceFileTokenByTokenName(hprocess : super::super::super::Foundation:: HANDLE, base : u64, filespec : windows_sys::core::PCSTR, tokenname : windows_sys::core::PCSTR, tokenparameters : windows_sys::core::PCSTR, token : *mut *mut core::ffi::c_void, size : *mut u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetSourceFileTokenByTokenNameW(hprocess : super::super::super::Foundation:: HANDLE, base : u64, filespec : windows_sys::core::PCWSTR, tokenname : windows_sys::core::PCWSTR, tokenparameters : windows_sys::core::PCWSTR, token : *mut *mut core::ffi::c_void, size : *mut u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetSourceFileTokenW(hprocess : super::super::super::Foundation:: HANDLE, base : u64, filespec : windows_sys::core::PCWSTR, token : *mut *mut core::ffi::c_void, size : *mut u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetSourceFileW(hprocess : super::super::super::Foundation:: HANDLE, base : u64, params : windows_sys::core::PCWSTR, filespec : windows_sys::core::PCWSTR, filepath : windows_sys::core::PWSTR, size : u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetSourceVarFromToken(hprocess : super::super::super::Foundation:: HANDLE, token : *const core::ffi::c_void, params : windows_sys::core::PCSTR, varname : windows_sys::core::PCSTR, value : windows_sys::core::PSTR, size : u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetSourceVarFromTokenW(hprocess : super::super::super::Foundation:: HANDLE, token : *const core::ffi::c_void, params : windows_sys::core::PCWSTR, varname : windows_sys::core::PCWSTR, value : windows_sys::core::PWSTR, size : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetScope(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64, index : u32, symbol : *mut SYMBOL_INFO) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetScopeW(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64, index : u32, symbol : *mut SYMBOL_INFOW) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSearchPath(hprocess : super::super::super::Foundation::HANDLE, searchpatha : windows_sys::core::PSTR, searchpathlength : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSearchPathW(hprocess : super::super::super::Foundation::HANDLE, searchpatha : windows_sys::core::PWSTR, searchpathlength : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSourceFile(hprocess : super::super::super::Foundation::HANDLE, base : u64, params : windows_sys::core::PCSTR, filespec : windows_sys::core::PCSTR, filepath : windows_sys::core::PSTR, size : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSourceFileChecksum(hprocess : super::super::super::Foundation::HANDLE, base : u64, filespec : windows_sys::core::PCSTR, pchecksumtype : *mut u32, pchecksum : *mut u8, checksumsize : u32, pactualbyteswritten : *mut u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSourceFileChecksumW(hprocess : super::super::super::Foundation::HANDLE, base : u64, filespec : windows_sys::core::PCWSTR, pchecksumtype : *mut u32, pchecksum : *mut u8, checksumsize : u32, pactualbyteswritten : *mut u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSourceFileFromToken(hprocess : super::super::super::Foundation::HANDLE, token : *const core::ffi::c_void, params : windows_sys::core::PCSTR, filepath : windows_sys::core::PSTR, size : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSourceFileFromTokenByTokenName(hprocess : super::super::super::Foundation::HANDLE, token : *const core::ffi::c_void, tokenname : windows_sys::core::PCSTR, params : windows_sys::core::PCSTR, filepath : windows_sys::core::PSTR, size : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSourceFileFromTokenByTokenNameW(hprocess : super::super::super::Foundation::HANDLE, token : *const core::ffi::c_void, tokenname : windows_sys::core::PCWSTR, params : windows_sys::core::PCWSTR, filepath : windows_sys::core::PWSTR, size : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSourceFileFromTokenW(hprocess : super::super::super::Foundation::HANDLE, token : *const core::ffi::c_void, params : windows_sys::core::PCWSTR, filepath : windows_sys::core::PWSTR, size : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSourceFileToken(hprocess : super::super::super::Foundation::HANDLE, base : u64, filespec : windows_sys::core::PCSTR, token : *mut *mut core::ffi::c_void, size : *mut u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSourceFileTokenByTokenName(hprocess : super::super::super::Foundation::HANDLE, base : u64, filespec : windows_sys::core::PCSTR, tokenname : windows_sys::core::PCSTR, tokenparameters : windows_sys::core::PCSTR, token : *mut *mut core::ffi::c_void, size : *mut u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSourceFileTokenByTokenNameW(hprocess : super::super::super::Foundation::HANDLE, base : u64, filespec : windows_sys::core::PCWSTR, tokenname : windows_sys::core::PCWSTR, tokenparameters : windows_sys::core::PCWSTR, token : *mut *mut core::ffi::c_void, size : *mut u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSourceFileTokenW(hprocess : super::super::super::Foundation::HANDLE, base : u64, filespec : windows_sys::core::PCWSTR, token : *mut *mut core::ffi::c_void, size : *mut u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSourceFileW(hprocess : super::super::super::Foundation::HANDLE, base : u64, params : windows_sys::core::PCWSTR, filespec : windows_sys::core::PCWSTR, filepath : windows_sys::core::PWSTR, size : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSourceVarFromToken(hprocess : super::super::super::Foundation::HANDLE, token : *const core::ffi::c_void, params : windows_sys::core::PCSTR, varname : windows_sys::core::PCSTR, value : windows_sys::core::PSTR, size : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSourceVarFromTokenW(hprocess : super::super::super::Foundation::HANDLE, token : *const core::ffi::c_void, params : windows_sys::core::PCWSTR, varname : windows_sys::core::PCWSTR, value : windows_sys::core::PWSTR, size : u32) -> windows_sys::core::BOOL);
 #[cfg(target_arch = "x86")]
-windows_link::link!("dbghelp.dll" "system" fn SymGetSymFromAddr(hprocess : super::super::super::Foundation:: HANDLE, dwaddr : u32, pdwdisplacement : *mut u32, symbol : *mut IMAGEHLP_SYMBOL) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetSymFromAddr64(hprocess : super::super::super::Foundation:: HANDLE, qwaddr : u64, pdwdisplacement : *mut u64, symbol : *mut IMAGEHLP_SYMBOL64) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSymFromAddr(hprocess : super::super::super::Foundation::HANDLE, dwaddr : u32, pdwdisplacement : *mut u32, symbol : *mut IMAGEHLP_SYMBOL) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSymFromAddr64(hprocess : super::super::super::Foundation::HANDLE, qwaddr : u64, pdwdisplacement : *mut u64, symbol : *mut IMAGEHLP_SYMBOL64) -> windows_sys::core::BOOL);
 #[cfg(target_arch = "x86")]
-windows_link::link!("dbghelp.dll" "system" fn SymGetSymFromName(hprocess : super::super::super::Foundation:: HANDLE, name : windows_sys::core::PCSTR, symbol : *mut IMAGEHLP_SYMBOL) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetSymFromName64(hprocess : super::super::super::Foundation:: HANDLE, name : windows_sys::core::PCSTR, symbol : *mut IMAGEHLP_SYMBOL64) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSymFromName(hprocess : super::super::super::Foundation::HANDLE, name : windows_sys::core::PCSTR, symbol : *mut IMAGEHLP_SYMBOL) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSymFromName64(hprocess : super::super::super::Foundation::HANDLE, name : windows_sys::core::PCSTR, symbol : *mut IMAGEHLP_SYMBOL64) -> windows_sys::core::BOOL);
 #[cfg(target_arch = "x86")]
-windows_link::link!("dbghelp.dll" "system" fn SymGetSymNext(hprocess : super::super::super::Foundation:: HANDLE, symbol : *mut IMAGEHLP_SYMBOL) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetSymNext64(hprocess : super::super::super::Foundation:: HANDLE, symbol : *mut IMAGEHLP_SYMBOL64) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSymNext(hprocess : super::super::super::Foundation::HANDLE, symbol : *mut IMAGEHLP_SYMBOL) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSymNext64(hprocess : super::super::super::Foundation::HANDLE, symbol : *mut IMAGEHLP_SYMBOL64) -> windows_sys::core::BOOL);
 #[cfg(target_arch = "x86")]
-windows_link::link!("dbghelp.dll" "system" fn SymGetSymPrev(hprocess : super::super::super::Foundation:: HANDLE, symbol : *mut IMAGEHLP_SYMBOL) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetSymPrev64(hprocess : super::super::super::Foundation:: HANDLE, symbol : *mut IMAGEHLP_SYMBOL64) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetSymbolFile(hprocess : super::super::super::Foundation:: HANDLE, sympath : windows_sys::core::PCSTR, imagefile : windows_sys::core::PCSTR, r#type : u32, symbolfile : windows_sys::core::PSTR, csymbolfile : usize, dbgfile : windows_sys::core::PSTR, cdbgfile : usize) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetSymbolFileW(hprocess : super::super::super::Foundation:: HANDLE, sympath : windows_sys::core::PCWSTR, imagefile : windows_sys::core::PCWSTR, r#type : u32, symbolfile : windows_sys::core::PWSTR, csymbolfile : usize, dbgfile : windows_sys::core::PWSTR, cdbgfile : usize) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetTypeFromName(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64, name : windows_sys::core::PCSTR, symbol : *mut SYMBOL_INFO) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetTypeFromNameW(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64, name : windows_sys::core::PCWSTR, symbol : *mut SYMBOL_INFOW) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetTypeInfo(hprocess : super::super::super::Foundation:: HANDLE, modbase : u64, typeid : u32, gettype : IMAGEHLP_SYMBOL_TYPE_INFO, pinfo : *mut core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetTypeInfoEx(hprocess : super::super::super::Foundation:: HANDLE, modbase : u64, params : *mut IMAGEHLP_GET_TYPE_INFO_PARAMS) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymGetUnwindInfo(hprocess : super::super::super::Foundation:: HANDLE, address : u64, buffer : *mut core::ffi::c_void, size : *mut u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymInitialize(hprocess : super::super::super::Foundation:: HANDLE, usersearchpath : windows_sys::core::PCSTR, finvadeprocess : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymInitializeW(hprocess : super::super::super::Foundation:: HANDLE, usersearchpath : windows_sys::core::PCWSTR, finvadeprocess : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSymPrev(hprocess : super::super::super::Foundation::HANDLE, symbol : *mut IMAGEHLP_SYMBOL) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSymPrev64(hprocess : super::super::super::Foundation::HANDLE, symbol : *mut IMAGEHLP_SYMBOL64) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSymbolFile(hprocess : super::super::super::Foundation::HANDLE, sympath : windows_sys::core::PCSTR, imagefile : windows_sys::core::PCSTR, r#type : u32, symbolfile : windows_sys::core::PSTR, csymbolfile : usize, dbgfile : windows_sys::core::PSTR, cdbgfile : usize) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetSymbolFileW(hprocess : super::super::super::Foundation::HANDLE, sympath : windows_sys::core::PCWSTR, imagefile : windows_sys::core::PCWSTR, r#type : u32, symbolfile : windows_sys::core::PWSTR, csymbolfile : usize, dbgfile : windows_sys::core::PWSTR, cdbgfile : usize) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetTypeFromName(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64, name : windows_sys::core::PCSTR, symbol : *mut SYMBOL_INFO) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetTypeFromNameW(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64, name : windows_sys::core::PCWSTR, symbol : *mut SYMBOL_INFOW) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetTypeInfo(hprocess : super::super::super::Foundation::HANDLE, modbase : u64, typeid : u32, gettype : IMAGEHLP_SYMBOL_TYPE_INFO, pinfo : *mut core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetTypeInfoEx(hprocess : super::super::super::Foundation::HANDLE, modbase : u64, params : *mut IMAGEHLP_GET_TYPE_INFO_PARAMS) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymGetUnwindInfo(hprocess : super::super::super::Foundation::HANDLE, address : u64, buffer : *mut core::ffi::c_void, size : *mut u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymInitialize(hprocess : super::super::super::Foundation::HANDLE, usersearchpath : windows_sys::core::PCSTR, finvadeprocess : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymInitializeW(hprocess : super::super::super::Foundation::HANDLE, usersearchpath : windows_sys::core::PCWSTR, finvadeprocess : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
 #[cfg(target_arch = "x86")]
-windows_link::link!("dbghelp.dll" "system" fn SymLoadModule(hprocess : super::super::super::Foundation:: HANDLE, hfile : super::super::super::Foundation:: HANDLE, imagename : windows_sys::core::PCSTR, modulename : windows_sys::core::PCSTR, baseofdll : u32, sizeofdll : u32) -> u32);
-windows_link::link!("dbghelp.dll" "system" fn SymLoadModule64(hprocess : super::super::super::Foundation:: HANDLE, hfile : super::super::super::Foundation:: HANDLE, imagename : windows_sys::core::PCSTR, modulename : windows_sys::core::PCSTR, baseofdll : u64, sizeofdll : u32) -> u64);
-windows_link::link!("dbghelp.dll" "system" fn SymLoadModuleEx(hprocess : super::super::super::Foundation:: HANDLE, hfile : super::super::super::Foundation:: HANDLE, imagename : windows_sys::core::PCSTR, modulename : windows_sys::core::PCSTR, baseofdll : u64, dllsize : u32, data : *const MODLOAD_DATA, flags : SYM_LOAD_FLAGS) -> u64);
-windows_link::link!("dbghelp.dll" "system" fn SymLoadModuleExW(hprocess : super::super::super::Foundation:: HANDLE, hfile : super::super::super::Foundation:: HANDLE, imagename : windows_sys::core::PCWSTR, modulename : windows_sys::core::PCWSTR, baseofdll : u64, dllsize : u32, data : *const MODLOAD_DATA, flags : SYM_LOAD_FLAGS) -> u64);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymLoadModule(hprocess : super::super::super::Foundation::HANDLE, hfile : super::super::super::Foundation::HANDLE, imagename : windows_sys::core::PCSTR, modulename : windows_sys::core::PCSTR, baseofdll : u32, sizeofdll : u32) -> u32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymLoadModule64(hprocess : super::super::super::Foundation::HANDLE, hfile : super::super::super::Foundation::HANDLE, imagename : windows_sys::core::PCSTR, modulename : windows_sys::core::PCSTR, baseofdll : u64, sizeofdll : u32) -> u64);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymLoadModuleEx(hprocess : super::super::super::Foundation::HANDLE, hfile : super::super::super::Foundation::HANDLE, imagename : windows_sys::core::PCSTR, modulename : windows_sys::core::PCSTR, baseofdll : u64, dllsize : u32, data : *const MODLOAD_DATA, flags : SYM_LOAD_FLAGS) -> u64);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymLoadModuleExW(hprocess : super::super::super::Foundation::HANDLE, hfile : super::super::super::Foundation::HANDLE, imagename : windows_sys::core::PCWSTR, modulename : windows_sys::core::PCWSTR, baseofdll : u64, dllsize : u32, data : *const MODLOAD_DATA, flags : SYM_LOAD_FLAGS) -> u64);
 windows_link::link!("dbghelp.dll" "system" fn SymMatchFileName(filename : windows_sys::core::PCSTR, r#match : windows_sys::core::PCSTR, filenamestop : *mut windows_sys::core::PSTR, matchstop : *mut windows_sys::core::PSTR) -> windows_sys::core::BOOL);
 windows_link::link!("dbghelp.dll" "system" fn SymMatchFileNameW(filename : windows_sys::core::PCWSTR, r#match : windows_sys::core::PCWSTR, filenamestop : *mut windows_sys::core::PWSTR, matchstop : *mut windows_sys::core::PWSTR) -> windows_sys::core::BOOL);
 windows_link::link!("dbghelp.dll" "system" fn SymMatchString(string : windows_sys::core::PCSTR, expression : windows_sys::core::PCSTR, fcase : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
 windows_link::link!("dbghelp.dll" "system" fn SymMatchStringA(string : windows_sys::core::PCSTR, expression : windows_sys::core::PCSTR, fcase : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
 windows_link::link!("dbghelp.dll" "system" fn SymMatchStringW(string : windows_sys::core::PCWSTR, expression : windows_sys::core::PCWSTR, fcase : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymNext(hprocess : super::super::super::Foundation:: HANDLE, si : *mut SYMBOL_INFO) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymNextW(hprocess : super::super::super::Foundation:: HANDLE, siw : *mut SYMBOL_INFOW) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymPrev(hprocess : super::super::super::Foundation:: HANDLE, si : *mut SYMBOL_INFO) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymPrevW(hprocess : super::super::super::Foundation:: HANDLE, siw : *mut SYMBOL_INFOW) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymQueryInlineTrace(hprocess : super::super::super::Foundation:: HANDLE, startaddress : u64, startcontext : u32, startretaddress : u64, curaddress : u64, curcontext : *mut u32, curframeindex : *mut u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymRefreshModuleList(hprocess : super::super::super::Foundation:: HANDLE) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymNext(hprocess : super::super::super::Foundation::HANDLE, si : *mut SYMBOL_INFO) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymNextW(hprocess : super::super::super::Foundation::HANDLE, siw : *mut SYMBOL_INFOW) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymPrev(hprocess : super::super::super::Foundation::HANDLE, si : *mut SYMBOL_INFO) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymPrevW(hprocess : super::super::super::Foundation::HANDLE, siw : *mut SYMBOL_INFOW) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymQueryInlineTrace(hprocess : super::super::super::Foundation::HANDLE, startaddress : u64, startcontext : u32, startretaddress : u64, curaddress : u64, curcontext : *mut u32, curframeindex : *mut u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymRefreshModuleList(hprocess : super::super::super::Foundation::HANDLE) -> windows_sys::core::BOOL);
 #[cfg(target_arch = "x86")]
-windows_link::link!("dbghelp.dll" "system" fn SymRegisterCallback(hprocess : super::super::super::Foundation:: HANDLE, callbackfunction : PSYMBOL_REGISTERED_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymRegisterCallback64(hprocess : super::super::super::Foundation:: HANDLE, callbackfunction : PSYMBOL_REGISTERED_CALLBACK64, usercontext : u64) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymRegisterCallbackW64(hprocess : super::super::super::Foundation:: HANDLE, callbackfunction : PSYMBOL_REGISTERED_CALLBACK64, usercontext : u64) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymRegisterCallback(hprocess : super::super::super::Foundation::HANDLE, callbackfunction : PSYMBOL_REGISTERED_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymRegisterCallback64(hprocess : super::super::super::Foundation::HANDLE, callbackfunction : PSYMBOL_REGISTERED_CALLBACK64, usercontext : u64) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymRegisterCallbackW64(hprocess : super::super::super::Foundation::HANDLE, callbackfunction : PSYMBOL_REGISTERED_CALLBACK64, usercontext : u64) -> windows_sys::core::BOOL);
 #[cfg(target_arch = "x86")]
-windows_link::link!("dbghelp.dll" "system" fn SymRegisterFunctionEntryCallback(hprocess : super::super::super::Foundation:: HANDLE, callbackfunction : PSYMBOL_FUNCENTRY_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymRegisterFunctionEntryCallback64(hprocess : super::super::super::Foundation:: HANDLE, callbackfunction : PSYMBOL_FUNCENTRY_CALLBACK64, usercontext : u64) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymSearch(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64, index : u32, symtag : u32, mask : windows_sys::core::PCSTR, address : u64, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACK, usercontext : *const core::ffi::c_void, options : u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymSearchW(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64, index : u32, symtag : u32, mask : windows_sys::core::PCWSTR, address : u64, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACKW, usercontext : *const core::ffi::c_void, options : u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymSetContext(hprocess : super::super::super::Foundation:: HANDLE, stackframe : *const IMAGEHLP_STACK_FRAME, context : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymRegisterFunctionEntryCallback(hprocess : super::super::super::Foundation::HANDLE, callbackfunction : PSYMBOL_FUNCENTRY_CALLBACK, usercontext : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymRegisterFunctionEntryCallback64(hprocess : super::super::super::Foundation::HANDLE, callbackfunction : PSYMBOL_FUNCENTRY_CALLBACK64, usercontext : u64) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymSearch(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64, index : u32, symtag : u32, mask : windows_sys::core::PCSTR, address : u64, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACK, usercontext : *const core::ffi::c_void, options : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymSearchW(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64, index : u32, symtag : u32, mask : windows_sys::core::PCWSTR, address : u64, enumsymbolscallback : PSYM_ENUMERATESYMBOLS_CALLBACKW, usercontext : *const core::ffi::c_void, options : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymSetContext(hprocess : super::super::super::Foundation::HANDLE, stackframe : *const IMAGEHLP_STACK_FRAME, context : *const core::ffi::c_void) -> windows_sys::core::BOOL);
 windows_link::link!("dbghelp.dll" "system" fn SymSetExtendedOption(option : IMAGEHLP_EXTENDED_OPTIONS, value : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymSetHomeDirectory(hprocess : super::super::super::Foundation:: HANDLE, dir : windows_sys::core::PCSTR) -> windows_sys::core::PSTR);
-windows_link::link!("dbghelp.dll" "system" fn SymSetHomeDirectoryW(hprocess : super::super::super::Foundation:: HANDLE, dir : windows_sys::core::PCWSTR) -> windows_sys::core::PWSTR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymSetHomeDirectory(hprocess : super::super::super::Foundation::HANDLE, dir : windows_sys::core::PCSTR) -> windows_sys::core::PSTR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymSetHomeDirectoryW(hprocess : super::super::super::Foundation::HANDLE, dir : windows_sys::core::PCWSTR) -> windows_sys::core::PWSTR);
 windows_link::link!("dbghelp.dll" "system" fn SymSetOptions(symoptions : u32) -> u32);
-windows_link::link!("dbghelp.dll" "system" fn SymSetParentWindow(hwnd : super::super::super::Foundation:: HWND) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymSetScopeFromAddr(hprocess : super::super::super::Foundation:: HANDLE, address : u64) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymSetScopeFromIndex(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64, index : u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymSetScopeFromInlineContext(hprocess : super::super::super::Foundation:: HANDLE, address : u64, inlinecontext : u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymSetSearchPath(hprocess : super::super::super::Foundation:: HANDLE, searchpatha : windows_sys::core::PCSTR) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymSetSearchPathW(hprocess : super::super::super::Foundation:: HANDLE, searchpatha : windows_sys::core::PCWSTR) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymSrvDeltaName(hprocess : super::super::super::Foundation:: HANDLE, sympath : windows_sys::core::PCSTR, r#type : windows_sys::core::PCSTR, file1 : windows_sys::core::PCSTR, file2 : windows_sys::core::PCSTR) -> windows_sys::core::PCSTR);
-windows_link::link!("dbghelp.dll" "system" fn SymSrvDeltaNameW(hprocess : super::super::super::Foundation:: HANDLE, sympath : windows_sys::core::PCWSTR, r#type : windows_sys::core::PCWSTR, file1 : windows_sys::core::PCWSTR, file2 : windows_sys::core::PCWSTR) -> windows_sys::core::PCWSTR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymSetParentWindow(hwnd : super::super::super::Foundation::HWND) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymSetScopeFromAddr(hprocess : super::super::super::Foundation::HANDLE, address : u64) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymSetScopeFromIndex(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64, index : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymSetScopeFromInlineContext(hprocess : super::super::super::Foundation::HANDLE, address : u64, inlinecontext : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymSetSearchPath(hprocess : super::super::super::Foundation::HANDLE, searchpatha : windows_sys::core::PCSTR) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymSetSearchPathW(hprocess : super::super::super::Foundation::HANDLE, searchpatha : windows_sys::core::PCWSTR) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymSrvDeltaName(hprocess : super::super::super::Foundation::HANDLE, sympath : windows_sys::core::PCSTR, r#type : windows_sys::core::PCSTR, file1 : windows_sys::core::PCSTR, file2 : windows_sys::core::PCSTR) -> windows_sys::core::PCSTR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymSrvDeltaNameW(hprocess : super::super::super::Foundation::HANDLE, sympath : windows_sys::core::PCWSTR, r#type : windows_sys::core::PCWSTR, file1 : windows_sys::core::PCWSTR, file2 : windows_sys::core::PCWSTR) -> windows_sys::core::PCWSTR);
 windows_link::link!("dbghelp.dll" "system" fn SymSrvGetFileIndexInfo(file : windows_sys::core::PCSTR, info : *mut SYMSRV_INDEX_INFO, flags : u32) -> windows_sys::core::BOOL);
 windows_link::link!("dbghelp.dll" "system" fn SymSrvGetFileIndexInfoW(file : windows_sys::core::PCWSTR, info : *mut SYMSRV_INDEX_INFOW, flags : u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymSrvGetFileIndexString(hprocess : super::super::super::Foundation:: HANDLE, srvpath : windows_sys::core::PCSTR, file : windows_sys::core::PCSTR, index : windows_sys::core::PSTR, size : usize, flags : u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymSrvGetFileIndexStringW(hprocess : super::super::super::Foundation:: HANDLE, srvpath : windows_sys::core::PCWSTR, file : windows_sys::core::PCWSTR, index : windows_sys::core::PWSTR, size : usize, flags : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymSrvGetFileIndexString(hprocess : super::super::super::Foundation::HANDLE, srvpath : windows_sys::core::PCSTR, file : windows_sys::core::PCSTR, index : windows_sys::core::PSTR, size : usize, flags : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymSrvGetFileIndexStringW(hprocess : super::super::super::Foundation::HANDLE, srvpath : windows_sys::core::PCWSTR, file : windows_sys::core::PCWSTR, index : windows_sys::core::PWSTR, size : usize, flags : u32) -> windows_sys::core::BOOL);
 windows_link::link!("dbghelp.dll" "system" fn SymSrvGetFileIndexes(file : windows_sys::core::PCSTR, id : *mut windows_sys::core::GUID, val1 : *mut u32, val2 : *mut u32, flags : u32) -> windows_sys::core::BOOL);
 windows_link::link!("dbghelp.dll" "system" fn SymSrvGetFileIndexesW(file : windows_sys::core::PCWSTR, id : *mut windows_sys::core::GUID, val1 : *mut u32, val2 : *mut u32, flags : u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymSrvGetSupplement(hprocess : super::super::super::Foundation:: HANDLE, sympath : windows_sys::core::PCSTR, node : windows_sys::core::PCSTR, file : windows_sys::core::PCSTR) -> windows_sys::core::PCSTR);
-windows_link::link!("dbghelp.dll" "system" fn SymSrvGetSupplementW(hprocess : super::super::super::Foundation:: HANDLE, sympath : windows_sys::core::PCWSTR, node : windows_sys::core::PCWSTR, file : windows_sys::core::PCWSTR) -> windows_sys::core::PCWSTR);
-windows_link::link!("dbghelp.dll" "system" fn SymSrvIsStore(hprocess : super::super::super::Foundation:: HANDLE, path : windows_sys::core::PCSTR) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymSrvIsStoreW(hprocess : super::super::super::Foundation:: HANDLE, path : windows_sys::core::PCWSTR) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymSrvStoreFile(hprocess : super::super::super::Foundation:: HANDLE, srvpath : windows_sys::core::PCSTR, file : windows_sys::core::PCSTR, flags : SYM_SRV_STORE_FILE_FLAGS) -> windows_sys::core::PCSTR);
-windows_link::link!("dbghelp.dll" "system" fn SymSrvStoreFileW(hprocess : super::super::super::Foundation:: HANDLE, srvpath : windows_sys::core::PCWSTR, file : windows_sys::core::PCWSTR, flags : SYM_SRV_STORE_FILE_FLAGS) -> windows_sys::core::PCWSTR);
-windows_link::link!("dbghelp.dll" "system" fn SymSrvStoreSupplement(hprocess : super::super::super::Foundation:: HANDLE, srvpath : windows_sys::core::PCSTR, node : windows_sys::core::PCSTR, file : windows_sys::core::PCSTR, flags : u32) -> windows_sys::core::PCSTR);
-windows_link::link!("dbghelp.dll" "system" fn SymSrvStoreSupplementW(hprocess : super::super::super::Foundation:: HANDLE, sympath : windows_sys::core::PCWSTR, node : windows_sys::core::PCWSTR, file : windows_sys::core::PCWSTR, flags : u32) -> windows_sys::core::PCWSTR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymSrvGetSupplement(hprocess : super::super::super::Foundation::HANDLE, sympath : windows_sys::core::PCSTR, node : windows_sys::core::PCSTR, file : windows_sys::core::PCSTR) -> windows_sys::core::PCSTR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymSrvGetSupplementW(hprocess : super::super::super::Foundation::HANDLE, sympath : windows_sys::core::PCWSTR, node : windows_sys::core::PCWSTR, file : windows_sys::core::PCWSTR) -> windows_sys::core::PCWSTR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymSrvIsStore(hprocess : super::super::super::Foundation::HANDLE, path : windows_sys::core::PCSTR) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymSrvIsStoreW(hprocess : super::super::super::Foundation::HANDLE, path : windows_sys::core::PCWSTR) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymSrvStoreFile(hprocess : super::super::super::Foundation::HANDLE, srvpath : windows_sys::core::PCSTR, file : windows_sys::core::PCSTR, flags : SYM_SRV_STORE_FILE_FLAGS) -> windows_sys::core::PCSTR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymSrvStoreFileW(hprocess : super::super::super::Foundation::HANDLE, srvpath : windows_sys::core::PCWSTR, file : windows_sys::core::PCWSTR, flags : SYM_SRV_STORE_FILE_FLAGS) -> windows_sys::core::PCWSTR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymSrvStoreSupplement(hprocess : super::super::super::Foundation::HANDLE, srvpath : windows_sys::core::PCSTR, node : windows_sys::core::PCSTR, file : windows_sys::core::PCSTR, flags : u32) -> windows_sys::core::PCSTR);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymSrvStoreSupplementW(hprocess : super::super::super::Foundation::HANDLE, sympath : windows_sys::core::PCWSTR, node : windows_sys::core::PCWSTR, file : windows_sys::core::PCWSTR, flags : u32) -> windows_sys::core::PCWSTR);
 #[cfg(target_arch = "x86")]
 windows_link::link!("dbghelp.dll" "system" fn SymUnDName(sym : *const IMAGEHLP_SYMBOL, undecname : windows_sys::core::PSTR, undecnamelength : u32) -> windows_sys::core::BOOL);
 windows_link::link!("dbghelp.dll" "system" fn SymUnDName64(sym : *const IMAGEHLP_SYMBOL64, undecname : windows_sys::core::PSTR, undecnamelength : u32) -> windows_sys::core::BOOL);
 #[cfg(target_arch = "x86")]
-windows_link::link!("dbghelp.dll" "system" fn SymUnloadModule(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u32) -> windows_sys::core::BOOL);
-windows_link::link!("dbghelp.dll" "system" fn SymUnloadModule64(hprocess : super::super::super::Foundation:: HANDLE, baseofdll : u64) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymUnloadModule(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("dbghelp.dll" "system" fn SymUnloadModule64(hprocess : super::super::super::Foundation::HANDLE, baseofdll : u64) -> windows_sys::core::BOOL);
 windows_link::link!("api-ms-win-core-errorhandling-l1-1-3.dll" "system" fn TerminateProcessOnMemoryExhaustion(failedallocationsize : usize));
-windows_link::link!("imagehlp.dll" "system" fn TouchFileTimes(filehandle : super::super::super::Foundation:: HANDLE, psystemtime : *const super::super::super::Foundation:: SYSTEMTIME) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("imagehlp.dll" "system" fn TouchFileTimes(filehandle : super::super::super::Foundation::HANDLE, psystemtime : *const super::super::super::Foundation::SYSTEMTIME) -> windows_sys::core::BOOL);
 windows_link::link!("dbghelp.dll" "system" fn UnDecorateSymbolName(name : windows_sys::core::PCSTR, outputstring : windows_sys::core::PSTR, maxstringlength : u32, flags : u32) -> u32);
 windows_link::link!("dbghelp.dll" "system" fn UnDecorateSymbolNameW(name : windows_sys::core::PCWSTR, outputstring : windows_sys::core::PWSTR, maxstringlength : u32, flags : u32) -> u32);
-#[cfg(all(feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
 windows_link::link!("imagehlp.dll" "system" fn UnMapAndLoad(loadedimage : *mut LOADED_IMAGE) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 windows_link::link!("kernel32.dll" "system" fn UnhandledExceptionFilter(exceptioninfo : *const EXCEPTION_POINTERS) -> i32);
 #[cfg(feature = "Win32_System_SystemInformation")]
 windows_link::link!("imagehlp.dll" "system" fn UpdateDebugInfoFile(imagefilename : windows_sys::core::PCSTR, symbolpath : windows_sys::core::PCSTR, debugfilepath : windows_sys::core::PSTR, ntheaders : *const IMAGE_NT_HEADERS32) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_System_SystemInformation")]
 windows_link::link!("imagehlp.dll" "system" fn UpdateDebugInfoFileEx(imagefilename : windows_sys::core::PCSTR, symbolpath : windows_sys::core::PCSTR, debugfilepath : windows_sys::core::PSTR, ntheaders : *const IMAGE_NT_HEADERS32, oldchecksum : u32) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_System_Threading")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Threading"))]
 windows_link::link!("kernel32.dll" "system" fn WaitForDebugEvent(lpdebugevent : *mut DEBUG_EVENT, dwmilliseconds : u32) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_System_Threading")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Threading"))]
 windows_link::link!("kernel32.dll" "system" fn WaitForDebugEventEx(lpdebugevent : *mut DEBUG_EVENT, dwmilliseconds : u32) -> windows_sys::core::BOOL);
-windows_link::link!("kernel32.dll" "system" fn Wow64GetThreadContext(hthread : super::super::super::Foundation:: HANDLE, lpcontext : *mut WOW64_CONTEXT) -> windows_sys::core::BOOL);
-windows_link::link!("kernel32.dll" "system" fn Wow64GetThreadSelectorEntry(hthread : super::super::super::Foundation:: HANDLE, dwselector : u32, lpselectorentry : *mut WOW64_LDT_ENTRY) -> windows_sys::core::BOOL);
-windows_link::link!("kernel32.dll" "system" fn Wow64SetThreadContext(hthread : super::super::super::Foundation:: HANDLE, lpcontext : *const WOW64_CONTEXT) -> windows_sys::core::BOOL);
-windows_link::link!("kernel32.dll" "system" fn WriteProcessMemory(hprocess : super::super::super::Foundation:: HANDLE, lpbaseaddress : *const core::ffi::c_void, lpbuffer : *const core::ffi::c_void, nsize : usize, lpnumberofbyteswritten : *mut usize) -> windows_sys::core::BOOL);
-pub const ABNORMAL_RESET_DETECTED: BUGCHECK_ERROR = 327u32;
-pub const ACPI_BIOS_ERROR: BUGCHECK_ERROR = 165u32;
-pub const ACPI_BIOS_FATAL_ERROR: BUGCHECK_ERROR = 224u32;
-pub const ACPI_DRIVER_INTERNAL: BUGCHECK_ERROR = 163u32;
-pub const ACPI_FIRMWARE_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 464u32;
-pub const ACTIVE_EX_WORKER_THREAD_TERMINATION: BUGCHECK_ERROR = 233u32;
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("kernel32.dll" "system" fn Wow64GetThreadContext(hthread : super::super::super::Foundation::HANDLE, lpcontext : *mut WOW64_CONTEXT) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("kernel32.dll" "system" fn Wow64GetThreadSelectorEntry(hthread : super::super::super::Foundation::HANDLE, dwselector : u32, lpselectorentry : *mut WOW64_LDT_ENTRY) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("kernel32.dll" "system" fn Wow64SetThreadContext(hthread : super::super::super::Foundation::HANDLE, lpcontext : *const WOW64_CONTEXT) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("kernel32.dll" "system" fn WriteProcessMemory(hprocess : super::super::super::Foundation::HANDLE, lpbaseaddress : *const core::ffi::c_void, lpbuffer : *const core::ffi::c_void, nsize : usize, lpnumberofbyteswritten : *mut usize) -> windows_sys::core::BOOL);
+pub const ABNORMAL_RESET_DETECTED: BUGCHECK_ERROR = 327;
+pub const ACPI_BIOS_ERROR: BUGCHECK_ERROR = 165;
+pub const ACPI_BIOS_FATAL_ERROR: BUGCHECK_ERROR = 224;
+pub const ACPI_DRIVER_INTERNAL: BUGCHECK_ERROR = 163;
+pub const ACPI_FIRMWARE_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 464;
+pub const ACTIVE_EX_WORKER_THREAD_TERMINATION: BUGCHECK_ERROR = 233;
 #[repr(C)]
 #[cfg(target_arch = "x86")]
 #[derive(Clone, Copy, Default)]
@@ -494,10 +686,10 @@ impl Default for AER_ROOTPORT_DESCRIPTOR_FLAGS {
 pub struct AER_ROOTPORT_DESCRIPTOR_FLAGS_0 {
     pub _bitfield: u16,
 }
-pub const AGP_GART_CORRUPTION: BUGCHECK_ERROR = 261u32;
-pub const AGP_ILLEGALLY_REPROGRAMMED: BUGCHECK_ERROR = 262u32;
-pub const AGP_INTERNAL: BUGCHECK_ERROR = 277u32;
-pub const AGP_INVALID_ACCESS: BUGCHECK_ERROR = 260u32;
+pub const AGP_GART_CORRUPTION: BUGCHECK_ERROR = 261;
+pub const AGP_ILLEGALLY_REPROGRAMMED: BUGCHECK_ERROR = 262;
+pub const AGP_INTERNAL: BUGCHECK_ERROR = 277;
+pub const AGP_INVALID_ACCESS: BUGCHECK_ERROR = 260;
 #[repr(C)]
 #[cfg(feature = "Win32_System_Kernel")]
 #[derive(Clone, Copy)]
@@ -513,7 +705,7 @@ impl Default for APC_CALLBACK_DATA {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const APC_INDEX_MISMATCH: BUGCHECK_ERROR = 1u32;
+pub const APC_INDEX_MISMATCH: BUGCHECK_ERROR = 1;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct API_VERSION {
@@ -522,8 +714,8 @@ pub struct API_VERSION {
     pub Revision: u16,
     pub Reserved: u16,
 }
-pub const API_VERSION_NUMBER: u32 = 12u32;
-pub const APP_TAGGING_INITIALIZATION_FAILED: BUGCHECK_ERROR = 266u32;
+pub const API_VERSION_NUMBER: u32 = 12;
+pub const APP_TAGGING_INITIALIZATION_FAILED: BUGCHECK_ERROR = 266;
 #[repr(C)]
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86", target_arch = "x86_64"))]
 #[derive(Clone, Copy)]
@@ -616,127 +808,127 @@ pub struct ARM64_NT_NEON128_0 {
     pub Low: u64,
     pub High: i64,
 }
-pub const ASSIGN_DRIVE_LETTERS_FAILED: BUGCHECK_ERROR = 114u32;
-pub const ATDISK_DRIVER_INTERNAL: BUGCHECK_ERROR = 66u32;
-pub const ATTEMPTED_EXECUTE_OF_NOEXECUTE_MEMORY: BUGCHECK_ERROR = 252u32;
-pub const ATTEMPTED_SWITCH_FROM_DPC: BUGCHECK_ERROR = 184u32;
-pub const ATTEMPTED_WRITE_TO_CM_PROTECTED_STORAGE: BUGCHECK_ERROR = 284u32;
-pub const ATTEMPTED_WRITE_TO_READONLY_MEMORY: BUGCHECK_ERROR = 190u32;
-pub const AUDIT_FAILURE: BUGCHECK_ERROR = 134u32;
-pub const AZURE_DEVICE_FW_DUMP: BUGCHECK_ERROR = 482u32;
-pub const AddrMode1616: ADDRESS_MODE = 0i32;
-pub const AddrMode1632: ADDRESS_MODE = 1i32;
-pub const AddrModeFlat: ADDRESS_MODE = 3i32;
-pub const AddrModeReal: ADDRESS_MODE = 2i32;
-pub const BAD_EXHANDLE: BUGCHECK_ERROR = 167u32;
-pub const BAD_OBJECT_HEADER: BUGCHECK_ERROR = 393u32;
-pub const BAD_POOL_CALLER: BUGCHECK_ERROR = 194u32;
-pub const BAD_POOL_HEADER: BUGCHECK_ERROR = 25u32;
-pub const BAD_SYSTEM_CONFIG_INFO: BUGCHECK_ERROR = 116u32;
-pub const BC_BLUETOOTH_VERIFIER_FAULT: BUGCHECK_ERROR = 3070u32;
-pub const BC_BTHMINI_VERIFIER_FAULT: BUGCHECK_ERROR = 3071u32;
-pub const BGI_DETECTED_VIOLATION: BUGCHECK_ERROR = 177u32;
-pub const BIND_ALL_IMAGES: u32 = 4u32;
-pub const BIND_CACHE_IMPORT_DLLS: u32 = 8u32;
-pub const BIND_NO_BOUND_IMPORTS: u32 = 1u32;
-pub const BIND_NO_UPDATE: u32 = 2u32;
-pub const BIND_REPORT_64BIT_VA: u32 = 16u32;
-pub const BITLOCKER_FATAL_ERROR: BUGCHECK_ERROR = 288u32;
-pub const BLUETOOTH_ERROR_RECOVERY_LIVEDUMP: BUGCHECK_ERROR = 422u32;
-pub const BOOTING_IN_SAFEMODE_DSREPAIR: BUGCHECK_ERROR = 170u32;
-pub const BOOTING_IN_SAFEMODE_MINIMAL: BUGCHECK_ERROR = 168u32;
-pub const BOOTING_IN_SAFEMODE_NETWORK: BUGCHECK_ERROR = 169u32;
-pub const BOOTLOG_ENABLED: BUGCHECK_ERROR = 183u32;
-pub const BOOTLOG_LOADED: BUGCHECK_ERROR = 181u32;
-pub const BOOTLOG_NOT_LOADED: BUGCHECK_ERROR = 182u32;
-pub const BOOTPROC_INITIALIZATION_FAILED: BUGCHECK_ERROR = 110u32;
-pub const BOUND_IMAGE_UNSUPPORTED: BUGCHECK_ERROR = 151u32;
-pub const BREAKAWAY_CABLE_TRANSITION: BUGCHECK_ERROR = 483u32;
-pub const BUGCHECK_CONTEXT_MODIFIER: BUGCHECK_ERROR = 2147483648u32;
+pub const ASSIGN_DRIVE_LETTERS_FAILED: BUGCHECK_ERROR = 114;
+pub const ATDISK_DRIVER_INTERNAL: BUGCHECK_ERROR = 66;
+pub const ATTEMPTED_EXECUTE_OF_NOEXECUTE_MEMORY: BUGCHECK_ERROR = 252;
+pub const ATTEMPTED_SWITCH_FROM_DPC: BUGCHECK_ERROR = 184;
+pub const ATTEMPTED_WRITE_TO_CM_PROTECTED_STORAGE: BUGCHECK_ERROR = 284;
+pub const ATTEMPTED_WRITE_TO_READONLY_MEMORY: BUGCHECK_ERROR = 190;
+pub const AUDIT_FAILURE: BUGCHECK_ERROR = 134;
+pub const AZURE_DEVICE_FW_DUMP: BUGCHECK_ERROR = 482;
+pub const AddrMode1616: ADDRESS_MODE = 0;
+pub const AddrMode1632: ADDRESS_MODE = 1;
+pub const AddrModeFlat: ADDRESS_MODE = 3;
+pub const AddrModeReal: ADDRESS_MODE = 2;
+pub const BAD_EXHANDLE: BUGCHECK_ERROR = 167;
+pub const BAD_OBJECT_HEADER: BUGCHECK_ERROR = 393;
+pub const BAD_POOL_CALLER: BUGCHECK_ERROR = 194;
+pub const BAD_POOL_HEADER: BUGCHECK_ERROR = 25;
+pub const BAD_SYSTEM_CONFIG_INFO: BUGCHECK_ERROR = 116;
+pub const BC_BLUETOOTH_VERIFIER_FAULT: BUGCHECK_ERROR = 3070;
+pub const BC_BTHMINI_VERIFIER_FAULT: BUGCHECK_ERROR = 3071;
+pub const BGI_DETECTED_VIOLATION: BUGCHECK_ERROR = 177;
+pub const BIND_ALL_IMAGES: u32 = 4;
+pub const BIND_CACHE_IMPORT_DLLS: u32 = 8;
+pub const BIND_NO_BOUND_IMPORTS: u32 = 1;
+pub const BIND_NO_UPDATE: u32 = 2;
+pub const BIND_REPORT_64BIT_VA: u32 = 16;
+pub const BITLOCKER_FATAL_ERROR: BUGCHECK_ERROR = 288;
+pub const BLUETOOTH_ERROR_RECOVERY_LIVEDUMP: BUGCHECK_ERROR = 422;
+pub const BOOTING_IN_SAFEMODE_DSREPAIR: BUGCHECK_ERROR = 170;
+pub const BOOTING_IN_SAFEMODE_MINIMAL: BUGCHECK_ERROR = 168;
+pub const BOOTING_IN_SAFEMODE_NETWORK: BUGCHECK_ERROR = 169;
+pub const BOOTLOG_ENABLED: BUGCHECK_ERROR = 183;
+pub const BOOTLOG_LOADED: BUGCHECK_ERROR = 181;
+pub const BOOTLOG_NOT_LOADED: BUGCHECK_ERROR = 182;
+pub const BOOTPROC_INITIALIZATION_FAILED: BUGCHECK_ERROR = 110;
+pub const BOUND_IMAGE_UNSUPPORTED: BUGCHECK_ERROR = 151;
+pub const BREAKAWAY_CABLE_TRANSITION: BUGCHECK_ERROR = 483;
+pub const BUGCHECK_CONTEXT_MODIFIER: BUGCHECK_ERROR = 2147483648;
 pub type BUGCHECK_ERROR = u32;
-pub const BUGCODE_ID_DRIVER: BUGCHECK_ERROR = 210u32;
-pub const BUGCODE_MBBADAPTER_DRIVER: BUGCHECK_ERROR = 477u32;
-pub const BUGCODE_NDIS_DRIVER: BUGCHECK_ERROR = 124u32;
-pub const BUGCODE_NDIS_DRIVER_LIVE_DUMP: BUGCHECK_ERROR = 350u32;
-pub const BUGCODE_NETADAPTER_DRIVER: BUGCHECK_ERROR = 414u32;
-pub const BUGCODE_USB3_DRIVER: BUGCHECK_ERROR = 324u32;
-pub const BUGCODE_USB_DRIVER: BUGCHECK_ERROR = 254u32;
-pub const BUGCODE_WIFIADAPTER_DRIVER: BUGCHECK_ERROR = 478u32;
-pub const BindExpandFileHeaders: IMAGEHLP_STATUS_REASON = 10i32;
-pub const BindForwarder: IMAGEHLP_STATUS_REASON = 7i32;
-pub const BindForwarder32: IMAGEHLP_STATUS_REASON = 16i32;
-pub const BindForwarder64: IMAGEHLP_STATUS_REASON = 17i32;
-pub const BindForwarderNOT: IMAGEHLP_STATUS_REASON = 8i32;
-pub const BindForwarderNOT32: IMAGEHLP_STATUS_REASON = 18i32;
-pub const BindForwarderNOT64: IMAGEHLP_STATUS_REASON = 19i32;
-pub const BindImageComplete: IMAGEHLP_STATUS_REASON = 11i32;
-pub const BindImageModified: IMAGEHLP_STATUS_REASON = 9i32;
-pub const BindImportModule: IMAGEHLP_STATUS_REASON = 5i32;
-pub const BindImportModuleFailed: IMAGEHLP_STATUS_REASON = 3i32;
-pub const BindImportProcedure: IMAGEHLP_STATUS_REASON = 6i32;
-pub const BindImportProcedure32: IMAGEHLP_STATUS_REASON = 14i32;
-pub const BindImportProcedure64: IMAGEHLP_STATUS_REASON = 15i32;
-pub const BindImportProcedureFailed: IMAGEHLP_STATUS_REASON = 4i32;
-pub const BindMismatchedSymbols: IMAGEHLP_STATUS_REASON = 12i32;
-pub const BindNoRoomInImage: IMAGEHLP_STATUS_REASON = 2i32;
-pub const BindOutOfMemory: IMAGEHLP_STATUS_REASON = 0i32;
-pub const BindRvaToVaFailed: IMAGEHLP_STATUS_REASON = 1i32;
-pub const BindSymbolsNotUpdated: IMAGEHLP_STATUS_REASON = 13i32;
-pub const CACHE_INITIALIZATION_FAILED: BUGCHECK_ERROR = 102u32;
-pub const CACHE_MANAGER: BUGCHECK_ERROR = 52u32;
-pub const CALL_HAS_NOT_RETURNED_WATCHDOG_TIMEOUT_LIVEDUMP: BUGCHECK_ERROR = 419u32;
-pub const CANCEL_STATE_IN_COMPLETED_IRP: BUGCHECK_ERROR = 72u32;
-pub const CANNOT_WRITE_CONFIGURATION: BUGCHECK_ERROR = 117u32;
-pub const CBA_CHECK_ARM_MACHINE_THUMB_TYPE_OVERRIDE: u32 = 2147483648u32;
-pub const CBA_CHECK_ENGOPT_DISALLOW_NETWORK_PATHS: u32 = 1879048192u32;
-pub const CBA_DEBUG_INFO: u32 = 268435456u32;
-pub const CBA_DEFERRED_SYMBOL_LOAD_CANCEL: u32 = 7u32;
-pub const CBA_DEFERRED_SYMBOL_LOAD_COMPLETE: u32 = 2u32;
-pub const CBA_DEFERRED_SYMBOL_LOAD_FAILURE: u32 = 3u32;
-pub const CBA_DEFERRED_SYMBOL_LOAD_PARTIAL: u32 = 32u32;
-pub const CBA_DEFERRED_SYMBOL_LOAD_START: u32 = 1u32;
-pub const CBA_DUPLICATE_SYMBOL: u32 = 5u32;
-pub const CBA_ENGINE_PRESENT: u32 = 1610612736u32;
-pub const CBA_EVENT: u32 = 16u32;
-pub const CBA_MAP_JIT_SYMBOL: u32 = 2684354560u32;
-pub const CBA_READ_MEMORY: u32 = 6u32;
-pub const CBA_SET_OPTIONS: u32 = 8u32;
-pub const CBA_SRCSRV_EVENT: u32 = 1073741824u32;
-pub const CBA_SRCSRV_INFO: u32 = 536870912u32;
-pub const CBA_SYMBOLS_UNLOADED: u32 = 4u32;
-pub const CBA_UPDATE_STATUS_BAR: u32 = 1342177280u32;
-pub const CBA_XML_LOG: u32 = 2415919104u32;
-pub const CDFS_FILE_SYSTEM: BUGCHECK_ERROR = 38u32;
-pub const CERT_PE_IMAGE_DIGEST_ALL_IMPORT_INFO: u32 = 4u32;
-pub const CERT_PE_IMAGE_DIGEST_DEBUG_INFO: u32 = 1u32;
-pub const CERT_PE_IMAGE_DIGEST_NON_PE_INFO: u32 = 8u32;
-pub const CERT_PE_IMAGE_DIGEST_RESOURCES: u32 = 2u32;
-pub const CERT_SECTION_TYPE_ANY: u32 = 255u32;
-pub const CHECKSUM_MAPVIEW_FAILURE: u32 = 3u32;
-pub const CHECKSUM_MAP_FAILURE: u32 = 2u32;
-pub const CHECKSUM_OPEN_FAILURE: u32 = 1u32;
-pub const CHECKSUM_SUCCESS: u32 = 0u32;
-pub const CHECKSUM_UNICODE_FAILURE: u32 = 4u32;
-pub const CHIPSET_DETECTED_ERROR: BUGCHECK_ERROR = 185u32;
-pub const CID_HANDLE_CREATION: BUGCHECK_ERROR = 22u32;
-pub const CID_HANDLE_DELETION: BUGCHECK_ERROR = 23u32;
-pub const CLOCK_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 257u32;
-pub const CLUSTER_CLUSPORT_STATUS_IO_TIMEOUT_LIVEDUMP: BUGCHECK_ERROR = 377u32;
-pub const CLUSTER_CSVFS_LIVEDUMP: BUGCHECK_ERROR = 392u32;
-pub const CLUSTER_CSV_CLUSSVC_DISCONNECT_WATCHDOG: BUGCHECK_ERROR = 368u32;
-pub const CLUSTER_CSV_CLUSTER_WATCHDOG_LIVEDUMP: BUGCHECK_ERROR = 363u32;
-pub const CLUSTER_CSV_SNAPSHOT_DEVICE_INFO_TIMEOUT_LIVEDUMP: BUGCHECK_ERROR = 359u32;
-pub const CLUSTER_CSV_STATE_TRANSITION_INTERVAL_TIMEOUT_LIVEDUMP: BUGCHECK_ERROR = 367u32;
-pub const CLUSTER_CSV_STATE_TRANSITION_TIMEOUT_LIVEDUMP: BUGCHECK_ERROR = 360u32;
-pub const CLUSTER_CSV_STATUS_IO_TIMEOUT_LIVEDUMP: BUGCHECK_ERROR = 357u32;
-pub const CLUSTER_CSV_VOLUME_ARRIVAL_LIVEDUMP: BUGCHECK_ERROR = 361u32;
-pub const CLUSTER_CSV_VOLUME_REMOVAL_LIVEDUMP: BUGCHECK_ERROR = 362u32;
-pub const CLUSTER_RESOURCE_CALL_TIMEOUT_LIVEDUMP: BUGCHECK_ERROR = 358u32;
-pub const CLUSTER_SVHDX_LIVEDUMP: BUGCHECK_ERROR = 413u32;
-pub const CNSS_FILE_SYSTEM_FILTER: BUGCHECK_ERROR = 164u32;
-pub const CONFIG_INITIALIZATION_FAILED: BUGCHECK_ERROR = 103u32;
-pub const CONFIG_LIST_FAILED: BUGCHECK_ERROR = 115u32;
-pub const CONNECTED_STANDBY_WATCHDOG_TIMEOUT_LIVEDUMP: BUGCHECK_ERROR = 351u32;
+pub const BUGCODE_ID_DRIVER: BUGCHECK_ERROR = 210;
+pub const BUGCODE_MBBADAPTER_DRIVER: BUGCHECK_ERROR = 477;
+pub const BUGCODE_NDIS_DRIVER: BUGCHECK_ERROR = 124;
+pub const BUGCODE_NDIS_DRIVER_LIVE_DUMP: BUGCHECK_ERROR = 350;
+pub const BUGCODE_NETADAPTER_DRIVER: BUGCHECK_ERROR = 414;
+pub const BUGCODE_USB3_DRIVER: BUGCHECK_ERROR = 324;
+pub const BUGCODE_USB_DRIVER: BUGCHECK_ERROR = 254;
+pub const BUGCODE_WIFIADAPTER_DRIVER: BUGCHECK_ERROR = 478;
+pub const BindExpandFileHeaders: IMAGEHLP_STATUS_REASON = 10;
+pub const BindForwarder: IMAGEHLP_STATUS_REASON = 7;
+pub const BindForwarder32: IMAGEHLP_STATUS_REASON = 16;
+pub const BindForwarder64: IMAGEHLP_STATUS_REASON = 17;
+pub const BindForwarderNOT: IMAGEHLP_STATUS_REASON = 8;
+pub const BindForwarderNOT32: IMAGEHLP_STATUS_REASON = 18;
+pub const BindForwarderNOT64: IMAGEHLP_STATUS_REASON = 19;
+pub const BindImageComplete: IMAGEHLP_STATUS_REASON = 11;
+pub const BindImageModified: IMAGEHLP_STATUS_REASON = 9;
+pub const BindImportModule: IMAGEHLP_STATUS_REASON = 5;
+pub const BindImportModuleFailed: IMAGEHLP_STATUS_REASON = 3;
+pub const BindImportProcedure: IMAGEHLP_STATUS_REASON = 6;
+pub const BindImportProcedure32: IMAGEHLP_STATUS_REASON = 14;
+pub const BindImportProcedure64: IMAGEHLP_STATUS_REASON = 15;
+pub const BindImportProcedureFailed: IMAGEHLP_STATUS_REASON = 4;
+pub const BindMismatchedSymbols: IMAGEHLP_STATUS_REASON = 12;
+pub const BindNoRoomInImage: IMAGEHLP_STATUS_REASON = 2;
+pub const BindOutOfMemory: IMAGEHLP_STATUS_REASON = 0;
+pub const BindRvaToVaFailed: IMAGEHLP_STATUS_REASON = 1;
+pub const BindSymbolsNotUpdated: IMAGEHLP_STATUS_REASON = 13;
+pub const CACHE_INITIALIZATION_FAILED: BUGCHECK_ERROR = 102;
+pub const CACHE_MANAGER: BUGCHECK_ERROR = 52;
+pub const CALL_HAS_NOT_RETURNED_WATCHDOG_TIMEOUT_LIVEDUMP: BUGCHECK_ERROR = 419;
+pub const CANCEL_STATE_IN_COMPLETED_IRP: BUGCHECK_ERROR = 72;
+pub const CANNOT_WRITE_CONFIGURATION: BUGCHECK_ERROR = 117;
+pub const CBA_CHECK_ARM_MACHINE_THUMB_TYPE_OVERRIDE: u32 = 2147483648;
+pub const CBA_CHECK_ENGOPT_DISALLOW_NETWORK_PATHS: u32 = 1879048192;
+pub const CBA_DEBUG_INFO: u32 = 268435456;
+pub const CBA_DEFERRED_SYMBOL_LOAD_CANCEL: u32 = 7;
+pub const CBA_DEFERRED_SYMBOL_LOAD_COMPLETE: u32 = 2;
+pub const CBA_DEFERRED_SYMBOL_LOAD_FAILURE: u32 = 3;
+pub const CBA_DEFERRED_SYMBOL_LOAD_PARTIAL: u32 = 32;
+pub const CBA_DEFERRED_SYMBOL_LOAD_START: u32 = 1;
+pub const CBA_DUPLICATE_SYMBOL: u32 = 5;
+pub const CBA_ENGINE_PRESENT: u32 = 1610612736;
+pub const CBA_EVENT: u32 = 16;
+pub const CBA_MAP_JIT_SYMBOL: u32 = 2684354560;
+pub const CBA_READ_MEMORY: u32 = 6;
+pub const CBA_SET_OPTIONS: u32 = 8;
+pub const CBA_SRCSRV_EVENT: u32 = 1073741824;
+pub const CBA_SRCSRV_INFO: u32 = 536870912;
+pub const CBA_SYMBOLS_UNLOADED: u32 = 4;
+pub const CBA_UPDATE_STATUS_BAR: u32 = 1342177280;
+pub const CBA_XML_LOG: u32 = 2415919104;
+pub const CDFS_FILE_SYSTEM: BUGCHECK_ERROR = 38;
+pub const CERT_PE_IMAGE_DIGEST_ALL_IMPORT_INFO: u32 = 4;
+pub const CERT_PE_IMAGE_DIGEST_DEBUG_INFO: u32 = 1;
+pub const CERT_PE_IMAGE_DIGEST_NON_PE_INFO: u32 = 8;
+pub const CERT_PE_IMAGE_DIGEST_RESOURCES: u32 = 2;
+pub const CERT_SECTION_TYPE_ANY: u32 = 255;
+pub const CHECKSUM_MAPVIEW_FAILURE: u32 = 3;
+pub const CHECKSUM_MAP_FAILURE: u32 = 2;
+pub const CHECKSUM_OPEN_FAILURE: u32 = 1;
+pub const CHECKSUM_SUCCESS: u32 = 0;
+pub const CHECKSUM_UNICODE_FAILURE: u32 = 4;
+pub const CHIPSET_DETECTED_ERROR: BUGCHECK_ERROR = 185;
+pub const CID_HANDLE_CREATION: BUGCHECK_ERROR = 22;
+pub const CID_HANDLE_DELETION: BUGCHECK_ERROR = 23;
+pub const CLOCK_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 257;
+pub const CLUSTER_CLUSPORT_STATUS_IO_TIMEOUT_LIVEDUMP: BUGCHECK_ERROR = 377;
+pub const CLUSTER_CSVFS_LIVEDUMP: BUGCHECK_ERROR = 392;
+pub const CLUSTER_CSV_CLUSSVC_DISCONNECT_WATCHDOG: BUGCHECK_ERROR = 368;
+pub const CLUSTER_CSV_CLUSTER_WATCHDOG_LIVEDUMP: BUGCHECK_ERROR = 363;
+pub const CLUSTER_CSV_SNAPSHOT_DEVICE_INFO_TIMEOUT_LIVEDUMP: BUGCHECK_ERROR = 359;
+pub const CLUSTER_CSV_STATE_TRANSITION_INTERVAL_TIMEOUT_LIVEDUMP: BUGCHECK_ERROR = 367;
+pub const CLUSTER_CSV_STATE_TRANSITION_TIMEOUT_LIVEDUMP: BUGCHECK_ERROR = 360;
+pub const CLUSTER_CSV_STATUS_IO_TIMEOUT_LIVEDUMP: BUGCHECK_ERROR = 357;
+pub const CLUSTER_CSV_VOLUME_ARRIVAL_LIVEDUMP: BUGCHECK_ERROR = 361;
+pub const CLUSTER_CSV_VOLUME_REMOVAL_LIVEDUMP: BUGCHECK_ERROR = 362;
+pub const CLUSTER_RESOURCE_CALL_TIMEOUT_LIVEDUMP: BUGCHECK_ERROR = 358;
+pub const CLUSTER_SVHDX_LIVEDUMP: BUGCHECK_ERROR = 413;
+pub const CNSS_FILE_SYSTEM_FILTER: BUGCHECK_ERROR = 164;
+pub const CONFIG_INITIALIZATION_FAILED: BUGCHECK_ERROR = 103;
+pub const CONFIG_LIST_FAILED: BUGCHECK_ERROR = 115;
+pub const CONNECTED_STANDBY_WATCHDOG_TIMEOUT_LIVEDUMP: BUGCHECK_ERROR = 351;
 #[repr(C)]
 #[cfg(target_arch = "x86")]
 #[cfg(feature = "Win32_System_Kernel")]
@@ -777,6 +969,7 @@ impl Default for CONTEXT {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_System_Kernel")]
 #[derive(Clone, Copy)]
 pub struct CONTEXT {
     pub P1Home: u64,
@@ -827,6 +1020,7 @@ pub struct CONTEXT {
     pub LastExceptionFromRip: u64,
 }
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_System_Kernel")]
 impl Default for CONTEXT {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -834,12 +1028,14 @@ impl Default for CONTEXT {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_System_Kernel")]
 #[derive(Clone, Copy)]
 pub union CONTEXT_0 {
     pub FltSave: XSAVE_FORMAT,
     pub Anonymous: CONTEXT_0_0,
 }
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_System_Kernel")]
 impl Default for CONTEXT_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -847,6 +1043,7 @@ impl Default for CONTEXT_0 {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_System_Kernel")]
 #[derive(Clone, Copy)]
 pub struct CONTEXT_0_0 {
     pub Header: [M128A; 2],
@@ -869,6 +1066,7 @@ pub struct CONTEXT_0_0 {
     pub Xmm15: M128A,
 }
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_System_Kernel")]
 impl Default for CONTEXT_0_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -876,6 +1074,7 @@ impl Default for CONTEXT_0_0 {
 }
 #[repr(C)]
 #[cfg(target_arch = "aarch64")]
+#[cfg(feature = "Win32_System_Kernel")]
 #[derive(Clone, Copy)]
 pub struct CONTEXT {
     pub ContextFlags: CONTEXT_FLAGS,
@@ -892,6 +1091,7 @@ pub struct CONTEXT {
     pub Wvr: [u64; 2],
 }
 #[cfg(target_arch = "aarch64")]
+#[cfg(feature = "Win32_System_Kernel")]
 impl Default for CONTEXT {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -899,12 +1099,14 @@ impl Default for CONTEXT {
 }
 #[repr(C)]
 #[cfg(target_arch = "aarch64")]
+#[cfg(feature = "Win32_System_Kernel")]
 #[derive(Clone, Copy)]
 pub union CONTEXT_0 {
     pub Anonymous: CONTEXT_0_0,
     pub X: [u64; 31],
 }
 #[cfg(target_arch = "aarch64")]
+#[cfg(feature = "Win32_System_Kernel")]
 impl Default for CONTEXT_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -912,6 +1114,7 @@ impl Default for CONTEXT_0 {
 }
 #[repr(C)]
 #[cfg(target_arch = "aarch64")]
+#[cfg(feature = "Win32_System_Kernel")]
 #[derive(Clone, Copy, Default)]
 pub struct CONTEXT_0_0 {
     pub X0: u64,
@@ -946,66 +1149,66 @@ pub struct CONTEXT_0_0 {
     pub Fp: u64,
     pub Lr: u64,
 }
-pub const CONTEXT_ALL_AMD64: CONTEXT_FLAGS = 1048607u32;
-pub const CONTEXT_ALL_ARM: CONTEXT_FLAGS = 2097167u32;
-pub const CONTEXT_ALL_ARM64: CONTEXT_FLAGS = 4194335u32;
-pub const CONTEXT_ALL_X86: CONTEXT_FLAGS = 65599u32;
-pub const CONTEXT_AMD64: CONTEXT_FLAGS = 1048576u32;
-pub const CONTEXT_ARM: CONTEXT_FLAGS = 2097152u32;
-pub const CONTEXT_ARM64: CONTEXT_FLAGS = 4194304u32;
-pub const CONTEXT_CONTROL_AMD64: CONTEXT_FLAGS = 1048577u32;
-pub const CONTEXT_CONTROL_ARM: CONTEXT_FLAGS = 2097153u32;
-pub const CONTEXT_CONTROL_ARM64: CONTEXT_FLAGS = 4194305u32;
-pub const CONTEXT_CONTROL_X86: CONTEXT_FLAGS = 65537u32;
-pub const CONTEXT_DEBUG_REGISTERS_AMD64: CONTEXT_FLAGS = 1048592u32;
-pub const CONTEXT_DEBUG_REGISTERS_ARM: CONTEXT_FLAGS = 2097160u32;
-pub const CONTEXT_DEBUG_REGISTERS_ARM64: CONTEXT_FLAGS = 4194312u32;
-pub const CONTEXT_DEBUG_REGISTERS_X86: CONTEXT_FLAGS = 65552u32;
-pub const CONTEXT_EXCEPTION_ACTIVE_AMD64: CONTEXT_FLAGS = 134217728u32;
-pub const CONTEXT_EXCEPTION_ACTIVE_ARM: CONTEXT_FLAGS = 134217728u32;
-pub const CONTEXT_EXCEPTION_ACTIVE_ARM64: CONTEXT_FLAGS = 134217728u32;
-pub const CONTEXT_EXCEPTION_ACTIVE_X86: CONTEXT_FLAGS = 134217728u32;
-pub const CONTEXT_EXCEPTION_REPORTING_AMD64: CONTEXT_FLAGS = 2147483648u32;
-pub const CONTEXT_EXCEPTION_REPORTING_ARM: CONTEXT_FLAGS = 2147483648u32;
-pub const CONTEXT_EXCEPTION_REPORTING_ARM64: CONTEXT_FLAGS = 2147483648u32;
-pub const CONTEXT_EXCEPTION_REPORTING_X86: CONTEXT_FLAGS = 2147483648u32;
-pub const CONTEXT_EXCEPTION_REQUEST_AMD64: CONTEXT_FLAGS = 1073741824u32;
-pub const CONTEXT_EXCEPTION_REQUEST_ARM: CONTEXT_FLAGS = 1073741824u32;
-pub const CONTEXT_EXCEPTION_REQUEST_ARM64: CONTEXT_FLAGS = 1073741824u32;
-pub const CONTEXT_EXCEPTION_REQUEST_X86: CONTEXT_FLAGS = 1073741824u32;
-pub const CONTEXT_EXTENDED_REGISTERS_X86: CONTEXT_FLAGS = 65568u32;
+pub const CONTEXT_ALL_AMD64: CONTEXT_FLAGS = 1048607;
+pub const CONTEXT_ALL_ARM: CONTEXT_FLAGS = 2097167;
+pub const CONTEXT_ALL_ARM64: CONTEXT_FLAGS = 4194335;
+pub const CONTEXT_ALL_X86: CONTEXT_FLAGS = 65599;
+pub const CONTEXT_AMD64: CONTEXT_FLAGS = 1048576;
+pub const CONTEXT_ARM: CONTEXT_FLAGS = 2097152;
+pub const CONTEXT_ARM64: CONTEXT_FLAGS = 4194304;
+pub const CONTEXT_CONTROL_AMD64: CONTEXT_FLAGS = 1048577;
+pub const CONTEXT_CONTROL_ARM: CONTEXT_FLAGS = 2097153;
+pub const CONTEXT_CONTROL_ARM64: CONTEXT_FLAGS = 4194305;
+pub const CONTEXT_CONTROL_X86: CONTEXT_FLAGS = 65537;
+pub const CONTEXT_DEBUG_REGISTERS_AMD64: CONTEXT_FLAGS = 1048592;
+pub const CONTEXT_DEBUG_REGISTERS_ARM: CONTEXT_FLAGS = 2097160;
+pub const CONTEXT_DEBUG_REGISTERS_ARM64: CONTEXT_FLAGS = 4194312;
+pub const CONTEXT_DEBUG_REGISTERS_X86: CONTEXT_FLAGS = 65552;
+pub const CONTEXT_EXCEPTION_ACTIVE_AMD64: CONTEXT_FLAGS = 134217728;
+pub const CONTEXT_EXCEPTION_ACTIVE_ARM: CONTEXT_FLAGS = 134217728;
+pub const CONTEXT_EXCEPTION_ACTIVE_ARM64: CONTEXT_FLAGS = 134217728;
+pub const CONTEXT_EXCEPTION_ACTIVE_X86: CONTEXT_FLAGS = 134217728;
+pub const CONTEXT_EXCEPTION_REPORTING_AMD64: CONTEXT_FLAGS = 2147483648;
+pub const CONTEXT_EXCEPTION_REPORTING_ARM: CONTEXT_FLAGS = 2147483648;
+pub const CONTEXT_EXCEPTION_REPORTING_ARM64: CONTEXT_FLAGS = 2147483648;
+pub const CONTEXT_EXCEPTION_REPORTING_X86: CONTEXT_FLAGS = 2147483648;
+pub const CONTEXT_EXCEPTION_REQUEST_AMD64: CONTEXT_FLAGS = 1073741824;
+pub const CONTEXT_EXCEPTION_REQUEST_ARM: CONTEXT_FLAGS = 1073741824;
+pub const CONTEXT_EXCEPTION_REQUEST_ARM64: CONTEXT_FLAGS = 1073741824;
+pub const CONTEXT_EXCEPTION_REQUEST_X86: CONTEXT_FLAGS = 1073741824;
+pub const CONTEXT_EXTENDED_REGISTERS_X86: CONTEXT_FLAGS = 65568;
 pub type CONTEXT_FLAGS = u32;
-pub const CONTEXT_FLOATING_POINT_AMD64: CONTEXT_FLAGS = 1048584u32;
-pub const CONTEXT_FLOATING_POINT_ARM: CONTEXT_FLAGS = 2097156u32;
-pub const CONTEXT_FLOATING_POINT_ARM64: CONTEXT_FLAGS = 4194308u32;
-pub const CONTEXT_FLOATING_POINT_X86: CONTEXT_FLAGS = 65544u32;
-pub const CONTEXT_FULL_AMD64: CONTEXT_FLAGS = 1048587u32;
-pub const CONTEXT_FULL_ARM: CONTEXT_FLAGS = 2097159u32;
-pub const CONTEXT_FULL_ARM64: CONTEXT_FLAGS = 4194311u32;
-pub const CONTEXT_FULL_X86: CONTEXT_FLAGS = 65543u32;
-pub const CONTEXT_INTEGER_AMD64: CONTEXT_FLAGS = 1048578u32;
-pub const CONTEXT_INTEGER_ARM: CONTEXT_FLAGS = 2097154u32;
-pub const CONTEXT_INTEGER_ARM64: CONTEXT_FLAGS = 4194306u32;
-pub const CONTEXT_INTEGER_X86: CONTEXT_FLAGS = 65538u32;
-pub const CONTEXT_KERNEL_CET_AMD64: CONTEXT_FLAGS = 1048704u32;
-pub const CONTEXT_KERNEL_DEBUGGER_AMD64: CONTEXT_FLAGS = 67108864u32;
-pub const CONTEXT_RET_TO_GUEST_ARM64: CONTEXT_FLAGS = 1073741824u32;
-pub const CONTEXT_SEGMENTS_AMD64: CONTEXT_FLAGS = 1048580u32;
-pub const CONTEXT_SEGMENTS_X86: CONTEXT_FLAGS = 65540u32;
-pub const CONTEXT_SERVICE_ACTIVE_AMD64: CONTEXT_FLAGS = 268435456u32;
-pub const CONTEXT_SERVICE_ACTIVE_ARM: CONTEXT_FLAGS = 268435456u32;
-pub const CONTEXT_SERVICE_ACTIVE_ARM64: CONTEXT_FLAGS = 268435456u32;
-pub const CONTEXT_SERVICE_ACTIVE_X86: CONTEXT_FLAGS = 268435456u32;
-pub const CONTEXT_UNWOUND_TO_CALL_AMD64: CONTEXT_FLAGS = 536870912u32;
-pub const CONTEXT_UNWOUND_TO_CALL_ARM: CONTEXT_FLAGS = 536870912u32;
-pub const CONTEXT_UNWOUND_TO_CALL_ARM64: CONTEXT_FLAGS = 536870912u32;
-pub const CONTEXT_X18_ARM64: CONTEXT_FLAGS = 4194320u32;
-pub const CONTEXT_X86: CONTEXT_FLAGS = 65536u32;
-pub const CONTEXT_XSTATE_AMD64: CONTEXT_FLAGS = 1048640u32;
-pub const CONTEXT_XSTATE_X86: CONTEXT_FLAGS = 65600u32;
-pub const COREMSGCALL_INTERNAL_ERROR: BUGCHECK_ERROR = 371u32;
-pub const COREMSG_INTERNAL_ERROR: BUGCHECK_ERROR = 372u32;
-pub const CORRUPT_ACCESS_TOKEN: BUGCHECK_ERROR = 40u32;
+pub const CONTEXT_FLOATING_POINT_AMD64: CONTEXT_FLAGS = 1048584;
+pub const CONTEXT_FLOATING_POINT_ARM: CONTEXT_FLAGS = 2097156;
+pub const CONTEXT_FLOATING_POINT_ARM64: CONTEXT_FLAGS = 4194308;
+pub const CONTEXT_FLOATING_POINT_X86: CONTEXT_FLAGS = 65544;
+pub const CONTEXT_FULL_AMD64: CONTEXT_FLAGS = 1048587;
+pub const CONTEXT_FULL_ARM: CONTEXT_FLAGS = 2097159;
+pub const CONTEXT_FULL_ARM64: CONTEXT_FLAGS = 4194311;
+pub const CONTEXT_FULL_X86: CONTEXT_FLAGS = 65543;
+pub const CONTEXT_INTEGER_AMD64: CONTEXT_FLAGS = 1048578;
+pub const CONTEXT_INTEGER_ARM: CONTEXT_FLAGS = 2097154;
+pub const CONTEXT_INTEGER_ARM64: CONTEXT_FLAGS = 4194306;
+pub const CONTEXT_INTEGER_X86: CONTEXT_FLAGS = 65538;
+pub const CONTEXT_KERNEL_CET_AMD64: CONTEXT_FLAGS = 1048704;
+pub const CONTEXT_KERNEL_DEBUGGER_AMD64: CONTEXT_FLAGS = 67108864;
+pub const CONTEXT_RET_TO_GUEST_ARM64: CONTEXT_FLAGS = 1073741824;
+pub const CONTEXT_SEGMENTS_AMD64: CONTEXT_FLAGS = 1048580;
+pub const CONTEXT_SEGMENTS_X86: CONTEXT_FLAGS = 65540;
+pub const CONTEXT_SERVICE_ACTIVE_AMD64: CONTEXT_FLAGS = 268435456;
+pub const CONTEXT_SERVICE_ACTIVE_ARM: CONTEXT_FLAGS = 268435456;
+pub const CONTEXT_SERVICE_ACTIVE_ARM64: CONTEXT_FLAGS = 268435456;
+pub const CONTEXT_SERVICE_ACTIVE_X86: CONTEXT_FLAGS = 268435456;
+pub const CONTEXT_UNWOUND_TO_CALL_AMD64: CONTEXT_FLAGS = 536870912;
+pub const CONTEXT_UNWOUND_TO_CALL_ARM: CONTEXT_FLAGS = 536870912;
+pub const CONTEXT_UNWOUND_TO_CALL_ARM64: CONTEXT_FLAGS = 536870912;
+pub const CONTEXT_X18_ARM64: CONTEXT_FLAGS = 4194320;
+pub const CONTEXT_X86: CONTEXT_FLAGS = 65536;
+pub const CONTEXT_XSTATE_AMD64: CONTEXT_FLAGS = 1048640;
+pub const CONTEXT_XSTATE_X86: CONTEXT_FLAGS = 65600;
+pub const COREMSGCALL_INTERNAL_ERROR: BUGCHECK_ERROR = 371;
+pub const COREMSG_INTERNAL_ERROR: BUGCHECK_ERROR = 372;
+pub const CORRUPT_ACCESS_TOKEN: BUGCHECK_ERROR = 40;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub union CPU_INFORMATION {
@@ -1013,16 +1216,6 @@ pub union CPU_INFORMATION {
     pub OtherCpuInfo: CPU_INFORMATION_1,
 }
 impl Default for CPU_INFORMATION {
-    fn default() -> Self {
-        unsafe { core::mem::zeroed() }
-    }
-}
-#[repr(C, packed(4))]
-#[derive(Clone, Copy)]
-pub struct CPU_INFORMATION_1 {
-    pub ProcessorFeatures: [u64; 2],
-}
-impl Default for CPU_INFORMATION_1 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
@@ -1040,11 +1233,21 @@ impl Default for CPU_INFORMATION_0 {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const CRASHDUMP_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 486u32;
-pub const CREATE_DELETE_LOCK_NOT_LOCKED: BUGCHECK_ERROR = 20u32;
-pub const CREATE_PROCESS_DEBUG_EVENT: DEBUG_EVENT_CODE = 3u32;
+#[repr(C, packed(4))]
+#[derive(Clone, Copy)]
+pub struct CPU_INFORMATION_1 {
+    pub ProcessorFeatures: [u64; 2],
+}
+impl Default for CPU_INFORMATION_1 {
+    fn default() -> Self {
+        unsafe { core::mem::zeroed() }
+    }
+}
+pub const CRASHDUMP_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 486;
+pub const CREATE_DELETE_LOCK_NOT_LOCKED: BUGCHECK_ERROR = 20;
+pub const CREATE_PROCESS_DEBUG_EVENT: DEBUG_EVENT_CODE = 3;
 #[repr(C)]
-#[cfg(feature = "Win32_System_Threading")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Threading"))]
 #[derive(Clone, Copy)]
 pub struct CREATE_PROCESS_DEBUG_INFO {
     pub hFile: super::super::super::Foundation::HANDLE,
@@ -1058,40 +1261,40 @@ pub struct CREATE_PROCESS_DEBUG_INFO {
     pub lpImageName: *mut core::ffi::c_void,
     pub fUnicode: u16,
 }
-#[cfg(feature = "Win32_System_Threading")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Threading"))]
 impl Default for CREATE_PROCESS_DEBUG_INFO {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const CREATE_THREAD_DEBUG_EVENT: DEBUG_EVENT_CODE = 2u32;
+pub const CREATE_THREAD_DEBUG_EVENT: DEBUG_EVENT_CODE = 2;
 #[repr(C)]
-#[cfg(feature = "Win32_System_Threading")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Threading"))]
 #[derive(Clone, Copy)]
 pub struct CREATE_THREAD_DEBUG_INFO {
     pub hThread: super::super::super::Foundation::HANDLE,
     pub lpThreadLocalBase: *mut core::ffi::c_void,
     pub lpStartAddress: super::super::Threading::LPTHREAD_START_ROUTINE,
 }
-#[cfg(feature = "Win32_System_Threading")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Threading"))]
 impl Default for CREATE_THREAD_DEBUG_INFO {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const CRITICAL_INITIALIZATION_FAILURE: BUGCHECK_ERROR = 317u32;
-pub const CRITICAL_OBJECT_TERMINATION: BUGCHECK_ERROR = 244u32;
-pub const CRITICAL_PROCESS_DIED: BUGCHECK_ERROR = 239u32;
-pub const CRITICAL_SERVICE_FAILED: BUGCHECK_ERROR = 90u32;
-pub const CRITICAL_STRUCTURE_CORRUPTION: BUGCHECK_ERROR = 265u32;
-pub const CRYPTO_LIBRARY_INTERNAL_ERROR: BUGCHECK_ERROR = 369u32;
-pub const CRYPTO_SELF_TEST_FAILURE: BUGCHECK_ERROR = 291u32;
-pub const CancelCallback: MINIDUMP_CALLBACK_TYPE = 6i32;
-pub const CommentStreamA: MINIDUMP_STREAM_TYPE = 10i32;
-pub const CommentStreamW: MINIDUMP_STREAM_TYPE = 11i32;
-pub const DAM_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 491u32;
-pub const DATA_BUS_ERROR: BUGCHECK_ERROR = 46u32;
-pub const DATA_COHERENCY_EXCEPTION: BUGCHECK_ERROR = 85u32;
+pub const CRITICAL_INITIALIZATION_FAILURE: BUGCHECK_ERROR = 317;
+pub const CRITICAL_OBJECT_TERMINATION: BUGCHECK_ERROR = 244;
+pub const CRITICAL_PROCESS_DIED: BUGCHECK_ERROR = 239;
+pub const CRITICAL_SERVICE_FAILED: BUGCHECK_ERROR = 90;
+pub const CRITICAL_STRUCTURE_CORRUPTION: BUGCHECK_ERROR = 265;
+pub const CRYPTO_LIBRARY_INTERNAL_ERROR: BUGCHECK_ERROR = 369;
+pub const CRYPTO_SELF_TEST_FAILURE: BUGCHECK_ERROR = 291;
+pub const CancelCallback: MINIDUMP_CALLBACK_TYPE = 6;
+pub const CommentStreamA: MINIDUMP_STREAM_TYPE = 10;
+pub const CommentStreamW: MINIDUMP_STREAM_TYPE = 11;
+pub const DAM_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 491;
+pub const DATA_BUS_ERROR: BUGCHECK_ERROR = 46;
+pub const DATA_COHERENCY_EXCEPTION: BUGCHECK_ERROR = 85;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct DBGHELP_DATA_REPORT_STRUCT {
@@ -1103,47 +1306,47 @@ impl Default for DBGHELP_DATA_REPORT_STRUCT {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const DBGPROP_ATTRIB_ACCESS_FINAL: DBGPROP_ATTRIB_FLAGS = 32768i32;
-pub const DBGPROP_ATTRIB_ACCESS_PRIVATE: DBGPROP_ATTRIB_FLAGS = 8192i32;
-pub const DBGPROP_ATTRIB_ACCESS_PROTECTED: DBGPROP_ATTRIB_FLAGS = 16384i32;
-pub const DBGPROP_ATTRIB_ACCESS_PUBLIC: DBGPROP_ATTRIB_FLAGS = 4096i32;
+pub const DBGPROP_ATTRIB_ACCESS_FINAL: DBGPROP_ATTRIB_FLAGS = 32768;
+pub const DBGPROP_ATTRIB_ACCESS_PRIVATE: DBGPROP_ATTRIB_FLAGS = 8192;
+pub const DBGPROP_ATTRIB_ACCESS_PROTECTED: DBGPROP_ATTRIB_FLAGS = 16384;
+pub const DBGPROP_ATTRIB_ACCESS_PUBLIC: DBGPROP_ATTRIB_FLAGS = 4096;
 pub type DBGPROP_ATTRIB_FLAGS = i32;
-pub const DBGPROP_ATTRIB_FRAME_INCATCHBLOCK: DBGPROP_ATTRIB_FLAGS = 33554432i32;
-pub const DBGPROP_ATTRIB_FRAME_INFINALLYBLOCK: DBGPROP_ATTRIB_FLAGS = 67108864i32;
-pub const DBGPROP_ATTRIB_FRAME_INTRYBLOCK: DBGPROP_ATTRIB_FLAGS = 16777216i32;
-pub const DBGPROP_ATTRIB_HAS_EXTENDED_ATTRIBS: DBGPROP_ATTRIB_FLAGS = 8388608i32;
-pub const DBGPROP_ATTRIB_NO_ATTRIB: DBGPROP_ATTRIB_FLAGS = 0i32;
-pub const DBGPROP_ATTRIB_STORAGE_FIELD: DBGPROP_ATTRIB_FLAGS = 262144i32;
-pub const DBGPROP_ATTRIB_STORAGE_GLOBAL: DBGPROP_ATTRIB_FLAGS = 65536i32;
-pub const DBGPROP_ATTRIB_STORAGE_STATIC: DBGPROP_ATTRIB_FLAGS = 131072i32;
-pub const DBGPROP_ATTRIB_STORAGE_VIRTUAL: DBGPROP_ATTRIB_FLAGS = 524288i32;
-pub const DBGPROP_ATTRIB_TYPE_IS_CONSTANT: DBGPROP_ATTRIB_FLAGS = 1048576i32;
-pub const DBGPROP_ATTRIB_TYPE_IS_SYNCHRONIZED: DBGPROP_ATTRIB_FLAGS = 2097152i32;
-pub const DBGPROP_ATTRIB_TYPE_IS_VOLATILE: DBGPROP_ATTRIB_FLAGS = 4194304i32;
-pub const DBGPROP_ATTRIB_VALUE_IS_EVENT: DBGPROP_ATTRIB_FLAGS = 512i32;
-pub const DBGPROP_ATTRIB_VALUE_IS_EXPANDABLE: DBGPROP_ATTRIB_FLAGS = 16i32;
-pub const DBGPROP_ATTRIB_VALUE_IS_FAKE: DBGPROP_ATTRIB_FLAGS = 32i32;
-pub const DBGPROP_ATTRIB_VALUE_IS_INVALID: DBGPROP_ATTRIB_FLAGS = 8i32;
-pub const DBGPROP_ATTRIB_VALUE_IS_METHOD: DBGPROP_ATTRIB_FLAGS = 256i32;
-pub const DBGPROP_ATTRIB_VALUE_IS_RAW_STRING: DBGPROP_ATTRIB_FLAGS = 1024i32;
-pub const DBGPROP_ATTRIB_VALUE_IS_RETURN_VALUE: DBGPROP_ATTRIB_FLAGS = 134217728i32;
-pub const DBGPROP_ATTRIB_VALUE_PENDING_MUTATION: DBGPROP_ATTRIB_FLAGS = 268435456i32;
-pub const DBGPROP_ATTRIB_VALUE_READONLY: DBGPROP_ATTRIB_FLAGS = 2048i32;
+pub const DBGPROP_ATTRIB_FRAME_INCATCHBLOCK: DBGPROP_ATTRIB_FLAGS = 33554432;
+pub const DBGPROP_ATTRIB_FRAME_INFINALLYBLOCK: DBGPROP_ATTRIB_FLAGS = 67108864;
+pub const DBGPROP_ATTRIB_FRAME_INTRYBLOCK: DBGPROP_ATTRIB_FLAGS = 16777216;
+pub const DBGPROP_ATTRIB_HAS_EXTENDED_ATTRIBS: DBGPROP_ATTRIB_FLAGS = 8388608;
+pub const DBGPROP_ATTRIB_NO_ATTRIB: DBGPROP_ATTRIB_FLAGS = 0;
+pub const DBGPROP_ATTRIB_STORAGE_FIELD: DBGPROP_ATTRIB_FLAGS = 262144;
+pub const DBGPROP_ATTRIB_STORAGE_GLOBAL: DBGPROP_ATTRIB_FLAGS = 65536;
+pub const DBGPROP_ATTRIB_STORAGE_STATIC: DBGPROP_ATTRIB_FLAGS = 131072;
+pub const DBGPROP_ATTRIB_STORAGE_VIRTUAL: DBGPROP_ATTRIB_FLAGS = 524288;
+pub const DBGPROP_ATTRIB_TYPE_IS_CONSTANT: DBGPROP_ATTRIB_FLAGS = 1048576;
+pub const DBGPROP_ATTRIB_TYPE_IS_SYNCHRONIZED: DBGPROP_ATTRIB_FLAGS = 2097152;
+pub const DBGPROP_ATTRIB_TYPE_IS_VOLATILE: DBGPROP_ATTRIB_FLAGS = 4194304;
+pub const DBGPROP_ATTRIB_VALUE_IS_EVENT: DBGPROP_ATTRIB_FLAGS = 512;
+pub const DBGPROP_ATTRIB_VALUE_IS_EXPANDABLE: DBGPROP_ATTRIB_FLAGS = 16;
+pub const DBGPROP_ATTRIB_VALUE_IS_FAKE: DBGPROP_ATTRIB_FLAGS = 32;
+pub const DBGPROP_ATTRIB_VALUE_IS_INVALID: DBGPROP_ATTRIB_FLAGS = 8;
+pub const DBGPROP_ATTRIB_VALUE_IS_METHOD: DBGPROP_ATTRIB_FLAGS = 256;
+pub const DBGPROP_ATTRIB_VALUE_IS_RAW_STRING: DBGPROP_ATTRIB_FLAGS = 1024;
+pub const DBGPROP_ATTRIB_VALUE_IS_RETURN_VALUE: DBGPROP_ATTRIB_FLAGS = 134217728;
+pub const DBGPROP_ATTRIB_VALUE_PENDING_MUTATION: DBGPROP_ATTRIB_FLAGS = 268435456;
+pub const DBGPROP_ATTRIB_VALUE_READONLY: DBGPROP_ATTRIB_FLAGS = 2048;
 pub type DBGPROP_INFO = i32;
-pub const DBGPROP_INFO_ATTRIBUTES: DBGPROP_INFO = 8i32;
-pub const DBGPROP_INFO_AUTOEXPAND: DBGPROP_INFO = 134217728i32;
-pub const DBGPROP_INFO_BEAUTIFY: DBGPROP_INFO = 33554432i32;
-pub const DBGPROP_INFO_CALLTOSTRING: DBGPROP_INFO = 67108864i32;
-pub const DBGPROP_INFO_DEBUGPROP: DBGPROP_INFO = 16i32;
-pub const DBGPROP_INFO_FULLNAME: DBGPROP_INFO = 32i32;
-pub const DBGPROP_INFO_NAME: DBGPROP_INFO = 1i32;
-pub const DBGPROP_INFO_TYPE: DBGPROP_INFO = 2i32;
-pub const DBGPROP_INFO_VALUE: DBGPROP_INFO = 4i32;
-pub const DBHHEADER_CVMISC: MODLOAD_DATA_TYPE = 2u32;
-pub const DBHHEADER_DEBUGDIRS: MODLOAD_DATA_TYPE = 1u32;
-pub const DBHHEADER_PDBGUID: u32 = 3u32;
+pub const DBGPROP_INFO_ATTRIBUTES: DBGPROP_INFO = 8;
+pub const DBGPROP_INFO_AUTOEXPAND: DBGPROP_INFO = 134217728;
+pub const DBGPROP_INFO_BEAUTIFY: DBGPROP_INFO = 33554432;
+pub const DBGPROP_INFO_CALLTOSTRING: DBGPROP_INFO = 67108864;
+pub const DBGPROP_INFO_DEBUGPROP: DBGPROP_INFO = 16;
+pub const DBGPROP_INFO_FULLNAME: DBGPROP_INFO = 32;
+pub const DBGPROP_INFO_NAME: DBGPROP_INFO = 1;
+pub const DBGPROP_INFO_TYPE: DBGPROP_INFO = 2;
+pub const DBGPROP_INFO_VALUE: DBGPROP_INFO = 4;
+pub const DBHHEADER_CVMISC: MODLOAD_DATA_TYPE = 2;
+pub const DBHHEADER_DEBUGDIRS: MODLOAD_DATA_TYPE = 1;
+pub const DBHHEADER_PDBGUID: u32 = 3;
 #[repr(C)]
-#[cfg(feature = "Win32_System_Threading")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Threading"))]
 #[derive(Clone, Copy)]
 pub struct DEBUG_EVENT {
     pub dwDebugEventCode: DEBUG_EVENT_CODE,
@@ -1151,14 +1354,14 @@ pub struct DEBUG_EVENT {
     pub dwThreadId: u32,
     pub u: DEBUG_EVENT_0,
 }
-#[cfg(feature = "Win32_System_Threading")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Threading"))]
 impl Default for DEBUG_EVENT {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_System_Threading")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Threading"))]
 #[derive(Clone, Copy)]
 pub union DEBUG_EVENT_0 {
     pub Exception: EXCEPTION_DEBUG_INFO,
@@ -1171,27 +1374,27 @@ pub union DEBUG_EVENT_0 {
     pub DebugString: OUTPUT_DEBUG_STRING_INFO,
     pub RipInfo: RIP_INFO,
 }
-#[cfg(feature = "Win32_System_Threading")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Threading"))]
 impl Default for DEBUG_EVENT_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 pub type DEBUG_EVENT_CODE = u32;
-pub const DEREF_UNKNOWN_LOGON_SESSION: BUGCHECK_ERROR = 70u32;
-pub const DEVICE_DIAGNOSTIC_LOG_LIVEDUMP: BUGCHECK_ERROR = 481u32;
-pub const DEVICE_QUEUE_NOT_BUSY: BUGCHECK_ERROR = 2u32;
-pub const DEVICE_REFERENCE_COUNT_NOT_ZERO: BUGCHECK_ERROR = 54u32;
-pub const DFSC_FILE_SYSTEM: BUGCHECK_ERROR = 267u32;
-pub const DFS_FILE_SYSTEM: BUGCHECK_ERROR = 130u32;
+pub const DEREF_UNKNOWN_LOGON_SESSION: BUGCHECK_ERROR = 70;
+pub const DEVICE_DIAGNOSTIC_LOG_LIVEDUMP: BUGCHECK_ERROR = 481;
+pub const DEVICE_QUEUE_NOT_BUSY: BUGCHECK_ERROR = 2;
+pub const DEVICE_REFERENCE_COUNT_NOT_ZERO: BUGCHECK_ERROR = 54;
+pub const DFSC_FILE_SYSTEM: BUGCHECK_ERROR = 267;
+pub const DFS_FILE_SYSTEM: BUGCHECK_ERROR = 130;
 pub type DIGEST_FUNCTION = Option<unsafe extern "system" fn(refdata: *mut core::ffi::c_void, pdata: *mut u8, dwlength: u32) -> windows_sys::core::BOOL>;
-pub const DIRECTED_FX_TRANSITION_LIVEDUMP: BUGCHECK_ERROR = 425u32;
-pub const DIRTY_MAPPED_PAGES_CONGESTION: BUGCHECK_ERROR = 235u32;
-pub const DIRTY_NOWRITE_PAGES_CONGESTION: BUGCHECK_ERROR = 253u32;
-pub const DISORDERLY_SHUTDOWN: BUGCHECK_ERROR = 243u32;
+pub const DIRECTED_FX_TRANSITION_LIVEDUMP: BUGCHECK_ERROR = 425;
+pub const DIRTY_MAPPED_PAGES_CONGESTION: BUGCHECK_ERROR = 235;
+pub const DIRTY_NOWRITE_PAGES_CONGESTION: BUGCHECK_ERROR = 253;
+pub const DISORDERLY_SHUTDOWN: BUGCHECK_ERROR = 243;
 #[repr(C)]
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 #[derive(Clone, Copy)]
 pub struct DISPATCHER_CONTEXT {
     pub ControlPc: u64,
@@ -1207,7 +1410,7 @@ pub struct DISPATCHER_CONTEXT {
     pub Fill0: u32,
 }
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 impl Default for DISPATCHER_CONTEXT {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -1215,7 +1418,7 @@ impl Default for DISPATCHER_CONTEXT {
 }
 #[repr(C)]
 #[cfg(target_arch = "aarch64")]
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 #[derive(Clone, Copy)]
 pub struct DISPATCHER_CONTEXT {
     pub ControlPc: usize,
@@ -1228,58 +1431,58 @@ pub struct DISPATCHER_CONTEXT {
     pub HandlerData: *mut core::ffi::c_void,
     pub HistoryTable: *mut UNWIND_HISTORY_TABLE,
     pub ScopeIndex: u32,
-    pub ControlPcIsUnwound: bool,
+    pub ControlPcIsUnwound: u8,
     pub NonVolatileRegisters: *mut u8,
 }
 #[cfg(target_arch = "aarch64")]
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 impl Default for DISPATCHER_CONTEXT {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const DMA_COMMON_BUFFER_VECTOR_ERROR: BUGCHECK_ERROR = 476u32;
-pub const DMP_CONTEXT_RECORD_SIZE_32: u32 = 1200u32;
-pub const DMP_CONTEXT_RECORD_SIZE_64: u32 = 3000u32;
-pub const DMP_HEADER_COMMENT_SIZE: u32 = 128u32;
-pub const DMP_PHYSICAL_MEMORY_BLOCK_SIZE_32: u32 = 700u32;
-pub const DMP_PHYSICAL_MEMORY_BLOCK_SIZE_64: u32 = 700u32;
-pub const DMP_RESERVED_0_SIZE_32: u32 = 1760u32;
-pub const DMP_RESERVED_0_SIZE_64: u32 = 4008u32;
-pub const DMP_RESERVED_2_SIZE_32: u32 = 16u32;
-pub const DMP_RESERVED_3_SIZE_32: u32 = 56u32;
-pub const DPC_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 258u32;
-pub const DPC_WATCHDOG_VIOLATION: BUGCHECK_ERROR = 307u32;
-pub const DRIPS_SW_HW_DIVERGENCE_LIVEDUMP: BUGCHECK_ERROR = 420u32;
-pub const DRIVER_CAUGHT_MODIFYING_FREED_POOL: BUGCHECK_ERROR = 198u32;
-pub const DRIVER_CORRUPTED_EXPOOL: BUGCHECK_ERROR = 197u32;
-pub const DRIVER_CORRUPTED_MMPOOL: BUGCHECK_ERROR = 208u32;
-pub const DRIVER_CORRUPTED_SYSPTES: BUGCHECK_ERROR = 219u32;
-pub const DRIVER_INVALID_CRUNTIME_PARAMETER: BUGCHECK_ERROR = 272u32;
-pub const DRIVER_INVALID_STACK_ACCESS: BUGCHECK_ERROR = 220u32;
-pub const DRIVER_IRQL_NOT_LESS_OR_EQUAL: BUGCHECK_ERROR = 209u32;
-pub const DRIVER_LEFT_LOCKED_PAGES_IN_PROCESS: BUGCHECK_ERROR = 203u32;
-pub const DRIVER_OVERRAN_STACK_BUFFER: BUGCHECK_ERROR = 247u32;
-pub const DRIVER_PAGE_FAULT_BEYOND_END_OF_ALLOCATION: BUGCHECK_ERROR = 214u32;
-pub const DRIVER_PAGE_FAULT_BEYOND_END_OF_ALLOCATION_M: BUGCHECK_ERROR = 268435670u32;
-pub const DRIVER_PAGE_FAULT_IN_FREED_SPECIAL_POOL: BUGCHECK_ERROR = 213u32;
-pub const DRIVER_PNP_WATCHDOG: BUGCHECK_ERROR = 469u32;
-pub const DRIVER_PORTION_MUST_BE_NONPAGED: BUGCHECK_ERROR = 211u32;
-pub const DRIVER_POWER_STATE_FAILURE: BUGCHECK_ERROR = 159u32;
-pub const DRIVER_RETURNED_HOLDING_CANCEL_LOCK: BUGCHECK_ERROR = 283u32;
-pub const DRIVER_RETURNED_STATUS_REPARSE_FOR_VOLUME_OPEN: BUGCHECK_ERROR = 249u32;
-pub const DRIVER_UNLOADED_WITHOUT_CANCELLING_PENDING_OPERATIONS: BUGCHECK_ERROR = 206u32;
-pub const DRIVER_UNMAPPING_INVALID_VIEW: BUGCHECK_ERROR = 215u32;
-pub const DRIVER_USED_EXCESSIVE_PTES: BUGCHECK_ERROR = 216u32;
-pub const DRIVER_VERIFIER_DETECTED_VIOLATION: BUGCHECK_ERROR = 196u32;
-pub const DRIVER_VERIFIER_DETECTED_VIOLATION_LIVEDUMP: BUGCHECK_ERROR = 452u32;
-pub const DRIVER_VERIFIER_DMA_VIOLATION: BUGCHECK_ERROR = 230u32;
-pub const DRIVER_VERIFIER_IOMANAGER_VIOLATION: BUGCHECK_ERROR = 201u32;
-pub const DRIVER_VERIFIER_TRACKING_LIVE_DUMP: BUGCHECK_ERROR = 485u32;
-pub const DRIVER_VIOLATION: BUGCHECK_ERROR = 289u32;
-pub const DRIVE_EXTENDER: BUGCHECK_ERROR = 308u32;
-pub const DSLFLAG_MISMATCHED_DBG: u32 = 2u32;
-pub const DSLFLAG_MISMATCHED_PDB: u32 = 1u32;
+pub const DMA_COMMON_BUFFER_VECTOR_ERROR: BUGCHECK_ERROR = 476;
+pub const DMP_CONTEXT_RECORD_SIZE_32: u32 = 1200;
+pub const DMP_CONTEXT_RECORD_SIZE_64: u32 = 3000;
+pub const DMP_HEADER_COMMENT_SIZE: u32 = 128;
+pub const DMP_PHYSICAL_MEMORY_BLOCK_SIZE_32: u32 = 700;
+pub const DMP_PHYSICAL_MEMORY_BLOCK_SIZE_64: u32 = 700;
+pub const DMP_RESERVED_0_SIZE_32: u32 = 1760;
+pub const DMP_RESERVED_0_SIZE_64: u32 = 4008;
+pub const DMP_RESERVED_2_SIZE_32: u32 = 16;
+pub const DMP_RESERVED_3_SIZE_32: u32 = 56;
+pub const DPC_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 258;
+pub const DPC_WATCHDOG_VIOLATION: BUGCHECK_ERROR = 307;
+pub const DRIPS_SW_HW_DIVERGENCE_LIVEDUMP: BUGCHECK_ERROR = 420;
+pub const DRIVER_CAUGHT_MODIFYING_FREED_POOL: BUGCHECK_ERROR = 198;
+pub const DRIVER_CORRUPTED_EXPOOL: BUGCHECK_ERROR = 197;
+pub const DRIVER_CORRUPTED_MMPOOL: BUGCHECK_ERROR = 208;
+pub const DRIVER_CORRUPTED_SYSPTES: BUGCHECK_ERROR = 219;
+pub const DRIVER_INVALID_CRUNTIME_PARAMETER: BUGCHECK_ERROR = 272;
+pub const DRIVER_INVALID_STACK_ACCESS: BUGCHECK_ERROR = 220;
+pub const DRIVER_IRQL_NOT_LESS_OR_EQUAL: BUGCHECK_ERROR = 209;
+pub const DRIVER_LEFT_LOCKED_PAGES_IN_PROCESS: BUGCHECK_ERROR = 203;
+pub const DRIVER_OVERRAN_STACK_BUFFER: BUGCHECK_ERROR = 247;
+pub const DRIVER_PAGE_FAULT_BEYOND_END_OF_ALLOCATION: BUGCHECK_ERROR = 214;
+pub const DRIVER_PAGE_FAULT_BEYOND_END_OF_ALLOCATION_M: BUGCHECK_ERROR = 268435670;
+pub const DRIVER_PAGE_FAULT_IN_FREED_SPECIAL_POOL: BUGCHECK_ERROR = 213;
+pub const DRIVER_PNP_WATCHDOG: BUGCHECK_ERROR = 469;
+pub const DRIVER_PORTION_MUST_BE_NONPAGED: BUGCHECK_ERROR = 211;
+pub const DRIVER_POWER_STATE_FAILURE: BUGCHECK_ERROR = 159;
+pub const DRIVER_RETURNED_HOLDING_CANCEL_LOCK: BUGCHECK_ERROR = 283;
+pub const DRIVER_RETURNED_STATUS_REPARSE_FOR_VOLUME_OPEN: BUGCHECK_ERROR = 249;
+pub const DRIVER_UNLOADED_WITHOUT_CANCELLING_PENDING_OPERATIONS: BUGCHECK_ERROR = 206;
+pub const DRIVER_UNMAPPING_INVALID_VIEW: BUGCHECK_ERROR = 215;
+pub const DRIVER_USED_EXCESSIVE_PTES: BUGCHECK_ERROR = 216;
+pub const DRIVER_VERIFIER_DETECTED_VIOLATION: BUGCHECK_ERROR = 196;
+pub const DRIVER_VERIFIER_DETECTED_VIOLATION_LIVEDUMP: BUGCHECK_ERROR = 452;
+pub const DRIVER_VERIFIER_DMA_VIOLATION: BUGCHECK_ERROR = 230;
+pub const DRIVER_VERIFIER_IOMANAGER_VIOLATION: BUGCHECK_ERROR = 201;
+pub const DRIVER_VERIFIER_TRACKING_LIVE_DUMP: BUGCHECK_ERROR = 485;
+pub const DRIVER_VIOLATION: BUGCHECK_ERROR = 289;
+pub const DRIVE_EXTENDER: BUGCHECK_ERROR = 308;
+pub const DSLFLAG_MISMATCHED_DBG: u32 = 2;
+pub const DSLFLAG_MISMATCHED_PDB: u32 = 1;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub union DUMP_FILE_ATTRIBUTES {
@@ -1297,6 +1500,7 @@ pub struct DUMP_FILE_ATTRIBUTES_0 {
     pub _bitfield: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct DUMP_HEADER32 {
     pub Signature: u32,
@@ -1338,23 +1542,27 @@ pub struct DUMP_HEADER32 {
     pub SystemTime: i64,
     pub _reserved3: [u8; 56],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for DUMP_HEADER32 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub union DUMP_HEADER32_0 {
     pub PhysicalMemoryBlock: PHYSICAL_MEMORY_DESCRIPTOR32,
     pub PhysicalMemoryBlockBuffer: [u8; 700],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for DUMP_HEADER32_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct DUMP_HEADER64 {
     pub Signature: u32,
@@ -1394,35 +1602,38 @@ pub struct DUMP_HEADER64 {
     pub BootId: u32,
     pub _reserved0: [u8; 4008],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for DUMP_HEADER64 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub union DUMP_HEADER64_0 {
     pub PhysicalMemoryBlock: PHYSICAL_MEMORY_DESCRIPTOR64,
     pub PhysicalMemoryBlockBuffer: [u8; 700],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for DUMP_HEADER64_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const DUMP_SUMMARY_VALID_CURRENT_USER_VA: u32 = 2u32;
-pub const DUMP_SUMMARY_VALID_KERNEL_VA: u32 = 1u32;
+pub const DUMP_SUMMARY_VALID_CURRENT_USER_VA: u32 = 2;
+pub const DUMP_SUMMARY_VALID_KERNEL_VA: u32 = 1;
 pub type DUMP_TYPE = i32;
-pub const DUMP_TYPE_AUTOMATIC: DUMP_TYPE = 7i32;
-pub const DUMP_TYPE_BITMAP_FULL: DUMP_TYPE = 5i32;
-pub const DUMP_TYPE_BITMAP_KERNEL: DUMP_TYPE = 6i32;
-pub const DUMP_TYPE_FULL: DUMP_TYPE = 1i32;
-pub const DUMP_TYPE_HEADER: DUMP_TYPE = 3i32;
-pub const DUMP_TYPE_INVALID: DUMP_TYPE = -1i32;
-pub const DUMP_TYPE_SUMMARY: DUMP_TYPE = 2i32;
-pub const DUMP_TYPE_TRIAGE: DUMP_TYPE = 4i32;
-pub const DUMP_TYPE_UNKNOWN: DUMP_TYPE = 0i32;
-pub const DYNAMIC_ADD_PROCESSOR_MISMATCH: BUGCHECK_ERROR = 304u32;
+pub const DUMP_TYPE_AUTOMATIC: DUMP_TYPE = 7;
+pub const DUMP_TYPE_BITMAP_FULL: DUMP_TYPE = 5;
+pub const DUMP_TYPE_BITMAP_KERNEL: DUMP_TYPE = 6;
+pub const DUMP_TYPE_FULL: DUMP_TYPE = 1;
+pub const DUMP_TYPE_HEADER: DUMP_TYPE = 3;
+pub const DUMP_TYPE_INVALID: DUMP_TYPE = -1;
+pub const DUMP_TYPE_SUMMARY: DUMP_TYPE = 2;
+pub const DUMP_TYPE_TRIAGE: DUMP_TYPE = 4;
+pub const DUMP_TYPE_UNKNOWN: DUMP_TYPE = 0;
+pub const DYNAMIC_ADD_PROCESSOR_MISMATCH: BUGCHECK_ERROR = 304;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct DebugPropertyInfo {
@@ -1439,65 +1650,69 @@ impl Default for DebugPropertyInfo {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const EFS_FATAL_ERROR: BUGCHECK_ERROR = 471u32;
-pub const ELAM_DRIVER_DETECTED_FATAL_ERROR: BUGCHECK_ERROR = 376u32;
-pub const EMPTY_THREAD_REAPER_LIST: BUGCHECK_ERROR = 19u32;
-pub const EM_INITIALIZATION_ERROR: BUGCHECK_ERROR = 282u32;
-pub const END_OF_NT_EVALUATION_PERIOD: BUGCHECK_ERROR = 152u32;
-pub const ERESOURCE_INVALID_RELEASE: BUGCHECK_ERROR = 366u32;
-pub const ERRATA_WORKAROUND_UNSUCCESSFUL: BUGCHECK_ERROR = 318u32;
-pub const ERROR_IMAGE_NOT_STRIPPED: u32 = 34816u32;
-pub const ERROR_NO_DBG_POINTER: u32 = 34817u32;
-pub const ERROR_NO_PDB_POINTER: u32 = 34818u32;
-pub const ESLFLAG_FULLPATH: u32 = 1u32;
-pub const ESLFLAG_INLINE_SITE: u32 = 16u32;
-pub const ESLFLAG_NEAREST: u32 = 2u32;
-pub const ESLFLAG_NEXT: u32 = 8u32;
-pub const ESLFLAG_PREV: u32 = 4u32;
-pub const EVENT_SRCSPEW: u32 = 100u32;
-pub const EVENT_SRCSPEW_END: u32 = 199u32;
-pub const EVENT_SRCSPEW_START: u32 = 100u32;
-pub const EVENT_TRACING_FATAL_ERROR: BUGCHECK_ERROR = 285u32;
-pub const EXCEPTION_CONTINUE_EXECUTION: i32 = -1i32;
-pub const EXCEPTION_CONTINUE_SEARCH: i32 = 0i32;
-pub const EXCEPTION_DEBUG_EVENT: DEBUG_EVENT_CODE = 1u32;
+pub const EFS_FATAL_ERROR: BUGCHECK_ERROR = 471;
+pub const ELAM_DRIVER_DETECTED_FATAL_ERROR: BUGCHECK_ERROR = 376;
+pub const EMPTY_THREAD_REAPER_LIST: BUGCHECK_ERROR = 19;
+pub const EM_INITIALIZATION_ERROR: BUGCHECK_ERROR = 282;
+pub const END_OF_NT_EVALUATION_PERIOD: BUGCHECK_ERROR = 152;
+pub const ERESOURCE_INVALID_RELEASE: BUGCHECK_ERROR = 366;
+pub const ERRATA_WORKAROUND_UNSUCCESSFUL: BUGCHECK_ERROR = 318;
+pub const ERROR_IMAGE_NOT_STRIPPED: u32 = 34816;
+pub const ERROR_NO_DBG_POINTER: u32 = 34817;
+pub const ERROR_NO_PDB_POINTER: u32 = 34818;
+pub const ESLFLAG_FULLPATH: u32 = 1;
+pub const ESLFLAG_INLINE_SITE: u32 = 16;
+pub const ESLFLAG_NEAREST: u32 = 2;
+pub const ESLFLAG_NEXT: u32 = 8;
+pub const ESLFLAG_PREV: u32 = 4;
+pub const EVENT_SRCSPEW: u32 = 100;
+pub const EVENT_SRCSPEW_END: u32 = 199;
+pub const EVENT_SRCSPEW_START: u32 = 100;
+pub const EVENT_TRACING_FATAL_ERROR: BUGCHECK_ERROR = 285;
+pub const EXCEPTION_CONTINUE_EXECUTION: i32 = -1;
+pub const EXCEPTION_CONTINUE_SEARCH: i32 = 0;
+pub const EXCEPTION_DEBUG_EVENT: DEBUG_EVENT_CODE = 1;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct EXCEPTION_DEBUG_INFO {
     pub ExceptionRecord: EXCEPTION_RECORD,
     pub dwFirstChance: u32,
 }
-pub const EXCEPTION_EXECUTE_HANDLER: i32 = 1i32;
-pub const EXCEPTION_ON_INVALID_STACK: BUGCHECK_ERROR = 426u32;
+pub const EXCEPTION_EXECUTE_HANDLER: i32 = 1;
+pub const EXCEPTION_ON_INVALID_STACK: BUGCHECK_ERROR = 426;
 #[repr(C)]
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 #[derive(Clone, Copy)]
 pub struct EXCEPTION_POINTERS {
     pub ExceptionRecord: *mut EXCEPTION_RECORD,
     pub ContextRecord: *mut CONTEXT,
 }
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 impl Default for EXCEPTION_POINTERS {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct EXCEPTION_RECORD {
     pub ExceptionCode: super::super::super::Foundation::NTSTATUS,
     pub ExceptionFlags: u32,
-    pub ExceptionRecord: *mut EXCEPTION_RECORD,
+    pub ExceptionRecord: *mut Self,
     pub ExceptionAddress: *mut core::ffi::c_void,
     pub NumberParameters: u32,
     pub ExceptionInformation: [usize; 15],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for EXCEPTION_RECORD {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct EXCEPTION_RECORD32 {
     pub ExceptionCode: super::super::super::Foundation::NTSTATUS,
@@ -1507,12 +1722,14 @@ pub struct EXCEPTION_RECORD32 {
     pub NumberParameters: u32,
     pub ExceptionInformation: [u32; 15],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for EXCEPTION_RECORD32 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct EXCEPTION_RECORD64 {
     pub ExceptionCode: super::super::super::Foundation::NTSTATUS,
@@ -1523,36 +1740,37 @@ pub struct EXCEPTION_RECORD64 {
     pub __unusedAlignment: u32,
     pub ExceptionInformation: [u64; 15],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for EXCEPTION_RECORD64 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const EXCEPTION_SCOPE_INVALID: BUGCHECK_ERROR = 333u32;
-pub const EXFAT_FILE_SYSTEM: BUGCHECK_ERROR = 300u32;
-pub const EXIT_PROCESS_DEBUG_EVENT: DEBUG_EVENT_CODE = 5u32;
+pub const EXCEPTION_SCOPE_INVALID: BUGCHECK_ERROR = 333;
+pub const EXFAT_FILE_SYSTEM: BUGCHECK_ERROR = 300;
+pub const EXIT_PROCESS_DEBUG_EVENT: DEBUG_EVENT_CODE = 5;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct EXIT_PROCESS_DEBUG_INFO {
     pub dwExitCode: u32,
 }
-pub const EXIT_THREAD_DEBUG_EVENT: DEBUG_EVENT_CODE = 4u32;
+pub const EXIT_THREAD_DEBUG_EVENT: DEBUG_EVENT_CODE = 4;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct EXIT_THREAD_DEBUG_INFO {
     pub dwExitCode: u32,
 }
-pub const EXRESOURCE_TIMEOUT_LIVEDUMP: BUGCHECK_ERROR = 460u32;
-pub const EXT_OUTPUT_VER: u32 = 1u32;
-pub const EX_PROP_INFO_DEBUGEXTPROP: EX_PROP_INFO_FLAGS = 4096i32;
+pub const EXRESOURCE_TIMEOUT_LIVEDUMP: BUGCHECK_ERROR = 460;
+pub const EXT_OUTPUT_VER: u32 = 1;
+pub const EX_PROP_INFO_DEBUGEXTPROP: EX_PROP_INFO_FLAGS = 4096;
 pub type EX_PROP_INFO_FLAGS = i32;
-pub const EX_PROP_INFO_ID: EX_PROP_INFO_FLAGS = 256i32;
-pub const EX_PROP_INFO_LOCKBYTES: EX_PROP_INFO_FLAGS = 2048i32;
-pub const EX_PROP_INFO_NTYPE: EX_PROP_INFO_FLAGS = 512i32;
-pub const EX_PROP_INFO_NVALUE: EX_PROP_INFO_FLAGS = 1024i32;
-pub const ExceptionStream: MINIDUMP_STREAM_TYPE = 6i32;
+pub const EX_PROP_INFO_ID: EX_PROP_INFO_FLAGS = 256;
+pub const EX_PROP_INFO_LOCKBYTES: EX_PROP_INFO_FLAGS = 2048;
+pub const EX_PROP_INFO_NTYPE: EX_PROP_INFO_FLAGS = 512;
+pub const EX_PROP_INFO_NVALUE: EX_PROP_INFO_FLAGS = 1024;
+pub const ExceptionStream: MINIDUMP_STREAM_TYPE = 6;
 #[repr(C)]
-#[cfg(all(feature = "Win32_System_Com_StructuredStorage", feature = "Win32_System_Ole", feature = "Win32_System_Variant"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com_StructuredStorage", feature = "Win32_System_Ole", feature = "Win32_System_Variant"))]
 #[derive(Clone, Copy)]
 pub struct ExtendedDebugPropertyInfo {
     pub dwValidFields: u32,
@@ -1568,184 +1786,184 @@ pub struct ExtendedDebugPropertyInfo {
     pub plbValue: *mut core::ffi::c_void,
     pub pDebugExtProp: *mut core::ffi::c_void,
 }
-#[cfg(all(feature = "Win32_System_Com_StructuredStorage", feature = "Win32_System_Ole", feature = "Win32_System_Variant"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com_StructuredStorage", feature = "Win32_System_Ole", feature = "Win32_System_Variant"))]
 impl Default for ExtendedDebugPropertyInfo {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const FACILITY_AAF: FACILITY_CODE = 18u32;
-pub const FACILITY_ACCELERATOR: FACILITY_CODE = 1536u32;
-pub const FACILITY_ACS: FACILITY_CODE = 20u32;
-pub const FACILITY_ACTION_QUEUE: FACILITY_CODE = 44u32;
-pub const FACILITY_AUDCLNT: FACILITY_CODE = 2185u32;
-pub const FACILITY_AUDIO: FACILITY_CODE = 102u32;
-pub const FACILITY_AUDIOSTREAMING: FACILITY_CODE = 1094u32;
-pub const FACILITY_BACKGROUNDCOPY: FACILITY_CODE = 32u32;
-pub const FACILITY_BCD: FACILITY_CODE = 57u32;
-pub const FACILITY_BLB: FACILITY_CODE = 120u32;
-pub const FACILITY_BLBUI: FACILITY_CODE = 128u32;
-pub const FACILITY_BLB_CLI: FACILITY_CODE = 121u32;
-pub const FACILITY_BLUETOOTH_ATT: FACILITY_CODE = 101u32;
-pub const FACILITY_CERT: FACILITY_CODE = 11u32;
-pub const FACILITY_CMI: FACILITY_CODE = 54u32;
+pub const FACILITY_AAF: FACILITY_CODE = 18;
+pub const FACILITY_ACCELERATOR: FACILITY_CODE = 1536;
+pub const FACILITY_ACS: FACILITY_CODE = 20;
+pub const FACILITY_ACTION_QUEUE: FACILITY_CODE = 44;
+pub const FACILITY_AUDCLNT: FACILITY_CODE = 2185;
+pub const FACILITY_AUDIO: FACILITY_CODE = 102;
+pub const FACILITY_AUDIOSTREAMING: FACILITY_CODE = 1094;
+pub const FACILITY_BACKGROUNDCOPY: FACILITY_CODE = 32;
+pub const FACILITY_BCD: FACILITY_CODE = 57;
+pub const FACILITY_BLB: FACILITY_CODE = 120;
+pub const FACILITY_BLBUI: FACILITY_CODE = 128;
+pub const FACILITY_BLB_CLI: FACILITY_CODE = 121;
+pub const FACILITY_BLUETOOTH_ATT: FACILITY_CODE = 101;
+pub const FACILITY_CERT: FACILITY_CODE = 11;
+pub const FACILITY_CMI: FACILITY_CODE = 54;
 pub type FACILITY_CODE = u32;
-pub const FACILITY_COMPLUS: FACILITY_CODE = 17u32;
-pub const FACILITY_CONFIGURATION: FACILITY_CODE = 33u32;
-pub const FACILITY_CONTROL: FACILITY_CODE = 10u32;
-pub const FACILITY_DAF: FACILITY_CODE = 100u32;
-pub const FACILITY_DEBUGGERS: FACILITY_CODE = 176u32;
-pub const FACILITY_DEFRAG: FACILITY_CODE = 2304u32;
-pub const FACILITY_DELIVERY_OPTIMIZATION: FACILITY_CODE = 208u32;
-pub const FACILITY_DEPLOYMENT_SERVICES_BINLSVC: FACILITY_CODE = 261u32;
-pub const FACILITY_DEPLOYMENT_SERVICES_CONTENT_PROVIDER: FACILITY_CODE = 293u32;
-pub const FACILITY_DEPLOYMENT_SERVICES_DRIVER_PROVISIONING: FACILITY_CODE = 278u32;
-pub const FACILITY_DEPLOYMENT_SERVICES_IMAGING: FACILITY_CODE = 258u32;
-pub const FACILITY_DEPLOYMENT_SERVICES_MANAGEMENT: FACILITY_CODE = 259u32;
-pub const FACILITY_DEPLOYMENT_SERVICES_MULTICAST_CLIENT: FACILITY_CODE = 290u32;
-pub const FACILITY_DEPLOYMENT_SERVICES_MULTICAST_SERVER: FACILITY_CODE = 289u32;
-pub const FACILITY_DEPLOYMENT_SERVICES_PXE: FACILITY_CODE = 263u32;
-pub const FACILITY_DEPLOYMENT_SERVICES_SERVER: FACILITY_CODE = 257u32;
-pub const FACILITY_DEPLOYMENT_SERVICES_TFTP: FACILITY_CODE = 264u32;
-pub const FACILITY_DEPLOYMENT_SERVICES_TRANSPORT_MANAGEMENT: FACILITY_CODE = 272u32;
-pub const FACILITY_DEPLOYMENT_SERVICES_UTIL: FACILITY_CODE = 260u32;
-pub const FACILITY_DEVICE_UPDATE_AGENT: FACILITY_CODE = 135u32;
-pub const FACILITY_DIRECT2D: FACILITY_CODE = 2201u32;
-pub const FACILITY_DIRECT3D10: FACILITY_CODE = 2169u32;
-pub const FACILITY_DIRECT3D11: FACILITY_CODE = 2172u32;
-pub const FACILITY_DIRECT3D11_DEBUG: FACILITY_CODE = 2173u32;
-pub const FACILITY_DIRECT3D12: FACILITY_CODE = 2174u32;
-pub const FACILITY_DIRECT3D12_DEBUG: FACILITY_CODE = 2175u32;
-pub const FACILITY_DIRECTMUSIC: FACILITY_CODE = 2168u32;
-pub const FACILITY_DIRECTORYSERVICE: FACILITY_CODE = 37u32;
-pub const FACILITY_DISPATCH: FACILITY_CODE = 2u32;
-pub const FACILITY_DLS: FACILITY_CODE = 153u32;
-pub const FACILITY_DMSERVER: FACILITY_CODE = 256u32;
-pub const FACILITY_DPLAY: FACILITY_CODE = 21u32;
-pub const FACILITY_DRVSERVICING: FACILITY_CODE = 136u32;
-pub const FACILITY_DXCORE: FACILITY_CODE = 2176u32;
-pub const FACILITY_DXGI: FACILITY_CODE = 2170u32;
-pub const FACILITY_DXGI_DDI: FACILITY_CODE = 2171u32;
-pub const FACILITY_EAP: FACILITY_CODE = 66u32;
-pub const FACILITY_EAS: FACILITY_CODE = 85u32;
-pub const FACILITY_FVE: FACILITY_CODE = 49u32;
-pub const FACILITY_FWP: FACILITY_CODE = 50u32;
-pub const FACILITY_GAME: FACILITY_CODE = 2340u32;
-pub const FACILITY_GRAPHICS: FACILITY_CODE = 38u32;
-pub const FACILITY_HSP_SERVICES: FACILITY_CODE = 296u32;
-pub const FACILITY_HSP_SOFTWARE: FACILITY_CODE = 297u32;
-pub const FACILITY_HTTP: FACILITY_CODE = 25u32;
-pub const FACILITY_INPUT: FACILITY_CODE = 64u32;
-pub const FACILITY_INTERNET: FACILITY_CODE = 12u32;
-pub const FACILITY_IORING: FACILITY_CODE = 70u32;
-pub const FACILITY_ITF: FACILITY_CODE = 4u32;
-pub const FACILITY_JSCRIPT: FACILITY_CODE = 2306u32;
-pub const FACILITY_LEAP: FACILITY_CODE = 2184u32;
-pub const FACILITY_LINGUISTIC_SERVICES: FACILITY_CODE = 305u32;
-pub const FACILITY_MBN: FACILITY_CODE = 84u32;
-pub const FACILITY_MEDIASERVER: FACILITY_CODE = 13u32;
-pub const FACILITY_METADIRECTORY: FACILITY_CODE = 35u32;
-pub const FACILITY_MOBILE: FACILITY_CODE = 1793u32;
-pub const FACILITY_MSMQ: FACILITY_CODE = 14u32;
-pub const FACILITY_NAP: FACILITY_CODE = 39u32;
-pub const FACILITY_NDIS: FACILITY_CODE = 52u32;
-pub const FACILITY_NT_BIT: FACILITY_CODE = 268435456u32;
-pub const FACILITY_NULL: FACILITY_CODE = 0u32;
-pub const FACILITY_OCP_UPDATE_AGENT: FACILITY_CODE = 173u32;
-pub const FACILITY_ONLINE_ID: FACILITY_CODE = 134u32;
-pub const FACILITY_OPC: FACILITY_CODE = 81u32;
-pub const FACILITY_P2P: FACILITY_CODE = 99u32;
-pub const FACILITY_P2P_INT: FACILITY_CODE = 98u32;
-pub const FACILITY_PARSE: FACILITY_CODE = 113u32;
-pub const FACILITY_PIDGENX: FACILITY_CODE = 2561u32;
-pub const FACILITY_PIX: FACILITY_CODE = 2748u32;
-pub const FACILITY_PLA: FACILITY_CODE = 48u32;
-pub const FACILITY_POWERSHELL: FACILITY_CODE = 84u32;
-pub const FACILITY_PRESENTATION: FACILITY_CODE = 2177u32;
-pub const FACILITY_QUIC: FACILITY_CODE = 65u32;
-pub const FACILITY_RAS: FACILITY_CODE = 83u32;
-pub const FACILITY_RESTORE: FACILITY_CODE = 256u32;
-pub const FACILITY_RPC: FACILITY_CODE = 1u32;
-pub const FACILITY_SCARD: FACILITY_CODE = 16u32;
-pub const FACILITY_SCRIPT: FACILITY_CODE = 112u32;
-pub const FACILITY_SDIAG: FACILITY_CODE = 60u32;
-pub const FACILITY_SECURITY: FACILITY_CODE = 9u32;
-pub const FACILITY_SERVICE_FABRIC: FACILITY_CODE = 1968u32;
-pub const FACILITY_SETUPAPI: FACILITY_CODE = 15u32;
-pub const FACILITY_SHELL: FACILITY_CODE = 39u32;
-pub const FACILITY_SOS: FACILITY_CODE = 160u32;
-pub const FACILITY_SPP: FACILITY_CODE = 256u32;
-pub const FACILITY_SQLITE: FACILITY_CODE = 1967u32;
-pub const FACILITY_SSPI: FACILITY_CODE = 9u32;
-pub const FACILITY_STATEREPOSITORY: FACILITY_CODE = 103u32;
-pub const FACILITY_STATE_MANAGEMENT: FACILITY_CODE = 34u32;
-pub const FACILITY_STORAGE: FACILITY_CODE = 3u32;
-pub const FACILITY_SXS: FACILITY_CODE = 23u32;
-pub const FACILITY_SYNCENGINE: FACILITY_CODE = 2050u32;
-pub const FACILITY_TIERING: FACILITY_CODE = 131u32;
-pub const FACILITY_TPM_SERVICES: FACILITY_CODE = 40u32;
-pub const FACILITY_TPM_SOFTWARE: FACILITY_CODE = 41u32;
-pub const FACILITY_TTD: FACILITY_CODE = 1490u32;
-pub const FACILITY_UI: FACILITY_CODE = 42u32;
-pub const FACILITY_UMI: FACILITY_CODE = 22u32;
-pub const FACILITY_URT: FACILITY_CODE = 19u32;
-pub const FACILITY_USERMODE_COMMONLOG: FACILITY_CODE = 26u32;
-pub const FACILITY_USERMODE_FILTER_MANAGER: FACILITY_CODE = 31u32;
-pub const FACILITY_USERMODE_HNS: FACILITY_CODE = 59u32;
-pub const FACILITY_USERMODE_HYPERVISOR: FACILITY_CODE = 53u32;
-pub const FACILITY_USERMODE_LICENSING: FACILITY_CODE = 234u32;
-pub const FACILITY_USERMODE_SDBUS: FACILITY_CODE = 2305u32;
-pub const FACILITY_USERMODE_SPACES: FACILITY_CODE = 231u32;
-pub const FACILITY_USERMODE_VHD: FACILITY_CODE = 58u32;
-pub const FACILITY_USERMODE_VIRTUALIZATION: FACILITY_CODE = 55u32;
-pub const FACILITY_USERMODE_VOLMGR: FACILITY_CODE = 56u32;
-pub const FACILITY_USERMODE_VOLSNAP: FACILITY_CODE = 130u32;
-pub const FACILITY_USER_MODE_SECURITY_CORE: FACILITY_CODE = 232u32;
-pub const FACILITY_USN: FACILITY_CODE = 129u32;
-pub const FACILITY_UTC: FACILITY_CODE = 1989u32;
-pub const FACILITY_VISUALCPP: FACILITY_CODE = 109u32;
-pub const FACILITY_WEB: FACILITY_CODE = 885u32;
-pub const FACILITY_WEBSERVICES: FACILITY_CODE = 61u32;
-pub const FACILITY_WEB_SOCKET: FACILITY_CODE = 886u32;
-pub const FACILITY_WEP: FACILITY_CODE = 2049u32;
-pub const FACILITY_WER: FACILITY_CODE = 27u32;
-pub const FACILITY_WIA: FACILITY_CODE = 33u32;
-pub const FACILITY_WIN32: FACILITY_CODE = 7u32;
-pub const FACILITY_WINCODEC_DWRITE_DWM: FACILITY_CODE = 2200u32;
-pub const FACILITY_WINDOWS: FACILITY_CODE = 8u32;
-pub const FACILITY_WINDOWSUPDATE: FACILITY_CODE = 36u32;
-pub const FACILITY_WINDOWS_CE: FACILITY_CODE = 24u32;
-pub const FACILITY_WINDOWS_DEFENDER: FACILITY_CODE = 80u32;
-pub const FACILITY_WINDOWS_SETUP: FACILITY_CODE = 48u32;
-pub const FACILITY_WINDOWS_STORE: FACILITY_CODE = 63u32;
-pub const FACILITY_WINML: FACILITY_CODE = 2192u32;
-pub const FACILITY_WINPE: FACILITY_CODE = 61u32;
-pub const FACILITY_WINRM: FACILITY_CODE = 51u32;
-pub const FACILITY_WMAAECMA: FACILITY_CODE = 1996u32;
-pub const FACILITY_WPN: FACILITY_CODE = 62u32;
-pub const FACILITY_WSBAPP: FACILITY_CODE = 122u32;
-pub const FACILITY_WSB_ONLINE: FACILITY_CODE = 133u32;
-pub const FACILITY_XAML: FACILITY_CODE = 43u32;
-pub const FACILITY_XBOX: FACILITY_CODE = 2339u32;
-pub const FACILITY_XPS: FACILITY_CODE = 82u32;
-pub const FAST_ERESOURCE_PRECONDITION_VIOLATION: BUGCHECK_ERROR = 454u32;
-pub const FATAL_ABNORMAL_RESET_ERROR: BUGCHECK_ERROR = 332u32;
-pub const FATAL_UNHANDLED_HARD_ERROR: BUGCHECK_ERROR = 76u32;
-pub const FAT_FILE_SYSTEM: BUGCHECK_ERROR = 35u32;
-pub const FAULTY_HARDWARE_CORRUPTED_PAGE: BUGCHECK_ERROR = 299u32;
-pub const FILE_INITIALIZATION_FAILED: BUGCHECK_ERROR = 104u32;
-pub const FILE_SYSTEM: BUGCHECK_ERROR = 34u32;
-pub const FLAG_ENGINE_PRESENT: u32 = 4u32;
-pub const FLAG_ENGOPT_DISALLOW_NETWORK_PATHS: u32 = 8u32;
-pub const FLAG_OVERRIDE_ARM_MACHINE_TYPE: u32 = 16u32;
-pub const FLOPPY_INTERNAL_ERROR: BUGCHECK_ERROR = 55u32;
-pub const FLTMGR_FILE_SYSTEM: BUGCHECK_ERROR = 245u32;
-pub const FORMAT_MESSAGE_ALLOCATE_BUFFER: FORMAT_MESSAGE_OPTIONS = 256u32;
-pub const FORMAT_MESSAGE_ARGUMENT_ARRAY: FORMAT_MESSAGE_OPTIONS = 8192u32;
-pub const FORMAT_MESSAGE_FROM_HMODULE: FORMAT_MESSAGE_OPTIONS = 2048u32;
-pub const FORMAT_MESSAGE_FROM_STRING: FORMAT_MESSAGE_OPTIONS = 1024u32;
-pub const FORMAT_MESSAGE_FROM_SYSTEM: FORMAT_MESSAGE_OPTIONS = 4096u32;
-pub const FORMAT_MESSAGE_IGNORE_INSERTS: FORMAT_MESSAGE_OPTIONS = 512u32;
+pub const FACILITY_COMPLUS: FACILITY_CODE = 17;
+pub const FACILITY_CONFIGURATION: FACILITY_CODE = 33;
+pub const FACILITY_CONTROL: FACILITY_CODE = 10;
+pub const FACILITY_DAF: FACILITY_CODE = 100;
+pub const FACILITY_DEBUGGERS: FACILITY_CODE = 176;
+pub const FACILITY_DEFRAG: FACILITY_CODE = 2304;
+pub const FACILITY_DELIVERY_OPTIMIZATION: FACILITY_CODE = 208;
+pub const FACILITY_DEPLOYMENT_SERVICES_BINLSVC: FACILITY_CODE = 261;
+pub const FACILITY_DEPLOYMENT_SERVICES_CONTENT_PROVIDER: FACILITY_CODE = 293;
+pub const FACILITY_DEPLOYMENT_SERVICES_DRIVER_PROVISIONING: FACILITY_CODE = 278;
+pub const FACILITY_DEPLOYMENT_SERVICES_IMAGING: FACILITY_CODE = 258;
+pub const FACILITY_DEPLOYMENT_SERVICES_MANAGEMENT: FACILITY_CODE = 259;
+pub const FACILITY_DEPLOYMENT_SERVICES_MULTICAST_CLIENT: FACILITY_CODE = 290;
+pub const FACILITY_DEPLOYMENT_SERVICES_MULTICAST_SERVER: FACILITY_CODE = 289;
+pub const FACILITY_DEPLOYMENT_SERVICES_PXE: FACILITY_CODE = 263;
+pub const FACILITY_DEPLOYMENT_SERVICES_SERVER: FACILITY_CODE = 257;
+pub const FACILITY_DEPLOYMENT_SERVICES_TFTP: FACILITY_CODE = 264;
+pub const FACILITY_DEPLOYMENT_SERVICES_TRANSPORT_MANAGEMENT: FACILITY_CODE = 272;
+pub const FACILITY_DEPLOYMENT_SERVICES_UTIL: FACILITY_CODE = 260;
+pub const FACILITY_DEVICE_UPDATE_AGENT: FACILITY_CODE = 135;
+pub const FACILITY_DIRECT2D: FACILITY_CODE = 2201;
+pub const FACILITY_DIRECT3D10: FACILITY_CODE = 2169;
+pub const FACILITY_DIRECT3D11: FACILITY_CODE = 2172;
+pub const FACILITY_DIRECT3D11_DEBUG: FACILITY_CODE = 2173;
+pub const FACILITY_DIRECT3D12: FACILITY_CODE = 2174;
+pub const FACILITY_DIRECT3D12_DEBUG: FACILITY_CODE = 2175;
+pub const FACILITY_DIRECTMUSIC: FACILITY_CODE = 2168;
+pub const FACILITY_DIRECTORYSERVICE: FACILITY_CODE = 37;
+pub const FACILITY_DISPATCH: FACILITY_CODE = 2;
+pub const FACILITY_DLS: FACILITY_CODE = 153;
+pub const FACILITY_DMSERVER: FACILITY_CODE = 256;
+pub const FACILITY_DPLAY: FACILITY_CODE = 21;
+pub const FACILITY_DRVSERVICING: FACILITY_CODE = 136;
+pub const FACILITY_DXCORE: FACILITY_CODE = 2176;
+pub const FACILITY_DXGI: FACILITY_CODE = 2170;
+pub const FACILITY_DXGI_DDI: FACILITY_CODE = 2171;
+pub const FACILITY_EAP: FACILITY_CODE = 66;
+pub const FACILITY_EAS: FACILITY_CODE = 85;
+pub const FACILITY_FVE: FACILITY_CODE = 49;
+pub const FACILITY_FWP: FACILITY_CODE = 50;
+pub const FACILITY_GAME: FACILITY_CODE = 2340;
+pub const FACILITY_GRAPHICS: FACILITY_CODE = 38;
+pub const FACILITY_HSP_SERVICES: FACILITY_CODE = 296;
+pub const FACILITY_HSP_SOFTWARE: FACILITY_CODE = 297;
+pub const FACILITY_HTTP: FACILITY_CODE = 25;
+pub const FACILITY_INPUT: FACILITY_CODE = 64;
+pub const FACILITY_INTERNET: FACILITY_CODE = 12;
+pub const FACILITY_IORING: FACILITY_CODE = 70;
+pub const FACILITY_ITF: FACILITY_CODE = 4;
+pub const FACILITY_JSCRIPT: FACILITY_CODE = 2306;
+pub const FACILITY_LEAP: FACILITY_CODE = 2184;
+pub const FACILITY_LINGUISTIC_SERVICES: FACILITY_CODE = 305;
+pub const FACILITY_MBN: FACILITY_CODE = 84;
+pub const FACILITY_MEDIASERVER: FACILITY_CODE = 13;
+pub const FACILITY_METADIRECTORY: FACILITY_CODE = 35;
+pub const FACILITY_MOBILE: FACILITY_CODE = 1793;
+pub const FACILITY_MSMQ: FACILITY_CODE = 14;
+pub const FACILITY_NAP: FACILITY_CODE = 39;
+pub const FACILITY_NDIS: FACILITY_CODE = 52;
+pub const FACILITY_NT_BIT: FACILITY_CODE = 268435456;
+pub const FACILITY_NULL: FACILITY_CODE = 0;
+pub const FACILITY_OCP_UPDATE_AGENT: FACILITY_CODE = 173;
+pub const FACILITY_ONLINE_ID: FACILITY_CODE = 134;
+pub const FACILITY_OPC: FACILITY_CODE = 81;
+pub const FACILITY_P2P: FACILITY_CODE = 99;
+pub const FACILITY_P2P_INT: FACILITY_CODE = 98;
+pub const FACILITY_PARSE: FACILITY_CODE = 113;
+pub const FACILITY_PIDGENX: FACILITY_CODE = 2561;
+pub const FACILITY_PIX: FACILITY_CODE = 2748;
+pub const FACILITY_PLA: FACILITY_CODE = 48;
+pub const FACILITY_POWERSHELL: FACILITY_CODE = 84;
+pub const FACILITY_PRESENTATION: FACILITY_CODE = 2177;
+pub const FACILITY_QUIC: FACILITY_CODE = 65;
+pub const FACILITY_RAS: FACILITY_CODE = 83;
+pub const FACILITY_RESTORE: FACILITY_CODE = 256;
+pub const FACILITY_RPC: FACILITY_CODE = 1;
+pub const FACILITY_SCARD: FACILITY_CODE = 16;
+pub const FACILITY_SCRIPT: FACILITY_CODE = 112;
+pub const FACILITY_SDIAG: FACILITY_CODE = 60;
+pub const FACILITY_SECURITY: FACILITY_CODE = 9;
+pub const FACILITY_SERVICE_FABRIC: FACILITY_CODE = 1968;
+pub const FACILITY_SETUPAPI: FACILITY_CODE = 15;
+pub const FACILITY_SHELL: FACILITY_CODE = 39;
+pub const FACILITY_SOS: FACILITY_CODE = 160;
+pub const FACILITY_SPP: FACILITY_CODE = 256;
+pub const FACILITY_SQLITE: FACILITY_CODE = 1967;
+pub const FACILITY_SSPI: FACILITY_CODE = 9;
+pub const FACILITY_STATEREPOSITORY: FACILITY_CODE = 103;
+pub const FACILITY_STATE_MANAGEMENT: FACILITY_CODE = 34;
+pub const FACILITY_STORAGE: FACILITY_CODE = 3;
+pub const FACILITY_SXS: FACILITY_CODE = 23;
+pub const FACILITY_SYNCENGINE: FACILITY_CODE = 2050;
+pub const FACILITY_TIERING: FACILITY_CODE = 131;
+pub const FACILITY_TPM_SERVICES: FACILITY_CODE = 40;
+pub const FACILITY_TPM_SOFTWARE: FACILITY_CODE = 41;
+pub const FACILITY_TTD: FACILITY_CODE = 1490;
+pub const FACILITY_UI: FACILITY_CODE = 42;
+pub const FACILITY_UMI: FACILITY_CODE = 22;
+pub const FACILITY_URT: FACILITY_CODE = 19;
+pub const FACILITY_USERMODE_COMMONLOG: FACILITY_CODE = 26;
+pub const FACILITY_USERMODE_FILTER_MANAGER: FACILITY_CODE = 31;
+pub const FACILITY_USERMODE_HNS: FACILITY_CODE = 59;
+pub const FACILITY_USERMODE_HYPERVISOR: FACILITY_CODE = 53;
+pub const FACILITY_USERMODE_LICENSING: FACILITY_CODE = 234;
+pub const FACILITY_USERMODE_SDBUS: FACILITY_CODE = 2305;
+pub const FACILITY_USERMODE_SPACES: FACILITY_CODE = 231;
+pub const FACILITY_USERMODE_VHD: FACILITY_CODE = 58;
+pub const FACILITY_USERMODE_VIRTUALIZATION: FACILITY_CODE = 55;
+pub const FACILITY_USERMODE_VOLMGR: FACILITY_CODE = 56;
+pub const FACILITY_USERMODE_VOLSNAP: FACILITY_CODE = 130;
+pub const FACILITY_USER_MODE_SECURITY_CORE: FACILITY_CODE = 232;
+pub const FACILITY_USN: FACILITY_CODE = 129;
+pub const FACILITY_UTC: FACILITY_CODE = 1989;
+pub const FACILITY_VISUALCPP: FACILITY_CODE = 109;
+pub const FACILITY_WEB: FACILITY_CODE = 885;
+pub const FACILITY_WEBSERVICES: FACILITY_CODE = 61;
+pub const FACILITY_WEB_SOCKET: FACILITY_CODE = 886;
+pub const FACILITY_WEP: FACILITY_CODE = 2049;
+pub const FACILITY_WER: FACILITY_CODE = 27;
+pub const FACILITY_WIA: FACILITY_CODE = 33;
+pub const FACILITY_WIN32: FACILITY_CODE = 7;
+pub const FACILITY_WINCODEC_DWRITE_DWM: FACILITY_CODE = 2200;
+pub const FACILITY_WINDOWS: FACILITY_CODE = 8;
+pub const FACILITY_WINDOWSUPDATE: FACILITY_CODE = 36;
+pub const FACILITY_WINDOWS_CE: FACILITY_CODE = 24;
+pub const FACILITY_WINDOWS_DEFENDER: FACILITY_CODE = 80;
+pub const FACILITY_WINDOWS_SETUP: FACILITY_CODE = 48;
+pub const FACILITY_WINDOWS_STORE: FACILITY_CODE = 63;
+pub const FACILITY_WINML: FACILITY_CODE = 2192;
+pub const FACILITY_WINPE: FACILITY_CODE = 61;
+pub const FACILITY_WINRM: FACILITY_CODE = 51;
+pub const FACILITY_WMAAECMA: FACILITY_CODE = 1996;
+pub const FACILITY_WPN: FACILITY_CODE = 62;
+pub const FACILITY_WSBAPP: FACILITY_CODE = 122;
+pub const FACILITY_WSB_ONLINE: FACILITY_CODE = 133;
+pub const FACILITY_XAML: FACILITY_CODE = 43;
+pub const FACILITY_XBOX: FACILITY_CODE = 2339;
+pub const FACILITY_XPS: FACILITY_CODE = 82;
+pub const FAST_ERESOURCE_PRECONDITION_VIOLATION: BUGCHECK_ERROR = 454;
+pub const FATAL_ABNORMAL_RESET_ERROR: BUGCHECK_ERROR = 332;
+pub const FATAL_UNHANDLED_HARD_ERROR: BUGCHECK_ERROR = 76;
+pub const FAT_FILE_SYSTEM: BUGCHECK_ERROR = 35;
+pub const FAULTY_HARDWARE_CORRUPTED_PAGE: BUGCHECK_ERROR = 299;
+pub const FILE_INITIALIZATION_FAILED: BUGCHECK_ERROR = 104;
+pub const FILE_SYSTEM: BUGCHECK_ERROR = 34;
+pub const FLAG_ENGINE_PRESENT: u32 = 4;
+pub const FLAG_ENGOPT_DISALLOW_NETWORK_PATHS: u32 = 8;
+pub const FLAG_OVERRIDE_ARM_MACHINE_TYPE: u32 = 16;
+pub const FLOPPY_INTERNAL_ERROR: BUGCHECK_ERROR = 55;
+pub const FLTMGR_FILE_SYSTEM: BUGCHECK_ERROR = 245;
+pub const FORMAT_MESSAGE_ALLOCATE_BUFFER: FORMAT_MESSAGE_OPTIONS = 256;
+pub const FORMAT_MESSAGE_ARGUMENT_ARRAY: FORMAT_MESSAGE_OPTIONS = 8192;
+pub const FORMAT_MESSAGE_FROM_HMODULE: FORMAT_MESSAGE_OPTIONS = 2048;
+pub const FORMAT_MESSAGE_FROM_STRING: FORMAT_MESSAGE_OPTIONS = 1024;
+pub const FORMAT_MESSAGE_FROM_SYSTEM: FORMAT_MESSAGE_OPTIONS = 4096;
+pub const FORMAT_MESSAGE_IGNORE_INSERTS: FORMAT_MESSAGE_OPTIONS = 512;
 pub type FORMAT_MESSAGE_OPTIONS = u32;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
@@ -1756,31 +1974,31 @@ pub struct FPO_DATA {
     pub cdwParams: u16,
     pub _bitfield: u16,
 }
-pub const FP_EMULATION_ERROR: BUGCHECK_ERROR = 166u32;
-pub const FSRTL_EXTRA_CREATE_PARAMETER_VIOLATION: BUGCHECK_ERROR = 268u32;
-pub const FunctionTableStream: MINIDUMP_STREAM_TYPE = 13i32;
-pub const GPIO_CONTROLLER_DRIVER_ERROR: BUGCHECK_ERROR = 312u32;
-pub const HAL1_INITIALIZATION_FAILED: BUGCHECK_ERROR = 97u32;
-pub const HAL_BLOCKED_PROCESSOR_INTERNAL_ERROR: BUGCHECK_ERROR = 474u32;
-pub const HAL_ILLEGAL_IOMMU_PAGE_FAULT: BUGCHECK_ERROR = 345u32;
-pub const HAL_INITIALIZATION_FAILED: BUGCHECK_ERROR = 92u32;
-pub const HAL_IOMMU_INTERNAL_ERROR: BUGCHECK_ERROR = 473u32;
-pub const HAL_MEMORY_ALLOCATION: BUGCHECK_ERROR = 172u32;
-pub const HANDLE_ERROR_ON_CRITICAL_THREAD: BUGCHECK_ERROR = 493u32;
-pub const HANDLE_LIVE_DUMP: BUGCHECK_ERROR = 492u32;
-pub const HARDWARE_INTERRUPT_STORM: BUGCHECK_ERROR = 242u32;
-pub const HARDWARE_PROFILE_DOCKED_STRING: BUGCHECK_ERROR = 1073807362u32;
-pub const HARDWARE_PROFILE_UNDOCKED_STRING: BUGCHECK_ERROR = 1073807361u32;
-pub const HARDWARE_PROFILE_UNKNOWN_STRING: BUGCHECK_ERROR = 1073807363u32;
-pub const HARDWARE_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 463u32;
-pub const HTTP_DRIVER_CORRUPTED: BUGCHECK_ERROR = 250u32;
-pub const HYPERGUARD_INITIALIZATION_FAILURE: BUGCHECK_ERROR = 383u32;
-pub const HYPERGUARD_VIOLATION: BUGCHECK_ERROR = 396u32;
-pub const HYPERVISOR_ERROR: BUGCHECK_ERROR = 131073u32;
-pub const HandleDataStream: MINIDUMP_STREAM_TYPE = 12i32;
-pub const HandleOperationListStream: MINIDUMP_STREAM_TYPE = 18i32;
-pub const ILLEGAL_ATS_INITIALIZATION: BUGCHECK_ERROR = 489u32;
-pub const ILLEGAL_IOMMU_PAGE_FAULT: BUGCHECK_ERROR = 344u32;
+pub const FP_EMULATION_ERROR: BUGCHECK_ERROR = 166;
+pub const FSRTL_EXTRA_CREATE_PARAMETER_VIOLATION: BUGCHECK_ERROR = 268;
+pub const FunctionTableStream: MINIDUMP_STREAM_TYPE = 13;
+pub const GPIO_CONTROLLER_DRIVER_ERROR: BUGCHECK_ERROR = 312;
+pub const HAL1_INITIALIZATION_FAILED: BUGCHECK_ERROR = 97;
+pub const HAL_BLOCKED_PROCESSOR_INTERNAL_ERROR: BUGCHECK_ERROR = 474;
+pub const HAL_ILLEGAL_IOMMU_PAGE_FAULT: BUGCHECK_ERROR = 345;
+pub const HAL_INITIALIZATION_FAILED: BUGCHECK_ERROR = 92;
+pub const HAL_IOMMU_INTERNAL_ERROR: BUGCHECK_ERROR = 473;
+pub const HAL_MEMORY_ALLOCATION: BUGCHECK_ERROR = 172;
+pub const HANDLE_ERROR_ON_CRITICAL_THREAD: BUGCHECK_ERROR = 493;
+pub const HANDLE_LIVE_DUMP: BUGCHECK_ERROR = 492;
+pub const HARDWARE_INTERRUPT_STORM: BUGCHECK_ERROR = 242;
+pub const HARDWARE_PROFILE_DOCKED_STRING: BUGCHECK_ERROR = 1073807362;
+pub const HARDWARE_PROFILE_UNDOCKED_STRING: BUGCHECK_ERROR = 1073807361;
+pub const HARDWARE_PROFILE_UNKNOWN_STRING: BUGCHECK_ERROR = 1073807363;
+pub const HARDWARE_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 463;
+pub const HTTP_DRIVER_CORRUPTED: BUGCHECK_ERROR = 250;
+pub const HYPERGUARD_INITIALIZATION_FAILURE: BUGCHECK_ERROR = 383;
+pub const HYPERGUARD_VIOLATION: BUGCHECK_ERROR = 396;
+pub const HYPERVISOR_ERROR: BUGCHECK_ERROR = 131073;
+pub const HandleDataStream: MINIDUMP_STREAM_TYPE = 12;
+pub const HandleOperationListStream: MINIDUMP_STREAM_TYPE = 18;
+pub const ILLEGAL_ATS_INITIALIZATION: BUGCHECK_ERROR = 489;
+pub const ILLEGAL_IOMMU_PAGE_FAULT: BUGCHECK_ERROR = 344;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct IMAGEHLP_CBA_EVENT {
@@ -1823,6 +2041,7 @@ impl Default for IMAGEHLP_CBA_READ_MEMORY {
 }
 #[repr(C)]
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct IMAGEHLP_DEFERRED_SYMBOL_LOAD {
     pub SizeOfStruct: u32,
@@ -1830,16 +2049,18 @@ pub struct IMAGEHLP_DEFERRED_SYMBOL_LOAD {
     pub CheckSum: u32,
     pub TimeDateStamp: u32,
     pub FileName: [i8; 260],
-    pub Reparse: bool,
+    pub Reparse: u8,
     pub hFile: super::super::super::Foundation::HANDLE,
 }
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for IMAGEHLP_DEFERRED_SYMBOL_LOAD {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct IMAGEHLP_DEFERRED_SYMBOL_LOAD64 {
     pub SizeOfStruct: u32,
@@ -1847,16 +2068,18 @@ pub struct IMAGEHLP_DEFERRED_SYMBOL_LOAD64 {
     pub CheckSum: u32,
     pub TimeDateStamp: u32,
     pub FileName: [i8; 260],
-    pub Reparse: bool,
+    pub Reparse: u8,
     pub hFile: super::super::super::Foundation::HANDLE,
     pub Flags: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for IMAGEHLP_DEFERRED_SYMBOL_LOAD64 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct IMAGEHLP_DEFERRED_SYMBOL_LOADW64 {
     pub SizeOfStruct: u32,
@@ -1864,10 +2087,11 @@ pub struct IMAGEHLP_DEFERRED_SYMBOL_LOADW64 {
     pub CheckSum: u32,
     pub TimeDateStamp: u32,
     pub FileName: [u16; 261],
-    pub Reparse: bool,
+    pub Reparse: u8,
     pub hFile: super::super::super::Foundation::HANDLE,
     pub Flags: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for IMAGEHLP_DEFERRED_SYMBOL_LOADW64 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -1902,7 +2126,7 @@ impl Default for IMAGEHLP_DUPLICATE_SYMBOL64 {
     }
 }
 pub type IMAGEHLP_EXTENDED_OPTIONS = i32;
-pub const IMAGEHLP_GET_TYPE_INFO_CHILDREN: IMAGEHLP_GET_TYPE_INFO_FLAGS = 2u32;
+pub const IMAGEHLP_GET_TYPE_INFO_CHILDREN: IMAGEHLP_GET_TYPE_INFO_FLAGS = 2;
 pub type IMAGEHLP_GET_TYPE_INFO_FLAGS = u32;
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1931,7 +2155,7 @@ impl Default for IMAGEHLP_GET_TYPE_INFO_PARAMS {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const IMAGEHLP_GET_TYPE_INFO_UNCACHED: IMAGEHLP_GET_TYPE_INFO_FLAGS = 1u32;
+pub const IMAGEHLP_GET_TYPE_INFO_UNCACHED: IMAGEHLP_GET_TYPE_INFO_FLAGS = 1;
 pub type IMAGEHLP_HD_TYPE = i32;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
@@ -2122,18 +2346,18 @@ pub struct IMAGEHLP_MODULEW64_EX {
     pub Module: IMAGEHLP_MODULEW64,
     pub RegionFlags: u32,
 }
-pub const IMAGEHLP_MODULE_REGION_ADDITIONAL: u32 = 4u32;
-pub const IMAGEHLP_MODULE_REGION_ALL: u32 = 255u32;
-pub const IMAGEHLP_MODULE_REGION_DLLBASE: u32 = 1u32;
-pub const IMAGEHLP_MODULE_REGION_DLLRANGE: u32 = 2u32;
-pub const IMAGEHLP_MODULE_REGION_JIT: u32 = 8u32;
-pub const IMAGEHLP_RMAP_BIG_ENDIAN: u32 = 2u32;
-pub const IMAGEHLP_RMAP_FIXUP_ARM64X: u32 = 268435456u32;
-pub const IMAGEHLP_RMAP_FIXUP_IMAGEBASE: u32 = 2147483648u32;
-pub const IMAGEHLP_RMAP_IGNORE_MISCOMPARE: u32 = 4u32;
-pub const IMAGEHLP_RMAP_LOAD_RW_DATA_SECTIONS: u32 = 536870912u32;
-pub const IMAGEHLP_RMAP_MAPPED_FLAT: u32 = 1u32;
-pub const IMAGEHLP_RMAP_OMIT_SHARED_RW_DATA_SECTIONS: u32 = 1073741824u32;
+pub const IMAGEHLP_MODULE_REGION_ADDITIONAL: u32 = 4;
+pub const IMAGEHLP_MODULE_REGION_ALL: u32 = 255;
+pub const IMAGEHLP_MODULE_REGION_DLLBASE: u32 = 1;
+pub const IMAGEHLP_MODULE_REGION_DLLRANGE: u32 = 2;
+pub const IMAGEHLP_MODULE_REGION_JIT: u32 = 8;
+pub const IMAGEHLP_RMAP_BIG_ENDIAN: u32 = 2;
+pub const IMAGEHLP_RMAP_FIXUP_ARM64X: u32 = 268435456;
+pub const IMAGEHLP_RMAP_FIXUP_IMAGEBASE: u32 = 2147483648;
+pub const IMAGEHLP_RMAP_IGNORE_MISCOMPARE: u32 = 4;
+pub const IMAGEHLP_RMAP_LOAD_RW_DATA_SECTIONS: u32 = 536870912;
+pub const IMAGEHLP_RMAP_MAPPED_FLAT: u32 = 1;
+pub const IMAGEHLP_RMAP_OMIT_SHARED_RW_DATA_SECTIONS: u32 = 1073741824;
 pub type IMAGEHLP_SF_TYPE = i32;
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2254,15 +2478,15 @@ impl Default for IMAGEHLP_SYMBOLW_PACKAGE {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const IMAGEHLP_SYMBOL_FUNCTION: u32 = 2048u32;
-pub const IMAGEHLP_SYMBOL_INFO_CONSTANT: u32 = 256u32;
-pub const IMAGEHLP_SYMBOL_INFO_FRAMERELATIVE: u32 = 32u32;
-pub const IMAGEHLP_SYMBOL_INFO_LOCAL: u32 = 128u32;
-pub const IMAGEHLP_SYMBOL_INFO_PARAMETER: u32 = 64u32;
-pub const IMAGEHLP_SYMBOL_INFO_REGISTER: u32 = 8u32;
-pub const IMAGEHLP_SYMBOL_INFO_REGRELATIVE: u32 = 16u32;
-pub const IMAGEHLP_SYMBOL_INFO_TLSRELATIVE: u32 = 16384u32;
-pub const IMAGEHLP_SYMBOL_INFO_VALUEPRESENT: u32 = 1u32;
+pub const IMAGEHLP_SYMBOL_FUNCTION: u32 = 2048;
+pub const IMAGEHLP_SYMBOL_INFO_CONSTANT: u32 = 256;
+pub const IMAGEHLP_SYMBOL_INFO_FRAMERELATIVE: u32 = 32;
+pub const IMAGEHLP_SYMBOL_INFO_LOCAL: u32 = 128;
+pub const IMAGEHLP_SYMBOL_INFO_PARAMETER: u32 = 64;
+pub const IMAGEHLP_SYMBOL_INFO_REGISTER: u32 = 8;
+pub const IMAGEHLP_SYMBOL_INFO_REGRELATIVE: u32 = 16;
+pub const IMAGEHLP_SYMBOL_INFO_TLSRELATIVE: u32 = 16384;
+pub const IMAGEHLP_SYMBOL_INFO_VALUEPRESENT: u32 = 1;
 #[repr(C)]
 #[cfg(target_arch = "x86")]
 #[derive(Clone, Copy)]
@@ -2288,10 +2512,10 @@ impl Default for IMAGEHLP_SYMBOL_SRC {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const IMAGEHLP_SYMBOL_THUNK: u32 = 8192u32;
+pub const IMAGEHLP_SYMBOL_THUNK: u32 = 8192;
 pub type IMAGEHLP_SYMBOL_TYPE_INFO = i32;
-pub const IMAGEHLP_SYMBOL_TYPE_INFO_MAX: IMAGEHLP_SYMBOL_TYPE_INFO = 35i32;
-pub const IMAGEHLP_SYMBOL_VIRTUAL: u32 = 4096u32;
+pub const IMAGEHLP_SYMBOL_TYPE_INFO_MAX: IMAGEHLP_SYMBOL_TYPE_INFO = 35;
+pub const IMAGEHLP_SYMBOL_VIRTUAL: u32 = 4096;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY {
@@ -2426,64 +2650,64 @@ impl Default for IMAGE_DEBUG_INFORMATION {
     }
 }
 pub type IMAGE_DEBUG_TYPE = u32;
-pub const IMAGE_DEBUG_TYPE_BORLAND: IMAGE_DEBUG_TYPE = 9u32;
-pub const IMAGE_DEBUG_TYPE_CODEVIEW: IMAGE_DEBUG_TYPE = 2u32;
-pub const IMAGE_DEBUG_TYPE_COFF: IMAGE_DEBUG_TYPE = 1u32;
-pub const IMAGE_DEBUG_TYPE_EXCEPTION: IMAGE_DEBUG_TYPE = 5u32;
-pub const IMAGE_DEBUG_TYPE_FIXUP: IMAGE_DEBUG_TYPE = 6u32;
-pub const IMAGE_DEBUG_TYPE_FPO: IMAGE_DEBUG_TYPE = 3u32;
-pub const IMAGE_DEBUG_TYPE_MISC: IMAGE_DEBUG_TYPE = 4u32;
-pub const IMAGE_DEBUG_TYPE_UNKNOWN: IMAGE_DEBUG_TYPE = 0u32;
+pub const IMAGE_DEBUG_TYPE_BORLAND: IMAGE_DEBUG_TYPE = 9;
+pub const IMAGE_DEBUG_TYPE_CODEVIEW: IMAGE_DEBUG_TYPE = 2;
+pub const IMAGE_DEBUG_TYPE_COFF: IMAGE_DEBUG_TYPE = 1;
+pub const IMAGE_DEBUG_TYPE_EXCEPTION: IMAGE_DEBUG_TYPE = 5;
+pub const IMAGE_DEBUG_TYPE_FIXUP: IMAGE_DEBUG_TYPE = 6;
+pub const IMAGE_DEBUG_TYPE_FPO: IMAGE_DEBUG_TYPE = 3;
+pub const IMAGE_DEBUG_TYPE_MISC: IMAGE_DEBUG_TYPE = 4;
+pub const IMAGE_DEBUG_TYPE_UNKNOWN: IMAGE_DEBUG_TYPE = 0;
 pub type IMAGE_DIRECTORY_ENTRY = u16;
-pub const IMAGE_DIRECTORY_ENTRY_ARCHITECTURE: IMAGE_DIRECTORY_ENTRY = 7u16;
-pub const IMAGE_DIRECTORY_ENTRY_BASERELOC: IMAGE_DIRECTORY_ENTRY = 5u16;
-pub const IMAGE_DIRECTORY_ENTRY_BOUND_IMPORT: IMAGE_DIRECTORY_ENTRY = 11u16;
-pub const IMAGE_DIRECTORY_ENTRY_COM_DESCRIPTOR: IMAGE_DIRECTORY_ENTRY = 14u16;
-pub const IMAGE_DIRECTORY_ENTRY_DEBUG: IMAGE_DIRECTORY_ENTRY = 6u16;
-pub const IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT: IMAGE_DIRECTORY_ENTRY = 13u16;
-pub const IMAGE_DIRECTORY_ENTRY_EXCEPTION: IMAGE_DIRECTORY_ENTRY = 3u16;
-pub const IMAGE_DIRECTORY_ENTRY_EXPORT: IMAGE_DIRECTORY_ENTRY = 0u16;
-pub const IMAGE_DIRECTORY_ENTRY_GLOBALPTR: IMAGE_DIRECTORY_ENTRY = 8u16;
-pub const IMAGE_DIRECTORY_ENTRY_IAT: IMAGE_DIRECTORY_ENTRY = 12u16;
-pub const IMAGE_DIRECTORY_ENTRY_IMPORT: IMAGE_DIRECTORY_ENTRY = 1u16;
-pub const IMAGE_DIRECTORY_ENTRY_LOAD_CONFIG: IMAGE_DIRECTORY_ENTRY = 10u16;
-pub const IMAGE_DIRECTORY_ENTRY_RESOURCE: IMAGE_DIRECTORY_ENTRY = 2u16;
-pub const IMAGE_DIRECTORY_ENTRY_SECURITY: IMAGE_DIRECTORY_ENTRY = 4u16;
-pub const IMAGE_DIRECTORY_ENTRY_TLS: IMAGE_DIRECTORY_ENTRY = 9u16;
-pub const IMAGE_DLLCHARACTERISTICS_APPCONTAINER: IMAGE_DLL_CHARACTERISTICS = 4096u16;
-pub const IMAGE_DLLCHARACTERISTICS_DYNAMIC_BASE: IMAGE_DLL_CHARACTERISTICS = 64u16;
-pub const IMAGE_DLLCHARACTERISTICS_EX_CET_COMPAT: IMAGE_DLL_CHARACTERISTICS = 1u16;
-pub const IMAGE_DLLCHARACTERISTICS_EX_CET_COMPAT_STRICT_MODE: IMAGE_DLL_CHARACTERISTICS = 2u16;
-pub const IMAGE_DLLCHARACTERISTICS_EX_CET_DYNAMIC_APIS_ALLOW_IN_PROC: IMAGE_DLL_CHARACTERISTICS = 8u16;
-pub const IMAGE_DLLCHARACTERISTICS_EX_CET_RESERVED_1: IMAGE_DLL_CHARACTERISTICS = 16u16;
-pub const IMAGE_DLLCHARACTERISTICS_EX_CET_RESERVED_2: IMAGE_DLL_CHARACTERISTICS = 32u16;
-pub const IMAGE_DLLCHARACTERISTICS_EX_CET_SET_CONTEXT_IP_VALIDATION_RELAXED_MODE: IMAGE_DLL_CHARACTERISTICS = 4u16;
-pub const IMAGE_DLLCHARACTERISTICS_FORCE_INTEGRITY: IMAGE_DLL_CHARACTERISTICS = 128u16;
-pub const IMAGE_DLLCHARACTERISTICS_GUARD_CF: IMAGE_DLL_CHARACTERISTICS = 16384u16;
-pub const IMAGE_DLLCHARACTERISTICS_HIGH_ENTROPY_VA: IMAGE_DLL_CHARACTERISTICS = 32u16;
-pub const IMAGE_DLLCHARACTERISTICS_NO_BIND: IMAGE_DLL_CHARACTERISTICS = 2048u16;
-pub const IMAGE_DLLCHARACTERISTICS_NO_ISOLATION: IMAGE_DLL_CHARACTERISTICS = 512u16;
-pub const IMAGE_DLLCHARACTERISTICS_NO_SEH: IMAGE_DLL_CHARACTERISTICS = 1024u16;
-pub const IMAGE_DLLCHARACTERISTICS_NX_COMPAT: IMAGE_DLL_CHARACTERISTICS = 256u16;
-pub const IMAGE_DLLCHARACTERISTICS_TERMINAL_SERVER_AWARE: IMAGE_DLL_CHARACTERISTICS = 32768u16;
-pub const IMAGE_DLLCHARACTERISTICS_WDM_DRIVER: IMAGE_DLL_CHARACTERISTICS = 8192u16;
+pub const IMAGE_DIRECTORY_ENTRY_ARCHITECTURE: IMAGE_DIRECTORY_ENTRY = 7;
+pub const IMAGE_DIRECTORY_ENTRY_BASERELOC: IMAGE_DIRECTORY_ENTRY = 5;
+pub const IMAGE_DIRECTORY_ENTRY_BOUND_IMPORT: IMAGE_DIRECTORY_ENTRY = 11;
+pub const IMAGE_DIRECTORY_ENTRY_COM_DESCRIPTOR: IMAGE_DIRECTORY_ENTRY = 14;
+pub const IMAGE_DIRECTORY_ENTRY_DEBUG: IMAGE_DIRECTORY_ENTRY = 6;
+pub const IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT: IMAGE_DIRECTORY_ENTRY = 13;
+pub const IMAGE_DIRECTORY_ENTRY_EXCEPTION: IMAGE_DIRECTORY_ENTRY = 3;
+pub const IMAGE_DIRECTORY_ENTRY_EXPORT: IMAGE_DIRECTORY_ENTRY = 0;
+pub const IMAGE_DIRECTORY_ENTRY_GLOBALPTR: IMAGE_DIRECTORY_ENTRY = 8;
+pub const IMAGE_DIRECTORY_ENTRY_IAT: IMAGE_DIRECTORY_ENTRY = 12;
+pub const IMAGE_DIRECTORY_ENTRY_IMPORT: IMAGE_DIRECTORY_ENTRY = 1;
+pub const IMAGE_DIRECTORY_ENTRY_LOAD_CONFIG: IMAGE_DIRECTORY_ENTRY = 10;
+pub const IMAGE_DIRECTORY_ENTRY_RESOURCE: IMAGE_DIRECTORY_ENTRY = 2;
+pub const IMAGE_DIRECTORY_ENTRY_SECURITY: IMAGE_DIRECTORY_ENTRY = 4;
+pub const IMAGE_DIRECTORY_ENTRY_TLS: IMAGE_DIRECTORY_ENTRY = 9;
+pub const IMAGE_DLLCHARACTERISTICS_APPCONTAINER: IMAGE_DLL_CHARACTERISTICS = 4096;
+pub const IMAGE_DLLCHARACTERISTICS_DYNAMIC_BASE: IMAGE_DLL_CHARACTERISTICS = 64;
+pub const IMAGE_DLLCHARACTERISTICS_EX_CET_COMPAT: IMAGE_DLL_CHARACTERISTICS = 1;
+pub const IMAGE_DLLCHARACTERISTICS_EX_CET_COMPAT_STRICT_MODE: IMAGE_DLL_CHARACTERISTICS = 2;
+pub const IMAGE_DLLCHARACTERISTICS_EX_CET_DYNAMIC_APIS_ALLOW_IN_PROC: IMAGE_DLL_CHARACTERISTICS = 8;
+pub const IMAGE_DLLCHARACTERISTICS_EX_CET_RESERVED_1: IMAGE_DLL_CHARACTERISTICS = 16;
+pub const IMAGE_DLLCHARACTERISTICS_EX_CET_RESERVED_2: IMAGE_DLL_CHARACTERISTICS = 32;
+pub const IMAGE_DLLCHARACTERISTICS_EX_CET_SET_CONTEXT_IP_VALIDATION_RELAXED_MODE: IMAGE_DLL_CHARACTERISTICS = 4;
+pub const IMAGE_DLLCHARACTERISTICS_FORCE_INTEGRITY: IMAGE_DLL_CHARACTERISTICS = 128;
+pub const IMAGE_DLLCHARACTERISTICS_GUARD_CF: IMAGE_DLL_CHARACTERISTICS = 16384;
+pub const IMAGE_DLLCHARACTERISTICS_HIGH_ENTROPY_VA: IMAGE_DLL_CHARACTERISTICS = 32;
+pub const IMAGE_DLLCHARACTERISTICS_NO_BIND: IMAGE_DLL_CHARACTERISTICS = 2048;
+pub const IMAGE_DLLCHARACTERISTICS_NO_ISOLATION: IMAGE_DLL_CHARACTERISTICS = 512;
+pub const IMAGE_DLLCHARACTERISTICS_NO_SEH: IMAGE_DLL_CHARACTERISTICS = 1024;
+pub const IMAGE_DLLCHARACTERISTICS_NX_COMPAT: IMAGE_DLL_CHARACTERISTICS = 256;
+pub const IMAGE_DLLCHARACTERISTICS_TERMINAL_SERVER_AWARE: IMAGE_DLL_CHARACTERISTICS = 32768;
+pub const IMAGE_DLLCHARACTERISTICS_WDM_DRIVER: IMAGE_DLL_CHARACTERISTICS = 8192;
 pub type IMAGE_DLL_CHARACTERISTICS = u16;
-pub const IMAGE_FILE_32BIT_MACHINE: IMAGE_FILE_CHARACTERISTICS = 256u16;
-pub const IMAGE_FILE_32BIT_MACHINE2: IMAGE_FILE_CHARACTERISTICS2 = 256u32;
-pub const IMAGE_FILE_AGGRESIVE_WS_TRIM: IMAGE_FILE_CHARACTERISTICS = 16u16;
-pub const IMAGE_FILE_AGGRESIVE_WS_TRIM2: IMAGE_FILE_CHARACTERISTICS2 = 16u32;
-pub const IMAGE_FILE_BYTES_REVERSED_HI: IMAGE_FILE_CHARACTERISTICS = 32768u16;
-pub const IMAGE_FILE_BYTES_REVERSED_HI_2: IMAGE_FILE_CHARACTERISTICS2 = 32768u32;
-pub const IMAGE_FILE_BYTES_REVERSED_LO: IMAGE_FILE_CHARACTERISTICS = 128u16;
-pub const IMAGE_FILE_BYTES_REVERSED_LO2: IMAGE_FILE_CHARACTERISTICS2 = 128u32;
+pub const IMAGE_FILE_32BIT_MACHINE: IMAGE_FILE_CHARACTERISTICS = 256;
+pub const IMAGE_FILE_32BIT_MACHINE2: IMAGE_FILE_CHARACTERISTICS2 = 256;
+pub const IMAGE_FILE_AGGRESIVE_WS_TRIM: IMAGE_FILE_CHARACTERISTICS = 16;
+pub const IMAGE_FILE_AGGRESIVE_WS_TRIM2: IMAGE_FILE_CHARACTERISTICS2 = 16;
+pub const IMAGE_FILE_BYTES_REVERSED_HI: IMAGE_FILE_CHARACTERISTICS = 32768;
+pub const IMAGE_FILE_BYTES_REVERSED_HI_2: IMAGE_FILE_CHARACTERISTICS2 = 32768;
+pub const IMAGE_FILE_BYTES_REVERSED_LO: IMAGE_FILE_CHARACTERISTICS = 128;
+pub const IMAGE_FILE_BYTES_REVERSED_LO2: IMAGE_FILE_CHARACTERISTICS2 = 128;
 pub type IMAGE_FILE_CHARACTERISTICS = u16;
 pub type IMAGE_FILE_CHARACTERISTICS2 = u32;
-pub const IMAGE_FILE_DEBUG_STRIPPED: IMAGE_FILE_CHARACTERISTICS = 512u16;
-pub const IMAGE_FILE_DEBUG_STRIPPED2: IMAGE_FILE_CHARACTERISTICS2 = 512u32;
-pub const IMAGE_FILE_DLL: IMAGE_FILE_CHARACTERISTICS = 8192u16;
-pub const IMAGE_FILE_DLL_2: IMAGE_FILE_CHARACTERISTICS2 = 8192u32;
-pub const IMAGE_FILE_EXECUTABLE_IMAGE: IMAGE_FILE_CHARACTERISTICS = 2u16;
-pub const IMAGE_FILE_EXECUTABLE_IMAGE2: IMAGE_FILE_CHARACTERISTICS2 = 2u32;
+pub const IMAGE_FILE_DEBUG_STRIPPED: IMAGE_FILE_CHARACTERISTICS = 512;
+pub const IMAGE_FILE_DEBUG_STRIPPED2: IMAGE_FILE_CHARACTERISTICS2 = 512;
+pub const IMAGE_FILE_DLL: IMAGE_FILE_CHARACTERISTICS = 8192;
+pub const IMAGE_FILE_DLL_2: IMAGE_FILE_CHARACTERISTICS2 = 8192;
+pub const IMAGE_FILE_EXECUTABLE_IMAGE: IMAGE_FILE_CHARACTERISTICS = 2;
+pub const IMAGE_FILE_EXECUTABLE_IMAGE2: IMAGE_FILE_CHARACTERISTICS2 = 2;
 #[repr(C)]
 #[cfg(feature = "Win32_System_SystemInformation")]
 #[derive(Clone, Copy, Default)]
@@ -2496,22 +2720,22 @@ pub struct IMAGE_FILE_HEADER {
     pub SizeOfOptionalHeader: u16,
     pub Characteristics: IMAGE_FILE_CHARACTERISTICS,
 }
-pub const IMAGE_FILE_LARGE_ADDRESS_AWARE: IMAGE_FILE_CHARACTERISTICS = 32u16;
-pub const IMAGE_FILE_LARGE_ADDRESS_AWARE2: IMAGE_FILE_CHARACTERISTICS2 = 32u32;
-pub const IMAGE_FILE_LINE_NUMS_STRIPPED: IMAGE_FILE_CHARACTERISTICS = 4u16;
-pub const IMAGE_FILE_LINE_NUMS_STRIPPED2: IMAGE_FILE_CHARACTERISTICS2 = 4u32;
-pub const IMAGE_FILE_LOCAL_SYMS_STRIPPED: IMAGE_FILE_CHARACTERISTICS = 8u16;
-pub const IMAGE_FILE_LOCAL_SYMS_STRIPPED2: IMAGE_FILE_CHARACTERISTICS2 = 8u32;
-pub const IMAGE_FILE_NET_RUN_FROM_SWAP: IMAGE_FILE_CHARACTERISTICS = 2048u16;
-pub const IMAGE_FILE_NET_RUN_FROM_SWAP2: IMAGE_FILE_CHARACTERISTICS2 = 2048u32;
-pub const IMAGE_FILE_RELOCS_STRIPPED: IMAGE_FILE_CHARACTERISTICS = 1u16;
-pub const IMAGE_FILE_RELOCS_STRIPPED2: IMAGE_FILE_CHARACTERISTICS2 = 1u32;
-pub const IMAGE_FILE_REMOVABLE_RUN_FROM_SWAP: IMAGE_FILE_CHARACTERISTICS = 1024u16;
-pub const IMAGE_FILE_REMOVABLE_RUN_FROM_SWAP2: IMAGE_FILE_CHARACTERISTICS2 = 1024u32;
-pub const IMAGE_FILE_SYSTEM: IMAGE_FILE_CHARACTERISTICS = 4096u16;
-pub const IMAGE_FILE_SYSTEM_2: IMAGE_FILE_CHARACTERISTICS2 = 4096u32;
-pub const IMAGE_FILE_UP_SYSTEM_ONLY: IMAGE_FILE_CHARACTERISTICS = 16384u16;
-pub const IMAGE_FILE_UP_SYSTEM_ONLY_2: IMAGE_FILE_CHARACTERISTICS2 = 16384u32;
+pub const IMAGE_FILE_LARGE_ADDRESS_AWARE: IMAGE_FILE_CHARACTERISTICS = 32;
+pub const IMAGE_FILE_LARGE_ADDRESS_AWARE2: IMAGE_FILE_CHARACTERISTICS2 = 32;
+pub const IMAGE_FILE_LINE_NUMS_STRIPPED: IMAGE_FILE_CHARACTERISTICS = 4;
+pub const IMAGE_FILE_LINE_NUMS_STRIPPED2: IMAGE_FILE_CHARACTERISTICS2 = 4;
+pub const IMAGE_FILE_LOCAL_SYMS_STRIPPED: IMAGE_FILE_CHARACTERISTICS = 8;
+pub const IMAGE_FILE_LOCAL_SYMS_STRIPPED2: IMAGE_FILE_CHARACTERISTICS2 = 8;
+pub const IMAGE_FILE_NET_RUN_FROM_SWAP: IMAGE_FILE_CHARACTERISTICS = 2048;
+pub const IMAGE_FILE_NET_RUN_FROM_SWAP2: IMAGE_FILE_CHARACTERISTICS2 = 2048;
+pub const IMAGE_FILE_RELOCS_STRIPPED: IMAGE_FILE_CHARACTERISTICS = 1;
+pub const IMAGE_FILE_RELOCS_STRIPPED2: IMAGE_FILE_CHARACTERISTICS2 = 1;
+pub const IMAGE_FILE_REMOVABLE_RUN_FROM_SWAP: IMAGE_FILE_CHARACTERISTICS = 1024;
+pub const IMAGE_FILE_REMOVABLE_RUN_FROM_SWAP2: IMAGE_FILE_CHARACTERISTICS2 = 1024;
+pub const IMAGE_FILE_SYSTEM: IMAGE_FILE_CHARACTERISTICS = 4096;
+pub const IMAGE_FILE_SYSTEM_2: IMAGE_FILE_CHARACTERISTICS2 = 4096;
+pub const IMAGE_FILE_UP_SYSTEM_ONLY: IMAGE_FILE_CHARACTERISTICS = 16384;
+pub const IMAGE_FILE_UP_SYSTEM_ONLY_2: IMAGE_FILE_CHARACTERISTICS2 = 16384;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct IMAGE_FUNCTION_ENTRY {
@@ -2672,9 +2896,9 @@ pub struct IMAGE_NT_HEADERS64 {
     pub FileHeader: IMAGE_FILE_HEADER,
     pub OptionalHeader: IMAGE_OPTIONAL_HEADER64,
 }
-pub const IMAGE_NT_OPTIONAL_HDR32_MAGIC: IMAGE_OPTIONAL_HEADER_MAGIC = 267u16;
-pub const IMAGE_NT_OPTIONAL_HDR64_MAGIC: IMAGE_OPTIONAL_HEADER_MAGIC = 523u16;
-pub const IMAGE_NT_OPTIONAL_HDR_MAGIC: IMAGE_OPTIONAL_HEADER_MAGIC = 523u16;
+pub const IMAGE_NT_OPTIONAL_HDR32_MAGIC: IMAGE_OPTIONAL_HEADER_MAGIC = 267;
+pub const IMAGE_NT_OPTIONAL_HDR64_MAGIC: IMAGE_OPTIONAL_HEADER_MAGIC = 523;
+pub const IMAGE_NT_OPTIONAL_HDR_MAGIC: IMAGE_OPTIONAL_HEADER_MAGIC = 523;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct IMAGE_OPTIONAL_HEADER32 {
@@ -2762,7 +2986,7 @@ pub struct IMAGE_ROM_HEADERS {
     pub FileHeader: IMAGE_FILE_HEADER,
     pub OptionalHeader: IMAGE_ROM_OPTIONAL_HEADER,
 }
-pub const IMAGE_ROM_OPTIONAL_HDR_MAGIC: IMAGE_OPTIONAL_HEADER_MAGIC = 263u16;
+pub const IMAGE_ROM_OPTIONAL_HDR_MAGIC: IMAGE_OPTIONAL_HEADER_MAGIC = 263;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct IMAGE_ROM_OPTIONAL_HEADER {
@@ -2808,45 +3032,45 @@ impl Default for IMAGE_RUNTIME_FUNCTION_ENTRY_0 {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const IMAGE_SCN_ALIGN_1024BYTES: IMAGE_SECTION_CHARACTERISTICS = 11534336u32;
-pub const IMAGE_SCN_ALIGN_128BYTES: IMAGE_SECTION_CHARACTERISTICS = 8388608u32;
-pub const IMAGE_SCN_ALIGN_16BYTES: IMAGE_SECTION_CHARACTERISTICS = 5242880u32;
-pub const IMAGE_SCN_ALIGN_1BYTES: IMAGE_SECTION_CHARACTERISTICS = 1048576u32;
-pub const IMAGE_SCN_ALIGN_2048BYTES: IMAGE_SECTION_CHARACTERISTICS = 12582912u32;
-pub const IMAGE_SCN_ALIGN_256BYTES: IMAGE_SECTION_CHARACTERISTICS = 9437184u32;
-pub const IMAGE_SCN_ALIGN_2BYTES: IMAGE_SECTION_CHARACTERISTICS = 2097152u32;
-pub const IMAGE_SCN_ALIGN_32BYTES: IMAGE_SECTION_CHARACTERISTICS = 6291456u32;
-pub const IMAGE_SCN_ALIGN_4096BYTES: IMAGE_SECTION_CHARACTERISTICS = 13631488u32;
-pub const IMAGE_SCN_ALIGN_4BYTES: IMAGE_SECTION_CHARACTERISTICS = 3145728u32;
-pub const IMAGE_SCN_ALIGN_512BYTES: IMAGE_SECTION_CHARACTERISTICS = 10485760u32;
-pub const IMAGE_SCN_ALIGN_64BYTES: IMAGE_SECTION_CHARACTERISTICS = 7340032u32;
-pub const IMAGE_SCN_ALIGN_8192BYTES: IMAGE_SECTION_CHARACTERISTICS = 14680064u32;
-pub const IMAGE_SCN_ALIGN_8BYTES: IMAGE_SECTION_CHARACTERISTICS = 4194304u32;
-pub const IMAGE_SCN_ALIGN_MASK: IMAGE_SECTION_CHARACTERISTICS = 15728640u32;
-pub const IMAGE_SCN_CNT_CODE: IMAGE_SECTION_CHARACTERISTICS = 32u32;
-pub const IMAGE_SCN_CNT_INITIALIZED_DATA: IMAGE_SECTION_CHARACTERISTICS = 64u32;
-pub const IMAGE_SCN_CNT_UNINITIALIZED_DATA: IMAGE_SECTION_CHARACTERISTICS = 128u32;
-pub const IMAGE_SCN_GPREL: IMAGE_SECTION_CHARACTERISTICS = 32768u32;
-pub const IMAGE_SCN_LNK_COMDAT: IMAGE_SECTION_CHARACTERISTICS = 4096u32;
-pub const IMAGE_SCN_LNK_INFO: IMAGE_SECTION_CHARACTERISTICS = 512u32;
-pub const IMAGE_SCN_LNK_NRELOC_OVFL: IMAGE_SECTION_CHARACTERISTICS = 16777216u32;
-pub const IMAGE_SCN_LNK_OTHER: IMAGE_SECTION_CHARACTERISTICS = 256u32;
-pub const IMAGE_SCN_LNK_REMOVE: IMAGE_SECTION_CHARACTERISTICS = 2048u32;
-pub const IMAGE_SCN_MEM_16BIT: IMAGE_SECTION_CHARACTERISTICS = 131072u32;
-pub const IMAGE_SCN_MEM_DISCARDABLE: IMAGE_SECTION_CHARACTERISTICS = 33554432u32;
-pub const IMAGE_SCN_MEM_EXECUTE: IMAGE_SECTION_CHARACTERISTICS = 536870912u32;
-pub const IMAGE_SCN_MEM_FARDATA: IMAGE_SECTION_CHARACTERISTICS = 32768u32;
-pub const IMAGE_SCN_MEM_LOCKED: IMAGE_SECTION_CHARACTERISTICS = 262144u32;
-pub const IMAGE_SCN_MEM_NOT_CACHED: IMAGE_SECTION_CHARACTERISTICS = 67108864u32;
-pub const IMAGE_SCN_MEM_NOT_PAGED: IMAGE_SECTION_CHARACTERISTICS = 134217728u32;
-pub const IMAGE_SCN_MEM_PRELOAD: IMAGE_SECTION_CHARACTERISTICS = 524288u32;
-pub const IMAGE_SCN_MEM_PURGEABLE: IMAGE_SECTION_CHARACTERISTICS = 131072u32;
-pub const IMAGE_SCN_MEM_READ: IMAGE_SECTION_CHARACTERISTICS = 1073741824u32;
-pub const IMAGE_SCN_MEM_SHARED: IMAGE_SECTION_CHARACTERISTICS = 268435456u32;
-pub const IMAGE_SCN_MEM_WRITE: IMAGE_SECTION_CHARACTERISTICS = 2147483648u32;
-pub const IMAGE_SCN_NO_DEFER_SPEC_EXC: IMAGE_SECTION_CHARACTERISTICS = 16384u32;
-pub const IMAGE_SCN_SCALE_INDEX: IMAGE_SECTION_CHARACTERISTICS = 1u32;
-pub const IMAGE_SCN_TYPE_NO_PAD: IMAGE_SECTION_CHARACTERISTICS = 8u32;
+pub const IMAGE_SCN_ALIGN_1024BYTES: IMAGE_SECTION_CHARACTERISTICS = 11534336;
+pub const IMAGE_SCN_ALIGN_128BYTES: IMAGE_SECTION_CHARACTERISTICS = 8388608;
+pub const IMAGE_SCN_ALIGN_16BYTES: IMAGE_SECTION_CHARACTERISTICS = 5242880;
+pub const IMAGE_SCN_ALIGN_1BYTES: IMAGE_SECTION_CHARACTERISTICS = 1048576;
+pub const IMAGE_SCN_ALIGN_2048BYTES: IMAGE_SECTION_CHARACTERISTICS = 12582912;
+pub const IMAGE_SCN_ALIGN_256BYTES: IMAGE_SECTION_CHARACTERISTICS = 9437184;
+pub const IMAGE_SCN_ALIGN_2BYTES: IMAGE_SECTION_CHARACTERISTICS = 2097152;
+pub const IMAGE_SCN_ALIGN_32BYTES: IMAGE_SECTION_CHARACTERISTICS = 6291456;
+pub const IMAGE_SCN_ALIGN_4096BYTES: IMAGE_SECTION_CHARACTERISTICS = 13631488;
+pub const IMAGE_SCN_ALIGN_4BYTES: IMAGE_SECTION_CHARACTERISTICS = 3145728;
+pub const IMAGE_SCN_ALIGN_512BYTES: IMAGE_SECTION_CHARACTERISTICS = 10485760;
+pub const IMAGE_SCN_ALIGN_64BYTES: IMAGE_SECTION_CHARACTERISTICS = 7340032;
+pub const IMAGE_SCN_ALIGN_8192BYTES: IMAGE_SECTION_CHARACTERISTICS = 14680064;
+pub const IMAGE_SCN_ALIGN_8BYTES: IMAGE_SECTION_CHARACTERISTICS = 4194304;
+pub const IMAGE_SCN_ALIGN_MASK: IMAGE_SECTION_CHARACTERISTICS = 15728640;
+pub const IMAGE_SCN_CNT_CODE: IMAGE_SECTION_CHARACTERISTICS = 32;
+pub const IMAGE_SCN_CNT_INITIALIZED_DATA: IMAGE_SECTION_CHARACTERISTICS = 64;
+pub const IMAGE_SCN_CNT_UNINITIALIZED_DATA: IMAGE_SECTION_CHARACTERISTICS = 128;
+pub const IMAGE_SCN_GPREL: IMAGE_SECTION_CHARACTERISTICS = 32768;
+pub const IMAGE_SCN_LNK_COMDAT: IMAGE_SECTION_CHARACTERISTICS = 4096;
+pub const IMAGE_SCN_LNK_INFO: IMAGE_SECTION_CHARACTERISTICS = 512;
+pub const IMAGE_SCN_LNK_NRELOC_OVFL: IMAGE_SECTION_CHARACTERISTICS = 16777216;
+pub const IMAGE_SCN_LNK_OTHER: IMAGE_SECTION_CHARACTERISTICS = 256;
+pub const IMAGE_SCN_LNK_REMOVE: IMAGE_SECTION_CHARACTERISTICS = 2048;
+pub const IMAGE_SCN_MEM_16BIT: IMAGE_SECTION_CHARACTERISTICS = 131072;
+pub const IMAGE_SCN_MEM_DISCARDABLE: IMAGE_SECTION_CHARACTERISTICS = 33554432;
+pub const IMAGE_SCN_MEM_EXECUTE: IMAGE_SECTION_CHARACTERISTICS = 536870912;
+pub const IMAGE_SCN_MEM_FARDATA: IMAGE_SECTION_CHARACTERISTICS = 32768;
+pub const IMAGE_SCN_MEM_LOCKED: IMAGE_SECTION_CHARACTERISTICS = 262144;
+pub const IMAGE_SCN_MEM_NOT_CACHED: IMAGE_SECTION_CHARACTERISTICS = 67108864;
+pub const IMAGE_SCN_MEM_NOT_PAGED: IMAGE_SECTION_CHARACTERISTICS = 134217728;
+pub const IMAGE_SCN_MEM_PRELOAD: IMAGE_SECTION_CHARACTERISTICS = 524288;
+pub const IMAGE_SCN_MEM_PURGEABLE: IMAGE_SECTION_CHARACTERISTICS = 131072;
+pub const IMAGE_SCN_MEM_READ: IMAGE_SECTION_CHARACTERISTICS = 1073741824;
+pub const IMAGE_SCN_MEM_SHARED: IMAGE_SECTION_CHARACTERISTICS = 268435456;
+pub const IMAGE_SCN_MEM_WRITE: IMAGE_SECTION_CHARACTERISTICS = 2147483648;
+pub const IMAGE_SCN_NO_DEFER_SPEC_EXC: IMAGE_SECTION_CHARACTERISTICS = 16384;
+pub const IMAGE_SCN_SCALE_INDEX: IMAGE_SECTION_CHARACTERISTICS = 1;
+pub const IMAGE_SCN_TYPE_NO_PAD: IMAGE_SECTION_CHARACTERISTICS = 8;
 pub type IMAGE_SECTION_CHARACTERISTICS = u32;
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2879,67 +3103,67 @@ impl Default for IMAGE_SECTION_HEADER_0 {
     }
 }
 pub type IMAGE_SUBSYSTEM = u16;
-pub const IMAGE_SUBSYSTEM_EFI_APPLICATION: IMAGE_SUBSYSTEM = 10u16;
-pub const IMAGE_SUBSYSTEM_EFI_BOOT_SERVICE_DRIVER: IMAGE_SUBSYSTEM = 11u16;
-pub const IMAGE_SUBSYSTEM_EFI_ROM: IMAGE_SUBSYSTEM = 13u16;
-pub const IMAGE_SUBSYSTEM_EFI_RUNTIME_DRIVER: IMAGE_SUBSYSTEM = 12u16;
-pub const IMAGE_SUBSYSTEM_NATIVE: IMAGE_SUBSYSTEM = 1u16;
-pub const IMAGE_SUBSYSTEM_NATIVE_WINDOWS: IMAGE_SUBSYSTEM = 8u16;
-pub const IMAGE_SUBSYSTEM_OS2_CUI: IMAGE_SUBSYSTEM = 5u16;
-pub const IMAGE_SUBSYSTEM_POSIX_CUI: IMAGE_SUBSYSTEM = 7u16;
-pub const IMAGE_SUBSYSTEM_UNKNOWN: IMAGE_SUBSYSTEM = 0u16;
-pub const IMAGE_SUBSYSTEM_WINDOWS_BOOT_APPLICATION: IMAGE_SUBSYSTEM = 16u16;
-pub const IMAGE_SUBSYSTEM_WINDOWS_CE_GUI: IMAGE_SUBSYSTEM = 9u16;
-pub const IMAGE_SUBSYSTEM_WINDOWS_CUI: IMAGE_SUBSYSTEM = 3u16;
-pub const IMAGE_SUBSYSTEM_WINDOWS_GUI: IMAGE_SUBSYSTEM = 2u16;
-pub const IMAGE_SUBSYSTEM_XBOX: IMAGE_SUBSYSTEM = 14u16;
-pub const IMAGE_SUBSYSTEM_XBOX_CODE_CATALOG: IMAGE_SUBSYSTEM = 17u16;
-pub const IMPERSONATING_WORKER_THREAD: BUGCHECK_ERROR = 223u32;
-pub const INACCESSIBLE_BOOT_DEVICE: BUGCHECK_ERROR = 123u32;
-pub const INCONSISTENT_IRP: BUGCHECK_ERROR = 42u32;
-pub const INLINE_FRAME_CONTEXT_IGNORE: u32 = 4294967295u32;
-pub const INLINE_FRAME_CONTEXT_INIT: u32 = 0u32;
-pub const INSTALL_MORE_MEMORY: BUGCHECK_ERROR = 125u32;
-pub const INSTRUCTION_BUS_ERROR: BUGCHECK_ERROR = 47u32;
-pub const INSTRUCTION_COHERENCY_EXCEPTION: BUGCHECK_ERROR = 86u32;
-pub const INSUFFICIENT_SYSTEM_MAP_REGS: BUGCHECK_ERROR = 69u32;
-pub const INTERFACESAFE_FOR_UNTRUSTED_CALLER: u32 = 1u32;
-pub const INTERFACESAFE_FOR_UNTRUSTED_DATA: u32 = 2u32;
-pub const INTERFACE_USES_DISPEX: u32 = 4u32;
-pub const INTERFACE_USES_SECURITY_MANAGER: u32 = 8u32;
-pub const INTERNAL_POWER_ERROR: BUGCHECK_ERROR = 160u32;
-pub const INTERRUPT_EXCEPTION_NOT_HANDLED: BUGCHECK_ERROR = 61u32;
-pub const INTERRUPT_UNWIND_ATTEMPTED: BUGCHECK_ERROR = 60u32;
-pub const INVALID_AFFINITY_SET: BUGCHECK_ERROR = 3u32;
-pub const INVALID_ALTERNATE_SYSTEM_CALL_HANDLER_REGISTRATION: BUGCHECK_ERROR = 480u32;
-pub const INVALID_CALLBACK_STACK_ADDRESS: BUGCHECK_ERROR = 461u32;
-pub const INVALID_CANCEL_OF_FILE_OPEN: BUGCHECK_ERROR = 232u32;
-pub const INVALID_DATA_ACCESS_TRAP: BUGCHECK_ERROR = 4u32;
-pub const INVALID_DRIVER_HANDLE: BUGCHECK_ERROR = 287u32;
-pub const INVALID_EXTENDED_PROCESSOR_STATE: BUGCHECK_ERROR = 305u32;
-pub const INVALID_FLOATING_POINT_STATE: BUGCHECK_ERROR = 231u32;
-pub const INVALID_HIBERNATED_STATE: BUGCHECK_ERROR = 189u32;
-pub const INVALID_IO_BOOST_STATE: BUGCHECK_ERROR = 316u32;
-pub const INVALID_KERNEL_HANDLE: BUGCHECK_ERROR = 147u32;
-pub const INVALID_KERNEL_STACK_ADDRESS: BUGCHECK_ERROR = 462u32;
-pub const INVALID_MDL_RANGE: BUGCHECK_ERROR = 302u32;
-pub const INVALID_PROCESS_ATTACH_ATTEMPT: BUGCHECK_ERROR = 5u32;
-pub const INVALID_PROCESS_DETACH_ATTEMPT: BUGCHECK_ERROR = 6u32;
-pub const INVALID_PUSH_LOCK_FLAGS: BUGCHECK_ERROR = 338u32;
-pub const INVALID_REGION_OR_SEGMENT: BUGCHECK_ERROR = 153u32;
-pub const INVALID_RUNDOWN_PROTECTION_FLAGS: BUGCHECK_ERROR = 364u32;
-pub const INVALID_SILO_DETACH: BUGCHECK_ERROR = 459u32;
-pub const INVALID_SLOT_ALLOCATOR_FLAGS: BUGCHECK_ERROR = 365u32;
-pub const INVALID_SOFTWARE_INTERRUPT: BUGCHECK_ERROR = 7u32;
-pub const INVALID_THREAD_AFFINITY_STATE: BUGCHECK_ERROR = 488u32;
-pub const INVALID_WORK_QUEUE_ITEM: BUGCHECK_ERROR = 150u32;
-pub const IO1_INITIALIZATION_FAILED: BUGCHECK_ERROR = 105u32;
-pub const IOCTL_IPMI_INTERNAL_RECORD_SEL_EVENT: u32 = 2232320u32;
-pub const IORING: BUGCHECK_ERROR = 499u32;
-pub const IO_OBJECT_INVALID: BUGCHECK_ERROR = 328u32;
-pub const IO_THREADPOOL_DEADLOCK_LIVEDUMP: BUGCHECK_ERROR = 453u32;
-pub const IPI_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 475u32;
-pub const IPMI_IOCTL_INDEX: u32 = 1024u32;
+pub const IMAGE_SUBSYSTEM_EFI_APPLICATION: IMAGE_SUBSYSTEM = 10;
+pub const IMAGE_SUBSYSTEM_EFI_BOOT_SERVICE_DRIVER: IMAGE_SUBSYSTEM = 11;
+pub const IMAGE_SUBSYSTEM_EFI_ROM: IMAGE_SUBSYSTEM = 13;
+pub const IMAGE_SUBSYSTEM_EFI_RUNTIME_DRIVER: IMAGE_SUBSYSTEM = 12;
+pub const IMAGE_SUBSYSTEM_NATIVE: IMAGE_SUBSYSTEM = 1;
+pub const IMAGE_SUBSYSTEM_NATIVE_WINDOWS: IMAGE_SUBSYSTEM = 8;
+pub const IMAGE_SUBSYSTEM_OS2_CUI: IMAGE_SUBSYSTEM = 5;
+pub const IMAGE_SUBSYSTEM_POSIX_CUI: IMAGE_SUBSYSTEM = 7;
+pub const IMAGE_SUBSYSTEM_UNKNOWN: IMAGE_SUBSYSTEM = 0;
+pub const IMAGE_SUBSYSTEM_WINDOWS_BOOT_APPLICATION: IMAGE_SUBSYSTEM = 16;
+pub const IMAGE_SUBSYSTEM_WINDOWS_CE_GUI: IMAGE_SUBSYSTEM = 9;
+pub const IMAGE_SUBSYSTEM_WINDOWS_CUI: IMAGE_SUBSYSTEM = 3;
+pub const IMAGE_SUBSYSTEM_WINDOWS_GUI: IMAGE_SUBSYSTEM = 2;
+pub const IMAGE_SUBSYSTEM_XBOX: IMAGE_SUBSYSTEM = 14;
+pub const IMAGE_SUBSYSTEM_XBOX_CODE_CATALOG: IMAGE_SUBSYSTEM = 17;
+pub const IMPERSONATING_WORKER_THREAD: BUGCHECK_ERROR = 223;
+pub const INACCESSIBLE_BOOT_DEVICE: BUGCHECK_ERROR = 123;
+pub const INCONSISTENT_IRP: BUGCHECK_ERROR = 42;
+pub const INLINE_FRAME_CONTEXT_IGNORE: u32 = 4294967295;
+pub const INLINE_FRAME_CONTEXT_INIT: u32 = 0;
+pub const INSTALL_MORE_MEMORY: BUGCHECK_ERROR = 125;
+pub const INSTRUCTION_BUS_ERROR: BUGCHECK_ERROR = 47;
+pub const INSTRUCTION_COHERENCY_EXCEPTION: BUGCHECK_ERROR = 86;
+pub const INSUFFICIENT_SYSTEM_MAP_REGS: BUGCHECK_ERROR = 69;
+pub const INTERFACESAFE_FOR_UNTRUSTED_CALLER: u32 = 1;
+pub const INTERFACESAFE_FOR_UNTRUSTED_DATA: u32 = 2;
+pub const INTERFACE_USES_DISPEX: u32 = 4;
+pub const INTERFACE_USES_SECURITY_MANAGER: u32 = 8;
+pub const INTERNAL_POWER_ERROR: BUGCHECK_ERROR = 160;
+pub const INTERRUPT_EXCEPTION_NOT_HANDLED: BUGCHECK_ERROR = 61;
+pub const INTERRUPT_UNWIND_ATTEMPTED: BUGCHECK_ERROR = 60;
+pub const INVALID_AFFINITY_SET: BUGCHECK_ERROR = 3;
+pub const INVALID_ALTERNATE_SYSTEM_CALL_HANDLER_REGISTRATION: BUGCHECK_ERROR = 480;
+pub const INVALID_CALLBACK_STACK_ADDRESS: BUGCHECK_ERROR = 461;
+pub const INVALID_CANCEL_OF_FILE_OPEN: BUGCHECK_ERROR = 232;
+pub const INVALID_DATA_ACCESS_TRAP: BUGCHECK_ERROR = 4;
+pub const INVALID_DRIVER_HANDLE: BUGCHECK_ERROR = 287;
+pub const INVALID_EXTENDED_PROCESSOR_STATE: BUGCHECK_ERROR = 305;
+pub const INVALID_FLOATING_POINT_STATE: BUGCHECK_ERROR = 231;
+pub const INVALID_HIBERNATED_STATE: BUGCHECK_ERROR = 189;
+pub const INVALID_IO_BOOST_STATE: BUGCHECK_ERROR = 316;
+pub const INVALID_KERNEL_HANDLE: BUGCHECK_ERROR = 147;
+pub const INVALID_KERNEL_STACK_ADDRESS: BUGCHECK_ERROR = 462;
+pub const INVALID_MDL_RANGE: BUGCHECK_ERROR = 302;
+pub const INVALID_PROCESS_ATTACH_ATTEMPT: BUGCHECK_ERROR = 5;
+pub const INVALID_PROCESS_DETACH_ATTEMPT: BUGCHECK_ERROR = 6;
+pub const INVALID_PUSH_LOCK_FLAGS: BUGCHECK_ERROR = 338;
+pub const INVALID_REGION_OR_SEGMENT: BUGCHECK_ERROR = 153;
+pub const INVALID_RUNDOWN_PROTECTION_FLAGS: BUGCHECK_ERROR = 364;
+pub const INVALID_SILO_DETACH: BUGCHECK_ERROR = 459;
+pub const INVALID_SLOT_ALLOCATOR_FLAGS: BUGCHECK_ERROR = 365;
+pub const INVALID_SOFTWARE_INTERRUPT: BUGCHECK_ERROR = 7;
+pub const INVALID_THREAD_AFFINITY_STATE: BUGCHECK_ERROR = 488;
+pub const INVALID_WORK_QUEUE_ITEM: BUGCHECK_ERROR = 150;
+pub const IO1_INITIALIZATION_FAILED: BUGCHECK_ERROR = 105;
+pub const IOCTL_IPMI_INTERNAL_RECORD_SEL_EVENT: u32 = 2232320;
+pub const IORING: BUGCHECK_ERROR = 499;
+pub const IO_OBJECT_INVALID: BUGCHECK_ERROR = 328;
+pub const IO_THREADPOOL_DEADLOCK_LIVEDUMP: BUGCHECK_ERROR = 453;
+pub const IPI_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 475;
+pub const IPMI_IOCTL_INDEX: u32 = 1024;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy)]
 pub struct IPMI_OS_SEL_RECORD {
@@ -2955,37 +3179,37 @@ impl Default for IPMI_OS_SEL_RECORD {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const IPMI_OS_SEL_RECORD_MASK: u32 = 65535u32;
+pub const IPMI_OS_SEL_RECORD_MASK: u32 = 65535;
 pub type IPMI_OS_SEL_RECORD_TYPE = i32;
-pub const IPMI_OS_SEL_RECORD_VERSION: u32 = 1u32;
-pub const IPMI_OS_SEL_RECORD_VERSION_1: u32 = 1u32;
-pub const IRQL_GT_ZERO_AT_SYSTEM_SERVICE: BUGCHECK_ERROR = 74u32;
-pub const IRQL_NOT_DISPATCH_LEVEL: BUGCHECK_ERROR = 8u32;
-pub const IRQL_NOT_GREATER_OR_EQUAL: BUGCHECK_ERROR = 9u32;
-pub const IRQL_NOT_LESS_OR_EQUAL: BUGCHECK_ERROR = 10u32;
-pub const IRQL_UNEXPECTED_VALUE: BUGCHECK_ERROR = 200u32;
-pub const IncludeModuleCallback: MINIDUMP_CALLBACK_TYPE = 4i32;
-pub const IncludeThreadCallback: MINIDUMP_CALLBACK_TYPE = 3i32;
-pub const IncludeVmRegionCallback: MINIDUMP_CALLBACK_TYPE = 10i32;
-pub const IoFinishCallback: MINIDUMP_CALLBACK_TYPE = 13i32;
-pub const IoStartCallback: MINIDUMP_CALLBACK_TYPE = 11i32;
-pub const IoWriteAllCallback: MINIDUMP_CALLBACK_TYPE = 12i32;
-pub const IpmiOsSelRecordTypeBugcheckData: IPMI_OS_SEL_RECORD_TYPE = 9i32;
-pub const IpmiOsSelRecordTypeBugcheckRecovery: IPMI_OS_SEL_RECORD_TYPE = 8i32;
-pub const IpmiOsSelRecordTypeDriver: IPMI_OS_SEL_RECORD_TYPE = 7i32;
-pub const IpmiOsSelRecordTypeMax: IPMI_OS_SEL_RECORD_TYPE = 10i32;
-pub const IpmiOsSelRecordTypeOther: IPMI_OS_SEL_RECORD_TYPE = 1i32;
-pub const IpmiOsSelRecordTypeRaw: IPMI_OS_SEL_RECORD_TYPE = 6i32;
-pub const IpmiOsSelRecordTypeWhea: IPMI_OS_SEL_RECORD_TYPE = 0i32;
-pub const IpmiOsSelRecordTypeWheaErrorNmi: IPMI_OS_SEL_RECORD_TYPE = 4i32;
-pub const IpmiOsSelRecordTypeWheaErrorOther: IPMI_OS_SEL_RECORD_TYPE = 5i32;
-pub const IpmiOsSelRecordTypeWheaErrorPci: IPMI_OS_SEL_RECORD_TYPE = 3i32;
-pub const IpmiOsSelRecordTypeWheaErrorXpfMca: IPMI_OS_SEL_RECORD_TYPE = 2i32;
-pub const IptTraceStream: MINIDUMP_STREAM_TYPE = 23i32;
-pub const IsProcessSnapshotCallback: MINIDUMP_CALLBACK_TYPE = 16i32;
-pub const JavaScriptDataStream: MINIDUMP_STREAM_TYPE = 20i32;
-pub const KASAN_ENLIGHTENMENT_VIOLATION: BUGCHECK_ERROR = 497u32;
-pub const KASAN_ILLEGAL_ACCESS: BUGCHECK_ERROR = 498u32;
+pub const IPMI_OS_SEL_RECORD_VERSION: u32 = 1;
+pub const IPMI_OS_SEL_RECORD_VERSION_1: u32 = 1;
+pub const IRQL_GT_ZERO_AT_SYSTEM_SERVICE: BUGCHECK_ERROR = 74;
+pub const IRQL_NOT_DISPATCH_LEVEL: BUGCHECK_ERROR = 8;
+pub const IRQL_NOT_GREATER_OR_EQUAL: BUGCHECK_ERROR = 9;
+pub const IRQL_NOT_LESS_OR_EQUAL: BUGCHECK_ERROR = 10;
+pub const IRQL_UNEXPECTED_VALUE: BUGCHECK_ERROR = 200;
+pub const IncludeModuleCallback: MINIDUMP_CALLBACK_TYPE = 4;
+pub const IncludeThreadCallback: MINIDUMP_CALLBACK_TYPE = 3;
+pub const IncludeVmRegionCallback: MINIDUMP_CALLBACK_TYPE = 10;
+pub const IoFinishCallback: MINIDUMP_CALLBACK_TYPE = 13;
+pub const IoStartCallback: MINIDUMP_CALLBACK_TYPE = 11;
+pub const IoWriteAllCallback: MINIDUMP_CALLBACK_TYPE = 12;
+pub const IpmiOsSelRecordTypeBugcheckData: IPMI_OS_SEL_RECORD_TYPE = 9;
+pub const IpmiOsSelRecordTypeBugcheckRecovery: IPMI_OS_SEL_RECORD_TYPE = 8;
+pub const IpmiOsSelRecordTypeDriver: IPMI_OS_SEL_RECORD_TYPE = 7;
+pub const IpmiOsSelRecordTypeMax: IPMI_OS_SEL_RECORD_TYPE = 10;
+pub const IpmiOsSelRecordTypeOther: IPMI_OS_SEL_RECORD_TYPE = 1;
+pub const IpmiOsSelRecordTypeRaw: IPMI_OS_SEL_RECORD_TYPE = 6;
+pub const IpmiOsSelRecordTypeWhea: IPMI_OS_SEL_RECORD_TYPE = 0;
+pub const IpmiOsSelRecordTypeWheaErrorNmi: IPMI_OS_SEL_RECORD_TYPE = 4;
+pub const IpmiOsSelRecordTypeWheaErrorOther: IPMI_OS_SEL_RECORD_TYPE = 5;
+pub const IpmiOsSelRecordTypeWheaErrorPci: IPMI_OS_SEL_RECORD_TYPE = 3;
+pub const IpmiOsSelRecordTypeWheaErrorXpfMca: IPMI_OS_SEL_RECORD_TYPE = 2;
+pub const IptTraceStream: MINIDUMP_STREAM_TYPE = 23;
+pub const IsProcessSnapshotCallback: MINIDUMP_CALLBACK_TYPE = 16;
+pub const JavaScriptDataStream: MINIDUMP_STREAM_TYPE = 20;
+pub const KASAN_ENLIGHTENMENT_VIOLATION: BUGCHECK_ERROR = 497;
+pub const KASAN_ILLEGAL_ACCESS: BUGCHECK_ERROR = 498;
 #[repr(C)]
 #[cfg(target_arch = "x86")]
 #[derive(Clone, Copy)]
@@ -3035,24 +3259,24 @@ impl Default for KDHELP64 {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const KERNEL_APC_PENDING_DURING_EXIT: BUGCHECK_ERROR = 32u32;
-pub const KERNEL_AUTO_BOOST_INVALID_LOCK_RELEASE: BUGCHECK_ERROR = 354u32;
-pub const KERNEL_AUTO_BOOST_LOCK_ACQUISITION_WITH_RAISED_IRQL: BUGCHECK_ERROR = 402u32;
-pub const KERNEL_CFG_INIT_FAILURE: BUGCHECK_ERROR = 1058u32;
-pub const KERNEL_DATA_INPAGE_ERROR: BUGCHECK_ERROR = 122u32;
-pub const KERNEL_EXPAND_STACK_ACTIVE: BUGCHECK_ERROR = 263u32;
-pub const KERNEL_LOCK_ENTRY_LEAKED_ON_THREAD_TERMINATION: BUGCHECK_ERROR = 339u32;
-pub const KERNEL_MODE_EXCEPTION_NOT_HANDLED: BUGCHECK_ERROR = 142u32;
-pub const KERNEL_MODE_EXCEPTION_NOT_HANDLED_M: BUGCHECK_ERROR = 268435598u32;
-pub const KERNEL_MODE_HEAP_CORRUPTION: BUGCHECK_ERROR = 314u32;
-pub const KERNEL_PARTITION_REFERENCE_VIOLATION: BUGCHECK_ERROR = 398u32;
-pub const KERNEL_SECURITY_CHECK_FAILURE: BUGCHECK_ERROR = 313u32;
-pub const KERNEL_STACK_INPAGE_ERROR: BUGCHECK_ERROR = 119u32;
-pub const KERNEL_STACK_LOCKED_AT_EXIT: BUGCHECK_ERROR = 148u32;
-pub const KERNEL_STORAGE_SLOT_IN_USE: BUGCHECK_ERROR = 409u32;
-pub const KERNEL_THREAD_PRIORITY_FLOOR_VIOLATION: BUGCHECK_ERROR = 343u32;
-pub const KERNEL_WMI_INTERNAL: BUGCHECK_ERROR = 330u32;
-pub const KMODE_EXCEPTION_NOT_HANDLED: BUGCHECK_ERROR = 30u32;
+pub const KERNEL_APC_PENDING_DURING_EXIT: BUGCHECK_ERROR = 32;
+pub const KERNEL_AUTO_BOOST_INVALID_LOCK_RELEASE: BUGCHECK_ERROR = 354;
+pub const KERNEL_AUTO_BOOST_LOCK_ACQUISITION_WITH_RAISED_IRQL: BUGCHECK_ERROR = 402;
+pub const KERNEL_CFG_INIT_FAILURE: BUGCHECK_ERROR = 1058;
+pub const KERNEL_DATA_INPAGE_ERROR: BUGCHECK_ERROR = 122;
+pub const KERNEL_EXPAND_STACK_ACTIVE: BUGCHECK_ERROR = 263;
+pub const KERNEL_LOCK_ENTRY_LEAKED_ON_THREAD_TERMINATION: BUGCHECK_ERROR = 339;
+pub const KERNEL_MODE_EXCEPTION_NOT_HANDLED: BUGCHECK_ERROR = 142;
+pub const KERNEL_MODE_EXCEPTION_NOT_HANDLED_M: BUGCHECK_ERROR = 268435598;
+pub const KERNEL_MODE_HEAP_CORRUPTION: BUGCHECK_ERROR = 314;
+pub const KERNEL_PARTITION_REFERENCE_VIOLATION: BUGCHECK_ERROR = 398;
+pub const KERNEL_SECURITY_CHECK_FAILURE: BUGCHECK_ERROR = 313;
+pub const KERNEL_STACK_INPAGE_ERROR: BUGCHECK_ERROR = 119;
+pub const KERNEL_STACK_LOCKED_AT_EXIT: BUGCHECK_ERROR = 148;
+pub const KERNEL_STORAGE_SLOT_IN_USE: BUGCHECK_ERROR = 409;
+pub const KERNEL_THREAD_PRIORITY_FLOOR_VIOLATION: BUGCHECK_ERROR = 343;
+pub const KERNEL_WMI_INTERNAL: BUGCHECK_ERROR = 330;
+pub const KMODE_EXCEPTION_NOT_HANDLED: BUGCHECK_ERROR = 30;
 #[repr(C)]
 #[cfg(target_arch = "x86")]
 #[derive(Clone, Copy, Default)]
@@ -3183,8 +3407,8 @@ impl Default for KNONVOLATILE_CONTEXT_POINTERS {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const KernelMinidumpStatusCallback: MINIDUMP_CALLBACK_TYPE = 8i32;
-pub const LAST_CHANCE_CALLED_FROM_KMODE: BUGCHECK_ERROR = 21u32;
+pub const KernelMinidumpStatusCallback: MINIDUMP_CALLBACK_TYPE = 8;
+pub const LAST_CHANCE_CALLED_FROM_KMODE: BUGCHECK_ERROR = 21;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct LDT_ENTRY {
@@ -3210,22 +3434,22 @@ impl Default for LDT_ENTRY_0 {
 }
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
-pub struct LDT_ENTRY_0_1 {
-    pub _bitfield: u32,
-}
-#[repr(C)]
-#[derive(Clone, Copy, Default)]
 pub struct LDT_ENTRY_0_0 {
     pub BaseMid: u8,
     pub Flags1: u8,
     pub Flags2: u8,
     pub BaseHi: u8,
 }
-pub const LIVE_SYSTEM_DUMP: BUGCHECK_ERROR = 353u32;
-pub const LM_SERVER_INTERNAL_ERROR: BUGCHECK_ERROR = 84u32;
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+pub struct LDT_ENTRY_0_1 {
+    pub _bitfield: u32,
+}
+pub const LIVE_SYSTEM_DUMP: BUGCHECK_ERROR = 353;
+pub const LM_SERVER_INTERNAL_ERROR: BUGCHECK_ERROR = 84;
 #[repr(C)]
 #[cfg(target_arch = "x86")]
-#[cfg(all(feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
 #[derive(Clone, Copy)]
 pub struct LOADED_IMAGE {
     pub ModuleName: windows_sys::core::PSTR,
@@ -3236,15 +3460,15 @@ pub struct LOADED_IMAGE {
     pub NumberOfSections: u32,
     pub Sections: *mut IMAGE_SECTION_HEADER,
     pub Characteristics: IMAGE_FILE_CHARACTERISTICS2,
-    pub fSystemImage: bool,
-    pub fDOSImage: bool,
-    pub fReadOnly: bool,
+    pub fSystemImage: u8,
+    pub fDOSImage: u8,
+    pub fReadOnly: u8,
     pub Version: u8,
     pub Links: super::super::Kernel::LIST_ENTRY,
     pub SizeOfImage: u32,
 }
 #[cfg(target_arch = "x86")]
-#[cfg(all(feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
 impl Default for LOADED_IMAGE {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3252,7 +3476,7 @@ impl Default for LOADED_IMAGE {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(all(feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
 #[derive(Clone, Copy)]
 pub struct LOADED_IMAGE {
     pub ModuleName: windows_sys::core::PSTR,
@@ -3263,24 +3487,25 @@ pub struct LOADED_IMAGE {
     pub NumberOfSections: u32,
     pub Sections: *mut IMAGE_SECTION_HEADER,
     pub Characteristics: IMAGE_FILE_CHARACTERISTICS2,
-    pub fSystemImage: bool,
-    pub fDOSImage: bool,
-    pub fReadOnly: bool,
+    pub fSystemImage: u8,
+    pub fDOSImage: u8,
+    pub fReadOnly: u8,
     pub Version: u8,
     pub Links: super::super::Kernel::LIST_ENTRY,
     pub SizeOfImage: u32,
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(all(feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel", feature = "Win32_System_SystemInformation"))]
 impl Default for LOADED_IMAGE {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const LOADER_BLOCK_MISMATCH: BUGCHECK_ERROR = 256u32;
-pub const LOADER_ROLLBACK_DETECTED: BUGCHECK_ERROR = 406u32;
-pub const LOAD_DLL_DEBUG_EVENT: DEBUG_EVENT_CODE = 6u32;
+pub const LOADER_BLOCK_MISMATCH: BUGCHECK_ERROR = 256;
+pub const LOADER_ROLLBACK_DETECTED: BUGCHECK_ERROR = 406;
+pub const LOAD_DLL_DEBUG_EVENT: DEBUG_EVENT_CODE = 6;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct LOAD_DLL_DEBUG_INFO {
     pub hFile: super::super::super::Foundation::HANDLE,
@@ -3290,48 +3515,49 @@ pub struct LOAD_DLL_DEBUG_INFO {
     pub lpImageName: *mut core::ffi::c_void,
     pub fUnicode: u16,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for LOAD_DLL_DEBUG_INFO {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const LOCKED_PAGES_TRACKER_CORRUPTION: BUGCHECK_ERROR = 217u32;
+pub const LOCKED_PAGES_TRACKER_CORRUPTION: BUGCHECK_ERROR = 217;
 pub type LPCALL_BACK_USER_INTERRUPT_ROUTINE = Option<unsafe extern "system" fn() -> u32>;
-pub const LPC_INITIALIZATION_FAILED: BUGCHECK_ERROR = 106u32;
-#[cfg(feature = "Win32_System_Kernel")]
+pub const LPC_INITIALIZATION_FAILED: BUGCHECK_ERROR = 106;
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 pub type LPTOP_LEVEL_EXCEPTION_FILTER = Option<unsafe extern "system" fn(exceptioninfo: *const EXCEPTION_POINTERS) -> i32>;
-pub const LastReservedStream: MINIDUMP_STREAM_TYPE = 65535i32;
+pub const LastReservedStream: MINIDUMP_STREAM_TYPE = 65535;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct M128A {
     pub Low: u64,
     pub High: i64,
 }
-pub const MACHINE_CHECK_EXCEPTION: BUGCHECK_ERROR = 156u32;
-pub const MAILSLOT_FILE_SYSTEM: BUGCHECK_ERROR = 82u32;
-pub const MANUALLY_INITIATED_BLACKSCREEN_HOTKEY_LIVE_DUMP: BUGCHECK_ERROR = 8648u32;
-pub const MANUALLY_INITIATED_CRASH: BUGCHECK_ERROR = 226u32;
-pub const MANUALLY_INITIATED_CRASH1: BUGCHECK_ERROR = 3735936685u32;
-pub const MANUALLY_INITIATED_POWER_BUTTON_HOLD: BUGCHECK_ERROR = 456u32;
-pub const MANUALLY_INITIATED_POWER_BUTTON_HOLD_LIVE_DUMP: BUGCHECK_ERROR = 4552u32;
-pub const MAXIMUM_WAIT_OBJECTS_EXCEEDED: BUGCHECK_ERROR = 12u32;
-pub const MAX_SYM_NAME: u32 = 2000u32;
-pub const MBR_CHECKSUM_MISMATCH: BUGCHECK_ERROR = 139u32;
-pub const MDL_CACHE: BUGCHECK_ERROR = 500u32;
-pub const MEMORY1_INITIALIZATION_FAILED: BUGCHECK_ERROR = 101u32;
-pub const MEMORY_IMAGE_CORRUPT: BUGCHECK_ERROR = 162u32;
-pub const MEMORY_MANAGEMENT: BUGCHECK_ERROR = 26u32;
-pub const MICROCODE_REVISION_MISMATCH: BUGCHECK_ERROR = 382u32;
+pub const MACHINE_CHECK_EXCEPTION: BUGCHECK_ERROR = 156;
+pub const MAILSLOT_FILE_SYSTEM: BUGCHECK_ERROR = 82;
+pub const MANUALLY_INITIATED_BLACKSCREEN_HOTKEY_LIVE_DUMP: BUGCHECK_ERROR = 8648;
+pub const MANUALLY_INITIATED_CRASH: BUGCHECK_ERROR = 226;
+pub const MANUALLY_INITIATED_CRASH1: BUGCHECK_ERROR = 3735936685;
+pub const MANUALLY_INITIATED_POWER_BUTTON_HOLD: BUGCHECK_ERROR = 456;
+pub const MANUALLY_INITIATED_POWER_BUTTON_HOLD_LIVE_DUMP: BUGCHECK_ERROR = 4552;
+pub const MAXIMUM_WAIT_OBJECTS_EXCEEDED: BUGCHECK_ERROR = 12;
+pub const MAX_SYM_NAME: u32 = 2000;
+pub const MBR_CHECKSUM_MISMATCH: BUGCHECK_ERROR = 139;
+pub const MDL_CACHE: BUGCHECK_ERROR = 500;
+pub const MEMORY1_INITIALIZATION_FAILED: BUGCHECK_ERROR = 101;
+pub const MEMORY_IMAGE_CORRUPT: BUGCHECK_ERROR = 162;
+pub const MEMORY_MANAGEMENT: BUGCHECK_ERROR = 26;
+pub const MICROCODE_REVISION_MISMATCH: BUGCHECK_ERROR = 382;
 #[repr(C)]
 #[cfg(target_arch = "x86")]
-#[cfg(all(feature = "Win32_Storage_FileSystem", feature = "Win32_System_Kernel", feature = "Win32_System_Memory"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Storage_FileSystem", feature = "Win32_System_Kernel", feature = "Win32_System_Memory"))]
 #[derive(Clone, Copy)]
 pub struct MINIDUMP_CALLBACK_INFORMATION {
     pub CallbackRoutine: MINIDUMP_CALLBACK_ROUTINE,
     pub CallbackParam: *mut core::ffi::c_void,
 }
 #[cfg(target_arch = "x86")]
-#[cfg(all(feature = "Win32_Storage_FileSystem", feature = "Win32_System_Kernel", feature = "Win32_System_Memory"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Storage_FileSystem", feature = "Win32_System_Kernel", feature = "Win32_System_Memory"))]
 impl Default for MINIDUMP_CALLBACK_INFORMATION {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3339,21 +3565,21 @@ impl Default for MINIDUMP_CALLBACK_INFORMATION {
 }
 #[repr(C, packed(4))]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(all(feature = "Win32_Storage_FileSystem", feature = "Win32_System_Kernel", feature = "Win32_System_Memory"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Storage_FileSystem", feature = "Win32_System_Kernel", feature = "Win32_System_Memory"))]
 #[derive(Clone, Copy)]
 pub struct MINIDUMP_CALLBACK_INFORMATION {
     pub CallbackRoutine: MINIDUMP_CALLBACK_ROUTINE,
     pub CallbackParam: *mut core::ffi::c_void,
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(all(feature = "Win32_Storage_FileSystem", feature = "Win32_System_Kernel", feature = "Win32_System_Memory"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Storage_FileSystem", feature = "Win32_System_Kernel", feature = "Win32_System_Memory"))]
 impl Default for MINIDUMP_CALLBACK_INFORMATION {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C, packed(4))]
-#[cfg(all(feature = "Win32_Storage_FileSystem", feature = "Win32_System_Kernel"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Storage_FileSystem", feature = "Win32_System_Kernel"))]
 #[derive(Clone, Copy)]
 pub struct MINIDUMP_CALLBACK_INPUT {
     pub ProcessId: u32,
@@ -3361,14 +3587,14 @@ pub struct MINIDUMP_CALLBACK_INPUT {
     pub CallbackType: u32,
     pub Anonymous: MINIDUMP_CALLBACK_INPUT_0,
 }
-#[cfg(all(feature = "Win32_Storage_FileSystem", feature = "Win32_System_Kernel"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Storage_FileSystem", feature = "Win32_System_Kernel"))]
 impl Default for MINIDUMP_CALLBACK_INPUT {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
-#[cfg(all(feature = "Win32_Storage_FileSystem", feature = "Win32_System_Kernel"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Storage_FileSystem", feature = "Win32_System_Kernel"))]
 #[derive(Clone, Copy)]
 pub union MINIDUMP_CALLBACK_INPUT_0 {
     pub Status: windows_sys::core::HRESULT,
@@ -3384,26 +3610,26 @@ pub union MINIDUMP_CALLBACK_INPUT_0 {
     pub VmPreRead: MINIDUMP_VM_PRE_READ_CALLBACK,
     pub VmPostRead: MINIDUMP_VM_POST_READ_CALLBACK,
 }
-#[cfg(all(feature = "Win32_Storage_FileSystem", feature = "Win32_System_Kernel"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Storage_FileSystem", feature = "Win32_System_Kernel"))]
 impl Default for MINIDUMP_CALLBACK_INPUT_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C, packed(4))]
-#[cfg(feature = "Win32_System_Memory")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Memory"))]
 #[derive(Clone, Copy)]
 pub struct MINIDUMP_CALLBACK_OUTPUT {
     pub Anonymous: MINIDUMP_CALLBACK_OUTPUT_0,
 }
-#[cfg(feature = "Win32_System_Memory")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Memory"))]
 impl Default for MINIDUMP_CALLBACK_OUTPUT {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_System_Memory")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Memory"))]
 #[derive(Clone, Copy)]
 pub union MINIDUMP_CALLBACK_OUTPUT_0 {
     pub ModuleWriteFlags: u32,
@@ -3417,48 +3643,48 @@ pub union MINIDUMP_CALLBACK_OUTPUT_0 {
     pub Anonymous5: MINIDUMP_CALLBACK_OUTPUT_0_4,
     pub Status: windows_sys::core::HRESULT,
 }
-#[cfg(feature = "Win32_System_Memory")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Memory"))]
 impl Default for MINIDUMP_CALLBACK_OUTPUT_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C, packed(4))]
-#[cfg(feature = "Win32_System_Memory")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Memory"))]
 #[derive(Clone, Copy, Default)]
 pub struct MINIDUMP_CALLBACK_OUTPUT_0_0 {
     pub MemoryBase: u64,
     pub MemorySize: u32,
 }
 #[repr(C)]
-#[cfg(feature = "Win32_System_Memory")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Memory"))]
 #[derive(Clone, Copy, Default)]
 pub struct MINIDUMP_CALLBACK_OUTPUT_0_1 {
     pub CheckCancel: windows_sys::core::BOOL,
     pub Cancel: windows_sys::core::BOOL,
 }
 #[repr(C)]
-#[cfg(feature = "Win32_System_Memory")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Memory"))]
 #[derive(Clone, Copy, Default)]
 pub struct MINIDUMP_CALLBACK_OUTPUT_0_2 {
     pub VmRegion: MINIDUMP_MEMORY_INFO,
     pub Continue: windows_sys::core::BOOL,
 }
 #[repr(C)]
-#[cfg(feature = "Win32_System_Memory")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Memory"))]
 #[derive(Clone, Copy, Default)]
 pub struct MINIDUMP_CALLBACK_OUTPUT_0_3 {
     pub VmQueryStatus: windows_sys::core::HRESULT,
     pub VmQueryResult: MINIDUMP_MEMORY_INFO,
 }
 #[repr(C)]
-#[cfg(feature = "Win32_System_Memory")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Memory"))]
 #[derive(Clone, Copy, Default)]
 pub struct MINIDUMP_CALLBACK_OUTPUT_0_4 {
     pub VmReadStatus: windows_sys::core::HRESULT,
     pub VmReadBytesCompleted: u32,
 }
-#[cfg(all(feature = "Win32_Storage_FileSystem", feature = "Win32_System_Kernel", feature = "Win32_System_Memory"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Storage_FileSystem", feature = "Win32_System_Kernel", feature = "Win32_System_Memory"))]
 pub type MINIDUMP_CALLBACK_ROUTINE = Option<unsafe extern "system" fn(callbackparam: *mut core::ffi::c_void, callbackinput: *const MINIDUMP_CALLBACK_INPUT, callbackoutput: *mut MINIDUMP_CALLBACK_OUTPUT) -> windows_sys::core::BOOL>;
 pub type MINIDUMP_CALLBACK_TYPE = i32;
 #[repr(C, packed(4))]
@@ -3485,7 +3711,7 @@ impl Default for MINIDUMP_EXCEPTION {
 }
 #[repr(C)]
 #[cfg(target_arch = "x86")]
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 #[derive(Clone, Copy)]
 pub struct MINIDUMP_EXCEPTION_INFORMATION {
     pub ThreadId: u32,
@@ -3493,7 +3719,7 @@ pub struct MINIDUMP_EXCEPTION_INFORMATION {
     pub ClientPointers: windows_sys::core::BOOL,
 }
 #[cfg(target_arch = "x86")]
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 impl Default for MINIDUMP_EXCEPTION_INFORMATION {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3501,7 +3727,7 @@ impl Default for MINIDUMP_EXCEPTION_INFORMATION {
 }
 #[repr(C, packed(4))]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 #[derive(Clone, Copy)]
 pub struct MINIDUMP_EXCEPTION_INFORMATION {
     pub ThreadId: u32,
@@ -3509,7 +3735,7 @@ pub struct MINIDUMP_EXCEPTION_INFORMATION {
     pub ClientPointers: windows_sys::core::BOOL,
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 impl Default for MINIDUMP_EXCEPTION_INFORMATION {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3636,6 +3862,7 @@ pub struct MINIDUMP_INCLUDE_THREAD_CALLBACK {
     pub ThreadId: u32,
 }
 #[repr(C, packed(4))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct MINIDUMP_IO_CALLBACK {
     pub Handle: super::super::super::Foundation::HANDLE,
@@ -3643,6 +3870,7 @@ pub struct MINIDUMP_IO_CALLBACK {
     pub Buffer: *mut core::ffi::c_void,
     pub BufferBytes: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for MINIDUMP_IO_CALLBACK {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3716,15 +3944,15 @@ impl Default for MINIDUMP_MEMORY_LIST {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const MINIDUMP_MISC1_PROCESSOR_POWER_INFO: u32 = 4u32;
-pub const MINIDUMP_MISC1_PROCESS_ID: MINIDUMP_MISC_INFO_FLAGS = 1u32;
-pub const MINIDUMP_MISC1_PROCESS_TIMES: MINIDUMP_MISC_INFO_FLAGS = 2u32;
-pub const MINIDUMP_MISC3_PROCESS_EXECUTE_FLAGS: u32 = 32u32;
-pub const MINIDUMP_MISC3_PROCESS_INTEGRITY: u32 = 16u32;
-pub const MINIDUMP_MISC3_PROTECTED_PROCESS: u32 = 128u32;
-pub const MINIDUMP_MISC3_TIMEZONE: u32 = 64u32;
-pub const MINIDUMP_MISC4_BUILDSTRING: u32 = 256u32;
-pub const MINIDUMP_MISC5_PROCESS_COOKIE: u32 = 512u32;
+pub const MINIDUMP_MISC1_PROCESSOR_POWER_INFO: u32 = 4;
+pub const MINIDUMP_MISC1_PROCESS_ID: MINIDUMP_MISC_INFO_FLAGS = 1;
+pub const MINIDUMP_MISC1_PROCESS_TIMES: MINIDUMP_MISC_INFO_FLAGS = 2;
+pub const MINIDUMP_MISC3_PROCESS_EXECUTE_FLAGS: u32 = 32;
+pub const MINIDUMP_MISC3_PROCESS_INTEGRITY: u32 = 16;
+pub const MINIDUMP_MISC3_PROTECTED_PROCESS: u32 = 128;
+pub const MINIDUMP_MISC3_TIMEZONE: u32 = 64;
+pub const MINIDUMP_MISC4_BUILDSTRING: u32 = 256;
+pub const MINIDUMP_MISC5_PROCESS_COOKIE: u32 = 512;
 #[repr(C, packed(4))]
 #[derive(Clone, Copy, Default)]
 pub struct MINIDUMP_MISC_INFO {
@@ -3751,7 +3979,7 @@ pub struct MINIDUMP_MISC_INFO_2 {
     pub ProcessorCurrentIdleState: u32,
 }
 #[repr(C, packed(4))]
-#[cfg(feature = "Win32_System_Time")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Time"))]
 #[derive(Clone, Copy, Default)]
 pub struct MINIDUMP_MISC_INFO_3 {
     pub SizeOfInfo: u32,
@@ -3772,7 +4000,7 @@ pub struct MINIDUMP_MISC_INFO_3 {
     pub TimeZone: super::super::Time::TIME_ZONE_INFORMATION,
 }
 #[repr(C, packed(4))]
-#[cfg(feature = "Win32_System_Time")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Time"))]
 #[derive(Clone, Copy)]
 pub struct MINIDUMP_MISC_INFO_4 {
     pub SizeOfInfo: u32,
@@ -3794,14 +4022,14 @@ pub struct MINIDUMP_MISC_INFO_4 {
     pub BuildString: [u16; 260],
     pub DbgBldStr: [u16; 40],
 }
-#[cfg(feature = "Win32_System_Time")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Time"))]
 impl Default for MINIDUMP_MISC_INFO_4 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C, packed(4))]
-#[cfg(feature = "Win32_System_Time")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Time"))]
 #[derive(Clone, Copy)]
 pub struct MINIDUMP_MISC_INFO_5 {
     pub SizeOfInfo: u32,
@@ -3825,7 +4053,7 @@ pub struct MINIDUMP_MISC_INFO_5 {
     pub XStateData: XSTATE_CONFIG_FEATURE_MSC_INFO,
     pub ProcessCookie: u32,
 }
-#[cfg(feature = "Win32_System_Time")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Time"))]
 impl Default for MINIDUMP_MISC_INFO_5 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3881,7 +4109,7 @@ impl Default for MINIDUMP_MODULE_LIST {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const MINIDUMP_PROCESS_VM_COUNTERS: u32 = 1u32;
+pub const MINIDUMP_PROCESS_VM_COUNTERS: u32 = 1;
 #[repr(C, packed(4))]
 #[derive(Clone, Copy, Default)]
 pub struct MINIDUMP_PROCESS_VM_COUNTERS_1 {
@@ -3922,10 +4150,10 @@ pub struct MINIDUMP_PROCESS_VM_COUNTERS_2 {
     pub JobPrivateCommitLimit: u64,
     pub JobTotalCommitLimit: u64,
 }
-pub const MINIDUMP_PROCESS_VM_COUNTERS_EX: u32 = 4u32;
-pub const MINIDUMP_PROCESS_VM_COUNTERS_EX2: u32 = 8u32;
-pub const MINIDUMP_PROCESS_VM_COUNTERS_JOB: u32 = 16u32;
-pub const MINIDUMP_PROCESS_VM_COUNTERS_VIRTUALSIZE: u32 = 2u32;
+pub const MINIDUMP_PROCESS_VM_COUNTERS_EX: u32 = 4;
+pub const MINIDUMP_PROCESS_VM_COUNTERS_EX2: u32 = 8;
+pub const MINIDUMP_PROCESS_VM_COUNTERS_JOB: u32 = 16;
+pub const MINIDUMP_PROCESS_VM_COUNTERS_VIRTUALSIZE: u32 = 2;
 #[repr(C, packed(4))]
 #[derive(Clone, Copy, Default)]
 pub struct MINIDUMP_READ_MEMORY_FAILURE_CALLBACK {
@@ -3946,10 +4174,10 @@ impl Default for MINIDUMP_STRING {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const MINIDUMP_SYSMEMINFO1_BASICPERF: u32 = 2u32;
-pub const MINIDUMP_SYSMEMINFO1_FILECACHE_TRANSITIONREPURPOSECOUNT_FLAGS: u32 = 1u32;
-pub const MINIDUMP_SYSMEMINFO1_PERF_CCTOTALDIRTYPAGES_CCDIRTYPAGETHRESHOLD: u32 = 4u32;
-pub const MINIDUMP_SYSMEMINFO1_PERF_RESIDENTAVAILABLEPAGES_SHAREDCOMMITPAGES: u32 = 8u32;
+pub const MINIDUMP_SYSMEMINFO1_BASICPERF: u32 = 2;
+pub const MINIDUMP_SYSMEMINFO1_FILECACHE_TRANSITIONREPURPOSECOUNT_FLAGS: u32 = 1;
+pub const MINIDUMP_SYSMEMINFO1_PERF_CCTOTALDIRTYPAGES_CCDIRTYPAGETHRESHOLD: u32 = 4;
+pub const MINIDUMP_SYSMEMINFO1_PERF_RESIDENTAVAILABLEPAGES_SHAREDCOMMITPAGES: u32 = 8;
 #[repr(C, packed(4))]
 #[derive(Clone, Copy, Default)]
 pub struct MINIDUMP_SYSTEM_BASIC_INFORMATION {
@@ -4152,7 +4380,7 @@ pub struct MINIDUMP_THREAD {
 }
 #[repr(C, packed(4))]
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 #[derive(Clone, Copy)]
 pub struct MINIDUMP_THREAD_CALLBACK {
     pub ThreadId: u32,
@@ -4163,7 +4391,7 @@ pub struct MINIDUMP_THREAD_CALLBACK {
     pub StackEnd: u64,
 }
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 impl Default for MINIDUMP_THREAD_CALLBACK {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -4171,7 +4399,7 @@ impl Default for MINIDUMP_THREAD_CALLBACK {
 }
 #[repr(C, packed(4))]
 #[cfg(target_arch = "aarch64")]
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 #[derive(Clone, Copy)]
 pub struct MINIDUMP_THREAD_CALLBACK {
     pub ThreadId: u32,
@@ -4183,7 +4411,7 @@ pub struct MINIDUMP_THREAD_CALLBACK {
     pub StackEnd: u64,
 }
 #[cfg(target_arch = "aarch64")]
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 impl Default for MINIDUMP_THREAD_CALLBACK {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -4203,7 +4431,7 @@ pub struct MINIDUMP_THREAD_EX {
 }
 #[repr(C, packed(4))]
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 #[derive(Clone, Copy)]
 pub struct MINIDUMP_THREAD_EX_CALLBACK {
     pub ThreadId: u32,
@@ -4216,7 +4444,7 @@ pub struct MINIDUMP_THREAD_EX_CALLBACK {
     pub BackingStoreEnd: u64,
 }
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 impl Default for MINIDUMP_THREAD_EX_CALLBACK {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -4224,7 +4452,7 @@ impl Default for MINIDUMP_THREAD_EX_CALLBACK {
 }
 #[repr(C, packed(4))]
 #[cfg(target_arch = "aarch64")]
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 #[derive(Clone, Copy)]
 pub struct MINIDUMP_THREAD_EX_CALLBACK {
     pub ThreadId: u32,
@@ -4238,7 +4466,7 @@ pub struct MINIDUMP_THREAD_EX_CALLBACK {
     pub BackingStoreEnd: u64,
 }
 #[cfg(target_arch = "aarch64")]
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 impl Default for MINIDUMP_THREAD_EX_CALLBACK {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -4270,11 +4498,11 @@ pub struct MINIDUMP_THREAD_INFO {
     pub Affinity: u64,
 }
 pub type MINIDUMP_THREAD_INFO_DUMP_FLAGS = u32;
-pub const MINIDUMP_THREAD_INFO_ERROR_THREAD: MINIDUMP_THREAD_INFO_DUMP_FLAGS = 1u32;
-pub const MINIDUMP_THREAD_INFO_EXITED_THREAD: MINIDUMP_THREAD_INFO_DUMP_FLAGS = 4u32;
-pub const MINIDUMP_THREAD_INFO_INVALID_CONTEXT: MINIDUMP_THREAD_INFO_DUMP_FLAGS = 16u32;
-pub const MINIDUMP_THREAD_INFO_INVALID_INFO: MINIDUMP_THREAD_INFO_DUMP_FLAGS = 8u32;
-pub const MINIDUMP_THREAD_INFO_INVALID_TEB: MINIDUMP_THREAD_INFO_DUMP_FLAGS = 32u32;
+pub const MINIDUMP_THREAD_INFO_ERROR_THREAD: MINIDUMP_THREAD_INFO_DUMP_FLAGS = 1;
+pub const MINIDUMP_THREAD_INFO_EXITED_THREAD: MINIDUMP_THREAD_INFO_DUMP_FLAGS = 4;
+pub const MINIDUMP_THREAD_INFO_INVALID_CONTEXT: MINIDUMP_THREAD_INFO_DUMP_FLAGS = 16;
+pub const MINIDUMP_THREAD_INFO_INVALID_INFO: MINIDUMP_THREAD_INFO_DUMP_FLAGS = 8;
+pub const MINIDUMP_THREAD_INFO_INVALID_TEB: MINIDUMP_THREAD_INFO_DUMP_FLAGS = 32;
 #[repr(C, packed(4))]
 #[derive(Clone, Copy, Default)]
 pub struct MINIDUMP_THREAD_INFO_LIST {
@@ -4282,7 +4510,7 @@ pub struct MINIDUMP_THREAD_INFO_LIST {
     pub SizeOfEntry: u32,
     pub NumberOfEntries: u32,
 }
-pub const MINIDUMP_THREAD_INFO_WRITING_THREAD: MINIDUMP_THREAD_INFO_DUMP_FLAGS = 2u32;
+pub const MINIDUMP_THREAD_INFO_WRITING_THREAD: MINIDUMP_THREAD_INFO_DUMP_FLAGS = 2;
 #[repr(C, packed(4))]
 #[derive(Clone, Copy)]
 pub struct MINIDUMP_THREAD_LIST {
@@ -4403,7 +4631,7 @@ impl Default for MINIDUMP_USER_STREAM_INFORMATION {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const MINIDUMP_VERSION: u32 = 42899u32;
+pub const MINIDUMP_VERSION: u32 = 42899;
 #[repr(C, packed(4))]
 #[derive(Clone, Copy)]
 pub struct MINIDUMP_VM_POST_READ_CALLBACK {
@@ -4435,8 +4663,8 @@ impl Default for MINIDUMP_VM_PRE_READ_CALLBACK {
 pub struct MINIDUMP_VM_QUERY_CALLBACK {
     pub Offset: u64,
 }
-pub const MISALIGNED_POINTER_PARAMETER: BUGCHECK_ERROR = 502u32;
-pub const MISMATCHED_HAL: BUGCHECK_ERROR = 121u32;
+pub const MISALIGNED_POINTER_PARAMETER: BUGCHECK_ERROR = 502;
+pub const MISMATCHED_HAL: BUGCHECK_ERROR = 121;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct MODLOAD_CVMISC {
@@ -4481,128 +4709,128 @@ impl Default for MODULE_TYPE_INFO {
     }
 }
 pub type MODULE_WRITE_FLAGS = i32;
-pub const MPSDRV_QUERY_USER: BUGCHECK_ERROR = 1073742318u32;
-pub const MSRPC_STATE_VIOLATION: BUGCHECK_ERROR = 274u32;
-pub const MSSECCORE_ASSERTION_FAILURE: BUGCHECK_ERROR = 503u32;
-pub const MUI_NO_VALID_SYSTEM_LANGUAGE: BUGCHECK_ERROR = 298u32;
-pub const MULTIPLE_IRP_COMPLETE_REQUESTS: BUGCHECK_ERROR = 68u32;
-pub const MULTIPROCESSOR_CONFIGURATION_NOT_SUPPORTED: BUGCHECK_ERROR = 62u32;
-pub const MUP_FILE_SYSTEM: BUGCHECK_ERROR = 259u32;
-pub const MUST_SUCCEED_POOL_EMPTY: BUGCHECK_ERROR = 65u32;
-pub const MUTEX_ALREADY_OWNED: BUGCHECK_ERROR = 191u32;
-pub const MUTEX_LEVEL_NUMBER_VIOLATION: BUGCHECK_ERROR = 13u32;
-pub const Memory64ListStream: MINIDUMP_STREAM_TYPE = 9i32;
-pub const MemoryCallback: MINIDUMP_CALLBACK_TYPE = 5i32;
-pub const MemoryInfoListStream: MINIDUMP_STREAM_TYPE = 16i32;
-pub const MemoryListStream: MINIDUMP_STREAM_TYPE = 5i32;
-pub const MiniDumpFilterMemory: MINIDUMP_TYPE = 8i32;
-pub const MiniDumpFilterModulePaths: MINIDUMP_TYPE = 128i32;
-pub const MiniDumpFilterTriage: MINIDUMP_TYPE = 1048576i32;
-pub const MiniDumpFilterWriteCombinedMemory: MINIDUMP_TYPE = 16777216i32;
-pub const MiniDumpIgnoreInaccessibleMemory: MINIDUMP_TYPE = 131072i32;
-pub const MiniDumpNormal: MINIDUMP_TYPE = 0i32;
-pub const MiniDumpScanInaccessiblePartialPages: MINIDUMP_TYPE = 8388608i32;
-pub const MiniDumpScanMemory: MINIDUMP_TYPE = 16i32;
-pub const MiniDumpValidTypeFlags: MINIDUMP_TYPE = 33554431i32;
-pub const MiniDumpWithAvxXStateContext: MINIDUMP_TYPE = 2097152i32;
-pub const MiniDumpWithCodeSegs: MINIDUMP_TYPE = 8192i32;
-pub const MiniDumpWithDataSegs: MINIDUMP_TYPE = 1i32;
-pub const MiniDumpWithFullAuxiliaryState: MINIDUMP_TYPE = 32768i32;
-pub const MiniDumpWithFullMemory: MINIDUMP_TYPE = 2i32;
-pub const MiniDumpWithFullMemoryInfo: MINIDUMP_TYPE = 2048i32;
-pub const MiniDumpWithHandleData: MINIDUMP_TYPE = 4i32;
-pub const MiniDumpWithIndirectlyReferencedMemory: MINIDUMP_TYPE = 64i32;
-pub const MiniDumpWithIptTrace: MINIDUMP_TYPE = 4194304i32;
-pub const MiniDumpWithModuleHeaders: MINIDUMP_TYPE = 524288i32;
-pub const MiniDumpWithPrivateReadWriteMemory: MINIDUMP_TYPE = 512i32;
-pub const MiniDumpWithPrivateWriteCopyMemory: MINIDUMP_TYPE = 65536i32;
-pub const MiniDumpWithProcessThreadData: MINIDUMP_TYPE = 256i32;
-pub const MiniDumpWithThreadInfo: MINIDUMP_TYPE = 4096i32;
-pub const MiniDumpWithTokenInformation: MINIDUMP_TYPE = 262144i32;
-pub const MiniDumpWithUnloadedModules: MINIDUMP_TYPE = 32i32;
-pub const MiniDumpWithoutAuxiliaryState: MINIDUMP_TYPE = 16384i32;
-pub const MiniDumpWithoutOptionalData: MINIDUMP_TYPE = 1024i32;
-pub const MiniEventInformation1: MINIDUMP_HANDLE_OBJECT_INFORMATION_TYPE = 6i32;
-pub const MiniHandleObjectInformationNone: MINIDUMP_HANDLE_OBJECT_INFORMATION_TYPE = 0i32;
-pub const MiniHandleObjectInformationTypeMax: MINIDUMP_HANDLE_OBJECT_INFORMATION_TYPE = 9i32;
-pub const MiniMutantInformation1: MINIDUMP_HANDLE_OBJECT_INFORMATION_TYPE = 2i32;
-pub const MiniMutantInformation2: MINIDUMP_HANDLE_OBJECT_INFORMATION_TYPE = 3i32;
-pub const MiniProcessInformation1: MINIDUMP_HANDLE_OBJECT_INFORMATION_TYPE = 4i32;
-pub const MiniProcessInformation2: MINIDUMP_HANDLE_OBJECT_INFORMATION_TYPE = 5i32;
-pub const MiniSecondaryValidFlags: MINIDUMP_SECONDARY_FLAGS = 1i32;
-pub const MiniSecondaryWithoutPowerInfo: MINIDUMP_SECONDARY_FLAGS = 1i32;
-pub const MiniSectionInformation1: MINIDUMP_HANDLE_OBJECT_INFORMATION_TYPE = 7i32;
-pub const MiniSemaphoreInformation1: MINIDUMP_HANDLE_OBJECT_INFORMATION_TYPE = 8i32;
-pub const MiniThreadInformation1: MINIDUMP_HANDLE_OBJECT_INFORMATION_TYPE = 1i32;
-pub const MiscInfoStream: MINIDUMP_STREAM_TYPE = 15i32;
-pub const ModuleCallback: MINIDUMP_CALLBACK_TYPE = 0i32;
-pub const ModuleListStream: MINIDUMP_STREAM_TYPE = 4i32;
-pub const ModuleReferencedByMemory: MODULE_WRITE_FLAGS = 16i32;
-pub const ModuleWriteCodeSegs: MODULE_WRITE_FLAGS = 64i32;
-pub const ModuleWriteCvRecord: MODULE_WRITE_FLAGS = 8i32;
-pub const ModuleWriteDataSeg: MODULE_WRITE_FLAGS = 2i32;
-pub const ModuleWriteMiscRecord: MODULE_WRITE_FLAGS = 4i32;
-pub const ModuleWriteModule: MODULE_WRITE_FLAGS = 1i32;
-pub const ModuleWriteTlsData: MODULE_WRITE_FLAGS = 32i32;
-pub const NDIS_INTERNAL_ERROR: BUGCHECK_ERROR = 79u32;
-pub const NDIS_NET_BUFFER_LIST_INFO_ILLEGALLY_TRANSFERRED: BUGCHECK_ERROR = 326u32;
-pub const NETIO_INVALID_POOL_CALLER: BUGCHECK_ERROR = 294u32;
-pub const NETWORK_BOOT_DUPLICATE_ADDRESS: BUGCHECK_ERROR = 188u32;
-pub const NETWORK_BOOT_INITIALIZATION_FAILED: BUGCHECK_ERROR = 187u32;
-pub const NMI_HARDWARE_FAILURE: BUGCHECK_ERROR = 128u32;
-pub const NMR_INVALID_STATE: BUGCHECK_ERROR = 293u32;
-pub const NO_BOOT_DEVICE: BUGCHECK_ERROR = 83u32;
-pub const NO_EXCEPTION_HANDLING_SUPPORT: BUGCHECK_ERROR = 11u32;
-pub const NO_MORE_IRP_STACK_LOCATIONS: BUGCHECK_ERROR = 53u32;
-pub const NO_MORE_SYSTEM_PTES: BUGCHECK_ERROR = 63u32;
-pub const NO_PAGES_AVAILABLE: BUGCHECK_ERROR = 77u32;
-pub const NO_SPIN_LOCK_AVAILABLE: BUGCHECK_ERROR = 29u32;
-pub const NO_SUCH_PARTITION: BUGCHECK_ERROR = 67u32;
-pub const NO_USER_MODE_CONTEXT: BUGCHECK_ERROR = 14u32;
-pub const NPFS_FILE_SYSTEM: BUGCHECK_ERROR = 37u32;
-pub const NTFS_FILE_SYSTEM: BUGCHECK_ERROR = 36u32;
-pub const NTHV_GUEST_ERROR: BUGCHECK_ERROR = 280u32;
-pub const NUM_SSRVOPTS: u32 = 32u32;
-pub const NumSymTypes: SYM_TYPE = 9i32;
-pub const OBJECT1_INITIALIZATION_FAILED: BUGCHECK_ERROR = 98u32;
-pub const OBJECT_ATTRIB_ACCESS_FINAL: OBJECT_ATTRIB_FLAGS = 32768i32;
-pub const OBJECT_ATTRIB_ACCESS_PRIVATE: OBJECT_ATTRIB_FLAGS = 8192i32;
-pub const OBJECT_ATTRIB_ACCESS_PROTECTED: OBJECT_ATTRIB_FLAGS = 16384i32;
-pub const OBJECT_ATTRIB_ACCESS_PUBLIC: OBJECT_ATTRIB_FLAGS = 4096i32;
+pub const MPSDRV_QUERY_USER: BUGCHECK_ERROR = 1073742318;
+pub const MSRPC_STATE_VIOLATION: BUGCHECK_ERROR = 274;
+pub const MSSECCORE_ASSERTION_FAILURE: BUGCHECK_ERROR = 503;
+pub const MUI_NO_VALID_SYSTEM_LANGUAGE: BUGCHECK_ERROR = 298;
+pub const MULTIPLE_IRP_COMPLETE_REQUESTS: BUGCHECK_ERROR = 68;
+pub const MULTIPROCESSOR_CONFIGURATION_NOT_SUPPORTED: BUGCHECK_ERROR = 62;
+pub const MUP_FILE_SYSTEM: BUGCHECK_ERROR = 259;
+pub const MUST_SUCCEED_POOL_EMPTY: BUGCHECK_ERROR = 65;
+pub const MUTEX_ALREADY_OWNED: BUGCHECK_ERROR = 191;
+pub const MUTEX_LEVEL_NUMBER_VIOLATION: BUGCHECK_ERROR = 13;
+pub const Memory64ListStream: MINIDUMP_STREAM_TYPE = 9;
+pub const MemoryCallback: MINIDUMP_CALLBACK_TYPE = 5;
+pub const MemoryInfoListStream: MINIDUMP_STREAM_TYPE = 16;
+pub const MemoryListStream: MINIDUMP_STREAM_TYPE = 5;
+pub const MiniDumpFilterMemory: MINIDUMP_TYPE = 8;
+pub const MiniDumpFilterModulePaths: MINIDUMP_TYPE = 128;
+pub const MiniDumpFilterTriage: MINIDUMP_TYPE = 1048576;
+pub const MiniDumpFilterWriteCombinedMemory: MINIDUMP_TYPE = 16777216;
+pub const MiniDumpIgnoreInaccessibleMemory: MINIDUMP_TYPE = 131072;
+pub const MiniDumpNormal: MINIDUMP_TYPE = 0;
+pub const MiniDumpScanInaccessiblePartialPages: MINIDUMP_TYPE = 8388608;
+pub const MiniDumpScanMemory: MINIDUMP_TYPE = 16;
+pub const MiniDumpValidTypeFlags: MINIDUMP_TYPE = 33554431;
+pub const MiniDumpWithAvxXStateContext: MINIDUMP_TYPE = 2097152;
+pub const MiniDumpWithCodeSegs: MINIDUMP_TYPE = 8192;
+pub const MiniDumpWithDataSegs: MINIDUMP_TYPE = 1;
+pub const MiniDumpWithFullAuxiliaryState: MINIDUMP_TYPE = 32768;
+pub const MiniDumpWithFullMemory: MINIDUMP_TYPE = 2;
+pub const MiniDumpWithFullMemoryInfo: MINIDUMP_TYPE = 2048;
+pub const MiniDumpWithHandleData: MINIDUMP_TYPE = 4;
+pub const MiniDumpWithIndirectlyReferencedMemory: MINIDUMP_TYPE = 64;
+pub const MiniDumpWithIptTrace: MINIDUMP_TYPE = 4194304;
+pub const MiniDumpWithModuleHeaders: MINIDUMP_TYPE = 524288;
+pub const MiniDumpWithPrivateReadWriteMemory: MINIDUMP_TYPE = 512;
+pub const MiniDumpWithPrivateWriteCopyMemory: MINIDUMP_TYPE = 65536;
+pub const MiniDumpWithProcessThreadData: MINIDUMP_TYPE = 256;
+pub const MiniDumpWithThreadInfo: MINIDUMP_TYPE = 4096;
+pub const MiniDumpWithTokenInformation: MINIDUMP_TYPE = 262144;
+pub const MiniDumpWithUnloadedModules: MINIDUMP_TYPE = 32;
+pub const MiniDumpWithoutAuxiliaryState: MINIDUMP_TYPE = 16384;
+pub const MiniDumpWithoutOptionalData: MINIDUMP_TYPE = 1024;
+pub const MiniEventInformation1: MINIDUMP_HANDLE_OBJECT_INFORMATION_TYPE = 6;
+pub const MiniHandleObjectInformationNone: MINIDUMP_HANDLE_OBJECT_INFORMATION_TYPE = 0;
+pub const MiniHandleObjectInformationTypeMax: MINIDUMP_HANDLE_OBJECT_INFORMATION_TYPE = 9;
+pub const MiniMutantInformation1: MINIDUMP_HANDLE_OBJECT_INFORMATION_TYPE = 2;
+pub const MiniMutantInformation2: MINIDUMP_HANDLE_OBJECT_INFORMATION_TYPE = 3;
+pub const MiniProcessInformation1: MINIDUMP_HANDLE_OBJECT_INFORMATION_TYPE = 4;
+pub const MiniProcessInformation2: MINIDUMP_HANDLE_OBJECT_INFORMATION_TYPE = 5;
+pub const MiniSecondaryValidFlags: MINIDUMP_SECONDARY_FLAGS = 1;
+pub const MiniSecondaryWithoutPowerInfo: MINIDUMP_SECONDARY_FLAGS = 1;
+pub const MiniSectionInformation1: MINIDUMP_HANDLE_OBJECT_INFORMATION_TYPE = 7;
+pub const MiniSemaphoreInformation1: MINIDUMP_HANDLE_OBJECT_INFORMATION_TYPE = 8;
+pub const MiniThreadInformation1: MINIDUMP_HANDLE_OBJECT_INFORMATION_TYPE = 1;
+pub const MiscInfoStream: MINIDUMP_STREAM_TYPE = 15;
+pub const ModuleCallback: MINIDUMP_CALLBACK_TYPE = 0;
+pub const ModuleListStream: MINIDUMP_STREAM_TYPE = 4;
+pub const ModuleReferencedByMemory: MODULE_WRITE_FLAGS = 16;
+pub const ModuleWriteCodeSegs: MODULE_WRITE_FLAGS = 64;
+pub const ModuleWriteCvRecord: MODULE_WRITE_FLAGS = 8;
+pub const ModuleWriteDataSeg: MODULE_WRITE_FLAGS = 2;
+pub const ModuleWriteMiscRecord: MODULE_WRITE_FLAGS = 4;
+pub const ModuleWriteModule: MODULE_WRITE_FLAGS = 1;
+pub const ModuleWriteTlsData: MODULE_WRITE_FLAGS = 32;
+pub const NDIS_INTERNAL_ERROR: BUGCHECK_ERROR = 79;
+pub const NDIS_NET_BUFFER_LIST_INFO_ILLEGALLY_TRANSFERRED: BUGCHECK_ERROR = 326;
+pub const NETIO_INVALID_POOL_CALLER: BUGCHECK_ERROR = 294;
+pub const NETWORK_BOOT_DUPLICATE_ADDRESS: BUGCHECK_ERROR = 188;
+pub const NETWORK_BOOT_INITIALIZATION_FAILED: BUGCHECK_ERROR = 187;
+pub const NMI_HARDWARE_FAILURE: BUGCHECK_ERROR = 128;
+pub const NMR_INVALID_STATE: BUGCHECK_ERROR = 293;
+pub const NO_BOOT_DEVICE: BUGCHECK_ERROR = 83;
+pub const NO_EXCEPTION_HANDLING_SUPPORT: BUGCHECK_ERROR = 11;
+pub const NO_MORE_IRP_STACK_LOCATIONS: BUGCHECK_ERROR = 53;
+pub const NO_MORE_SYSTEM_PTES: BUGCHECK_ERROR = 63;
+pub const NO_PAGES_AVAILABLE: BUGCHECK_ERROR = 77;
+pub const NO_SPIN_LOCK_AVAILABLE: BUGCHECK_ERROR = 29;
+pub const NO_SUCH_PARTITION: BUGCHECK_ERROR = 67;
+pub const NO_USER_MODE_CONTEXT: BUGCHECK_ERROR = 14;
+pub const NPFS_FILE_SYSTEM: BUGCHECK_ERROR = 37;
+pub const NTFS_FILE_SYSTEM: BUGCHECK_ERROR = 36;
+pub const NTHV_GUEST_ERROR: BUGCHECK_ERROR = 280;
+pub const NUM_SSRVOPTS: u32 = 32;
+pub const NumSymTypes: SYM_TYPE = 9;
+pub const OBJECT1_INITIALIZATION_FAILED: BUGCHECK_ERROR = 98;
+pub const OBJECT_ATTRIB_ACCESS_FINAL: OBJECT_ATTRIB_FLAGS = 32768;
+pub const OBJECT_ATTRIB_ACCESS_PRIVATE: OBJECT_ATTRIB_FLAGS = 8192;
+pub const OBJECT_ATTRIB_ACCESS_PROTECTED: OBJECT_ATTRIB_FLAGS = 16384;
+pub const OBJECT_ATTRIB_ACCESS_PUBLIC: OBJECT_ATTRIB_FLAGS = 4096;
 pub type OBJECT_ATTRIB_FLAGS = i32;
-pub const OBJECT_ATTRIB_HAS_EXTENDED_ATTRIBS: OBJECT_ATTRIB_FLAGS = 8388608i32;
-pub const OBJECT_ATTRIB_IS_CLASS: OBJECT_ATTRIB_FLAGS = 16777216i32;
-pub const OBJECT_ATTRIB_IS_FUNCTION: OBJECT_ATTRIB_FLAGS = 33554432i32;
-pub const OBJECT_ATTRIB_IS_INHERITED: OBJECT_ATTRIB_FLAGS = 1073741824i32;
-pub const OBJECT_ATTRIB_IS_INTERFACE: OBJECT_ATTRIB_FLAGS = -2147483648i32;
-pub const OBJECT_ATTRIB_IS_MACRO: OBJECT_ATTRIB_FLAGS = 268435456i32;
-pub const OBJECT_ATTRIB_IS_PROPERTY: OBJECT_ATTRIB_FLAGS = 134217728i32;
-pub const OBJECT_ATTRIB_IS_TYPE: OBJECT_ATTRIB_FLAGS = 536870912i32;
-pub const OBJECT_ATTRIB_IS_VARIABLE: OBJECT_ATTRIB_FLAGS = 67108864i32;
-pub const OBJECT_ATTRIB_NO_ATTRIB: OBJECT_ATTRIB_FLAGS = 0i32;
-pub const OBJECT_ATTRIB_NO_NAME: OBJECT_ATTRIB_FLAGS = 1i32;
-pub const OBJECT_ATTRIB_NO_TYPE: OBJECT_ATTRIB_FLAGS = 2i32;
-pub const OBJECT_ATTRIB_NO_VALUE: OBJECT_ATTRIB_FLAGS = 4i32;
-pub const OBJECT_ATTRIB_OBJECT_IS_EXPANDABLE: OBJECT_ATTRIB_FLAGS = 112i32;
-pub const OBJECT_ATTRIB_SLOT_IS_CATEGORY: OBJECT_ATTRIB_FLAGS = 1024i32;
-pub const OBJECT_ATTRIB_STORAGE_FIELD: OBJECT_ATTRIB_FLAGS = 262144i32;
-pub const OBJECT_ATTRIB_STORAGE_GLOBAL: OBJECT_ATTRIB_FLAGS = 65536i32;
-pub const OBJECT_ATTRIB_STORAGE_STATIC: OBJECT_ATTRIB_FLAGS = 131072i32;
-pub const OBJECT_ATTRIB_STORAGE_VIRTUAL: OBJECT_ATTRIB_FLAGS = 524288i32;
-pub const OBJECT_ATTRIB_TYPE_HAS_CODE: OBJECT_ATTRIB_FLAGS = 512i32;
-pub const OBJECT_ATTRIB_TYPE_IS_CONSTANT: OBJECT_ATTRIB_FLAGS = 1048576i32;
-pub const OBJECT_ATTRIB_TYPE_IS_EXPANDABLE: OBJECT_ATTRIB_FLAGS = 256i32;
-pub const OBJECT_ATTRIB_TYPE_IS_OBJECT: OBJECT_ATTRIB_FLAGS = 256i32;
-pub const OBJECT_ATTRIB_TYPE_IS_SYNCHRONIZED: OBJECT_ATTRIB_FLAGS = 2097152i32;
-pub const OBJECT_ATTRIB_TYPE_IS_VOLATILE: OBJECT_ATTRIB_FLAGS = 4194304i32;
-pub const OBJECT_ATTRIB_VALUE_HAS_CODE: OBJECT_ATTRIB_FLAGS = 128i32;
-pub const OBJECT_ATTRIB_VALUE_IS_CUSTOM: OBJECT_ATTRIB_FLAGS = 64i32;
-pub const OBJECT_ATTRIB_VALUE_IS_ENUM: OBJECT_ATTRIB_FLAGS = 32i32;
-pub const OBJECT_ATTRIB_VALUE_IS_INVALID: OBJECT_ATTRIB_FLAGS = 8i32;
-pub const OBJECT_ATTRIB_VALUE_IS_OBJECT: OBJECT_ATTRIB_FLAGS = 16i32;
-pub const OBJECT_ATTRIB_VALUE_READONLY: OBJECT_ATTRIB_FLAGS = 2048i32;
-pub const OBJECT_INITIALIZATION_FAILED: BUGCHECK_ERROR = 94u32;
-pub const OFS_FILE_SYSTEM: BUGCHECK_ERROR = 131u32;
+pub const OBJECT_ATTRIB_HAS_EXTENDED_ATTRIBS: OBJECT_ATTRIB_FLAGS = 8388608;
+pub const OBJECT_ATTRIB_IS_CLASS: OBJECT_ATTRIB_FLAGS = 16777216;
+pub const OBJECT_ATTRIB_IS_FUNCTION: OBJECT_ATTRIB_FLAGS = 33554432;
+pub const OBJECT_ATTRIB_IS_INHERITED: OBJECT_ATTRIB_FLAGS = 1073741824;
+pub const OBJECT_ATTRIB_IS_INTERFACE: OBJECT_ATTRIB_FLAGS = -2147483648;
+pub const OBJECT_ATTRIB_IS_MACRO: OBJECT_ATTRIB_FLAGS = 268435456;
+pub const OBJECT_ATTRIB_IS_PROPERTY: OBJECT_ATTRIB_FLAGS = 134217728;
+pub const OBJECT_ATTRIB_IS_TYPE: OBJECT_ATTRIB_FLAGS = 536870912;
+pub const OBJECT_ATTRIB_IS_VARIABLE: OBJECT_ATTRIB_FLAGS = 67108864;
+pub const OBJECT_ATTRIB_NO_ATTRIB: OBJECT_ATTRIB_FLAGS = 0;
+pub const OBJECT_ATTRIB_NO_NAME: OBJECT_ATTRIB_FLAGS = 1;
+pub const OBJECT_ATTRIB_NO_TYPE: OBJECT_ATTRIB_FLAGS = 2;
+pub const OBJECT_ATTRIB_NO_VALUE: OBJECT_ATTRIB_FLAGS = 4;
+pub const OBJECT_ATTRIB_OBJECT_IS_EXPANDABLE: OBJECT_ATTRIB_FLAGS = 112;
+pub const OBJECT_ATTRIB_SLOT_IS_CATEGORY: OBJECT_ATTRIB_FLAGS = 1024;
+pub const OBJECT_ATTRIB_STORAGE_FIELD: OBJECT_ATTRIB_FLAGS = 262144;
+pub const OBJECT_ATTRIB_STORAGE_GLOBAL: OBJECT_ATTRIB_FLAGS = 65536;
+pub const OBJECT_ATTRIB_STORAGE_STATIC: OBJECT_ATTRIB_FLAGS = 131072;
+pub const OBJECT_ATTRIB_STORAGE_VIRTUAL: OBJECT_ATTRIB_FLAGS = 524288;
+pub const OBJECT_ATTRIB_TYPE_HAS_CODE: OBJECT_ATTRIB_FLAGS = 512;
+pub const OBJECT_ATTRIB_TYPE_IS_CONSTANT: OBJECT_ATTRIB_FLAGS = 1048576;
+pub const OBJECT_ATTRIB_TYPE_IS_EXPANDABLE: OBJECT_ATTRIB_FLAGS = 256;
+pub const OBJECT_ATTRIB_TYPE_IS_OBJECT: OBJECT_ATTRIB_FLAGS = 256;
+pub const OBJECT_ATTRIB_TYPE_IS_SYNCHRONIZED: OBJECT_ATTRIB_FLAGS = 2097152;
+pub const OBJECT_ATTRIB_TYPE_IS_VOLATILE: OBJECT_ATTRIB_FLAGS = 4194304;
+pub const OBJECT_ATTRIB_VALUE_HAS_CODE: OBJECT_ATTRIB_FLAGS = 128;
+pub const OBJECT_ATTRIB_VALUE_IS_CUSTOM: OBJECT_ATTRIB_FLAGS = 64;
+pub const OBJECT_ATTRIB_VALUE_IS_ENUM: OBJECT_ATTRIB_FLAGS = 32;
+pub const OBJECT_ATTRIB_VALUE_IS_INVALID: OBJECT_ATTRIB_FLAGS = 8;
+pub const OBJECT_ATTRIB_VALUE_IS_OBJECT: OBJECT_ATTRIB_FLAGS = 16;
+pub const OBJECT_ATTRIB_VALUE_READONLY: OBJECT_ATTRIB_FLAGS = 2048;
+pub const OBJECT_INITIALIZATION_FAILED: BUGCHECK_ERROR = 94;
+pub const OFS_FILE_SYSTEM: BUGCHECK_ERROR = 131;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct OMAP {
@@ -4610,8 +4838,8 @@ pub struct OMAP {
     pub rvaTo: u32,
 }
 pub type OPEN_THREAD_WAIT_CHAIN_SESSION_FLAGS = u32;
-pub const OS_DATA_TAMPERING: BUGCHECK_ERROR = 341u32;
-pub const OUTPUT_DEBUG_STRING_EVENT: DEBUG_EVENT_CODE = 8u32;
+pub const OS_DATA_TAMPERING: BUGCHECK_ERROR = 341;
+pub const OUTPUT_DEBUG_STRING_EVENT: DEBUG_EVENT_CODE = 8;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct OUTPUT_DEBUG_STRING_INFO {
@@ -4624,25 +4852,25 @@ impl Default for OUTPUT_DEBUG_STRING_INFO {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const PAGE_FAULT_BEYOND_END_OF_ALLOCATION: BUGCHECK_ERROR = 205u32;
-pub const PAGE_FAULT_IN_FREED_SPECIAL_POOL: BUGCHECK_ERROR = 204u32;
-pub const PAGE_FAULT_IN_NONPAGED_AREA: BUGCHECK_ERROR = 80u32;
-pub const PAGE_FAULT_IN_NONPAGED_AREA_M: BUGCHECK_ERROR = 268435536u32;
-pub const PAGE_FAULT_WITH_INTERRUPTS_OFF: BUGCHECK_ERROR = 73u32;
-pub const PAGE_NOT_ZERO: BUGCHECK_ERROR = 295u32;
-pub const PANIC_STACK_SWITCH: BUGCHECK_ERROR = 43u32;
-pub const PASSIVE_INTERRUPT_ERROR: BUGCHECK_ERROR = 315u32;
-pub const PCI_BUS_DRIVER_INTERNAL: BUGCHECK_ERROR = 161u32;
-pub const PCI_CONFIG_SPACE_ACCESS_FAILURE: BUGCHECK_ERROR = 192u32;
-pub const PCI_VERIFIER_DETECTED_VIOLATION: BUGCHECK_ERROR = 246u32;
+pub const PAGE_FAULT_BEYOND_END_OF_ALLOCATION: BUGCHECK_ERROR = 205;
+pub const PAGE_FAULT_IN_FREED_SPECIAL_POOL: BUGCHECK_ERROR = 204;
+pub const PAGE_FAULT_IN_NONPAGED_AREA: BUGCHECK_ERROR = 80;
+pub const PAGE_FAULT_IN_NONPAGED_AREA_M: BUGCHECK_ERROR = 268435536;
+pub const PAGE_FAULT_WITH_INTERRUPTS_OFF: BUGCHECK_ERROR = 73;
+pub const PAGE_NOT_ZERO: BUGCHECK_ERROR = 295;
+pub const PANIC_STACK_SWITCH: BUGCHECK_ERROR = 43;
+pub const PASSIVE_INTERRUPT_ERROR: BUGCHECK_ERROR = 315;
+pub const PCI_BUS_DRIVER_INTERNAL: BUGCHECK_ERROR = 161;
+pub const PCI_CONFIG_SPACE_ACCESS_FAILURE: BUGCHECK_ERROR = 192;
+pub const PCI_VERIFIER_DETECTED_VIOLATION: BUGCHECK_ERROR = 246;
 pub type PCOGETACTIVATIONSTATE = Option<unsafe extern "system" fn(param0: windows_sys::core::GUID, param1: u32, param2: *mut u32) -> windows_sys::core::HRESULT>;
 pub type PCOGETCALLSTATE = Option<unsafe extern "system" fn(param0: i32, param1: *mut u32) -> windows_sys::core::HRESULT>;
 pub type PDBGHELP_CREATE_USER_DUMP_CALLBACK = Option<unsafe extern "system" fn(datatype: u32, data: *const *const core::ffi::c_void, datalength: *mut u32, userdata: *const core::ffi::c_void) -> windows_sys::core::BOOL>;
-pub const PDC_LOCK_WATCHDOG_LIVEDUMP: BUGCHECK_ERROR = 380u32;
-pub const PDC_PRIVILEGE_CHECK_LIVEDUMP: BUGCHECK_ERROR = 415u32;
-pub const PDC_UNEXPECTED_REVOCATION_LIVEDUMP: BUGCHECK_ERROR = 381u32;
-pub const PDC_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 335u32;
-pub const PDC_WATCHDOG_TIMEOUT_LIVEDUMP: BUGCHECK_ERROR = 348u32;
+pub const PDC_LOCK_WATCHDOG_LIVEDUMP: BUGCHECK_ERROR = 380;
+pub const PDC_PRIVILEGE_CHECK_LIVEDUMP: BUGCHECK_ERROR = 415;
+pub const PDC_UNEXPECTED_REVOCATION_LIVEDUMP: BUGCHECK_ERROR = 381;
+pub const PDC_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 335;
+pub const PDC_WATCHDOG_TIMEOUT_LIVEDUMP: BUGCHECK_ERROR = 348;
 pub type PENUMDIRTREE_CALLBACK = Option<unsafe extern "system" fn(filepath: windows_sys::core::PCSTR, callerdata: *const core::ffi::c_void) -> windows_sys::core::BOOL>;
 pub type PENUMDIRTREE_CALLBACKW = Option<unsafe extern "system" fn(filepath: windows_sys::core::PCWSTR, callerdata: *const core::ffi::c_void) -> windows_sys::core::BOOL>;
 #[cfg(target_arch = "x86")]
@@ -4652,28 +4880,37 @@ pub type PENUMLOADED_MODULES_CALLBACKW64 = Option<unsafe extern "system" fn(modu
 pub type PENUMSOURCEFILETOKENSCALLBACK = Option<unsafe extern "system" fn(token: *const core::ffi::c_void, size: usize) -> windows_sys::core::BOOL>;
 pub type PFINDFILEINPATHCALLBACK = Option<unsafe extern "system" fn(filename: windows_sys::core::PCSTR, context: *const core::ffi::c_void) -> windows_sys::core::BOOL>;
 pub type PFINDFILEINPATHCALLBACKW = Option<unsafe extern "system" fn(filename: windows_sys::core::PCWSTR, context: *const core::ffi::c_void) -> windows_sys::core::BOOL>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFIND_DEBUG_FILE_CALLBACK = Option<unsafe extern "system" fn(filehandle: super::super::super::Foundation::HANDLE, filename: windows_sys::core::PCSTR, callerdata: *const core::ffi::c_void) -> windows_sys::core::BOOL>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFIND_DEBUG_FILE_CALLBACKW = Option<unsafe extern "system" fn(filehandle: super::super::super::Foundation::HANDLE, filename: windows_sys::core::PCWSTR, callerdata: *const core::ffi::c_void) -> windows_sys::core::BOOL>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFIND_EXE_FILE_CALLBACK = Option<unsafe extern "system" fn(filehandle: super::super::super::Foundation::HANDLE, filename: windows_sys::core::PCSTR, callerdata: *const core::ffi::c_void) -> windows_sys::core::BOOL>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFIND_EXE_FILE_CALLBACKW = Option<unsafe extern "system" fn(filehandle: super::super::super::Foundation::HANDLE, filename: windows_sys::core::PCWSTR, callerdata: *const core::ffi::c_void) -> windows_sys::core::BOOL>;
-pub const PFN_LIST_CORRUPT: BUGCHECK_ERROR = 78u32;
-pub const PFN_REFERENCE_COUNT: BUGCHECK_ERROR = 28u32;
-pub const PFN_SHARE_COUNT: BUGCHECK_ERROR = 27u32;
+pub const PFN_LIST_CORRUPT: BUGCHECK_ERROR = 78;
+pub const PFN_REFERENCE_COUNT: BUGCHECK_ERROR = 28;
+pub const PFN_SHARE_COUNT: BUGCHECK_ERROR = 27;
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 pub type PFUNCTION_TABLE_ACCESS_ROUTINE = Option<unsafe extern "system" fn(hprocess: super::super::super::Foundation::HANDLE, addrbase: u32) -> *mut core::ffi::c_void>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFUNCTION_TABLE_ACCESS_ROUTINE64 = Option<unsafe extern "system" fn(ahprocess: super::super::super::Foundation::HANDLE, addrbase: u64) -> *mut core::ffi::c_void>;
-pub const PF_DETECTED_CORRUPTION: BUGCHECK_ERROR = 401u32;
+pub const PF_DETECTED_CORRUPTION: BUGCHECK_ERROR = 401;
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 pub type PGET_MODULE_BASE_ROUTINE = Option<unsafe extern "system" fn(hprocess: super::super::super::Foundation::HANDLE, address: u32) -> u32>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PGET_MODULE_BASE_ROUTINE64 = Option<unsafe extern "system" fn(hprocess: super::super::super::Foundation::HANDLE, address: u64) -> u64>;
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
 pub type PGET_RUNTIME_FUNCTION_CALLBACK = Option<unsafe extern "system" fn(controlpc: u64, context: *const core::ffi::c_void) -> *mut IMAGE_RUNTIME_FUNCTION_ENTRY>;
 #[cfg(target_arch = "aarch64")]
 pub type PGET_RUNTIME_FUNCTION_CALLBACK = Option<unsafe extern "system" fn(controlpc: u64, context: *const core::ffi::c_void) -> *mut IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PGET_TARGET_ATTRIBUTE_VALUE64 = Option<unsafe extern "system" fn(hprocess: super::super::super::Foundation::HANDLE, attribute: u32, attributedata: u64, attributevalue: *mut u64) -> windows_sys::core::BOOL>;
-pub const PHASE0_EXCEPTION: BUGCHECK_ERROR = 120u32;
-pub const PHASE0_INITIALIZATION_FAILED: BUGCHECK_ERROR = 49u32;
-pub const PHASE1_INITIALIZATION_FAILED: BUGCHECK_ERROR = 50u32;
+pub const PHASE0_EXCEPTION: BUGCHECK_ERROR = 120;
+pub const PHASE0_INITIALIZATION_FAILED: BUGCHECK_ERROR = 49;
+pub const PHASE1_INITIALIZATION_FAILED: BUGCHECK_ERROR = 50;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct PHYSICAL_MEMORY_DESCRIPTOR32 {
@@ -4713,32 +4950,34 @@ pub struct PHYSICAL_MEMORY_RUN64 {
 pub type PIMAGEHLP_STATUS_ROUTINE = Option<unsafe extern "system" fn(reason: IMAGEHLP_STATUS_REASON, imagename: windows_sys::core::PCSTR, dllname: windows_sys::core::PCSTR, va: usize, parameter: usize) -> windows_sys::core::BOOL>;
 pub type PIMAGEHLP_STATUS_ROUTINE32 = Option<unsafe extern "system" fn(reason: IMAGEHLP_STATUS_REASON, imagename: windows_sys::core::PCSTR, dllname: windows_sys::core::PCSTR, va: u32, parameter: usize) -> windows_sys::core::BOOL>;
 pub type PIMAGEHLP_STATUS_ROUTINE64 = Option<unsafe extern "system" fn(reason: IMAGEHLP_STATUS_REASON, imagename: windows_sys::core::PCSTR, dllname: windows_sys::core::PCSTR, va: u64, parameter: usize) -> windows_sys::core::BOOL>;
-pub const PINBALL_FILE_SYSTEM: BUGCHECK_ERROR = 89u32;
-pub const PNP_DETECTED_FATAL_ERROR: BUGCHECK_ERROR = 202u32;
-pub const PNP_INTERNAL_ERROR: BUGCHECK_ERROR = 149u32;
-pub const POOL_CORRUPTION_IN_FILE_AREA: BUGCHECK_ERROR = 222u32;
-pub const PORT_DRIVER_INTERNAL: BUGCHECK_ERROR = 44u32;
-pub const POWER_FAILURE_SIMULATE: BUGCHECK_ERROR = 229u32;
-pub const PP0_INITIALIZATION_FAILED: BUGCHECK_ERROR = 143u32;
-pub const PP1_INITIALIZATION_FAILED: BUGCHECK_ERROR = 144u32;
+pub const PINBALL_FILE_SYSTEM: BUGCHECK_ERROR = 89;
+pub const PNP_DETECTED_FATAL_ERROR: BUGCHECK_ERROR = 202;
+pub const PNP_INTERNAL_ERROR: BUGCHECK_ERROR = 149;
+pub const POOL_CORRUPTION_IN_FILE_AREA: BUGCHECK_ERROR = 222;
+pub const PORT_DRIVER_INTERNAL: BUGCHECK_ERROR = 44;
+pub const POWER_FAILURE_SIMULATE: BUGCHECK_ERROR = 229;
+pub const PP0_INITIALIZATION_FAILED: BUGCHECK_ERROR = 143;
+pub const PP1_INITIALIZATION_FAILED: BUGCHECK_ERROR = 144;
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 pub type PREAD_PROCESS_MEMORY_ROUTINE = Option<unsafe extern "system" fn(hprocess: super::super::super::Foundation::HANDLE, lpbaseaddress: u32, lpbuffer: *mut core::ffi::c_void, nsize: u32, lpnumberofbytesread: *mut u32) -> windows_sys::core::BOOL>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PREAD_PROCESS_MEMORY_ROUTINE64 = Option<unsafe extern "system" fn(hprocess: super::super::super::Foundation::HANDLE, qwbaseaddress: u64, lpbuffer: *mut core::ffi::c_void, nsize: u32, lpnumberofbytesread: *mut u32) -> windows_sys::core::BOOL>;
-pub const PREVIOUS_FATAL_ABNORMAL_RESET_ERROR: BUGCHECK_ERROR = 373u32;
-pub const PROCESS1_INITIALIZATION_FAILED: BUGCHECK_ERROR = 107u32;
-pub const PROCESSOR_DRIVER_INTERNAL: BUGCHECK_ERROR = 323u32;
-pub const PROCESSOR_START_TIMEOUT: BUGCHECK_ERROR = 479u32;
-pub const PROCESS_HAS_LOCKED_PAGES: BUGCHECK_ERROR = 118u32;
-pub const PROCESS_INITIALIZATION_FAILED: BUGCHECK_ERROR = 96u32;
-pub const PROFILER_CONFIGURATION_ILLEGAL: BUGCHECK_ERROR = 379u32;
-pub const PROP_INFO_ATTRIBUTES: PROP_INFO_FLAGS = 8i32;
-pub const PROP_INFO_AUTOEXPAND: PROP_INFO_FLAGS = 134217728i32;
-pub const PROP_INFO_DEBUGPROP: PROP_INFO_FLAGS = 16i32;
+pub const PREVIOUS_FATAL_ABNORMAL_RESET_ERROR: BUGCHECK_ERROR = 373;
+pub const PROCESS1_INITIALIZATION_FAILED: BUGCHECK_ERROR = 107;
+pub const PROCESSOR_DRIVER_INTERNAL: BUGCHECK_ERROR = 323;
+pub const PROCESSOR_START_TIMEOUT: BUGCHECK_ERROR = 479;
+pub const PROCESS_HAS_LOCKED_PAGES: BUGCHECK_ERROR = 118;
+pub const PROCESS_INITIALIZATION_FAILED: BUGCHECK_ERROR = 96;
+pub const PROFILER_CONFIGURATION_ILLEGAL: BUGCHECK_ERROR = 379;
+pub const PROP_INFO_ATTRIBUTES: PROP_INFO_FLAGS = 8;
+pub const PROP_INFO_AUTOEXPAND: PROP_INFO_FLAGS = 134217728;
+pub const PROP_INFO_DEBUGPROP: PROP_INFO_FLAGS = 16;
 pub type PROP_INFO_FLAGS = i32;
-pub const PROP_INFO_FULLNAME: PROP_INFO_FLAGS = 32i32;
-pub const PROP_INFO_NAME: PROP_INFO_FLAGS = 1i32;
-pub const PROP_INFO_TYPE: PROP_INFO_FLAGS = 2i32;
-pub const PROP_INFO_VALUE: PROP_INFO_FLAGS = 4i32;
+pub const PROP_INFO_FULLNAME: PROP_INFO_FLAGS = 32;
+pub const PROP_INFO_NAME: PROP_INFO_FLAGS = 1;
+pub const PROP_INFO_TYPE: PROP_INFO_FLAGS = 2;
+pub const PROP_INFO_VALUE: PROP_INFO_FLAGS = 4;
 pub type PSYMBOLSERVERBYINDEXPROC = Option<unsafe extern "system" fn(param0: windows_sys::core::PCSTR, param1: windows_sys::core::PCSTR, param2: windows_sys::core::PCSTR, param3: windows_sys::core::PCSTR) -> windows_sys::core::BOOL>;
 pub type PSYMBOLSERVERBYINDEXPROCA = Option<unsafe extern "system" fn(param0: windows_sys::core::PCSTR, param1: windows_sys::core::PCSTR, param2: windows_sys::core::PCSTR, param3: windows_sys::core::PCSTR) -> windows_sys::core::BOOL>;
 pub type PSYMBOLSERVERBYINDEXPROCW = Option<unsafe extern "system" fn(param0: windows_sys::core::PCWSTR, param1: windows_sys::core::PCWSTR, param2: windows_sys::core::PCWSTR, param3: windows_sys::core::PCWSTR) -> windows_sys::core::BOOL>;
@@ -4773,10 +5012,14 @@ pub type PSYMBOLSERVERSTORESUPPLEMENT = Option<unsafe extern "system" fn(param0:
 pub type PSYMBOLSERVERSTORESUPPLEMENTW = Option<unsafe extern "system" fn(param0: windows_sys::core::PCWSTR, param1: windows_sys::core::PCWSTR, param2: windows_sys::core::PCWSTR, param3: windows_sys::core::PCWSTR, param4: usize, param5: u32) -> windows_sys::core::BOOL>;
 pub type PSYMBOLSERVERVERSION = Option<unsafe extern "system" fn() -> u32>;
 pub type PSYMBOLSERVERWEXPROC = Option<unsafe extern "system" fn(param0: windows_sys::core::PCWSTR, param1: windows_sys::core::PCWSTR, param2: *mut core::ffi::c_void, param3: u32, param4: u32, param5: windows_sys::core::PCWSTR, param6: *mut SYMSRV_EXTENDED_OUTPUT_DATA) -> windows_sys::core::BOOL>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PSYMBOL_FUNCENTRY_CALLBACK = Option<unsafe extern "system" fn(hprocess: super::super::super::Foundation::HANDLE, addrbase: u32, usercontext: *const core::ffi::c_void) -> *mut core::ffi::c_void>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PSYMBOL_FUNCENTRY_CALLBACK64 = Option<unsafe extern "system" fn(hprocess: super::super::super::Foundation::HANDLE, addrbase: u64, usercontext: u64) -> *mut core::ffi::c_void>;
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 pub type PSYMBOL_REGISTERED_CALLBACK = Option<unsafe extern "system" fn(hprocess: super::super::super::Foundation::HANDLE, actioncode: u32, callbackdata: *const core::ffi::c_void, usercontext: *const core::ffi::c_void) -> windows_sys::core::BOOL>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PSYMBOL_REGISTERED_CALLBACK64 = Option<unsafe extern "system" fn(hprocess: super::super::super::Foundation::HANDLE, actioncode: u32, callbackdata: u64, usercontext: u64) -> windows_sys::core::BOOL>;
 pub type PSYM_ENUMERATESYMBOLS_CALLBACK = Option<unsafe extern "system" fn(psyminfo: *const SYMBOL_INFO, symbolsize: u32, usercontext: *const core::ffi::c_void) -> windows_sys::core::BOOL>;
 pub type PSYM_ENUMERATESYMBOLS_CALLBACKW = Option<unsafe extern "system" fn(psyminfo: *const SYMBOL_INFOW, symbolsize: u32, usercontext: *const core::ffi::c_void) -> windows_sys::core::BOOL>;
@@ -4786,6 +5029,7 @@ pub type PSYM_ENUMLINES_CALLBACKW = Option<unsafe extern "system" fn(lineinfo: *
 pub type PSYM_ENUMMODULES_CALLBACK = Option<unsafe extern "system" fn(modulename: windows_sys::core::PCSTR, baseofdll: u32, usercontext: *const core::ffi::c_void) -> windows_sys::core::BOOL>;
 pub type PSYM_ENUMMODULES_CALLBACK64 = Option<unsafe extern "system" fn(modulename: windows_sys::core::PCSTR, baseofdll: u64, usercontext: *const core::ffi::c_void) -> windows_sys::core::BOOL>;
 pub type PSYM_ENUMMODULES_CALLBACKW64 = Option<unsafe extern "system" fn(modulename: windows_sys::core::PCWSTR, baseofdll: u64, usercontext: *const core::ffi::c_void) -> windows_sys::core::BOOL>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PSYM_ENUMPROCESSES_CALLBACK = Option<unsafe extern "system" fn(hprocess: super::super::super::Foundation::HANDLE, usercontext: *const core::ffi::c_void) -> windows_sys::core::BOOL>;
 pub type PSYM_ENUMSOURCEFILES_CALLBACK = Option<unsafe extern "system" fn(psourcefile: *const SOURCEFILE, usercontext: *const core::ffi::c_void) -> windows_sys::core::BOOL>;
 pub type PSYM_ENUMSOURCEFILES_CALLBACKW = Option<unsafe extern "system" fn(psourcefile: *const SOURCEFILEW, usercontext: *const core::ffi::c_void) -> windows_sys::core::BOOL>;
@@ -4796,33 +5040,35 @@ pub type PSYM_ENUMSYMBOLS_CALLBACK64W = Option<unsafe extern "system" fn(symboln
 #[cfg(target_arch = "x86")]
 pub type PSYM_ENUMSYMBOLS_CALLBACKW = Option<unsafe extern "system" fn(symbolname: windows_sys::core::PCWSTR, symboladdress: u32, symbolsize: u32, usercontext: *const core::ffi::c_void) -> windows_sys::core::BOOL>;
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 pub type PTRANSLATE_ADDRESS_ROUTINE = Option<unsafe extern "system" fn(hprocess: super::super::super::Foundation::HANDLE, hthread: super::super::super::Foundation::HANDLE, lpaddr: *mut ADDRESS) -> u32>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PTRANSLATE_ADDRESS_ROUTINE64 = Option<unsafe extern "system" fn(hprocess: super::super::super::Foundation::HANDLE, hthread: super::super::super::Foundation::HANDLE, lpaddr: *const ADDRESS64) -> u64>;
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 pub type PVECTORED_EXCEPTION_HANDLER = Option<unsafe extern "system" fn(exceptioninfo: *mut EXCEPTION_POINTERS) -> i32>;
 pub type PWAITCHAINCALLBACK = Option<unsafe extern "system" fn(wcthandle: *mut core::ffi::c_void, context: usize, callbackstatus: u32, nodecount: *mut u32, nodeinfoarray: *mut WAITCHAIN_NODE_INFO, iscycle: *mut windows_sys::core::BOOL)>;
-pub const ProcessVmCountersStream: MINIDUMP_STREAM_TYPE = 22i32;
-pub const QUOTA_UNDERFLOW: BUGCHECK_ERROR = 33u32;
-pub const RAMDISK_BOOT_INITIALIZATION_FAILED: BUGCHECK_ERROR = 248u32;
-pub const RDR_FILE_SYSTEM: BUGCHECK_ERROR = 39u32;
-pub const RECOM_DRIVER: BUGCHECK_ERROR = 132u32;
-pub const RECURSIVE_MACHINE_CHECK: BUGCHECK_ERROR = 251u32;
-pub const RECURSIVE_NMI: BUGCHECK_ERROR = 273u32;
-pub const REFERENCE_BY_POINTER: BUGCHECK_ERROR = 24u32;
-pub const REFMON_INITIALIZATION_FAILED: BUGCHECK_ERROR = 108u32;
-pub const REFS_FILE_SYSTEM: BUGCHECK_ERROR = 329u32;
-pub const REF_UNKNOWN_LOGON_SESSION: BUGCHECK_ERROR = 71u32;
-pub const REGISTRY_CALLBACK_DRIVER_EXCEPTION: BUGCHECK_ERROR = 319u32;
-pub const REGISTRY_ERROR: BUGCHECK_ERROR = 81u32;
-pub const REGISTRY_FILTER_DRIVER_EXCEPTION: BUGCHECK_ERROR = 309u32;
-pub const REGISTRY_LIVE_DUMP: BUGCHECK_ERROR = 487u32;
-pub const RESERVE_QUEUE_OVERFLOW: BUGCHECK_ERROR = 255u32;
-pub const RESOURCE_NOT_OWNED: BUGCHECK_ERROR = 227u32;
-pub const RESOURCE_OWNER_POINTER_INVALID: BUGCHECK_ERROR = 306u32;
+pub const ProcessVmCountersStream: MINIDUMP_STREAM_TYPE = 22;
+pub const QUOTA_UNDERFLOW: BUGCHECK_ERROR = 33;
+pub const RAMDISK_BOOT_INITIALIZATION_FAILED: BUGCHECK_ERROR = 248;
+pub const RDR_FILE_SYSTEM: BUGCHECK_ERROR = 39;
+pub const RECOM_DRIVER: BUGCHECK_ERROR = 132;
+pub const RECURSIVE_MACHINE_CHECK: BUGCHECK_ERROR = 251;
+pub const RECURSIVE_NMI: BUGCHECK_ERROR = 273;
+pub const REFERENCE_BY_POINTER: BUGCHECK_ERROR = 24;
+pub const REFMON_INITIALIZATION_FAILED: BUGCHECK_ERROR = 108;
+pub const REFS_FILE_SYSTEM: BUGCHECK_ERROR = 329;
+pub const REF_UNKNOWN_LOGON_SESSION: BUGCHECK_ERROR = 71;
+pub const REGISTRY_CALLBACK_DRIVER_EXCEPTION: BUGCHECK_ERROR = 319;
+pub const REGISTRY_ERROR: BUGCHECK_ERROR = 81;
+pub const REGISTRY_FILTER_DRIVER_EXCEPTION: BUGCHECK_ERROR = 309;
+pub const REGISTRY_LIVE_DUMP: BUGCHECK_ERROR = 487;
+pub const RESERVE_QUEUE_OVERFLOW: BUGCHECK_ERROR = 255;
+pub const RESOURCE_NOT_OWNED: BUGCHECK_ERROR = 227;
+pub const RESOURCE_OWNER_POINTER_INVALID: BUGCHECK_ERROR = 306;
 pub const RESTORE_LAST_ERROR_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("RestoreLastError");
 pub const RESTORE_LAST_ERROR_NAME_A: windows_sys::core::PCSTR = windows_sys::core::s!("RestoreLastError");
 pub const RESTORE_LAST_ERROR_NAME_W: windows_sys::core::PCWSTR = windows_sys::core::w!("RestoreLastError");
-pub const RIP_EVENT: DEBUG_EVENT_CODE = 9u32;
+pub const RIP_EVENT: DEBUG_EVENT_CODE = 9;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct RIP_INFO {
@@ -4831,84 +5077,84 @@ pub struct RIP_INFO {
 }
 pub type RIP_INFO_TYPE = u32;
 pub type RTL_VIRTUAL_UNWIND_HANDLER_TYPE = u32;
-pub const ReadMemoryFailureCallback: MINIDUMP_CALLBACK_TYPE = 14i32;
-pub const RemoveMemoryCallback: MINIDUMP_CALLBACK_TYPE = 9i32;
-pub const ReservedStream0: MINIDUMP_STREAM_TYPE = 1i32;
-pub const ReservedStream1: MINIDUMP_STREAM_TYPE = 2i32;
-pub const SAVER_ACCOUNTPROVSVCINITFAILURE: BUGCHECK_ERROR = 61461u32;
-pub const SAVER_APPBARDISMISSAL: BUGCHECK_ERROR = 61454u32;
-pub const SAVER_APPLISTUNREACHABLE: BUGCHECK_ERROR = 61456u32;
-pub const SAVER_AUDIODRIVERHANG: BUGCHECK_ERROR = 62464u32;
-pub const SAVER_AUXILIARYFULLDUMP: BUGCHECK_ERROR = 61460u32;
-pub const SAVER_BATTERYPULLOUT: BUGCHECK_ERROR = 62720u32;
-pub const SAVER_BLANKSCREEN: BUGCHECK_ERROR = 61442u32;
-pub const SAVER_CALLDISMISSAL: BUGCHECK_ERROR = 61453u32;
-pub const SAVER_CAPTURESERVICE: BUGCHECK_ERROR = 63488u32;
-pub const SAVER_CHROMEPROCESSCRASH: BUGCHECK_ERROR = 61450u32;
-pub const SAVER_DEVICEUPDATEUNSPECIFIED: BUGCHECK_ERROR = 62208u32;
-pub const SAVER_GRAPHICS: BUGCHECK_ERROR = 61448u32;
-pub const SAVER_INPUT: BUGCHECK_ERROR = 61443u32;
-pub const SAVER_MEDIACORETESTHANG: BUGCHECK_ERROR = 62976u32;
-pub const SAVER_MTBFCOMMANDHANG: BUGCHECK_ERROR = 61697u32;
-pub const SAVER_MTBFCOMMANDTIMEOUT: BUGCHECK_ERROR = 789u32;
-pub const SAVER_MTBFIOERROR: BUGCHECK_ERROR = 61699u32;
-pub const SAVER_MTBFPASSBUGCHECK: BUGCHECK_ERROR = 61698u32;
-pub const SAVER_NAVIGATIONMODEL: BUGCHECK_ERROR = 61446u32;
-pub const SAVER_NAVSERVERTIMEOUT: BUGCHECK_ERROR = 61449u32;
-pub const SAVER_NONRESPONSIVEPROCESS: BUGCHECK_ERROR = 404u32;
-pub const SAVER_NOTIFICATIONDISMISSAL: BUGCHECK_ERROR = 61451u32;
-pub const SAVER_OUTOFMEMORY: BUGCHECK_ERROR = 61447u32;
-pub const SAVER_RENDERMOBILEUIOOM: BUGCHECK_ERROR = 61953u32;
-pub const SAVER_RENDERTHREADHANG: BUGCHECK_ERROR = 61952u32;
-pub const SAVER_REPORTNOTIFICATIONFAILURE: BUGCHECK_ERROR = 61457u32;
-pub const SAVER_RESOURCEMANAGEMENT: BUGCHECK_ERROR = 63232u32;
-pub const SAVER_RILADAPTATIONCRASH: BUGCHECK_ERROR = 61455u32;
-pub const SAVER_RPCFAILURE: BUGCHECK_ERROR = 61459u32;
-pub const SAVER_SICKAPPLICATION: BUGCHECK_ERROR = 34918u32;
-pub const SAVER_SPEECHDISMISSAL: BUGCHECK_ERROR = 61452u32;
-pub const SAVER_STARTNOTVISIBLE: BUGCHECK_ERROR = 61445u32;
-pub const SAVER_UNEXPECTEDSHUTDOWN: BUGCHECK_ERROR = 61458u32;
-pub const SAVER_UNSPECIFIED: BUGCHECK_ERROR = 61440u32;
-pub const SAVER_WAITFORSHELLREADY: BUGCHECK_ERROR = 63744u32;
-pub const SAVER_WATCHDOG: BUGCHECK_ERROR = 61444u32;
-pub const SCSI_DISK_DRIVER_INTERNAL: BUGCHECK_ERROR = 45u32;
-pub const SCSI_VERIFIER_DETECTED_VIOLATION: BUGCHECK_ERROR = 241u32;
-pub const SDBUS_INTERNAL_ERROR: BUGCHECK_ERROR = 346u32;
-pub const SECURE_BOOT_VIOLATION: BUGCHECK_ERROR = 325u32;
-pub const SECURE_FAULT_UNHANDLED: BUGCHECK_ERROR = 397u32;
-pub const SECURE_KERNEL_ERROR: BUGCHECK_ERROR = 395u32;
-pub const SECURE_PCI_CONFIG_SPACE_ACCESS_VIOLATION: BUGCHECK_ERROR = 490u32;
-pub const SECURITY1_INITIALIZATION_FAILED: BUGCHECK_ERROR = 99u32;
-pub const SECURITY_INITIALIZATION_FAILED: BUGCHECK_ERROR = 95u32;
-pub const SECURITY_SYSTEM: BUGCHECK_ERROR = 41u32;
-pub const SEM_ALL_ERRORS: THREAD_ERROR_MODE = 0u32;
-pub const SEM_FAILCRITICALERRORS: THREAD_ERROR_MODE = 1u32;
-pub const SEM_NOALIGNMENTFAULTEXCEPT: THREAD_ERROR_MODE = 4u32;
-pub const SEM_NOGPFAULTERRORBOX: THREAD_ERROR_MODE = 2u32;
-pub const SEM_NOOPENFILEERRORBOX: THREAD_ERROR_MODE = 32768u32;
-pub const SERIAL_DRIVER_INTERNAL: BUGCHECK_ERROR = 56u32;
-pub const SESSION1_INITIALIZATION_FAILED: BUGCHECK_ERROR = 109u32;
-pub const SESSION_HAS_VALID_POOL_ON_EXIT: BUGCHECK_ERROR = 171u32;
-pub const SESSION_HAS_VALID_SPECIAL_POOL_ON_EXIT: BUGCHECK_ERROR = 236u32;
-pub const SESSION_HAS_VALID_VIEWS_ON_EXIT: BUGCHECK_ERROR = 186u32;
-pub const SETUP_FAILURE: BUGCHECK_ERROR = 133u32;
-pub const SET_ENV_VAR_FAILED: BUGCHECK_ERROR = 91u32;
-pub const SET_OF_INVALID_CONTEXT: BUGCHECK_ERROR = 48u32;
-pub const SHARED_RESOURCE_CONV_ERROR: BUGCHECK_ERROR = 31u32;
-pub const SILO_CORRUPT: BUGCHECK_ERROR = 394u32;
-pub const SLE_ERROR: RIP_INFO_TYPE = 1u32;
-pub const SLE_MINORERROR: RIP_INFO_TYPE = 2u32;
-pub const SLE_WARNING: RIP_INFO_TYPE = 3u32;
-pub const SLMFLAG_ALT_INDEX: SYM_LOAD_FLAGS = 2u32;
-pub const SLMFLAG_NONE: SYM_LOAD_FLAGS = 0u32;
-pub const SLMFLAG_NO_SYMBOLS: SYM_LOAD_FLAGS = 4u32;
-pub const SLMFLAG_VIRTUAL: SYM_LOAD_FLAGS = 1u32;
-pub const SMB_REDIRECTOR_LIVEDUMP: BUGCHECK_ERROR = 423u32;
-pub const SMB_SERVER_LIVEDUMP: BUGCHECK_ERROR = 405u32;
-pub const SOC_CRITICAL_DEVICE_REMOVED: BUGCHECK_ERROR = 334u32;
-pub const SOC_SUBSYSTEM_FAILURE: BUGCHECK_ERROR = 331u32;
-pub const SOC_SUBSYSTEM_FAILURE_LIVEDUMP: BUGCHECK_ERROR = 349u32;
-pub const SOFT_RESTART_FATAL_ERROR: BUGCHECK_ERROR = 112u32;
+pub const ReadMemoryFailureCallback: MINIDUMP_CALLBACK_TYPE = 14;
+pub const RemoveMemoryCallback: MINIDUMP_CALLBACK_TYPE = 9;
+pub const ReservedStream0: MINIDUMP_STREAM_TYPE = 1;
+pub const ReservedStream1: MINIDUMP_STREAM_TYPE = 2;
+pub const SAVER_ACCOUNTPROVSVCINITFAILURE: BUGCHECK_ERROR = 61461;
+pub const SAVER_APPBARDISMISSAL: BUGCHECK_ERROR = 61454;
+pub const SAVER_APPLISTUNREACHABLE: BUGCHECK_ERROR = 61456;
+pub const SAVER_AUDIODRIVERHANG: BUGCHECK_ERROR = 62464;
+pub const SAVER_AUXILIARYFULLDUMP: BUGCHECK_ERROR = 61460;
+pub const SAVER_BATTERYPULLOUT: BUGCHECK_ERROR = 62720;
+pub const SAVER_BLANKSCREEN: BUGCHECK_ERROR = 61442;
+pub const SAVER_CALLDISMISSAL: BUGCHECK_ERROR = 61453;
+pub const SAVER_CAPTURESERVICE: BUGCHECK_ERROR = 63488;
+pub const SAVER_CHROMEPROCESSCRASH: BUGCHECK_ERROR = 61450;
+pub const SAVER_DEVICEUPDATEUNSPECIFIED: BUGCHECK_ERROR = 62208;
+pub const SAVER_GRAPHICS: BUGCHECK_ERROR = 61448;
+pub const SAVER_INPUT: BUGCHECK_ERROR = 61443;
+pub const SAVER_MEDIACORETESTHANG: BUGCHECK_ERROR = 62976;
+pub const SAVER_MTBFCOMMANDHANG: BUGCHECK_ERROR = 61697;
+pub const SAVER_MTBFCOMMANDTIMEOUT: BUGCHECK_ERROR = 789;
+pub const SAVER_MTBFIOERROR: BUGCHECK_ERROR = 61699;
+pub const SAVER_MTBFPASSBUGCHECK: BUGCHECK_ERROR = 61698;
+pub const SAVER_NAVIGATIONMODEL: BUGCHECK_ERROR = 61446;
+pub const SAVER_NAVSERVERTIMEOUT: BUGCHECK_ERROR = 61449;
+pub const SAVER_NONRESPONSIVEPROCESS: BUGCHECK_ERROR = 404;
+pub const SAVER_NOTIFICATIONDISMISSAL: BUGCHECK_ERROR = 61451;
+pub const SAVER_OUTOFMEMORY: BUGCHECK_ERROR = 61447;
+pub const SAVER_RENDERMOBILEUIOOM: BUGCHECK_ERROR = 61953;
+pub const SAVER_RENDERTHREADHANG: BUGCHECK_ERROR = 61952;
+pub const SAVER_REPORTNOTIFICATIONFAILURE: BUGCHECK_ERROR = 61457;
+pub const SAVER_RESOURCEMANAGEMENT: BUGCHECK_ERROR = 63232;
+pub const SAVER_RILADAPTATIONCRASH: BUGCHECK_ERROR = 61455;
+pub const SAVER_RPCFAILURE: BUGCHECK_ERROR = 61459;
+pub const SAVER_SICKAPPLICATION: BUGCHECK_ERROR = 34918;
+pub const SAVER_SPEECHDISMISSAL: BUGCHECK_ERROR = 61452;
+pub const SAVER_STARTNOTVISIBLE: BUGCHECK_ERROR = 61445;
+pub const SAVER_UNEXPECTEDSHUTDOWN: BUGCHECK_ERROR = 61458;
+pub const SAVER_UNSPECIFIED: BUGCHECK_ERROR = 61440;
+pub const SAVER_WAITFORSHELLREADY: BUGCHECK_ERROR = 63744;
+pub const SAVER_WATCHDOG: BUGCHECK_ERROR = 61444;
+pub const SCSI_DISK_DRIVER_INTERNAL: BUGCHECK_ERROR = 45;
+pub const SCSI_VERIFIER_DETECTED_VIOLATION: BUGCHECK_ERROR = 241;
+pub const SDBUS_INTERNAL_ERROR: BUGCHECK_ERROR = 346;
+pub const SECURE_BOOT_VIOLATION: BUGCHECK_ERROR = 325;
+pub const SECURE_FAULT_UNHANDLED: BUGCHECK_ERROR = 397;
+pub const SECURE_KERNEL_ERROR: BUGCHECK_ERROR = 395;
+pub const SECURE_PCI_CONFIG_SPACE_ACCESS_VIOLATION: BUGCHECK_ERROR = 490;
+pub const SECURITY1_INITIALIZATION_FAILED: BUGCHECK_ERROR = 99;
+pub const SECURITY_INITIALIZATION_FAILED: BUGCHECK_ERROR = 95;
+pub const SECURITY_SYSTEM: BUGCHECK_ERROR = 41;
+pub const SEM_ALL_ERRORS: THREAD_ERROR_MODE = 0;
+pub const SEM_FAILCRITICALERRORS: THREAD_ERROR_MODE = 1;
+pub const SEM_NOALIGNMENTFAULTEXCEPT: THREAD_ERROR_MODE = 4;
+pub const SEM_NOGPFAULTERRORBOX: THREAD_ERROR_MODE = 2;
+pub const SEM_NOOPENFILEERRORBOX: THREAD_ERROR_MODE = 32768;
+pub const SERIAL_DRIVER_INTERNAL: BUGCHECK_ERROR = 56;
+pub const SESSION1_INITIALIZATION_FAILED: BUGCHECK_ERROR = 109;
+pub const SESSION_HAS_VALID_POOL_ON_EXIT: BUGCHECK_ERROR = 171;
+pub const SESSION_HAS_VALID_SPECIAL_POOL_ON_EXIT: BUGCHECK_ERROR = 236;
+pub const SESSION_HAS_VALID_VIEWS_ON_EXIT: BUGCHECK_ERROR = 186;
+pub const SETUP_FAILURE: BUGCHECK_ERROR = 133;
+pub const SET_ENV_VAR_FAILED: BUGCHECK_ERROR = 91;
+pub const SET_OF_INVALID_CONTEXT: BUGCHECK_ERROR = 48;
+pub const SHARED_RESOURCE_CONV_ERROR: BUGCHECK_ERROR = 31;
+pub const SILO_CORRUPT: BUGCHECK_ERROR = 394;
+pub const SLE_ERROR: RIP_INFO_TYPE = 1;
+pub const SLE_MINORERROR: RIP_INFO_TYPE = 2;
+pub const SLE_WARNING: RIP_INFO_TYPE = 3;
+pub const SLMFLAG_ALT_INDEX: SYM_LOAD_FLAGS = 2;
+pub const SLMFLAG_NONE: SYM_LOAD_FLAGS = 0;
+pub const SLMFLAG_NO_SYMBOLS: SYM_LOAD_FLAGS = 4;
+pub const SLMFLAG_VIRTUAL: SYM_LOAD_FLAGS = 1;
+pub const SMB_REDIRECTOR_LIVEDUMP: BUGCHECK_ERROR = 423;
+pub const SMB_SERVER_LIVEDUMP: BUGCHECK_ERROR = 405;
+pub const SOC_CRITICAL_DEVICE_REMOVED: BUGCHECK_ERROR = 334;
+pub const SOC_SUBSYSTEM_FAILURE: BUGCHECK_ERROR = 331;
+pub const SOC_SUBSYSTEM_FAILURE_LIVEDUMP: BUGCHECK_ERROR = 349;
+pub const SOFT_RESTART_FATAL_ERROR: BUGCHECK_ERROR = 112;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SOURCEFILE {
@@ -4931,13 +5177,13 @@ impl Default for SOURCEFILEW {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SPECIAL_POOL_DETECTED_MEMORY_CORRUPTION: BUGCHECK_ERROR = 193u32;
-pub const SPIN_LOCK_ALREADY_OWNED: BUGCHECK_ERROR = 15u32;
-pub const SPIN_LOCK_INIT_FAILURE: BUGCHECK_ERROR = 129u32;
-pub const SPIN_LOCK_NOT_OWNED: BUGCHECK_ERROR = 16u32;
-pub const SPLITSYM_EXTRACT_ALL: u32 = 2u32;
-pub const SPLITSYM_REMOVE_PRIVATE: u32 = 1u32;
-pub const SPLITSYM_SYMBOLPATH_IS_SRC: u32 = 4u32;
+pub const SPECIAL_POOL_DETECTED_MEMORY_CORRUPTION: BUGCHECK_ERROR = 193;
+pub const SPIN_LOCK_ALREADY_OWNED: BUGCHECK_ERROR = 15;
+pub const SPIN_LOCK_INIT_FAILURE: BUGCHECK_ERROR = 129;
+pub const SPIN_LOCK_NOT_OWNED: BUGCHECK_ERROR = 16;
+pub const SPLITSYM_EXTRACT_ALL: u32 = 2;
+pub const SPLITSYM_REMOVE_PRIVATE: u32 = 1;
+pub const SPLITSYM_SYMBOLPATH_IS_SRC: u32 = 4;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SRCCODEINFO {
@@ -4970,60 +5216,60 @@ impl Default for SRCCODEINFOW {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SSRVACTION_CHECKSUMSTATUS: u32 = 8u32;
-pub const SSRVACTION_EVENT: u32 = 3u32;
-pub const SSRVACTION_EVENTW: u32 = 4u32;
-pub const SSRVACTION_HTTPSTATUS: u32 = 6u32;
-pub const SSRVACTION_QUERYCANCEL: u32 = 2u32;
-pub const SSRVACTION_SIZE: u32 = 5u32;
-pub const SSRVACTION_TRACE: u32 = 1u32;
-pub const SSRVACTION_XMLOUTPUT: u32 = 7u32;
-pub const SSRVOPT_CALLBACK: u32 = 1u32;
-pub const SSRVOPT_CALLBACKW: u32 = 65536u32;
-pub const SSRVOPT_DISABLE_PING_HOST: u32 = 67108864u32;
-pub const SSRVOPT_DISABLE_TIMEOUT: u32 = 134217728u32;
-pub const SSRVOPT_DONT_UNCOMPRESS: u32 = 33554432u32;
-pub const SSRVOPT_DOWNSTREAM_STORE: u32 = 8192u32;
-pub const SSRVOPT_DWORD: SYM_FIND_ID_OPTION = 2u32;
-pub const SSRVOPT_DWORDPTR: SYM_FIND_ID_OPTION = 4u32;
-pub const SSRVOPT_ENABLE_COMM_MSG: u32 = 268435456u32;
-pub const SSRVOPT_FAVOR_COMPRESSED: u32 = 2097152u32;
-pub const SSRVOPT_FLAT_DEFAULT_STORE: u32 = 131072u32;
-pub const SSRVOPT_GETPATH: u32 = 64u32;
-pub const SSRVOPT_GUIDPTR: SYM_FIND_ID_OPTION = 8u32;
-pub const SSRVOPT_MAX: u32 = 2147483648u32;
-pub const SSRVOPT_MESSAGE: u32 = 524288u32;
-pub const SSRVOPT_NOCOPY: u32 = 64u32;
-pub const SSRVOPT_OLDGUIDPTR: u32 = 16u32;
-pub const SSRVOPT_OVERWRITE: u32 = 16384u32;
-pub const SSRVOPT_PARAMTYPE: u32 = 256u32;
-pub const SSRVOPT_PARENTWIN: u32 = 128u32;
-pub const SSRVOPT_PROXY: u32 = 4096u32;
-pub const SSRVOPT_PROXYW: u32 = 262144u32;
-pub const SSRVOPT_RESETTOU: u32 = 32768u32;
-pub const SSRVOPT_RETRY_APP_HANG: u32 = 2147483648u32;
-pub const SSRVOPT_SECURE: u32 = 512u32;
-pub const SSRVOPT_SERVICE: u32 = 1048576u32;
-pub const SSRVOPT_SETCONTEXT: u32 = 2048u32;
-pub const SSRVOPT_STRING: u32 = 4194304u32;
-pub const SSRVOPT_TRACE: u32 = 1024u32;
-pub const SSRVOPT_UNATTENDED: u32 = 32u32;
-pub const SSRVOPT_URI_FILTER: u32 = 536870912u32;
-pub const SSRVOPT_URI_TIERS: u32 = 1073741824u32;
-pub const SSRVOPT_WINHTTP: u32 = 8388608u32;
-pub const SSRVOPT_WININET: u32 = 16777216u32;
-pub const SSRVURI_ALL: u32 = 255u32;
-pub const SSRVURI_COMPRESSED: u32 = 2u32;
-pub const SSRVURI_FILEPTR: u32 = 4u32;
-pub const SSRVURI_HTTP_COMPRESSED: u32 = 2u32;
-pub const SSRVURI_HTTP_FILEPTR: u32 = 4u32;
-pub const SSRVURI_HTTP_MASK: u32 = 15u32;
-pub const SSRVURI_HTTP_NORMAL: u32 = 1u32;
-pub const SSRVURI_NORMAL: u32 = 1u32;
-pub const SSRVURI_UNC_COMPRESSED: u32 = 32u32;
-pub const SSRVURI_UNC_FILEPTR: u32 = 64u32;
-pub const SSRVURI_UNC_MASK: u32 = 240u32;
-pub const SSRVURI_UNC_NORMAL: u32 = 16u32;
+pub const SSRVACTION_CHECKSUMSTATUS: u32 = 8;
+pub const SSRVACTION_EVENT: u32 = 3;
+pub const SSRVACTION_EVENTW: u32 = 4;
+pub const SSRVACTION_HTTPSTATUS: u32 = 6;
+pub const SSRVACTION_QUERYCANCEL: u32 = 2;
+pub const SSRVACTION_SIZE: u32 = 5;
+pub const SSRVACTION_TRACE: u32 = 1;
+pub const SSRVACTION_XMLOUTPUT: u32 = 7;
+pub const SSRVOPT_CALLBACK: u32 = 1;
+pub const SSRVOPT_CALLBACKW: u32 = 65536;
+pub const SSRVOPT_DISABLE_PING_HOST: u32 = 67108864;
+pub const SSRVOPT_DISABLE_TIMEOUT: u32 = 134217728;
+pub const SSRVOPT_DONT_UNCOMPRESS: u32 = 33554432;
+pub const SSRVOPT_DOWNSTREAM_STORE: u32 = 8192;
+pub const SSRVOPT_DWORD: SYM_FIND_ID_OPTION = 2;
+pub const SSRVOPT_DWORDPTR: SYM_FIND_ID_OPTION = 4;
+pub const SSRVOPT_ENABLE_COMM_MSG: u32 = 268435456;
+pub const SSRVOPT_FAVOR_COMPRESSED: u32 = 2097152;
+pub const SSRVOPT_FLAT_DEFAULT_STORE: u32 = 131072;
+pub const SSRVOPT_GETPATH: u32 = 64;
+pub const SSRVOPT_GUIDPTR: SYM_FIND_ID_OPTION = 8;
+pub const SSRVOPT_MAX: u32 = 2147483648;
+pub const SSRVOPT_MESSAGE: u32 = 524288;
+pub const SSRVOPT_NOCOPY: u32 = 64;
+pub const SSRVOPT_OLDGUIDPTR: u32 = 16;
+pub const SSRVOPT_OVERWRITE: u32 = 16384;
+pub const SSRVOPT_PARAMTYPE: u32 = 256;
+pub const SSRVOPT_PARENTWIN: u32 = 128;
+pub const SSRVOPT_PROXY: u32 = 4096;
+pub const SSRVOPT_PROXYW: u32 = 262144;
+pub const SSRVOPT_RESETTOU: u32 = 32768;
+pub const SSRVOPT_RETRY_APP_HANG: u32 = 2147483648;
+pub const SSRVOPT_SECURE: u32 = 512;
+pub const SSRVOPT_SERVICE: u32 = 1048576;
+pub const SSRVOPT_SETCONTEXT: u32 = 2048;
+pub const SSRVOPT_STRING: u32 = 4194304;
+pub const SSRVOPT_TRACE: u32 = 1024;
+pub const SSRVOPT_UNATTENDED: u32 = 32;
+pub const SSRVOPT_URI_FILTER: u32 = 536870912;
+pub const SSRVOPT_URI_TIERS: u32 = 1073741824;
+pub const SSRVOPT_WINHTTP: u32 = 8388608;
+pub const SSRVOPT_WININET: u32 = 16777216;
+pub const SSRVURI_ALL: u32 = 255;
+pub const SSRVURI_COMPRESSED: u32 = 2;
+pub const SSRVURI_FILEPTR: u32 = 4;
+pub const SSRVURI_HTTP_COMPRESSED: u32 = 2;
+pub const SSRVURI_HTTP_FILEPTR: u32 = 4;
+pub const SSRVURI_HTTP_MASK: u32 = 15;
+pub const SSRVURI_HTTP_NORMAL: u32 = 1;
+pub const SSRVURI_NORMAL: u32 = 1;
+pub const SSRVURI_UNC_COMPRESSED: u32 = 32;
+pub const SSRVURI_UNC_FILEPTR: u32 = 64;
+pub const SSRVURI_UNC_MASK: u32 = 240;
+pub const SSRVURI_UNC_NORMAL: u32 = 16;
 #[repr(C)]
 #[cfg(target_arch = "x86")]
 #[derive(Clone, Copy)]
@@ -5088,13 +5334,15 @@ impl Default for STACKFRAME_EX {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const STORAGE_DEVICE_ABNORMALITY_DETECTED: BUGCHECK_ERROR = 320u32;
-pub const STORAGE_MINIPORT_ERROR: BUGCHECK_ERROR = 240u32;
-pub const STORE_DATA_STRUCTURE_CORRUPTION: BUGCHECK_ERROR = 455u32;
-pub const STREAMS_INTERNAL_ERROR: BUGCHECK_ERROR = 75u32;
+pub const STORAGE_DEVICE_ABNORMALITY_DETECTED: BUGCHECK_ERROR = 320;
+pub const STORAGE_MINIPORT_ERROR: BUGCHECK_ERROR = 240;
+pub const STORE_DATA_STRUCTURE_CORRUPTION: BUGCHECK_ERROR = 455;
+pub const STREAMS_INTERNAL_ERROR: BUGCHECK_ERROR = 75;
+#[cfg(feature = "Win32_Foundation")]
 pub type SYMADDSOURCESTREAM = Option<unsafe extern "system" fn(param0: super::super::super::Foundation::HANDLE, param1: u64, param2: windows_sys::core::PCSTR, param3: *mut u8, param4: usize) -> windows_sys::core::BOOL>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SYMADDSOURCESTREAMA = Option<unsafe extern "system" fn(param0: super::super::super::Foundation::HANDLE, param1: u64, param2: windows_sys::core::PCSTR, param3: *mut u8, param4: usize) -> windows_sys::core::BOOL>;
-pub const SYMBOLIC_INITIALIZATION_FAILED: BUGCHECK_ERROR = 100u32;
+pub const SYMBOLIC_INITIALIZATION_FAILED: BUGCHECK_ERROR = 100;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SYMBOL_INFO {
@@ -5166,88 +5414,88 @@ impl Default for SYMBOL_INFO_PACKAGEW {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SYMENUM_OPTIONS_DEFAULT: u32 = 1u32;
-pub const SYMENUM_OPTIONS_INLINE: u32 = 2u32;
-pub const SYMFLAG_CLR_TOKEN: SYMBOL_INFO_FLAGS = 262144u32;
-pub const SYMFLAG_CONSTANT: SYMBOL_INFO_FLAGS = 256u32;
-pub const SYMFLAG_EXPORT: SYMBOL_INFO_FLAGS = 512u32;
-pub const SYMFLAG_FIXUP_ARM64X: u32 = 16777216u32;
-pub const SYMFLAG_FORWARDER: SYMBOL_INFO_FLAGS = 1024u32;
-pub const SYMFLAG_FRAMEREL: SYMBOL_INFO_FLAGS = 32u32;
-pub const SYMFLAG_FUNCTION: SYMBOL_INFO_FLAGS = 2048u32;
-pub const SYMFLAG_FUNC_NO_RETURN: u32 = 1048576u32;
-pub const SYMFLAG_GLOBAL: u32 = 33554432u32;
-pub const SYMFLAG_ILREL: SYMBOL_INFO_FLAGS = 65536u32;
-pub const SYMFLAG_LOCAL: SYMBOL_INFO_FLAGS = 128u32;
-pub const SYMFLAG_METADATA: SYMBOL_INFO_FLAGS = 131072u32;
-pub const SYMFLAG_NULL: u32 = 524288u32;
-pub const SYMFLAG_PARAMETER: SYMBOL_INFO_FLAGS = 64u32;
-pub const SYMFLAG_PUBLIC_CODE: u32 = 4194304u32;
-pub const SYMFLAG_REGISTER: SYMBOL_INFO_FLAGS = 8u32;
-pub const SYMFLAG_REGREL: SYMBOL_INFO_FLAGS = 16u32;
-pub const SYMFLAG_REGREL_ALIASINDIR: u32 = 8388608u32;
-pub const SYMFLAG_RESET: u32 = 2147483648u32;
-pub const SYMFLAG_SLOT: SYMBOL_INFO_FLAGS = 32768u32;
-pub const SYMFLAG_SYNTHETIC_ZEROBASE: u32 = 2097152u32;
-pub const SYMFLAG_THUNK: SYMBOL_INFO_FLAGS = 8192u32;
-pub const SYMFLAG_TLSREL: SYMBOL_INFO_FLAGS = 16384u32;
-pub const SYMFLAG_VALUEPRESENT: SYMBOL_INFO_FLAGS = 1u32;
-pub const SYMFLAG_VIRTUAL: SYMBOL_INFO_FLAGS = 4096u32;
-pub const SYMF_CONSTANT: u32 = 256u32;
-pub const SYMF_EXPORT: u32 = 512u32;
-pub const SYMF_FORWARDER: u32 = 1024u32;
-pub const SYMF_FRAMEREL: u32 = 32u32;
-pub const SYMF_FUNCTION: u32 = 2048u32;
-pub const SYMF_LOCAL: u32 = 128u32;
-pub const SYMF_OMAP_GENERATED: u32 = 1u32;
-pub const SYMF_OMAP_MODIFIED: u32 = 2u32;
-pub const SYMF_PARAMETER: u32 = 64u32;
-pub const SYMF_REGISTER: u32 = 8u32;
-pub const SYMF_REGREL: u32 = 16u32;
-pub const SYMF_THUNK: u32 = 8192u32;
-pub const SYMF_TLSREL: u32 = 16384u32;
-pub const SYMF_VIRTUAL: u32 = 4096u32;
-pub const SYMOPT_ALLOW_ABSOLUTE_SYMBOLS: u32 = 2048u32;
-pub const SYMOPT_ALLOW_ZERO_ADDRESS: u32 = 16777216u32;
-pub const SYMOPT_AUTO_PUBLICS: u32 = 65536u32;
-pub const SYMOPT_CASE_INSENSITIVE: u32 = 1u32;
-pub const SYMOPT_DEBUG: u32 = 2147483648u32;
-pub const SYMOPT_DEFERRED_LOADS: u32 = 4u32;
-pub const SYMOPT_DISABLE_FAST_SYMBOLS: u32 = 268435456u32;
-pub const SYMOPT_DISABLE_SRVSTAR_ON_STARTUP: u32 = 1073741824u32;
-pub const SYMOPT_DISABLE_SYMSRV_AUTODETECT: u32 = 33554432u32;
-pub const SYMOPT_DISABLE_SYMSRV_TIMEOUT: u32 = 536870912u32;
-pub const SYMOPT_EXACT_SYMBOLS: u32 = 1024u32;
-pub const SYMOPT_EX_DISABLEACCESSTIMEUPDATE: IMAGEHLP_EXTENDED_OPTIONS = 0i32;
-pub const SYMOPT_EX_LASTVALIDDEBUGDIRECTORY: IMAGEHLP_EXTENDED_OPTIONS = 1i32;
-pub const SYMOPT_EX_MAX: IMAGEHLP_EXTENDED_OPTIONS = 4i32;
-pub const SYMOPT_EX_NEVERLOADSYMBOLS: IMAGEHLP_EXTENDED_OPTIONS = 3i32;
-pub const SYMOPT_EX_NOIMPLICITPATTERNSEARCH: IMAGEHLP_EXTENDED_OPTIONS = 2i32;
-pub const SYMOPT_FAIL_CRITICAL_ERRORS: u32 = 512u32;
-pub const SYMOPT_FAVOR_COMPRESSED: u32 = 8388608u32;
-pub const SYMOPT_FLAT_DIRECTORY: u32 = 4194304u32;
-pub const SYMOPT_IGNORE_CVREC: u32 = 128u32;
-pub const SYMOPT_IGNORE_IMAGEDIR: u32 = 2097152u32;
-pub const SYMOPT_IGNORE_NT_SYMPATH: u32 = 4096u32;
-pub const SYMOPT_INCLUDE_32BIT_MODULES: u32 = 8192u32;
-pub const SYMOPT_LOAD_ANYTHING: u32 = 64u32;
-pub const SYMOPT_LOAD_LINES: u32 = 16u32;
-pub const SYMOPT_NO_CPP: u32 = 8u32;
-pub const SYMOPT_NO_IMAGE_SEARCH: u32 = 131072u32;
-pub const SYMOPT_NO_PROMPTS: u32 = 524288u32;
-pub const SYMOPT_NO_PUBLICS: u32 = 32768u32;
-pub const SYMOPT_NO_UNQUALIFIED_LOADS: u32 = 256u32;
-pub const SYMOPT_OMAP_FIND_NEAREST: u32 = 32u32;
-pub const SYMOPT_OVERWRITE: u32 = 1048576u32;
-pub const SYMOPT_PUBLICS_ONLY: u32 = 16384u32;
-pub const SYMOPT_READONLY_CACHE: u32 = 67108864u32;
-pub const SYMOPT_SECURE: u32 = 262144u32;
-pub const SYMOPT_SYMPATH_LAST: u32 = 134217728u32;
-pub const SYMOPT_UNDNAME: u32 = 2u32;
-pub const SYMSEARCH_ALLITEMS: u32 = 8u32;
-pub const SYMSEARCH_GLOBALSONLY: u32 = 4u32;
-pub const SYMSEARCH_MASKOBJS: u32 = 1u32;
-pub const SYMSEARCH_RECURSE: u32 = 2u32;
+pub const SYMENUM_OPTIONS_DEFAULT: u32 = 1;
+pub const SYMENUM_OPTIONS_INLINE: u32 = 2;
+pub const SYMFLAG_CLR_TOKEN: SYMBOL_INFO_FLAGS = 262144;
+pub const SYMFLAG_CONSTANT: SYMBOL_INFO_FLAGS = 256;
+pub const SYMFLAG_EXPORT: SYMBOL_INFO_FLAGS = 512;
+pub const SYMFLAG_FIXUP_ARM64X: u32 = 16777216;
+pub const SYMFLAG_FORWARDER: SYMBOL_INFO_FLAGS = 1024;
+pub const SYMFLAG_FRAMEREL: SYMBOL_INFO_FLAGS = 32;
+pub const SYMFLAG_FUNCTION: SYMBOL_INFO_FLAGS = 2048;
+pub const SYMFLAG_FUNC_NO_RETURN: u32 = 1048576;
+pub const SYMFLAG_GLOBAL: u32 = 33554432;
+pub const SYMFLAG_ILREL: SYMBOL_INFO_FLAGS = 65536;
+pub const SYMFLAG_LOCAL: SYMBOL_INFO_FLAGS = 128;
+pub const SYMFLAG_METADATA: SYMBOL_INFO_FLAGS = 131072;
+pub const SYMFLAG_NULL: u32 = 524288;
+pub const SYMFLAG_PARAMETER: SYMBOL_INFO_FLAGS = 64;
+pub const SYMFLAG_PUBLIC_CODE: u32 = 4194304;
+pub const SYMFLAG_REGISTER: SYMBOL_INFO_FLAGS = 8;
+pub const SYMFLAG_REGREL: SYMBOL_INFO_FLAGS = 16;
+pub const SYMFLAG_REGREL_ALIASINDIR: u32 = 8388608;
+pub const SYMFLAG_RESET: u32 = 2147483648;
+pub const SYMFLAG_SLOT: SYMBOL_INFO_FLAGS = 32768;
+pub const SYMFLAG_SYNTHETIC_ZEROBASE: u32 = 2097152;
+pub const SYMFLAG_THUNK: SYMBOL_INFO_FLAGS = 8192;
+pub const SYMFLAG_TLSREL: SYMBOL_INFO_FLAGS = 16384;
+pub const SYMFLAG_VALUEPRESENT: SYMBOL_INFO_FLAGS = 1;
+pub const SYMFLAG_VIRTUAL: SYMBOL_INFO_FLAGS = 4096;
+pub const SYMF_CONSTANT: u32 = 256;
+pub const SYMF_EXPORT: u32 = 512;
+pub const SYMF_FORWARDER: u32 = 1024;
+pub const SYMF_FRAMEREL: u32 = 32;
+pub const SYMF_FUNCTION: u32 = 2048;
+pub const SYMF_LOCAL: u32 = 128;
+pub const SYMF_OMAP_GENERATED: u32 = 1;
+pub const SYMF_OMAP_MODIFIED: u32 = 2;
+pub const SYMF_PARAMETER: u32 = 64;
+pub const SYMF_REGISTER: u32 = 8;
+pub const SYMF_REGREL: u32 = 16;
+pub const SYMF_THUNK: u32 = 8192;
+pub const SYMF_TLSREL: u32 = 16384;
+pub const SYMF_VIRTUAL: u32 = 4096;
+pub const SYMOPT_ALLOW_ABSOLUTE_SYMBOLS: u32 = 2048;
+pub const SYMOPT_ALLOW_ZERO_ADDRESS: u32 = 16777216;
+pub const SYMOPT_AUTO_PUBLICS: u32 = 65536;
+pub const SYMOPT_CASE_INSENSITIVE: u32 = 1;
+pub const SYMOPT_DEBUG: u32 = 2147483648;
+pub const SYMOPT_DEFERRED_LOADS: u32 = 4;
+pub const SYMOPT_DISABLE_FAST_SYMBOLS: u32 = 268435456;
+pub const SYMOPT_DISABLE_SRVSTAR_ON_STARTUP: u32 = 1073741824;
+pub const SYMOPT_DISABLE_SYMSRV_AUTODETECT: u32 = 33554432;
+pub const SYMOPT_DISABLE_SYMSRV_TIMEOUT: u32 = 536870912;
+pub const SYMOPT_EXACT_SYMBOLS: u32 = 1024;
+pub const SYMOPT_EX_DISABLEACCESSTIMEUPDATE: IMAGEHLP_EXTENDED_OPTIONS = 0;
+pub const SYMOPT_EX_LASTVALIDDEBUGDIRECTORY: IMAGEHLP_EXTENDED_OPTIONS = 1;
+pub const SYMOPT_EX_MAX: IMAGEHLP_EXTENDED_OPTIONS = 4;
+pub const SYMOPT_EX_NEVERLOADSYMBOLS: IMAGEHLP_EXTENDED_OPTIONS = 3;
+pub const SYMOPT_EX_NOIMPLICITPATTERNSEARCH: IMAGEHLP_EXTENDED_OPTIONS = 2;
+pub const SYMOPT_FAIL_CRITICAL_ERRORS: u32 = 512;
+pub const SYMOPT_FAVOR_COMPRESSED: u32 = 8388608;
+pub const SYMOPT_FLAT_DIRECTORY: u32 = 4194304;
+pub const SYMOPT_IGNORE_CVREC: u32 = 128;
+pub const SYMOPT_IGNORE_IMAGEDIR: u32 = 2097152;
+pub const SYMOPT_IGNORE_NT_SYMPATH: u32 = 4096;
+pub const SYMOPT_INCLUDE_32BIT_MODULES: u32 = 8192;
+pub const SYMOPT_LOAD_ANYTHING: u32 = 64;
+pub const SYMOPT_LOAD_LINES: u32 = 16;
+pub const SYMOPT_NO_CPP: u32 = 8;
+pub const SYMOPT_NO_IMAGE_SEARCH: u32 = 131072;
+pub const SYMOPT_NO_PROMPTS: u32 = 524288;
+pub const SYMOPT_NO_PUBLICS: u32 = 32768;
+pub const SYMOPT_NO_UNQUALIFIED_LOADS: u32 = 256;
+pub const SYMOPT_OMAP_FIND_NEAREST: u32 = 32;
+pub const SYMOPT_OVERWRITE: u32 = 1048576;
+pub const SYMOPT_PUBLICS_ONLY: u32 = 16384;
+pub const SYMOPT_READONLY_CACHE: u32 = 67108864;
+pub const SYMOPT_SECURE: u32 = 262144;
+pub const SYMOPT_SYMPATH_LAST: u32 = 134217728;
+pub const SYMOPT_UNDNAME: u32 = 2;
+pub const SYMSEARCH_ALLITEMS: u32 = 8;
+pub const SYMSEARCH_GLOBALSONLY: u32 = 4;
+pub const SYMSEARCH_MASKOBJS: u32 = 1;
+pub const SYMSEARCH_RECURSE: u32 = 2;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SYMSRV_EXTENDED_OUTPUT_DATA {
@@ -5298,64 +5546,64 @@ impl Default for SYMSRV_INDEX_INFOW {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SYMSRV_VERSION: u32 = 2u32;
-pub const SYMSTOREOPT_ALT_INDEX: u32 = 16u32;
-pub const SYMSTOREOPT_COMPRESS: SYM_SRV_STORE_FILE_FLAGS = 1u32;
-pub const SYMSTOREOPT_OVERWRITE: SYM_SRV_STORE_FILE_FLAGS = 2u32;
-pub const SYMSTOREOPT_PASS_IF_EXISTS: SYM_SRV_STORE_FILE_FLAGS = 64u32;
-pub const SYMSTOREOPT_POINTER: SYM_SRV_STORE_FILE_FLAGS = 8u32;
-pub const SYMSTOREOPT_RETURNINDEX: SYM_SRV_STORE_FILE_FLAGS = 4u32;
-pub const SYMSTOREOPT_UNICODE: u32 = 32u32;
+pub const SYMSRV_VERSION: u32 = 2;
+pub const SYMSTOREOPT_ALT_INDEX: u32 = 16;
+pub const SYMSTOREOPT_COMPRESS: SYM_SRV_STORE_FILE_FLAGS = 1;
+pub const SYMSTOREOPT_OVERWRITE: SYM_SRV_STORE_FILE_FLAGS = 2;
+pub const SYMSTOREOPT_PASS_IF_EXISTS: SYM_SRV_STORE_FILE_FLAGS = 64;
+pub const SYMSTOREOPT_POINTER: SYM_SRV_STORE_FILE_FLAGS = 8;
+pub const SYMSTOREOPT_RETURNINDEX: SYM_SRV_STORE_FILE_FLAGS = 4;
+pub const SYMSTOREOPT_UNICODE: u32 = 32;
 pub type SYM_FIND_ID_OPTION = u32;
-pub const SYM_INLINE_COMP_DIFFERENT: u32 = 5u32;
-pub const SYM_INLINE_COMP_ERROR: u32 = 0u32;
-pub const SYM_INLINE_COMP_IDENTICAL: u32 = 1u32;
-pub const SYM_INLINE_COMP_STEPIN: u32 = 2u32;
-pub const SYM_INLINE_COMP_STEPOUT: u32 = 3u32;
-pub const SYM_INLINE_COMP_STEPOVER: u32 = 4u32;
+pub const SYM_INLINE_COMP_DIFFERENT: u32 = 5;
+pub const SYM_INLINE_COMP_ERROR: u32 = 0;
+pub const SYM_INLINE_COMP_IDENTICAL: u32 = 1;
+pub const SYM_INLINE_COMP_STEPIN: u32 = 2;
+pub const SYM_INLINE_COMP_STEPOUT: u32 = 3;
+pub const SYM_INLINE_COMP_STEPOVER: u32 = 4;
 pub type SYM_LOAD_FLAGS = u32;
 pub type SYM_SRV_STORE_FILE_FLAGS = u32;
-pub const SYM_STKWALK_DEFAULT: u32 = 0u32;
-pub const SYM_STKWALK_FORCE_FRAMEPTR: u32 = 1u32;
-pub const SYM_STKWALK_ZEROEXTEND_PTRS: u32 = 2u32;
+pub const SYM_STKWALK_DEFAULT: u32 = 0;
+pub const SYM_STKWALK_FORCE_FRAMEPTR: u32 = 1;
+pub const SYM_STKWALK_ZEROEXTEND_PTRS: u32 = 2;
 pub type SYM_TYPE = i32;
-pub const SYNTHETIC_EXCEPTION_UNHANDLED: BUGCHECK_ERROR = 399u32;
-pub const SYNTHETIC_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 458u32;
-pub const SYSTEM_EXIT_OWNED_MUTEX: BUGCHECK_ERROR = 57u32;
-pub const SYSTEM_IMAGE_BAD_SIGNATURE: BUGCHECK_ERROR = 195u32;
-pub const SYSTEM_LICENSE_VIOLATION: BUGCHECK_ERROR = 154u32;
-pub const SYSTEM_PTE_MISUSE: BUGCHECK_ERROR = 218u32;
-pub const SYSTEM_SCAN_AT_RAISED_IRQL_CAUGHT_IMPROPER_DRIVER_UNLOAD: BUGCHECK_ERROR = 212u32;
-pub const SYSTEM_SERVICE_EXCEPTION: BUGCHECK_ERROR = 59u32;
-pub const SYSTEM_THREAD_EXCEPTION_NOT_HANDLED: BUGCHECK_ERROR = 126u32;
-pub const SYSTEM_THREAD_EXCEPTION_NOT_HANDLED_M: BUGCHECK_ERROR = 268435582u32;
-pub const SYSTEM_UNWIND_PREVIOUS_USER: BUGCHECK_ERROR = 58u32;
-pub const SecondaryFlagsCallback: MINIDUMP_CALLBACK_TYPE = 15i32;
-pub const SymCoff: SYM_TYPE = 1i32;
-pub const SymCv: SYM_TYPE = 2i32;
-pub const SymDeferred: SYM_TYPE = 5i32;
-pub const SymDia: SYM_TYPE = 7i32;
-pub const SymExport: SYM_TYPE = 4i32;
-pub const SymNone: SYM_TYPE = 0i32;
-pub const SymPdb: SYM_TYPE = 3i32;
-pub const SymSym: SYM_TYPE = 6i32;
-pub const SymVirtual: SYM_TYPE = 8i32;
-pub const SystemInfoStream: MINIDUMP_STREAM_TYPE = 7i32;
-pub const SystemMemoryInfoStream: MINIDUMP_STREAM_TYPE = 21i32;
-pub const TARGET_ATTRIBUTE_PACMASK: u32 = 1u32;
-pub const TARGET_MDL_TOO_SMALL: BUGCHECK_ERROR = 64u32;
-pub const TCPIP_AOAC_NIC_ACTIVE_REFERENCE_LEAK: BUGCHECK_ERROR = 336u32;
-pub const TELEMETRY_ASSERTS_LIVEDUMP: BUGCHECK_ERROR = 465u32;
-pub const TERMINAL_SERVER_DRIVER_MADE_INCORRECT_MEMORY_REFERENCE: BUGCHECK_ERROR = 207u32;
-pub const THIRD_PARTY_FILE_SYSTEM_FAILURE: BUGCHECK_ERROR = 264u32;
+pub const SYNTHETIC_EXCEPTION_UNHANDLED: BUGCHECK_ERROR = 399;
+pub const SYNTHETIC_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 458;
+pub const SYSTEM_EXIT_OWNED_MUTEX: BUGCHECK_ERROR = 57;
+pub const SYSTEM_IMAGE_BAD_SIGNATURE: BUGCHECK_ERROR = 195;
+pub const SYSTEM_LICENSE_VIOLATION: BUGCHECK_ERROR = 154;
+pub const SYSTEM_PTE_MISUSE: BUGCHECK_ERROR = 218;
+pub const SYSTEM_SCAN_AT_RAISED_IRQL_CAUGHT_IMPROPER_DRIVER_UNLOAD: BUGCHECK_ERROR = 212;
+pub const SYSTEM_SERVICE_EXCEPTION: BUGCHECK_ERROR = 59;
+pub const SYSTEM_THREAD_EXCEPTION_NOT_HANDLED: BUGCHECK_ERROR = 126;
+pub const SYSTEM_THREAD_EXCEPTION_NOT_HANDLED_M: BUGCHECK_ERROR = 268435582;
+pub const SYSTEM_UNWIND_PREVIOUS_USER: BUGCHECK_ERROR = 58;
+pub const SecondaryFlagsCallback: MINIDUMP_CALLBACK_TYPE = 15;
+pub const SymCoff: SYM_TYPE = 1;
+pub const SymCv: SYM_TYPE = 2;
+pub const SymDeferred: SYM_TYPE = 5;
+pub const SymDia: SYM_TYPE = 7;
+pub const SymExport: SYM_TYPE = 4;
+pub const SymNone: SYM_TYPE = 0;
+pub const SymPdb: SYM_TYPE = 3;
+pub const SymSym: SYM_TYPE = 6;
+pub const SymVirtual: SYM_TYPE = 8;
+pub const SystemInfoStream: MINIDUMP_STREAM_TYPE = 7;
+pub const SystemMemoryInfoStream: MINIDUMP_STREAM_TYPE = 21;
+pub const TARGET_ATTRIBUTE_PACMASK: u32 = 1;
+pub const TARGET_MDL_TOO_SMALL: BUGCHECK_ERROR = 64;
+pub const TCPIP_AOAC_NIC_ACTIVE_REFERENCE_LEAK: BUGCHECK_ERROR = 336;
+pub const TELEMETRY_ASSERTS_LIVEDUMP: BUGCHECK_ERROR = 465;
+pub const TERMINAL_SERVER_DRIVER_MADE_INCORRECT_MEMORY_REFERENCE: BUGCHECK_ERROR = 207;
+pub const THIRD_PARTY_FILE_SYSTEM_FAILURE: BUGCHECK_ERROR = 264;
 pub type THREAD_ERROR_MODE = u32;
-pub const THREAD_NOT_MUTEX_OWNER: BUGCHECK_ERROR = 17u32;
-pub const THREAD_STUCK_IN_DEVICE_DRIVER: BUGCHECK_ERROR = 234u32;
-pub const THREAD_STUCK_IN_DEVICE_DRIVER_M: BUGCHECK_ERROR = 268435690u32;
-pub const THREAD_TERMINATE_HELD_MUTEX: BUGCHECK_ERROR = 1073741962u32;
+pub const THREAD_NOT_MUTEX_OWNER: BUGCHECK_ERROR = 17;
+pub const THREAD_STUCK_IN_DEVICE_DRIVER: BUGCHECK_ERROR = 234;
+pub const THREAD_STUCK_IN_DEVICE_DRIVER_M: BUGCHECK_ERROR = 268435690;
+pub const THREAD_TERMINATE_HELD_MUTEX: BUGCHECK_ERROR = 1073741962;
 pub type THREAD_WRITE_FLAGS = i32;
-pub const TIMER_OR_DPC_INVALID: BUGCHECK_ERROR = 199u32;
-pub const TI_FINDCHILDREN: IMAGEHLP_SYMBOL_TYPE_INFO = 7i32;
+pub const TIMER_OR_DPC_INVALID: BUGCHECK_ERROR = 199;
+pub const TI_FINDCHILDREN: IMAGEHLP_SYMBOL_TYPE_INFO = 7;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct TI_FINDCHILDREN_PARAMS {
@@ -5368,84 +5616,84 @@ impl Default for TI_FINDCHILDREN_PARAMS {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const TI_GET_ADDRESS: IMAGEHLP_SYMBOL_TYPE_INFO = 22i32;
-pub const TI_GET_ADDRESSOFFSET: IMAGEHLP_SYMBOL_TYPE_INFO = 9i32;
-pub const TI_GET_ARRAYINDEXTYPEID: IMAGEHLP_SYMBOL_TYPE_INFO = 6i32;
-pub const TI_GET_BASETYPE: IMAGEHLP_SYMBOL_TYPE_INFO = 5i32;
-pub const TI_GET_BITPOSITION: IMAGEHLP_SYMBOL_TYPE_INFO = 14i32;
-pub const TI_GET_CALLING_CONVENTION: IMAGEHLP_SYMBOL_TYPE_INFO = 26i32;
-pub const TI_GET_CHILDRENCOUNT: IMAGEHLP_SYMBOL_TYPE_INFO = 13i32;
-pub const TI_GET_CLASSPARENTID: IMAGEHLP_SYMBOL_TYPE_INFO = 18i32;
-pub const TI_GET_COUNT: IMAGEHLP_SYMBOL_TYPE_INFO = 12i32;
-pub const TI_GET_DATAKIND: IMAGEHLP_SYMBOL_TYPE_INFO = 8i32;
-pub const TI_GET_INDIRECTVIRTUALBASECLASS: IMAGEHLP_SYMBOL_TYPE_INFO = 32i32;
-pub const TI_GET_IS_REFERENCE: IMAGEHLP_SYMBOL_TYPE_INFO = 31i32;
-pub const TI_GET_LENGTH: IMAGEHLP_SYMBOL_TYPE_INFO = 2i32;
-pub const TI_GET_LEXICALPARENT: IMAGEHLP_SYMBOL_TYPE_INFO = 21i32;
-pub const TI_GET_NESTED: IMAGEHLP_SYMBOL_TYPE_INFO = 19i32;
-pub const TI_GET_OBJECTPOINTERTYPE: IMAGEHLP_SYMBOL_TYPE_INFO = 34i32;
-pub const TI_GET_OFFSET: IMAGEHLP_SYMBOL_TYPE_INFO = 10i32;
-pub const TI_GET_SYMINDEX: IMAGEHLP_SYMBOL_TYPE_INFO = 20i32;
-pub const TI_GET_SYMNAME: IMAGEHLP_SYMBOL_TYPE_INFO = 1i32;
-pub const TI_GET_SYMTAG: IMAGEHLP_SYMBOL_TYPE_INFO = 0i32;
-pub const TI_GET_THISADJUST: IMAGEHLP_SYMBOL_TYPE_INFO = 23i32;
-pub const TI_GET_TYPE: IMAGEHLP_SYMBOL_TYPE_INFO = 3i32;
-pub const TI_GET_TYPEID: IMAGEHLP_SYMBOL_TYPE_INFO = 4i32;
-pub const TI_GET_UDTKIND: IMAGEHLP_SYMBOL_TYPE_INFO = 24i32;
-pub const TI_GET_VALUE: IMAGEHLP_SYMBOL_TYPE_INFO = 11i32;
-pub const TI_GET_VIRTUALBASECLASS: IMAGEHLP_SYMBOL_TYPE_INFO = 15i32;
-pub const TI_GET_VIRTUALBASEDISPINDEX: IMAGEHLP_SYMBOL_TYPE_INFO = 30i32;
-pub const TI_GET_VIRTUALBASEOFFSET: IMAGEHLP_SYMBOL_TYPE_INFO = 29i32;
-pub const TI_GET_VIRTUALBASEPOINTEROFFSET: IMAGEHLP_SYMBOL_TYPE_INFO = 17i32;
-pub const TI_GET_VIRTUALBASETABLETYPE: IMAGEHLP_SYMBOL_TYPE_INFO = 33i32;
-pub const TI_GET_VIRTUALTABLESHAPEID: IMAGEHLP_SYMBOL_TYPE_INFO = 16i32;
-pub const TI_GTIEX_REQS_VALID: IMAGEHLP_SYMBOL_TYPE_INFO = 28i32;
-pub const TI_IS_CLOSE_EQUIV_TO: IMAGEHLP_SYMBOL_TYPE_INFO = 27i32;
-pub const TI_IS_EQUIV_TO: IMAGEHLP_SYMBOL_TYPE_INFO = 25i32;
-pub const TOO_MANY_RECURSIVE_FAULTS: BUGCHECK_ERROR = 286u32;
-pub const TRAP_CAUSE_UNKNOWN: BUGCHECK_ERROR = 18u32;
-pub const TTM_FATAL_ERROR: BUGCHECK_ERROR = 411u32;
-pub const TTM_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 416u32;
-pub const ThreadCallback: MINIDUMP_CALLBACK_TYPE = 1i32;
-pub const ThreadExCallback: MINIDUMP_CALLBACK_TYPE = 2i32;
-pub const ThreadExListStream: MINIDUMP_STREAM_TYPE = 8i32;
-pub const ThreadInfoListStream: MINIDUMP_STREAM_TYPE = 17i32;
-pub const ThreadListStream: MINIDUMP_STREAM_TYPE = 3i32;
-pub const ThreadNamesStream: MINIDUMP_STREAM_TYPE = 24i32;
-pub const ThreadWriteBackingStore: THREAD_WRITE_FLAGS = 8i32;
-pub const ThreadWriteContext: THREAD_WRITE_FLAGS = 4i32;
-pub const ThreadWriteInstructionWindow: THREAD_WRITE_FLAGS = 16i32;
-pub const ThreadWriteStack: THREAD_WRITE_FLAGS = 2i32;
-pub const ThreadWriteThread: THREAD_WRITE_FLAGS = 1i32;
-pub const ThreadWriteThreadData: THREAD_WRITE_FLAGS = 32i32;
-pub const ThreadWriteThreadInfo: THREAD_WRITE_FLAGS = 64i32;
-pub const TokenStream: MINIDUMP_STREAM_TYPE = 19i32;
-pub const UCMUCSI_FAILURE: BUGCHECK_ERROR = 472u32;
-pub const UCMUCSI_LIVEDUMP: BUGCHECK_ERROR = 468u32;
-pub const UDFS_FILE_SYSTEM: BUGCHECK_ERROR = 155u32;
-pub const UFX_LIVEDUMP: BUGCHECK_ERROR = 408u32;
-pub const UNDNAME_32_BIT_DECODE: u32 = 2048u32;
-pub const UNDNAME_COMPLETE: u32 = 0u32;
-pub const UNDNAME_NAME_ONLY: u32 = 4096u32;
-pub const UNDNAME_NO_ACCESS_SPECIFIERS: u32 = 128u32;
-pub const UNDNAME_NO_ALLOCATION_LANGUAGE: u32 = 16u32;
-pub const UNDNAME_NO_ALLOCATION_MODEL: u32 = 8u32;
-pub const UNDNAME_NO_ARGUMENTS: u32 = 8192u32;
-pub const UNDNAME_NO_CV_THISTYPE: u32 = 64u32;
-pub const UNDNAME_NO_FUNCTION_RETURNS: u32 = 4u32;
-pub const UNDNAME_NO_LEADING_UNDERSCORES: u32 = 1u32;
-pub const UNDNAME_NO_MEMBER_TYPE: u32 = 512u32;
-pub const UNDNAME_NO_MS_KEYWORDS: u32 = 2u32;
-pub const UNDNAME_NO_MS_THISTYPE: u32 = 32u32;
-pub const UNDNAME_NO_RETURN_UDT_MODEL: u32 = 1024u32;
-pub const UNDNAME_NO_SPECIAL_SYMS: u32 = 16384u32;
-pub const UNDNAME_NO_THISTYPE: u32 = 96u32;
-pub const UNDNAME_NO_THROW_SIGNATURES: u32 = 256u32;
-pub const UNEXPECTED_INITIALIZATION_CALL: BUGCHECK_ERROR = 51u32;
-pub const UNEXPECTED_KERNEL_MODE_TRAP: BUGCHECK_ERROR = 127u32;
-pub const UNEXPECTED_KERNEL_MODE_TRAP_M: BUGCHECK_ERROR = 268435583u32;
-pub const UNEXPECTED_STORE_EXCEPTION: BUGCHECK_ERROR = 340u32;
-pub const UNLOAD_DLL_DEBUG_EVENT: DEBUG_EVENT_CODE = 7u32;
+pub const TI_GET_ADDRESS: IMAGEHLP_SYMBOL_TYPE_INFO = 22;
+pub const TI_GET_ADDRESSOFFSET: IMAGEHLP_SYMBOL_TYPE_INFO = 9;
+pub const TI_GET_ARRAYINDEXTYPEID: IMAGEHLP_SYMBOL_TYPE_INFO = 6;
+pub const TI_GET_BASETYPE: IMAGEHLP_SYMBOL_TYPE_INFO = 5;
+pub const TI_GET_BITPOSITION: IMAGEHLP_SYMBOL_TYPE_INFO = 14;
+pub const TI_GET_CALLING_CONVENTION: IMAGEHLP_SYMBOL_TYPE_INFO = 26;
+pub const TI_GET_CHILDRENCOUNT: IMAGEHLP_SYMBOL_TYPE_INFO = 13;
+pub const TI_GET_CLASSPARENTID: IMAGEHLP_SYMBOL_TYPE_INFO = 18;
+pub const TI_GET_COUNT: IMAGEHLP_SYMBOL_TYPE_INFO = 12;
+pub const TI_GET_DATAKIND: IMAGEHLP_SYMBOL_TYPE_INFO = 8;
+pub const TI_GET_INDIRECTVIRTUALBASECLASS: IMAGEHLP_SYMBOL_TYPE_INFO = 32;
+pub const TI_GET_IS_REFERENCE: IMAGEHLP_SYMBOL_TYPE_INFO = 31;
+pub const TI_GET_LENGTH: IMAGEHLP_SYMBOL_TYPE_INFO = 2;
+pub const TI_GET_LEXICALPARENT: IMAGEHLP_SYMBOL_TYPE_INFO = 21;
+pub const TI_GET_NESTED: IMAGEHLP_SYMBOL_TYPE_INFO = 19;
+pub const TI_GET_OBJECTPOINTERTYPE: IMAGEHLP_SYMBOL_TYPE_INFO = 34;
+pub const TI_GET_OFFSET: IMAGEHLP_SYMBOL_TYPE_INFO = 10;
+pub const TI_GET_SYMINDEX: IMAGEHLP_SYMBOL_TYPE_INFO = 20;
+pub const TI_GET_SYMNAME: IMAGEHLP_SYMBOL_TYPE_INFO = 1;
+pub const TI_GET_SYMTAG: IMAGEHLP_SYMBOL_TYPE_INFO = 0;
+pub const TI_GET_THISADJUST: IMAGEHLP_SYMBOL_TYPE_INFO = 23;
+pub const TI_GET_TYPE: IMAGEHLP_SYMBOL_TYPE_INFO = 3;
+pub const TI_GET_TYPEID: IMAGEHLP_SYMBOL_TYPE_INFO = 4;
+pub const TI_GET_UDTKIND: IMAGEHLP_SYMBOL_TYPE_INFO = 24;
+pub const TI_GET_VALUE: IMAGEHLP_SYMBOL_TYPE_INFO = 11;
+pub const TI_GET_VIRTUALBASECLASS: IMAGEHLP_SYMBOL_TYPE_INFO = 15;
+pub const TI_GET_VIRTUALBASEDISPINDEX: IMAGEHLP_SYMBOL_TYPE_INFO = 30;
+pub const TI_GET_VIRTUALBASEOFFSET: IMAGEHLP_SYMBOL_TYPE_INFO = 29;
+pub const TI_GET_VIRTUALBASEPOINTEROFFSET: IMAGEHLP_SYMBOL_TYPE_INFO = 17;
+pub const TI_GET_VIRTUALBASETABLETYPE: IMAGEHLP_SYMBOL_TYPE_INFO = 33;
+pub const TI_GET_VIRTUALTABLESHAPEID: IMAGEHLP_SYMBOL_TYPE_INFO = 16;
+pub const TI_GTIEX_REQS_VALID: IMAGEHLP_SYMBOL_TYPE_INFO = 28;
+pub const TI_IS_CLOSE_EQUIV_TO: IMAGEHLP_SYMBOL_TYPE_INFO = 27;
+pub const TI_IS_EQUIV_TO: IMAGEHLP_SYMBOL_TYPE_INFO = 25;
+pub const TOO_MANY_RECURSIVE_FAULTS: BUGCHECK_ERROR = 286;
+pub const TRAP_CAUSE_UNKNOWN: BUGCHECK_ERROR = 18;
+pub const TTM_FATAL_ERROR: BUGCHECK_ERROR = 411;
+pub const TTM_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 416;
+pub const ThreadCallback: MINIDUMP_CALLBACK_TYPE = 1;
+pub const ThreadExCallback: MINIDUMP_CALLBACK_TYPE = 2;
+pub const ThreadExListStream: MINIDUMP_STREAM_TYPE = 8;
+pub const ThreadInfoListStream: MINIDUMP_STREAM_TYPE = 17;
+pub const ThreadListStream: MINIDUMP_STREAM_TYPE = 3;
+pub const ThreadNamesStream: MINIDUMP_STREAM_TYPE = 24;
+pub const ThreadWriteBackingStore: THREAD_WRITE_FLAGS = 8;
+pub const ThreadWriteContext: THREAD_WRITE_FLAGS = 4;
+pub const ThreadWriteInstructionWindow: THREAD_WRITE_FLAGS = 16;
+pub const ThreadWriteStack: THREAD_WRITE_FLAGS = 2;
+pub const ThreadWriteThread: THREAD_WRITE_FLAGS = 1;
+pub const ThreadWriteThreadData: THREAD_WRITE_FLAGS = 32;
+pub const ThreadWriteThreadInfo: THREAD_WRITE_FLAGS = 64;
+pub const TokenStream: MINIDUMP_STREAM_TYPE = 19;
+pub const UCMUCSI_FAILURE: BUGCHECK_ERROR = 472;
+pub const UCMUCSI_LIVEDUMP: BUGCHECK_ERROR = 468;
+pub const UDFS_FILE_SYSTEM: BUGCHECK_ERROR = 155;
+pub const UFX_LIVEDUMP: BUGCHECK_ERROR = 408;
+pub const UNDNAME_32_BIT_DECODE: u32 = 2048;
+pub const UNDNAME_COMPLETE: u32 = 0;
+pub const UNDNAME_NAME_ONLY: u32 = 4096;
+pub const UNDNAME_NO_ACCESS_SPECIFIERS: u32 = 128;
+pub const UNDNAME_NO_ALLOCATION_LANGUAGE: u32 = 16;
+pub const UNDNAME_NO_ALLOCATION_MODEL: u32 = 8;
+pub const UNDNAME_NO_ARGUMENTS: u32 = 8192;
+pub const UNDNAME_NO_CV_THISTYPE: u32 = 64;
+pub const UNDNAME_NO_FUNCTION_RETURNS: u32 = 4;
+pub const UNDNAME_NO_LEADING_UNDERSCORES: u32 = 1;
+pub const UNDNAME_NO_MEMBER_TYPE: u32 = 512;
+pub const UNDNAME_NO_MS_KEYWORDS: u32 = 2;
+pub const UNDNAME_NO_MS_THISTYPE: u32 = 32;
+pub const UNDNAME_NO_RETURN_UDT_MODEL: u32 = 1024;
+pub const UNDNAME_NO_SPECIAL_SYMS: u32 = 16384;
+pub const UNDNAME_NO_THISTYPE: u32 = 96;
+pub const UNDNAME_NO_THROW_SIGNATURES: u32 = 256;
+pub const UNEXPECTED_INITIALIZATION_CALL: BUGCHECK_ERROR = 51;
+pub const UNEXPECTED_KERNEL_MODE_TRAP: BUGCHECK_ERROR = 127;
+pub const UNEXPECTED_KERNEL_MODE_TRAP_M: BUGCHECK_ERROR = 268435583;
+pub const UNEXPECTED_STORE_EXCEPTION: BUGCHECK_ERROR = 340;
+pub const UNLOAD_DLL_DEBUG_EVENT: DEBUG_EVENT_CODE = 7;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct UNLOAD_DLL_DEBUG_INFO {
@@ -5456,9 +5704,9 @@ impl Default for UNLOAD_DLL_DEBUG_INFO {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const UNMOUNTABLE_BOOT_VOLUME: BUGCHECK_ERROR = 237u32;
-pub const UNSUPPORTED_INSTRUCTION_MODE: BUGCHECK_ERROR = 337u32;
-pub const UNSUPPORTED_PROCESSOR: BUGCHECK_ERROR = 93u32;
+pub const UNMOUNTABLE_BOOT_VOLUME: BUGCHECK_ERROR = 237;
+pub const UNSUPPORTED_INSTRUCTION_MODE: BUGCHECK_ERROR = 337;
+pub const UNSUPPORTED_PROCESSOR: BUGCHECK_ERROR = 93;
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
 #[derive(Clone, Copy)]
@@ -5504,48 +5752,48 @@ impl Default for UNWIND_HISTORY_TABLE_ENTRY {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const UNWIND_ON_INVALID_STACK: BUGCHECK_ERROR = 427u32;
-pub const UNW_FLAG_CHAININFO: RTL_VIRTUAL_UNWIND_HANDLER_TYPE = 4u32;
-pub const UNW_FLAG_EHANDLER: RTL_VIRTUAL_UNWIND_HANDLER_TYPE = 1u32;
-pub const UNW_FLAG_NHANDLER: RTL_VIRTUAL_UNWIND_HANDLER_TYPE = 0u32;
-pub const UNW_FLAG_UHANDLER: RTL_VIRTUAL_UNWIND_HANDLER_TYPE = 2u32;
-pub const UP_DRIVER_ON_MP_SYSTEM: BUGCHECK_ERROR = 146u32;
-pub const USB4_HARDWARE_VIOLATION: BUGCHECK_ERROR = 496u32;
-pub const USB_DRIPS_BLOCKER_SURPRISE_REMOVAL_LIVEDUMP: BUGCHECK_ERROR = 421u32;
-pub const USER_MODE_HEALTH_MONITOR: BUGCHECK_ERROR = 158u32;
-pub const USER_MODE_HEALTH_MONITOR_LIVEDUMP: BUGCHECK_ERROR = 457u32;
-pub const UnloadedModuleListStream: MINIDUMP_STREAM_TYPE = 14i32;
-pub const UnusedStream: MINIDUMP_STREAM_TYPE = 0i32;
+pub const UNWIND_ON_INVALID_STACK: BUGCHECK_ERROR = 427;
+pub const UNW_FLAG_CHAININFO: RTL_VIRTUAL_UNWIND_HANDLER_TYPE = 4;
+pub const UNW_FLAG_EHANDLER: RTL_VIRTUAL_UNWIND_HANDLER_TYPE = 1;
+pub const UNW_FLAG_NHANDLER: RTL_VIRTUAL_UNWIND_HANDLER_TYPE = 0;
+pub const UNW_FLAG_UHANDLER: RTL_VIRTUAL_UNWIND_HANDLER_TYPE = 2;
+pub const UP_DRIVER_ON_MP_SYSTEM: BUGCHECK_ERROR = 146;
+pub const USB4_HARDWARE_VIOLATION: BUGCHECK_ERROR = 496;
+pub const USB_DRIPS_BLOCKER_SURPRISE_REMOVAL_LIVEDUMP: BUGCHECK_ERROR = 421;
+pub const USER_MODE_HEALTH_MONITOR: BUGCHECK_ERROR = 158;
+pub const USER_MODE_HEALTH_MONITOR_LIVEDUMP: BUGCHECK_ERROR = 457;
+pub const UnloadedModuleListStream: MINIDUMP_STREAM_TYPE = 14;
+pub const UnusedStream: MINIDUMP_STREAM_TYPE = 0;
 pub type VER_PLATFORM = u32;
-pub const VER_PLATFORM_WIN32_NT: VER_PLATFORM = 2u32;
-pub const VER_PLATFORM_WIN32_WINDOWS: VER_PLATFORM = 1u32;
-pub const VER_PLATFORM_WIN32s: VER_PLATFORM = 0u32;
-pub const VHD_BOOT_HOST_VOLUME_NOT_ENOUGH_SPACE: BUGCHECK_ERROR = 310u32;
-pub const VHD_BOOT_INITIALIZATION_FAILED: BUGCHECK_ERROR = 303u32;
-pub const VIDEO_DRIVER_DEBUG_REPORT_REQUEST: BUGCHECK_ERROR = 1073741997u32;
-pub const VIDEO_DRIVER_INIT_FAILURE: BUGCHECK_ERROR = 180u32;
-pub const VIDEO_DWMINIT_TIMEOUT_FALLBACK_BDD: BUGCHECK_ERROR = 391u32;
-pub const VIDEO_DXGKRNL_BLACK_SCREEN_LIVEDUMP: BUGCHECK_ERROR = 424u32;
-pub const VIDEO_DXGKRNL_FATAL_ERROR: BUGCHECK_ERROR = 275u32;
-pub const VIDEO_DXGKRNL_LIVEDUMP: BUGCHECK_ERROR = 403u32;
-pub const VIDEO_DXGKRNL_SYSMM_FATAL_ERROR: BUGCHECK_ERROR = 484u32;
-pub const VIDEO_ENGINE_TIMEOUT_DETECTED: BUGCHECK_ERROR = 321u32;
-pub const VIDEO_MEMORY_MANAGEMENT_INTERNAL: BUGCHECK_ERROR = 270u32;
-pub const VIDEO_MINIPORT_BLACK_SCREEN_LIVEDUMP: BUGCHECK_ERROR = 440u32;
-pub const VIDEO_MINIPORT_FAILED_LIVEDUMP: BUGCHECK_ERROR = 432u32;
-pub const VIDEO_SCHEDULER_INTERNAL_ERROR: BUGCHECK_ERROR = 281u32;
-pub const VIDEO_SHADOW_DRIVER_FATAL_ERROR: BUGCHECK_ERROR = 276u32;
-pub const VIDEO_TDR_APPLICATION_BLOCKED: BUGCHECK_ERROR = 322u32;
-pub const VIDEO_TDR_FAILURE: BUGCHECK_ERROR = 278u32;
-pub const VIDEO_TDR_TIMEOUT_DETECTED: BUGCHECK_ERROR = 279u32;
-pub const VMBUS_LIVEDUMP: BUGCHECK_ERROR = 1073742319u32;
-pub const VOLMGRX_INTERNAL_ERROR: BUGCHECK_ERROR = 88u32;
-pub const VOLSNAP_OVERLAPPED_TABLE_ACCESS: BUGCHECK_ERROR = 301u32;
-pub const VSL_INITIALIZATION_FAILED: BUGCHECK_ERROR = 111u32;
-pub const VmPostReadCallback: MINIDUMP_CALLBACK_TYPE = 20i32;
-pub const VmPreReadCallback: MINIDUMP_CALLBACK_TYPE = 19i32;
-pub const VmQueryCallback: MINIDUMP_CALLBACK_TYPE = 18i32;
-pub const VmStartCallback: MINIDUMP_CALLBACK_TYPE = 17i32;
+pub const VER_PLATFORM_WIN32_NT: VER_PLATFORM = 2;
+pub const VER_PLATFORM_WIN32_WINDOWS: VER_PLATFORM = 1;
+pub const VER_PLATFORM_WIN32s: VER_PLATFORM = 0;
+pub const VHD_BOOT_HOST_VOLUME_NOT_ENOUGH_SPACE: BUGCHECK_ERROR = 310;
+pub const VHD_BOOT_INITIALIZATION_FAILED: BUGCHECK_ERROR = 303;
+pub const VIDEO_DRIVER_DEBUG_REPORT_REQUEST: BUGCHECK_ERROR = 1073741997;
+pub const VIDEO_DRIVER_INIT_FAILURE: BUGCHECK_ERROR = 180;
+pub const VIDEO_DWMINIT_TIMEOUT_FALLBACK_BDD: BUGCHECK_ERROR = 391;
+pub const VIDEO_DXGKRNL_BLACK_SCREEN_LIVEDUMP: BUGCHECK_ERROR = 424;
+pub const VIDEO_DXGKRNL_FATAL_ERROR: BUGCHECK_ERROR = 275;
+pub const VIDEO_DXGKRNL_LIVEDUMP: BUGCHECK_ERROR = 403;
+pub const VIDEO_DXGKRNL_SYSMM_FATAL_ERROR: BUGCHECK_ERROR = 484;
+pub const VIDEO_ENGINE_TIMEOUT_DETECTED: BUGCHECK_ERROR = 321;
+pub const VIDEO_MEMORY_MANAGEMENT_INTERNAL: BUGCHECK_ERROR = 270;
+pub const VIDEO_MINIPORT_BLACK_SCREEN_LIVEDUMP: BUGCHECK_ERROR = 440;
+pub const VIDEO_MINIPORT_FAILED_LIVEDUMP: BUGCHECK_ERROR = 432;
+pub const VIDEO_SCHEDULER_INTERNAL_ERROR: BUGCHECK_ERROR = 281;
+pub const VIDEO_SHADOW_DRIVER_FATAL_ERROR: BUGCHECK_ERROR = 276;
+pub const VIDEO_TDR_APPLICATION_BLOCKED: BUGCHECK_ERROR = 322;
+pub const VIDEO_TDR_FAILURE: BUGCHECK_ERROR = 278;
+pub const VIDEO_TDR_TIMEOUT_DETECTED: BUGCHECK_ERROR = 279;
+pub const VMBUS_LIVEDUMP: BUGCHECK_ERROR = 1073742319;
+pub const VOLMGRX_INTERNAL_ERROR: BUGCHECK_ERROR = 88;
+pub const VOLSNAP_OVERLAPPED_TABLE_ACCESS: BUGCHECK_ERROR = 301;
+pub const VSL_INITIALIZATION_FAILED: BUGCHECK_ERROR = 111;
+pub const VmPostReadCallback: MINIDUMP_CALLBACK_TYPE = 20;
+pub const VmPreReadCallback: MINIDUMP_CALLBACK_TYPE = 19;
+pub const VmQueryCallback: MINIDUMP_CALLBACK_TYPE = 18;
+pub const VmStartCallback: MINIDUMP_CALLBACK_TYPE = 17;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct WAITCHAIN_NODE_INFO {
@@ -5590,22 +5838,22 @@ pub struct WAITCHAIN_NODE_INFO_0_1 {
     pub ContextSwitches: u32,
 }
 pub type WAIT_CHAIN_THREAD_OPTIONS = u32;
-pub const WCT_ASYNC_OPEN_FLAG: OPEN_THREAD_WAIT_CHAIN_SESSION_FLAGS = 1u32;
-pub const WCT_MAX_NODE_COUNT: u32 = 16u32;
-pub const WCT_NETWORK_IO_FLAG: u32 = 8u32;
+pub const WCT_ASYNC_OPEN_FLAG: OPEN_THREAD_WAIT_CHAIN_SESSION_FLAGS = 1;
+pub const WCT_MAX_NODE_COUNT: u32 = 16;
+pub const WCT_NETWORK_IO_FLAG: u32 = 8;
 pub type WCT_OBJECT_STATUS = i32;
 pub type WCT_OBJECT_TYPE = i32;
-pub const WCT_OBJNAME_LENGTH: u32 = 128u32;
-pub const WCT_OUT_OF_PROC_COM_FLAG: WAIT_CHAIN_THREAD_OPTIONS = 2u32;
-pub const WCT_OUT_OF_PROC_CS_FLAG: WAIT_CHAIN_THREAD_OPTIONS = 4u32;
-pub const WCT_OUT_OF_PROC_FLAG: WAIT_CHAIN_THREAD_OPTIONS = 1u32;
-pub const WDF_VIOLATION: BUGCHECK_ERROR = 269u32;
-pub const WFP_INVALID_OPERATION: BUGCHECK_ERROR = 467u32;
+pub const WCT_OBJNAME_LENGTH: u32 = 128;
+pub const WCT_OUT_OF_PROC_COM_FLAG: WAIT_CHAIN_THREAD_OPTIONS = 2;
+pub const WCT_OUT_OF_PROC_CS_FLAG: WAIT_CHAIN_THREAD_OPTIONS = 4;
+pub const WCT_OUT_OF_PROC_FLAG: WAIT_CHAIN_THREAD_OPTIONS = 1;
+pub const WDF_VIOLATION: BUGCHECK_ERROR = 269;
+pub const WFP_INVALID_OPERATION: BUGCHECK_ERROR = 467;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy)]
 pub struct WHEA_AER_BRIDGE_DESCRIPTOR {
     pub Type: u16,
-    pub Enabled: bool,
+    pub Enabled: u8,
     pub Reserved: u8,
     pub BusNumber: u32,
     pub Slot: WHEA_PCI_SLOT_NUMBER,
@@ -5628,7 +5876,7 @@ impl Default for WHEA_AER_BRIDGE_DESCRIPTOR {
 #[derive(Clone, Copy)]
 pub struct WHEA_AER_ENDPOINT_DESCRIPTOR {
     pub Type: u16,
-    pub Enabled: bool,
+    pub Enabled: u8,
     pub Reserved: u8,
     pub BusNumber: u32,
     pub Slot: WHEA_PCI_SLOT_NUMBER,
@@ -5648,7 +5896,7 @@ impl Default for WHEA_AER_ENDPOINT_DESCRIPTOR {
 #[derive(Clone, Copy)]
 pub struct WHEA_AER_ROOTPORT_DESCRIPTOR {
     pub Type: u16,
-    pub Enabled: bool,
+    pub Enabled: u8,
     pub Reserved: u8,
     pub BusNumber: u32,
     pub Slot: WHEA_PCI_SLOT_NUMBER,
@@ -5665,23 +5913,24 @@ impl Default for WHEA_AER_ROOTPORT_DESCRIPTOR {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const WHEA_BAD_PAGE_LIST_LOCATION: u32 = 15u32;
-pub const WHEA_BAD_PAGE_LIST_MAX_SIZE: u32 = 14u32;
-pub const WHEA_CMCI_THRESHOLD_COUNT: u32 = 10u32;
-pub const WHEA_CMCI_THRESHOLD_POLL_COUNT: u32 = 12u32;
-pub const WHEA_CMCI_THRESHOLD_TIME: u32 = 11u32;
-pub const WHEA_DEVICE_DRIVER_BUFFER_SET_MAX: u32 = 1u32;
-pub const WHEA_DEVICE_DRIVER_BUFFER_SET_MIN: u32 = 1u32;
-pub const WHEA_DEVICE_DRIVER_BUFFER_SET_V1: u32 = 1u32;
-pub const WHEA_DEVICE_DRIVER_CONFIG_MAX: u32 = 2u32;
-pub const WHEA_DEVICE_DRIVER_CONFIG_MIN: u32 = 1u32;
-pub const WHEA_DEVICE_DRIVER_CONFIG_V1: u32 = 1u32;
-pub const WHEA_DEVICE_DRIVER_CONFIG_V2: u32 = 2u32;
+pub const WHEA_BAD_PAGE_LIST_LOCATION: u32 = 15;
+pub const WHEA_BAD_PAGE_LIST_MAX_SIZE: u32 = 14;
+pub const WHEA_CMCI_THRESHOLD_COUNT: u32 = 10;
+pub const WHEA_CMCI_THRESHOLD_POLL_COUNT: u32 = 12;
+pub const WHEA_CMCI_THRESHOLD_TIME: u32 = 11;
+pub const WHEA_DEVICE_DRIVER_BUFFER_SET_MAX: u32 = 1;
+pub const WHEA_DEVICE_DRIVER_BUFFER_SET_MIN: u32 = 1;
+pub const WHEA_DEVICE_DRIVER_BUFFER_SET_V1: u32 = 1;
+pub const WHEA_DEVICE_DRIVER_CONFIG_MAX: u32 = 2;
+pub const WHEA_DEVICE_DRIVER_CONFIG_MIN: u32 = 1;
+pub const WHEA_DEVICE_DRIVER_CONFIG_V1: u32 = 1;
+pub const WHEA_DEVICE_DRIVER_CONFIG_V2: u32 = 2;
 #[repr(C, packed(1))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct WHEA_DEVICE_DRIVER_DESCRIPTOR {
     pub Type: u16,
-    pub Enabled: bool,
+    pub Enabled: u8,
     pub Reserved: u8,
     pub SourceGuid: windows_sys::core::GUID,
     pub LogTag: u16,
@@ -5697,13 +5946,14 @@ pub struct WHEA_DEVICE_DRIVER_DESCRIPTOR {
     pub PacketStateBuffer: *mut u8,
     pub OpenHandles: i32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for WHEA_DEVICE_DRIVER_DESCRIPTOR {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const WHEA_DISABLE_DUMMY_WRITE: u32 = 6u32;
-pub const WHEA_DISABLE_OFFLINE: u32 = 0u32;
+pub const WHEA_DISABLE_DUMMY_WRITE: u32 = 6;
+pub const WHEA_DISABLE_OFFLINE: u32 = 0;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy)]
 pub struct WHEA_DRIVER_BUFFER_SET {
@@ -5720,6 +5970,7 @@ impl Default for WHEA_DRIVER_BUFFER_SET {
     }
 }
 #[repr(C, packed(1))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct WHEA_ERROR_SOURCE_CONFIGURATION_DD {
     pub Initialize: WHEA_ERROR_SOURCE_INITIALIZE_DEVICE_DRIVER,
@@ -5727,6 +5978,7 @@ pub struct WHEA_ERROR_SOURCE_CONFIGURATION_DD {
     pub Correct: WHEA_ERROR_SOURCE_CORRECT_DEVICE_DRIVER,
 }
 #[repr(C, packed(1))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct WHEA_ERROR_SOURCE_CONFIGURATION_DEVICE_DRIVER {
     pub Version: u32,
@@ -5740,12 +5992,14 @@ pub struct WHEA_ERROR_SOURCE_CONFIGURATION_DEVICE_DRIVER {
     pub CreatorId: windows_sys::core::GUID,
     pub PartitionId: windows_sys::core::GUID,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for WHEA_ERROR_SOURCE_CONFIGURATION_DEVICE_DRIVER {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C, packed(1))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct WHEA_ERROR_SOURCE_CONFIGURATION_DEVICE_DRIVER_V1 {
     pub Version: u32,
@@ -5755,13 +6009,16 @@ pub struct WHEA_ERROR_SOURCE_CONFIGURATION_DEVICE_DRIVER_V1 {
     pub Initialize: WHEA_ERROR_SOURCE_INITIALIZE_DEVICE_DRIVER,
     pub Uninitialize: WHEA_ERROR_SOURCE_UNINITIALIZE_DEVICE_DRIVER,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for WHEA_ERROR_SOURCE_CONFIGURATION_DEVICE_DRIVER_V1 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
+#[cfg(feature = "Win32_Foundation")]
 pub type WHEA_ERROR_SOURCE_CORRECT_DEVICE_DRIVER = Option<unsafe extern "system" fn(errorsourcedesc: *mut core::ffi::c_void, maximumsectionlength: *mut u32) -> super::super::super::Foundation::NTSTATUS>;
 #[repr(C, packed(1))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct WHEA_ERROR_SOURCE_DESCRIPTOR {
     pub Length: u32,
@@ -5776,12 +6033,14 @@ pub struct WHEA_ERROR_SOURCE_DESCRIPTOR {
     pub Flags: u32,
     pub Info: WHEA_ERROR_SOURCE_DESCRIPTOR_0,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for WHEA_ERROR_SOURCE_DESCRIPTOR {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub union WHEA_ERROR_SOURCE_DESCRIPTOR_0 {
     pub XpfMceDescriptor: WHEA_XPF_MCE_DESCRIPTOR,
@@ -5797,30 +6056,32 @@ pub union WHEA_ERROR_SOURCE_DESCRIPTOR_0 {
     pub GenErrDescriptorV2: WHEA_GENERIC_ERROR_DESCRIPTOR_V2,
     pub DeviceDriverDescriptor: WHEA_DEVICE_DRIVER_DESCRIPTOR,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for WHEA_ERROR_SOURCE_DESCRIPTOR_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const WHEA_ERROR_SOURCE_DESCRIPTOR_TYPE_AERBRIDGE: u32 = 8u32;
-pub const WHEA_ERROR_SOURCE_DESCRIPTOR_TYPE_AERENDPOINT: u32 = 7u32;
-pub const WHEA_ERROR_SOURCE_DESCRIPTOR_TYPE_AERROOTPORT: u32 = 6u32;
-pub const WHEA_ERROR_SOURCE_DESCRIPTOR_TYPE_GENERIC: u32 = 9u32;
-pub const WHEA_ERROR_SOURCE_DESCRIPTOR_TYPE_GENERIC_V2: u32 = 10u32;
-pub const WHEA_ERROR_SOURCE_DESCRIPTOR_TYPE_IPFCMC: u32 = 4u32;
-pub const WHEA_ERROR_SOURCE_DESCRIPTOR_TYPE_IPFCPE: u32 = 5u32;
-pub const WHEA_ERROR_SOURCE_DESCRIPTOR_TYPE_IPFMCA: u32 = 3u32;
-pub const WHEA_ERROR_SOURCE_DESCRIPTOR_TYPE_XPFCMC: u32 = 1u32;
-pub const WHEA_ERROR_SOURCE_DESCRIPTOR_TYPE_XPFMCE: u32 = 0u32;
-pub const WHEA_ERROR_SOURCE_DESCRIPTOR_TYPE_XPFNMI: u32 = 2u32;
-pub const WHEA_ERROR_SOURCE_DESCRIPTOR_VERSION_10: u32 = 10u32;
-pub const WHEA_ERROR_SOURCE_DESCRIPTOR_VERSION_11: u32 = 11u32;
-pub const WHEA_ERROR_SOURCE_FLAG_DEFAULTSOURCE: u32 = 2147483648u32;
-pub const WHEA_ERROR_SOURCE_FLAG_FIRMWAREFIRST: u32 = 1u32;
-pub const WHEA_ERROR_SOURCE_FLAG_GHES_ASSIST: u32 = 4u32;
-pub const WHEA_ERROR_SOURCE_FLAG_GLOBAL: u32 = 2u32;
+pub const WHEA_ERROR_SOURCE_DESCRIPTOR_TYPE_AERBRIDGE: u32 = 8;
+pub const WHEA_ERROR_SOURCE_DESCRIPTOR_TYPE_AERENDPOINT: u32 = 7;
+pub const WHEA_ERROR_SOURCE_DESCRIPTOR_TYPE_AERROOTPORT: u32 = 6;
+pub const WHEA_ERROR_SOURCE_DESCRIPTOR_TYPE_GENERIC: u32 = 9;
+pub const WHEA_ERROR_SOURCE_DESCRIPTOR_TYPE_GENERIC_V2: u32 = 10;
+pub const WHEA_ERROR_SOURCE_DESCRIPTOR_TYPE_IPFCMC: u32 = 4;
+pub const WHEA_ERROR_SOURCE_DESCRIPTOR_TYPE_IPFCPE: u32 = 5;
+pub const WHEA_ERROR_SOURCE_DESCRIPTOR_TYPE_IPFMCA: u32 = 3;
+pub const WHEA_ERROR_SOURCE_DESCRIPTOR_TYPE_XPFCMC: u32 = 1;
+pub const WHEA_ERROR_SOURCE_DESCRIPTOR_TYPE_XPFMCE: u32 = 0;
+pub const WHEA_ERROR_SOURCE_DESCRIPTOR_TYPE_XPFNMI: u32 = 2;
+pub const WHEA_ERROR_SOURCE_DESCRIPTOR_VERSION_10: u32 = 10;
+pub const WHEA_ERROR_SOURCE_DESCRIPTOR_VERSION_11: u32 = 11;
+pub const WHEA_ERROR_SOURCE_FLAG_DEFAULTSOURCE: u32 = 2147483648;
+pub const WHEA_ERROR_SOURCE_FLAG_FIRMWAREFIRST: u32 = 1;
+pub const WHEA_ERROR_SOURCE_FLAG_GHES_ASSIST: u32 = 4;
+pub const WHEA_ERROR_SOURCE_FLAG_GLOBAL: u32 = 2;
+#[cfg(feature = "Win32_Foundation")]
 pub type WHEA_ERROR_SOURCE_INITIALIZE_DEVICE_DRIVER = Option<unsafe extern "system" fn(context: *mut core::ffi::c_void, errorsourceid: u32) -> super::super::super::Foundation::NTSTATUS>;
-pub const WHEA_ERROR_SOURCE_INVALID_RELATED_SOURCE: u32 = 65535u32;
+pub const WHEA_ERROR_SOURCE_INVALID_RELATED_SOURCE: u32 = 65535;
 pub type WHEA_ERROR_SOURCE_STATE = i32;
 pub type WHEA_ERROR_SOURCE_TYPE = i32;
 pub type WHEA_ERROR_SOURCE_UNINITIALIZE_DEVICE_DRIVER = Option<unsafe extern "system" fn(context: *mut core::ffi::c_void)>;
@@ -5871,7 +6132,7 @@ impl Default for WHEA_GENERIC_ERROR_DESCRIPTOR_V2 {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const WHEA_INTERNAL_ERROR: BUGCHECK_ERROR = 290u32;
+pub const WHEA_INTERNAL_ERROR: BUGCHECK_ERROR = 290;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy, Default)]
 pub struct WHEA_IPF_CMC_DESCRIPTOR {
@@ -5893,12 +6154,12 @@ pub struct WHEA_IPF_MCA_DESCRIPTOR {
     pub Enabled: u8,
     pub Reserved: u8,
 }
-pub const WHEA_MAX_MC_BANKS: u32 = 32u32;
-pub const WHEA_MEM_PERSISTOFFLINE: u32 = 1u32;
-pub const WHEA_MEM_PFA_DISABLE: u32 = 2u32;
-pub const WHEA_MEM_PFA_PAGECOUNT: u32 = 3u32;
-pub const WHEA_MEM_PFA_THRESHOLD: u32 = 4u32;
-pub const WHEA_MEM_PFA_TIMEOUT: u32 = 5u32;
+pub const WHEA_MAX_MC_BANKS: u32 = 32;
+pub const WHEA_MEM_PERSISTOFFLINE: u32 = 1;
+pub const WHEA_MEM_PFA_DISABLE: u32 = 2;
+pub const WHEA_MEM_PFA_PAGECOUNT: u32 = 3;
+pub const WHEA_MEM_PFA_THRESHOLD: u32 = 4;
+pub const WHEA_MEM_PFA_TIMEOUT: u32 = 5;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct WHEA_NOTIFICATION_DESCRIPTOR {
@@ -5931,13 +6192,8 @@ impl Default for WHEA_NOTIFICATION_DESCRIPTOR_0 {
 }
 #[repr(C, packed(1))]
 #[derive(Clone, Copy, Default)]
-pub struct WHEA_NOTIFICATION_DESCRIPTOR_0_7 {
+pub struct WHEA_NOTIFICATION_DESCRIPTOR_0_0 {
     pub PollInterval: u32,
-    pub Vector: u32,
-    pub SwitchToPollingThreshold: u32,
-    pub SwitchToPollingWindow: u32,
-    pub ErrorThreshold: u32,
-    pub ErrorThresholdWindow: u32,
 }
 #[repr(C, packed(1))]
 #[derive(Clone, Copy, Default)]
@@ -5961,7 +6217,7 @@ pub struct WHEA_NOTIFICATION_DESCRIPTOR_0_2 {
 }
 #[repr(C, packed(1))]
 #[derive(Clone, Copy, Default)]
-pub struct WHEA_NOTIFICATION_DESCRIPTOR_0_4 {
+pub struct WHEA_NOTIFICATION_DESCRIPTOR_0_3 {
     pub PollInterval: u32,
     pub Vector: u32,
     pub SwitchToPollingThreshold: u32,
@@ -5971,12 +6227,7 @@ pub struct WHEA_NOTIFICATION_DESCRIPTOR_0_4 {
 }
 #[repr(C, packed(1))]
 #[derive(Clone, Copy, Default)]
-pub struct WHEA_NOTIFICATION_DESCRIPTOR_0_0 {
-    pub PollInterval: u32,
-}
-#[repr(C, packed(1))]
-#[derive(Clone, Copy, Default)]
-pub struct WHEA_NOTIFICATION_DESCRIPTOR_0_3 {
+pub struct WHEA_NOTIFICATION_DESCRIPTOR_0_4 {
     pub PollInterval: u32,
     pub Vector: u32,
     pub SwitchToPollingThreshold: u32,
@@ -6005,6 +6256,16 @@ pub struct WHEA_NOTIFICATION_DESCRIPTOR_0_6 {
     pub ErrorThresholdWindow: u32,
 }
 #[repr(C, packed(1))]
+#[derive(Clone, Copy, Default)]
+pub struct WHEA_NOTIFICATION_DESCRIPTOR_0_7 {
+    pub PollInterval: u32,
+    pub Vector: u32,
+    pub SwitchToPollingThreshold: u32,
+    pub SwitchToPollingWindow: u32,
+    pub ErrorThreshold: u32,
+    pub ErrorThresholdWindow: u32,
+}
+#[repr(C, packed(1))]
 #[derive(Clone, Copy)]
 pub union WHEA_NOTIFICATION_FLAGS {
     pub Anonymous: WHEA_NOTIFICATION_FLAGS_0,
@@ -6020,19 +6281,19 @@ impl Default for WHEA_NOTIFICATION_FLAGS {
 pub struct WHEA_NOTIFICATION_FLAGS_0 {
     pub _bitfield: u16,
 }
-pub const WHEA_NOTIFICATION_TYPE_ARMV8_SEA: u32 = 8u32;
-pub const WHEA_NOTIFICATION_TYPE_ARMV8_SEI: u32 = 9u32;
-pub const WHEA_NOTIFICATION_TYPE_CMCI: u32 = 5u32;
-pub const WHEA_NOTIFICATION_TYPE_EXTERNALINTERRUPT: u32 = 1u32;
-pub const WHEA_NOTIFICATION_TYPE_EXTERNALINTERRUPT_GSIV: u32 = 10u32;
-pub const WHEA_NOTIFICATION_TYPE_GPIO_SIGNAL: u32 = 7u32;
-pub const WHEA_NOTIFICATION_TYPE_LOCALINTERRUPT: u32 = 2u32;
-pub const WHEA_NOTIFICATION_TYPE_MCE: u32 = 6u32;
-pub const WHEA_NOTIFICATION_TYPE_NMI: u32 = 4u32;
-pub const WHEA_NOTIFICATION_TYPE_POLLED: u32 = 0u32;
-pub const WHEA_NOTIFICATION_TYPE_SCI: u32 = 3u32;
-pub const WHEA_NOTIFICATION_TYPE_SDEI: u32 = 11u32;
-pub const WHEA_NOTIFY_ALL_OFFLINES: u32 = 16u32;
+pub const WHEA_NOTIFICATION_TYPE_ARMV8_SEA: u32 = 8;
+pub const WHEA_NOTIFICATION_TYPE_ARMV8_SEI: u32 = 9;
+pub const WHEA_NOTIFICATION_TYPE_CMCI: u32 = 5;
+pub const WHEA_NOTIFICATION_TYPE_EXTERNALINTERRUPT: u32 = 1;
+pub const WHEA_NOTIFICATION_TYPE_EXTERNALINTERRUPT_GSIV: u32 = 10;
+pub const WHEA_NOTIFICATION_TYPE_GPIO_SIGNAL: u32 = 7;
+pub const WHEA_NOTIFICATION_TYPE_LOCALINTERRUPT: u32 = 2;
+pub const WHEA_NOTIFICATION_TYPE_MCE: u32 = 6;
+pub const WHEA_NOTIFICATION_TYPE_NMI: u32 = 4;
+pub const WHEA_NOTIFICATION_TYPE_POLLED: u32 = 0;
+pub const WHEA_NOTIFICATION_TYPE_SCI: u32 = 3;
+pub const WHEA_NOTIFICATION_TYPE_SDEI: u32 = 11;
+pub const WHEA_NOTIFY_ALL_OFFLINES: u32 = 16;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct WHEA_PCI_SLOT_NUMBER {
@@ -6059,19 +6320,19 @@ impl Default for WHEA_PCI_SLOT_NUMBER_0 {
 pub struct WHEA_PCI_SLOT_NUMBER_0_0 {
     pub _bitfield: u32,
 }
-pub const WHEA_PENDING_PAGE_LIST_SZ: u32 = 13u32;
-pub const WHEA_RESTORE_CMCI_ATTEMPTS: u32 = 8u32;
-pub const WHEA_RESTORE_CMCI_ENABLED: u32 = 7u32;
-pub const WHEA_RESTORE_CMCI_ERR_LIMIT: u32 = 9u32;
-pub const WHEA_ROW_FAIL_CHECK_ENABLE: u32 = 18u32;
-pub const WHEA_ROW_FAIL_CHECK_EXTENT: u32 = 17u32;
-pub const WHEA_ROW_FAIL_CHECK_THRESHOLD: u32 = 19u32;
-pub const WHEA_UNCORRECTABLE_ERROR: BUGCHECK_ERROR = 292u32;
+pub const WHEA_PENDING_PAGE_LIST_SZ: u32 = 13;
+pub const WHEA_RESTORE_CMCI_ATTEMPTS: u32 = 8;
+pub const WHEA_RESTORE_CMCI_ENABLED: u32 = 7;
+pub const WHEA_RESTORE_CMCI_ERR_LIMIT: u32 = 9;
+pub const WHEA_ROW_FAIL_CHECK_ENABLE: u32 = 18;
+pub const WHEA_ROW_FAIL_CHECK_EXTENT: u32 = 17;
+pub const WHEA_ROW_FAIL_CHECK_THRESHOLD: u32 = 19;
+pub const WHEA_UNCORRECTABLE_ERROR: BUGCHECK_ERROR = 292;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy)]
 pub struct WHEA_XPF_CMC_DESCRIPTOR {
     pub Type: u16,
-    pub Enabled: bool,
+    pub Enabled: u8,
     pub NumberOfBanks: u8,
     pub Reserved: u32,
     pub Notify: WHEA_NOTIFICATION_DESCRIPTOR,
@@ -6102,7 +6363,7 @@ impl Default for WHEA_XPF_MCE_DESCRIPTOR {
 #[derive(Clone, Copy)]
 pub struct WHEA_XPF_MC_BANK_DESCRIPTOR {
     pub BankNumber: u8,
-    pub ClearOnInitialization: bool,
+    pub ClearOnInitialization: u8,
     pub StatusDataFormat: u8,
     pub Flags: XPF_MC_BANK_FLAGS,
     pub ControlMsr: u32,
@@ -6116,41 +6377,41 @@ impl Default for WHEA_XPF_MC_BANK_DESCRIPTOR {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const WHEA_XPF_MC_BANK_STATUSFORMAT_AMD64MCA: u32 = 2u32;
-pub const WHEA_XPF_MC_BANK_STATUSFORMAT_IA32MCA: u32 = 0u32;
-pub const WHEA_XPF_MC_BANK_STATUSFORMAT_Intel64MCA: u32 = 1u32;
+pub const WHEA_XPF_MC_BANK_STATUSFORMAT_AMD64MCA: u32 = 2;
+pub const WHEA_XPF_MC_BANK_STATUSFORMAT_IA32MCA: u32 = 0;
+pub const WHEA_XPF_MC_BANK_STATUSFORMAT_Intel64MCA: u32 = 1;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy, Default)]
 pub struct WHEA_XPF_NMI_DESCRIPTOR {
     pub Type: u16,
-    pub Enabled: bool,
+    pub Enabled: u8,
 }
-pub const WIN32K_ATOMIC_CHECK_FAILURE: BUGCHECK_ERROR = 352u32;
-pub const WIN32K_CALLOUT_WATCHDOG_BUGCHECK: BUGCHECK_ERROR = 418u32;
-pub const WIN32K_CALLOUT_WATCHDOG_LIVEDUMP: BUGCHECK_ERROR = 417u32;
-pub const WIN32K_CRITICAL_FAILURE: BUGCHECK_ERROR = 356u32;
-pub const WIN32K_CRITICAL_FAILURE_LIVEDUMP: BUGCHECK_ERROR = 400u32;
-pub const WIN32K_HANDLE_MANAGER: BUGCHECK_ERROR = 311u32;
-pub const WIN32K_INIT_OR_RIT_FAILURE: BUGCHECK_ERROR = 145u32;
-pub const WIN32K_POWER_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 412u32;
-pub const WIN32K_SECURITY_FAILURE: BUGCHECK_ERROR = 407u32;
-pub const WINDOWS_NT_BANNER: BUGCHECK_ERROR = 1073741950u32;
-pub const WINDOWS_NT_CSD_STRING: BUGCHECK_ERROR = 1073741959u32;
-pub const WINDOWS_NT_INFO_STRING: BUGCHECK_ERROR = 1073741960u32;
-pub const WINDOWS_NT_INFO_STRING_PLURAL: BUGCHECK_ERROR = 1073741981u32;
-pub const WINDOWS_NT_MP_STRING: BUGCHECK_ERROR = 1073741961u32;
-pub const WINDOWS_NT_RC_STRING: BUGCHECK_ERROR = 1073741982u32;
-pub const WINLOGON_FATAL_ERROR: BUGCHECK_ERROR = 3221226010u32;
-pub const WINSOCK_DETECTED_HUNG_CLOSESOCKET_LIVEDUMP: BUGCHECK_ERROR = 342u32;
-pub const WORKER_INVALID: BUGCHECK_ERROR = 228u32;
-pub const WORKER_THREAD_INVALID_STATE: BUGCHECK_ERROR = 466u32;
-pub const WORKER_THREAD_RETURNED_AT_BAD_IRQL: BUGCHECK_ERROR = 225u32;
-pub const WORKER_THREAD_RETURNED_WHILE_ATTACHED_TO_SILO: BUGCHECK_ERROR = 410u32;
-pub const WORKER_THREAD_RETURNED_WITH_BAD_IO_PRIORITY: BUGCHECK_ERROR = 296u32;
-pub const WORKER_THREAD_RETURNED_WITH_BAD_PAGING_IO_PRIORITY: BUGCHECK_ERROR = 297u32;
-pub const WORKER_THREAD_RETURNED_WITH_NON_DEFAULT_WORKLOAD_CLASS: BUGCHECK_ERROR = 470u32;
-pub const WORKER_THREAD_RETURNED_WITH_SYSTEM_PAGE_PRIORITY_ACTIVE: BUGCHECK_ERROR = 347u32;
-pub const WORKER_THREAD_TEST_CONDITION: BUGCHECK_ERROR = 355u32;
+pub const WIN32K_ATOMIC_CHECK_FAILURE: BUGCHECK_ERROR = 352;
+pub const WIN32K_CALLOUT_WATCHDOG_BUGCHECK: BUGCHECK_ERROR = 418;
+pub const WIN32K_CALLOUT_WATCHDOG_LIVEDUMP: BUGCHECK_ERROR = 417;
+pub const WIN32K_CRITICAL_FAILURE: BUGCHECK_ERROR = 356;
+pub const WIN32K_CRITICAL_FAILURE_LIVEDUMP: BUGCHECK_ERROR = 400;
+pub const WIN32K_HANDLE_MANAGER: BUGCHECK_ERROR = 311;
+pub const WIN32K_INIT_OR_RIT_FAILURE: BUGCHECK_ERROR = 145;
+pub const WIN32K_POWER_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 412;
+pub const WIN32K_SECURITY_FAILURE: BUGCHECK_ERROR = 407;
+pub const WINDOWS_NT_BANNER: BUGCHECK_ERROR = 1073741950;
+pub const WINDOWS_NT_CSD_STRING: BUGCHECK_ERROR = 1073741959;
+pub const WINDOWS_NT_INFO_STRING: BUGCHECK_ERROR = 1073741960;
+pub const WINDOWS_NT_INFO_STRING_PLURAL: BUGCHECK_ERROR = 1073741981;
+pub const WINDOWS_NT_MP_STRING: BUGCHECK_ERROR = 1073741961;
+pub const WINDOWS_NT_RC_STRING: BUGCHECK_ERROR = 1073741982;
+pub const WINLOGON_FATAL_ERROR: BUGCHECK_ERROR = 3221226010;
+pub const WINSOCK_DETECTED_HUNG_CLOSESOCKET_LIVEDUMP: BUGCHECK_ERROR = 342;
+pub const WORKER_INVALID: BUGCHECK_ERROR = 228;
+pub const WORKER_THREAD_INVALID_STATE: BUGCHECK_ERROR = 466;
+pub const WORKER_THREAD_RETURNED_AT_BAD_IRQL: BUGCHECK_ERROR = 225;
+pub const WORKER_THREAD_RETURNED_WHILE_ATTACHED_TO_SILO: BUGCHECK_ERROR = 410;
+pub const WORKER_THREAD_RETURNED_WITH_BAD_IO_PRIORITY: BUGCHECK_ERROR = 296;
+pub const WORKER_THREAD_RETURNED_WITH_BAD_PAGING_IO_PRIORITY: BUGCHECK_ERROR = 297;
+pub const WORKER_THREAD_RETURNED_WITH_NON_DEFAULT_WORKLOAD_CLASS: BUGCHECK_ERROR = 470;
+pub const WORKER_THREAD_RETURNED_WITH_SYSTEM_PAGE_PRIORITY_ACTIVE: BUGCHECK_ERROR = 347;
+pub const WORKER_THREAD_TEST_CONDITION: BUGCHECK_ERROR = 355;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct WOW64_CONTEXT {
@@ -6185,21 +6446,21 @@ impl Default for WOW64_CONTEXT {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const WOW64_CONTEXT_ALL: WOW64_CONTEXT_FLAGS = 65599u32;
-pub const WOW64_CONTEXT_CONTROL: WOW64_CONTEXT_FLAGS = 65537u32;
-pub const WOW64_CONTEXT_DEBUG_REGISTERS: WOW64_CONTEXT_FLAGS = 65552u32;
-pub const WOW64_CONTEXT_EXCEPTION_ACTIVE: WOW64_CONTEXT_FLAGS = 134217728u32;
-pub const WOW64_CONTEXT_EXCEPTION_REPORTING: WOW64_CONTEXT_FLAGS = 2147483648u32;
-pub const WOW64_CONTEXT_EXCEPTION_REQUEST: WOW64_CONTEXT_FLAGS = 1073741824u32;
-pub const WOW64_CONTEXT_EXTENDED_REGISTERS: WOW64_CONTEXT_FLAGS = 65568u32;
+pub const WOW64_CONTEXT_ALL: WOW64_CONTEXT_FLAGS = 65599;
+pub const WOW64_CONTEXT_CONTROL: WOW64_CONTEXT_FLAGS = 65537;
+pub const WOW64_CONTEXT_DEBUG_REGISTERS: WOW64_CONTEXT_FLAGS = 65552;
+pub const WOW64_CONTEXT_EXCEPTION_ACTIVE: WOW64_CONTEXT_FLAGS = 134217728;
+pub const WOW64_CONTEXT_EXCEPTION_REPORTING: WOW64_CONTEXT_FLAGS = 2147483648;
+pub const WOW64_CONTEXT_EXCEPTION_REQUEST: WOW64_CONTEXT_FLAGS = 1073741824;
+pub const WOW64_CONTEXT_EXTENDED_REGISTERS: WOW64_CONTEXT_FLAGS = 65568;
 pub type WOW64_CONTEXT_FLAGS = u32;
-pub const WOW64_CONTEXT_FLOATING_POINT: WOW64_CONTEXT_FLAGS = 65544u32;
-pub const WOW64_CONTEXT_FULL: WOW64_CONTEXT_FLAGS = 65543u32;
-pub const WOW64_CONTEXT_INTEGER: WOW64_CONTEXT_FLAGS = 65538u32;
-pub const WOW64_CONTEXT_SEGMENTS: WOW64_CONTEXT_FLAGS = 65540u32;
-pub const WOW64_CONTEXT_SERVICE_ACTIVE: WOW64_CONTEXT_FLAGS = 268435456u32;
-pub const WOW64_CONTEXT_X86: WOW64_CONTEXT_FLAGS = 65536u32;
-pub const WOW64_CONTEXT_XSTATE: WOW64_CONTEXT_FLAGS = 65600u32;
+pub const WOW64_CONTEXT_FLOATING_POINT: WOW64_CONTEXT_FLAGS = 65544;
+pub const WOW64_CONTEXT_FULL: WOW64_CONTEXT_FLAGS = 65543;
+pub const WOW64_CONTEXT_INTEGER: WOW64_CONTEXT_FLAGS = 65538;
+pub const WOW64_CONTEXT_SEGMENTS: WOW64_CONTEXT_FLAGS = 65540;
+pub const WOW64_CONTEXT_SERVICE_ACTIVE: WOW64_CONTEXT_FLAGS = 268435456;
+pub const WOW64_CONTEXT_X86: WOW64_CONTEXT_FLAGS = 65536;
+pub const WOW64_CONTEXT_XSTATE: WOW64_CONTEXT_FLAGS = 65600;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct WOW64_DESCRIPTOR_TABLE_ENTRY {
@@ -6254,86 +6515,86 @@ impl Default for WOW64_LDT_ENTRY_0 {
 }
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
-pub struct WOW64_LDT_ENTRY_0_1 {
-    pub _bitfield: u32,
-}
-#[repr(C)]
-#[derive(Clone, Copy, Default)]
 pub struct WOW64_LDT_ENTRY_0_0 {
     pub BaseMid: u8,
     pub Flags1: u8,
     pub Flags2: u8,
     pub BaseHi: u8,
 }
-pub const WOW64_MAXIMUM_SUPPORTED_EXTENSION: u32 = 512u32;
-pub const WOW64_SIZE_OF_80387_REGISTERS: u32 = 80u32;
-pub const WVR_LIVEDUMP_APP_IO_TIMEOUT: BUGCHECK_ERROR = 387u32;
-pub const WVR_LIVEDUMP_CRITICAL_ERROR: BUGCHECK_ERROR = 390u32;
-pub const WVR_LIVEDUMP_MANUALLY_INITIATED: BUGCHECK_ERROR = 388u32;
-pub const WVR_LIVEDUMP_RECOVERY_IOCONTEXT_TIMEOUT: BUGCHECK_ERROR = 386u32;
-pub const WVR_LIVEDUMP_REPLICATION_IOCONTEXT_TIMEOUT: BUGCHECK_ERROR = 384u32;
-pub const WVR_LIVEDUMP_STATE_FAILURE: BUGCHECK_ERROR = 389u32;
-pub const WVR_LIVEDUMP_STATE_TRANSITION_TIMEOUT: BUGCHECK_ERROR = 385u32;
-pub const WctAlpcType: WCT_OBJECT_TYPE = 4i32;
-pub const WctComActivationType: WCT_OBJECT_TYPE = 9i32;
-pub const WctComType: WCT_OBJECT_TYPE = 5i32;
-pub const WctCriticalSectionType: WCT_OBJECT_TYPE = 1i32;
-pub const WctMaxType: WCT_OBJECT_TYPE = 13i32;
-pub const WctMutexType: WCT_OBJECT_TYPE = 3i32;
-pub const WctProcessWaitType: WCT_OBJECT_TYPE = 7i32;
-pub const WctSendMessageType: WCT_OBJECT_TYPE = 2i32;
-pub const WctSmbIoType: WCT_OBJECT_TYPE = 12i32;
-pub const WctSocketIoType: WCT_OBJECT_TYPE = 11i32;
-pub const WctStatusAbandoned: WCT_OBJECT_STATUS = 8i32;
-pub const WctStatusBlocked: WCT_OBJECT_STATUS = 3i32;
-pub const WctStatusError: WCT_OBJECT_STATUS = 10i32;
-pub const WctStatusMax: WCT_OBJECT_STATUS = 11i32;
-pub const WctStatusNoAccess: WCT_OBJECT_STATUS = 1i32;
-pub const WctStatusNotOwned: WCT_OBJECT_STATUS = 7i32;
-pub const WctStatusOwned: WCT_OBJECT_STATUS = 6i32;
-pub const WctStatusPidOnly: WCT_OBJECT_STATUS = 4i32;
-pub const WctStatusPidOnlyRpcss: WCT_OBJECT_STATUS = 5i32;
-pub const WctStatusRunning: WCT_OBJECT_STATUS = 2i32;
-pub const WctStatusUnknown: WCT_OBJECT_STATUS = 9i32;
-pub const WctThreadType: WCT_OBJECT_TYPE = 8i32;
-pub const WctThreadWaitType: WCT_OBJECT_TYPE = 6i32;
-pub const WctUnknownType: WCT_OBJECT_TYPE = 10i32;
-pub const WheaErrSrcStateRemovePending: WHEA_ERROR_SOURCE_STATE = 4i32;
-pub const WheaErrSrcStateRemoved: WHEA_ERROR_SOURCE_STATE = 3i32;
-pub const WheaErrSrcStateStarted: WHEA_ERROR_SOURCE_STATE = 2i32;
-pub const WheaErrSrcStateStopped: WHEA_ERROR_SOURCE_STATE = 1i32;
-pub const WheaErrSrcTypeBMC: WHEA_ERROR_SOURCE_TYPE = 14i32;
-pub const WheaErrSrcTypeBOOT: WHEA_ERROR_SOURCE_TYPE = 7i32;
-pub const WheaErrSrcTypeCMC: WHEA_ERROR_SOURCE_TYPE = 1i32;
-pub const WheaErrSrcTypeCPE: WHEA_ERROR_SOURCE_TYPE = 2i32;
-pub const WheaErrSrcTypeDeviceDriver: WHEA_ERROR_SOURCE_TYPE = 16i32;
-pub const WheaErrSrcTypeGeneric: WHEA_ERROR_SOURCE_TYPE = 5i32;
-pub const WheaErrSrcTypeGenericV2: WHEA_ERROR_SOURCE_TYPE = 12i32;
-pub const WheaErrSrcTypeINIT: WHEA_ERROR_SOURCE_TYPE = 6i32;
-pub const WheaErrSrcTypeIPFCMC: WHEA_ERROR_SOURCE_TYPE = 10i32;
-pub const WheaErrSrcTypeIPFCPE: WHEA_ERROR_SOURCE_TYPE = 11i32;
-pub const WheaErrSrcTypeIPFMCA: WHEA_ERROR_SOURCE_TYPE = 9i32;
-pub const WheaErrSrcTypeMCE: WHEA_ERROR_SOURCE_TYPE = 0i32;
-pub const WheaErrSrcTypeMax: WHEA_ERROR_SOURCE_TYPE = 19i32;
-pub const WheaErrSrcTypeNMI: WHEA_ERROR_SOURCE_TYPE = 3i32;
-pub const WheaErrSrcTypePCIe: WHEA_ERROR_SOURCE_TYPE = 4i32;
-pub const WheaErrSrcTypePMEM: WHEA_ERROR_SOURCE_TYPE = 15i32;
-pub const WheaErrSrcTypeSCIGeneric: WHEA_ERROR_SOURCE_TYPE = 8i32;
-pub const WheaErrSrcTypeSCIGenericV2: WHEA_ERROR_SOURCE_TYPE = 13i32;
-pub const WheaErrSrcTypeSea: WHEA_ERROR_SOURCE_TYPE = 17i32;
-pub const WheaErrSrcTypeSei: WHEA_ERROR_SOURCE_TYPE = 18i32;
-pub const WriteKernelMinidumpCallback: MINIDUMP_CALLBACK_TYPE = 7i32;
-pub const XBOX_360_SYSTEM_CRASH: BUGCHECK_ERROR = 864u32;
-pub const XBOX_360_SYSTEM_CRASH_RESERVED: BUGCHECK_ERROR = 1056u32;
-pub const XBOX_CORRUPTED_IMAGE: BUGCHECK_ERROR = 855u32;
-pub const XBOX_CORRUPTED_IMAGE_BASE: BUGCHECK_ERROR = 857u32;
-pub const XBOX_INVERTED_FUNCTION_TABLE_OVERFLOW: BUGCHECK_ERROR = 856u32;
-pub const XBOX_MANUALLY_INITIATED_CRASH: BUGCHECK_ERROR = 196614u32;
-pub const XBOX_SECURITY_FAILUE: BUGCHECK_ERROR = 1057u32;
-pub const XBOX_SHUTDOWN_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 859u32;
-pub const XBOX_VMCTRL_CS_TIMEOUT: BUGCHECK_ERROR = 854u32;
-pub const XBOX_XDS_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 858u32;
-pub const XNS_INTERNAL_ERROR: BUGCHECK_ERROR = 87u32;
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+pub struct WOW64_LDT_ENTRY_0_1 {
+    pub _bitfield: u32,
+}
+pub const WOW64_MAXIMUM_SUPPORTED_EXTENSION: u32 = 512;
+pub const WOW64_SIZE_OF_80387_REGISTERS: u32 = 80;
+pub const WVR_LIVEDUMP_APP_IO_TIMEOUT: BUGCHECK_ERROR = 387;
+pub const WVR_LIVEDUMP_CRITICAL_ERROR: BUGCHECK_ERROR = 390;
+pub const WVR_LIVEDUMP_MANUALLY_INITIATED: BUGCHECK_ERROR = 388;
+pub const WVR_LIVEDUMP_RECOVERY_IOCONTEXT_TIMEOUT: BUGCHECK_ERROR = 386;
+pub const WVR_LIVEDUMP_REPLICATION_IOCONTEXT_TIMEOUT: BUGCHECK_ERROR = 384;
+pub const WVR_LIVEDUMP_STATE_FAILURE: BUGCHECK_ERROR = 389;
+pub const WVR_LIVEDUMP_STATE_TRANSITION_TIMEOUT: BUGCHECK_ERROR = 385;
+pub const WctAlpcType: WCT_OBJECT_TYPE = 4;
+pub const WctComActivationType: WCT_OBJECT_TYPE = 9;
+pub const WctComType: WCT_OBJECT_TYPE = 5;
+pub const WctCriticalSectionType: WCT_OBJECT_TYPE = 1;
+pub const WctMaxType: WCT_OBJECT_TYPE = 13;
+pub const WctMutexType: WCT_OBJECT_TYPE = 3;
+pub const WctProcessWaitType: WCT_OBJECT_TYPE = 7;
+pub const WctSendMessageType: WCT_OBJECT_TYPE = 2;
+pub const WctSmbIoType: WCT_OBJECT_TYPE = 12;
+pub const WctSocketIoType: WCT_OBJECT_TYPE = 11;
+pub const WctStatusAbandoned: WCT_OBJECT_STATUS = 8;
+pub const WctStatusBlocked: WCT_OBJECT_STATUS = 3;
+pub const WctStatusError: WCT_OBJECT_STATUS = 10;
+pub const WctStatusMax: WCT_OBJECT_STATUS = 11;
+pub const WctStatusNoAccess: WCT_OBJECT_STATUS = 1;
+pub const WctStatusNotOwned: WCT_OBJECT_STATUS = 7;
+pub const WctStatusOwned: WCT_OBJECT_STATUS = 6;
+pub const WctStatusPidOnly: WCT_OBJECT_STATUS = 4;
+pub const WctStatusPidOnlyRpcss: WCT_OBJECT_STATUS = 5;
+pub const WctStatusRunning: WCT_OBJECT_STATUS = 2;
+pub const WctStatusUnknown: WCT_OBJECT_STATUS = 9;
+pub const WctThreadType: WCT_OBJECT_TYPE = 8;
+pub const WctThreadWaitType: WCT_OBJECT_TYPE = 6;
+pub const WctUnknownType: WCT_OBJECT_TYPE = 10;
+pub const WheaErrSrcStateRemovePending: WHEA_ERROR_SOURCE_STATE = 4;
+pub const WheaErrSrcStateRemoved: WHEA_ERROR_SOURCE_STATE = 3;
+pub const WheaErrSrcStateStarted: WHEA_ERROR_SOURCE_STATE = 2;
+pub const WheaErrSrcStateStopped: WHEA_ERROR_SOURCE_STATE = 1;
+pub const WheaErrSrcTypeBMC: WHEA_ERROR_SOURCE_TYPE = 14;
+pub const WheaErrSrcTypeBOOT: WHEA_ERROR_SOURCE_TYPE = 7;
+pub const WheaErrSrcTypeCMC: WHEA_ERROR_SOURCE_TYPE = 1;
+pub const WheaErrSrcTypeCPE: WHEA_ERROR_SOURCE_TYPE = 2;
+pub const WheaErrSrcTypeDeviceDriver: WHEA_ERROR_SOURCE_TYPE = 16;
+pub const WheaErrSrcTypeGeneric: WHEA_ERROR_SOURCE_TYPE = 5;
+pub const WheaErrSrcTypeGenericV2: WHEA_ERROR_SOURCE_TYPE = 12;
+pub const WheaErrSrcTypeINIT: WHEA_ERROR_SOURCE_TYPE = 6;
+pub const WheaErrSrcTypeIPFCMC: WHEA_ERROR_SOURCE_TYPE = 10;
+pub const WheaErrSrcTypeIPFCPE: WHEA_ERROR_SOURCE_TYPE = 11;
+pub const WheaErrSrcTypeIPFMCA: WHEA_ERROR_SOURCE_TYPE = 9;
+pub const WheaErrSrcTypeMCE: WHEA_ERROR_SOURCE_TYPE = 0;
+pub const WheaErrSrcTypeMax: WHEA_ERROR_SOURCE_TYPE = 19;
+pub const WheaErrSrcTypeNMI: WHEA_ERROR_SOURCE_TYPE = 3;
+pub const WheaErrSrcTypePCIe: WHEA_ERROR_SOURCE_TYPE = 4;
+pub const WheaErrSrcTypePMEM: WHEA_ERROR_SOURCE_TYPE = 15;
+pub const WheaErrSrcTypeSCIGeneric: WHEA_ERROR_SOURCE_TYPE = 8;
+pub const WheaErrSrcTypeSCIGenericV2: WHEA_ERROR_SOURCE_TYPE = 13;
+pub const WheaErrSrcTypeSea: WHEA_ERROR_SOURCE_TYPE = 17;
+pub const WheaErrSrcTypeSei: WHEA_ERROR_SOURCE_TYPE = 18;
+pub const WriteKernelMinidumpCallback: MINIDUMP_CALLBACK_TYPE = 7;
+pub const XBOX_360_SYSTEM_CRASH: BUGCHECK_ERROR = 864;
+pub const XBOX_360_SYSTEM_CRASH_RESERVED: BUGCHECK_ERROR = 1056;
+pub const XBOX_CORRUPTED_IMAGE: BUGCHECK_ERROR = 855;
+pub const XBOX_CORRUPTED_IMAGE_BASE: BUGCHECK_ERROR = 857;
+pub const XBOX_INVERTED_FUNCTION_TABLE_OVERFLOW: BUGCHECK_ERROR = 856;
+pub const XBOX_MANUALLY_INITIATED_CRASH: BUGCHECK_ERROR = 196614;
+pub const XBOX_SECURITY_FAILUE: BUGCHECK_ERROR = 1057;
+pub const XBOX_SHUTDOWN_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 859;
+pub const XBOX_VMCTRL_CS_TIMEOUT: BUGCHECK_ERROR = 854;
+pub const XBOX_XDS_WATCHDOG_TIMEOUT: BUGCHECK_ERROR = 858;
+pub const XNS_INTERNAL_ERROR: BUGCHECK_ERROR = 87;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy)]
 pub union XPF_MCE_FLAGS {
@@ -6529,30 +6790,30 @@ pub struct XSTATE_FEATURE {
     pub Offset: u32,
     pub Size: u32,
 }
-pub const ceStreamBucketParameters: MINIDUMP_STREAM_TYPE = 32778i32;
-pub const ceStreamDiagnosisList: MINIDUMP_STREAM_TYPE = 32780i32;
-pub const ceStreamException: MINIDUMP_STREAM_TYPE = 32770i32;
-pub const ceStreamMemoryPhysicalList: MINIDUMP_STREAM_TYPE = 32777i32;
-pub const ceStreamMemoryVirtualList: MINIDUMP_STREAM_TYPE = 32776i32;
-pub const ceStreamModuleList: MINIDUMP_STREAM_TYPE = 32771i32;
-pub const ceStreamNull: MINIDUMP_STREAM_TYPE = 32768i32;
-pub const ceStreamProcessList: MINIDUMP_STREAM_TYPE = 32772i32;
-pub const ceStreamProcessModuleMap: MINIDUMP_STREAM_TYPE = 32779i32;
-pub const ceStreamSystemInfo: MINIDUMP_STREAM_TYPE = 32769i32;
-pub const ceStreamThreadCallStackList: MINIDUMP_STREAM_TYPE = 32775i32;
-pub const ceStreamThreadContextList: MINIDUMP_STREAM_TYPE = 32774i32;
-pub const ceStreamThreadList: MINIDUMP_STREAM_TYPE = 32773i32;
-pub const hdBase: IMAGEHLP_HD_TYPE = 0i32;
-pub const hdMax: IMAGEHLP_HD_TYPE = 3i32;
-pub const hdSrc: IMAGEHLP_HD_TYPE = 2i32;
-pub const hdSym: IMAGEHLP_HD_TYPE = 1i32;
-pub const sevAttn: IMAGEHLP_CBA_EVENT_SEVERITY = 2u32;
-pub const sevFatal: IMAGEHLP_CBA_EVENT_SEVERITY = 3u32;
-pub const sevInfo: IMAGEHLP_CBA_EVENT_SEVERITY = 0u32;
-pub const sevMax: i32 = 4i32;
-pub const sevProblem: IMAGEHLP_CBA_EVENT_SEVERITY = 1u32;
-pub const sfDbg: IMAGEHLP_SF_TYPE = 1i32;
-pub const sfImage: IMAGEHLP_SF_TYPE = 0i32;
-pub const sfMax: IMAGEHLP_SF_TYPE = 4i32;
-pub const sfMpd: IMAGEHLP_SF_TYPE = 3i32;
-pub const sfPdb: IMAGEHLP_SF_TYPE = 2i32;
+pub const ceStreamBucketParameters: MINIDUMP_STREAM_TYPE = 32778;
+pub const ceStreamDiagnosisList: MINIDUMP_STREAM_TYPE = 32780;
+pub const ceStreamException: MINIDUMP_STREAM_TYPE = 32770;
+pub const ceStreamMemoryPhysicalList: MINIDUMP_STREAM_TYPE = 32777;
+pub const ceStreamMemoryVirtualList: MINIDUMP_STREAM_TYPE = 32776;
+pub const ceStreamModuleList: MINIDUMP_STREAM_TYPE = 32771;
+pub const ceStreamNull: MINIDUMP_STREAM_TYPE = 32768;
+pub const ceStreamProcessList: MINIDUMP_STREAM_TYPE = 32772;
+pub const ceStreamProcessModuleMap: MINIDUMP_STREAM_TYPE = 32779;
+pub const ceStreamSystemInfo: MINIDUMP_STREAM_TYPE = 32769;
+pub const ceStreamThreadCallStackList: MINIDUMP_STREAM_TYPE = 32775;
+pub const ceStreamThreadContextList: MINIDUMP_STREAM_TYPE = 32774;
+pub const ceStreamThreadList: MINIDUMP_STREAM_TYPE = 32773;
+pub const hdBase: IMAGEHLP_HD_TYPE = 0;
+pub const hdMax: IMAGEHLP_HD_TYPE = 3;
+pub const hdSrc: IMAGEHLP_HD_TYPE = 2;
+pub const hdSym: IMAGEHLP_HD_TYPE = 1;
+pub const sevAttn: IMAGEHLP_CBA_EVENT_SEVERITY = 2;
+pub const sevFatal: IMAGEHLP_CBA_EVENT_SEVERITY = 3;
+pub const sevInfo: IMAGEHLP_CBA_EVENT_SEVERITY = 0;
+pub const sevMax: i32 = 4;
+pub const sevProblem: IMAGEHLP_CBA_EVENT_SEVERITY = 1;
+pub const sfDbg: IMAGEHLP_SF_TYPE = 1;
+pub const sfImage: IMAGEHLP_SF_TYPE = 0;
+pub const sfMax: IMAGEHLP_SF_TYPE = 4;
+pub const sfMpd: IMAGEHLP_SF_TYPE = 3;
+pub const sfPdb: IMAGEHLP_SF_TYPE = 2;

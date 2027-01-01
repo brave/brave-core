@@ -7,7 +7,7 @@
 
 #include <string>
 
-#include "brave/brave_domains/service_domains.h"
+#include "brave/components/brave_domains/service_domains.h"
 
 namespace brave_news {
 

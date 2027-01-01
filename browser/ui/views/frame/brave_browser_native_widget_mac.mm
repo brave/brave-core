@@ -8,6 +8,7 @@
 #include "base/feature_list.h"
 #include "brave/app/brave_command_ids.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
+#include "brave/browser/ui/tabs/public/pinned_tab_reset_controller.h"
 #include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/layout_constants.h"
@@ -18,6 +19,7 @@
 #include "chrome/browser/ui/views/web_apps/frame_toolbar/web_app_frame_toolbar_utils.h"
 #include "components/prefs/pref_service.h"
 #include "components/remote_cocoa/common/native_widget_ns_window_host.mojom.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 
 BraveBrowserNativeWidgetMac::BraveBrowserNativeWidgetMac(
     BrowserWidget* browser_widget,
@@ -32,17 +34,21 @@ void BraveBrowserNativeWidgetMac::GetWindowFrameTitlebarHeight(
     float* titlebar_height) {
   if (BrowserView* browser_view = browser_view_.get()) {
     BrowserWindowInterface* browser = browser_view->browser();
-    if (auto* vtc = VerticalTabController::From(browser);
-        vtc->ShouldShowBraveVerticalTabs()) {
-      if (!vtc->ShouldShowWindowTitleForVerticalTabs()) {
-        // In this case, titlebar height should be the same as toolbar height.
-        *titlebar_height = browser_view->toolbar()->GetPreferredSize().height();
-        *override_titlebar_height = true;
-        return;
-      }
+    auto* vtc = VerticalTabController::From(browser);
+    if (vtc->ShouldShowWindowTitleForVerticalTabs()) {
+      // Don't override titlebar height when showing the window title with
+      // vertical tabs (both Brave's and upstream's). The frame reserves the
+      // title bar area above the toolbar (see BraveBrowserFrameViewMac::
+      // GetTopInset()), and the native titlebar with its default height fits
+      // into it. Otherwise, upstream would extend the titlebar height to cover
+      // the toolbar, making the title and window controls overlap it.
+      return;
+    }
 
-      // Otherwise, don't override titlebar height. The titlebar will be aligned
-      // to the center of the given height automatically.
+    if (vtc->ShouldShowBraveVerticalTabs()) {
+      // In this case, titlebar height should be the same as toolbar height.
+      *titlebar_height = browser_view->toolbar()->GetPreferredSize().height();
+      *override_titlebar_height = true;
       return;
     }
   }
@@ -84,8 +90,20 @@ void BraveBrowserNativeWidgetMac::ValidateUserInterfaceItem(
 
 bool BraveBrowserNativeWidgetMac::ExecuteCommand(
     int32_t command,
-    WindowOpenDisposition window_open_disposition,
+    ui::mojom::WindowOpenDisposition window_open_disposition,
     bool is_before_first_responder) {
+  // is_before_first_responder is true for the Cmd+W shortcut and false for
+  // File -> Close Tab, so only the shortcut resets pinned tabs.
+  if (command == IDC_CLOSE_TAB && is_before_first_responder) {
+    if (BrowserView* browser_view = browser_view_.get()) {
+      auto* controller =
+          PinnedTabResetController::From(browser_view->browser());
+      if (controller && controller->ResetToRecordedUrl()) {
+        return true;
+      }
+    }
+  }
+
   if (base::FeatureList::IsEnabled(tabs::kBraveSharedPinnedTabs)) {
     // is_before_first_responder tells whether or not the app/window was in
     // focus while the keyboard command was fired. In current method, it helps

@@ -27,6 +27,11 @@ inline constexpr base::FeatureParam<base::TimeDelta>
         &kConfirmationsFeature, "process_confirmation_max_backoff_delay",
         base::Hours(6)};
 
+inline constexpr base::FeatureParam<base::TimeDelta>
+    kRetainQueuedConfirmationFor{&kConfirmationsFeature,
+                                 "retain_queued_confirmation_for",
+                                 base::Days(30)};
+
 }  // namespace brave_ads
 
 #endif  // BRAVE_COMPONENTS_BRAVE_ADS_CORE_INTERNAL_ACCOUNT_CONFIRMATIONS_CONFIRMATIONS_FEATURE_H_

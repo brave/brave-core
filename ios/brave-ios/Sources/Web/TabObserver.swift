@@ -44,7 +44,7 @@ public protocol TabObserver: AnyObject {
 /// A favicon candidate that was found on the webpage
 public struct WebFaviconCandidate {
   /// A url pointing to the favicon asset
-  public var url: URL
+  public var url: URL?
   /// A list of sizes available for this candidate
   public var sizes: [CGSize]
 }

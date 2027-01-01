@@ -444,8 +444,6 @@
   <message name="IDS_BRAVE_WALLET_SITE_PERMISSIONS_ACCOUNTS" desc="Site Permissions panel accounts connected" formatter_data="webui=Wallet"><ph name="NUMBER_OF_ACCOUNTS"><ex>5</ex>$1</ph> accounts connected</message>
   <message name="IDS_BRAVE_WALLET_SITE_PERMISSIONS_DISCONNECT" desc="Site Permissions panel disconnect from site" formatter_data="webui=Wallet">Disconnect</message>
   <message name="IDS_BRAVE_WALLET_SITE_PERMISSIONS_SWITCH" desc="Site Permissions panel switch account for connected site" formatter_data="webui=Wallet">Switch</message>
-  <message name="IDS_BRAVE_WALLET_SITE_PERMISSIONS_TRUST" desc="Site Permissions panel trust account for connected site" formatter_data="webui=Wallet">Trust</message>
-  <message name="IDS_BRAVE_WALLET_SITE_PERMISSIONS_REVOKE" desc="Site Permissions panel revoke account for connected site" formatter_data="webui=Wallet">Revoke</message>
   <message name="IDS_BRAVE_WALLET_CHANGE_NETWORK" desc="DApp settings panel, change network button" formatter_data="webui=Wallet">Change network</message>
   <message name="IDS_BRAVE_WALLET_CHANGE_ACCOUNT" desc="DApp settings panel, change account button" formatter_data="webui=Wallet">Change account</message>
   <message name="IDS_BRAVE_WALLET_ACTIVE" desc="DApp settings panel, acive network status" formatter_data="webui=Wallet">Active</message>
@@ -560,6 +558,7 @@
   <message name="IDS_BRAVE_WALLET_ZCASH_INVALID_TRANSPARENT_ADDRESS" desc="Invalid recipient zcash address error - wrong transparent address" formatter_data="webui=Wallet">Wrong transparent address</message>
   <message name="IDS_BRAVE_WALLET_ZCASH_INVALID_ADDRESS_NETWORK_MISMATCH" desc="Invalid recipient zcash unified address error - network mismatch" formatter_data="webui=Wallet">Network mismatch</message>
   <message name="IDS_BRAVE_WALLET_ZCASH_INVALID_UNIFIED_ADDRESS" desc="Invalid recipient zcash unified address error" formatter_data="webui=Wallet">Wrong unified address format</message>
+  <message name="IDS_BRAVE_WALLET_ZCASH_INVALID_RECIPIENT_TYPE" desc="Send error when the receiver type in a Zcash unified address is unknown or not allowed for the selected transaction" formatter_data="webui=Wallet">This Zcash address has a receiver type that isn’t supported for this transaction.</message>
   <message name="IDS_BRAVE_WALLET_ZCASH_INVALID_UNIFIED_ADDRESS_MISSING_ORCHARD_PART" desc="Invalid recipient zcash unified address error - orchard part missing" formatter_data="webui=Wallet">Orchard part is missing</message>
   <message name="IDS_BRAVE_WALLET_ZCASH_INVALID_UNIFIED_ADDRESS_MISSING_TRANSPARENT_PART" desc="Invalid recipient zcash unified address error - transparent part missing" formatter_data="webui=Wallet">Transparent part is missing</message>
   <message name="IDS_BRAVE_WALLET_CHECKSUM_MODAL_TITLE" desc="Invalid checksum modal title" formatter_data="webui=Wallet">How can I find the right address?</message>
@@ -593,6 +592,10 @@
   <message name="IDS_BRAVE_WALLET_SIGN_MESSAGE_ACCOUNT_MISMATCH" desc="Sign message error"><ph name="ADDRESS">$1<ex>0x1BF5***731A</ex></ph> does not match from address</message>
   <message name="IDS_BRAVE_WALLET_SIGN_MESSAGE_DOMAIN_MISMATCH" desc="Sign message error"><ph name="DOMAIN">$1<ex>example.com</ex></ph> does not match current domain</message>
   <message name="IDS_BRAVE_WALLET_SIGN_MESSAGE_MISMATCH_ERR" desc="General sign message error for users">We've rejected this request because this site is requesting that you use a different <ph name="NAME">$1<ex>domain/account/network</ex></ph> (<ph name="VALUE">$2<ex>example.com/0x1BF5***731A/0x1</ex></ph>)</message>
+  <message name="IDS_BRAVE_WALLET_SIGN_MESSAGE_CORRUPTED_ORIGIN" desc="Error returned to a website when the domain in its Sign-In with Ethereum message is invalid">Sign-In with Ethereum message has an invalid domain</message>
+  <message name="IDS_BRAVE_WALLET_SIGN_MESSAGE_CORRUPTED_ORIGIN_ERR" desc="Wallet panel error shown when the domain in a Sign-In with Ethereum message is invalid">We've rejected this request because this site sent a sign-in message with an invalid domain</message>
+  <message name="IDS_BRAVE_WALLET_SIGN_MESSAGE_CORRUPTED_SIWE" desc="Error returned to a website when its Sign-In with Ethereum message is malformed">Sign-In with Ethereum message is invalid</message>
+  <message name="IDS_BRAVE_WALLET_SIGN_MESSAGE_CORRUPTED_SIWE_ERR" desc="Wallet panel error shown when a Sign-In with Ethereum message is malformed">We've rejected this request because this site sent an invalid sign-in message</message>
   <message name="IDS_BRAVE_WALLET_UNLOCK_ERROR" desc="Connect hardware wallet panel, error when device unlock failed" formatter_data="webui=Wallet">Unable to unlock device, try to reconnect</message>
   <message name="IDS_BRAVE_WALLET_UNKNOWN_SCHEME_ERROR" desc="Connect hardware wallet panel, error when requested unsupported scheme for device" formatter_data="webui=Wallet">Internal error, unknown scheme</message>
   <message name="IDS_BRAVE_WALLET_APPROVAL_TRANSACTION_INTENT" desc="Token approval transaction description" formatter_data="webui=Wallet">approve</message>
@@ -1161,6 +1164,7 @@
   <message name="IDS_BRAVE_WALLET_AUTO_DISCOVERY_EMPTY_STATE_REFRESH" desc="NFTs tab empty state refreshing text" formatter_data="webui=Wallet">Refreshing</message>
   <message name="IDS_BRAVE_WALLET_NETWORK_FEES" desc="Label for blockchain network fees" formatter_data="webui=Wallet">Network fees</message>
   <message name="IDS_BRAVE_WALLET_NETWORK_FEE" desc="Label for blockchain network fee" formatter_data="webui=Wallet">Network fee</message>
+  <message name="IDS_BRAVE_WALLET_POLKADOT_TIP" desc="Label for the priority tip a Polkadot dapp added to a signing request, paid to the block author on top of the network fee" formatter_data="webui=Wallet">Tip</message>
   <message name="IDS_BRAVE_WALLET_CUSTOM_FEE_AMOUNT" desc="Label for custom fee amount" formatter_data="webui=Wallet">Custom fee amount</message>
   <message name="IDS_BRAVE_WALLET_GAS_TIP_LIMIT" desc="Label for gas tip limit" formatter_data="webui=Wallet">Gas tip limit</message>
   <message name="IDS_BRAVE_WALLET_GAS_PRICE_LIMIT" desc="Label for gas price limit" formatter_data="webui=Wallet">Gas price limit</message>
@@ -1206,6 +1210,11 @@
   <message name="IDS_BRAVE_WALLET_RISK_OF_LOSS_ACTION" desc="Warning that the pending action may result in loss of funds" formatter_data="webui=Wallet">Unsafe action with risk of loss</message>
   <message name="IDS_BRAVE_WALLET_UNTRUSTED_REQUEST_WARNING" desc="Warning that the pending request may be malicious" formatter_data="webui=Wallet">This request appears malicious, and may leave you vulnerable to theft. Do not continue unless you trust the app.</message>
   <message name="IDS_BRAVE_WALLET_PROCEED_BUTTON" desc="Proceed action button text" formatter_data="webui=Wallet">Proceed</message>
+  <message name="IDS_BRAVE_WALLET_PANEL_COVERED_TITLE" desc="Title of the screen shown in the wallet panel after another window covered it" formatter_data="webui=Wallet">Brave Wallet was hidden</message>
+  <message name="IDS_BRAVE_WALLET_PANEL_COVERED_DESCRIPTION" desc="Tells the user the wallet panel was hidden behind another window and to check the screen before continuing" formatter_data="webui=Wallet">A window popped up over Brave Wallet. Make sure everything in your wallet looks right before you continue.</message>
+  <message name="IDS_BRAVE_WALLET_PANEL_COVERED_WHY_BUTTON" desc="Button on the screen shown after another window covered the wallet panel, which explains why the screen is shown" formatter_data="webui=Wallet">Why am I seeing this?</message>
+  <message name="IDS_BRAVE_WALLET_PANEL_COVERED_WHY_EXPLANATION" desc="Tooltip explaining why the user is seeing the screen shown after another window covered the wallet panel" formatter_data="webui=Wallet">A window popped up over Brave Wallet. Some websites do this on purpose, so you’ll click something you didn’t mean to when you come back. Brave Wallet hid itself to protect you.</message>
+  <message name="IDS_BRAVE_WALLET_PANEL_COVERED_SHOW_WALLET_BUTTON" desc="Button on the screen shown after another window covered the wallet panel, which shows the wallet again" formatter_data="webui=Wallet">Show wallet</message>
   <message name="IDS_BRAVE_WALLET_FOUND_ISSUES" desc="Notice that a number of issues were found" formatter_data="webui=Wallet">We found <ph name="VALUE">$1<ex>2</ex></ph> issues.</message>
   <message name="IDS_BRAVE_WALLET_NO_ROUTES_FOUND" desc="Error message for when no swap routes could be found" formatter_data="webui=Wallet">No routes found</message>
   <message name="IDS_BRAVE_WALLET_ACCOUNT_NAME_TOO_LONG_ERROR" desc="An error that appears when the user enters an account name that is too long" formatter_data="webui=Wallet">Account name must be <ph name="VALUE">$1<ex>30</ex></ph> characters or less</message>
@@ -1294,7 +1303,7 @@
   <message name="IDS_BRAVE_WALLET_UTILITY_PROCESS_WALLET_UTILS_NAME" desc="The display name (in the system task manager, etc) of the service process used for running wallet utils">Brave Wallet Utility Service</message>
   <message name="IDS_BRAVE_WALLET_CRYPTO" desc="Title for the crypto card in the wallet card hub" formatter_data="webui=Wallet">Crypto</message>
   <message name="IDS_BRAVE_WALLET_GET_YOUR_CARD" desc="Title on the wallet card hub card prompting the user to get a Brave card" formatter_data="webui=Wallet">Get your card</message>
-  <message name="IDS_BRAVE_WALLET_GET_YOUR_CARD_DESCRIPTION" desc="Description on the wallet card hub card explaining identity verification is required to use the Brave card" formatter_data="webui=Wallet">Verify your identity to see card numbers and start spending.</message>
+  <message name="IDS_BRAVE_WALLET_GET_YOUR_CARD_DESCRIPTION" desc="Description on the wallet card hub card explaining identity verification is required to use the Brave card" formatter_data="webui=Wallet">Verify your identity to see card details and start spending.</message>
   <message name="IDS_BRAVE_WALLET_TAP_TO_VERIFY" desc="Action label on the wallet card hub card to start identity verification" formatter_data="webui=Wallet">Tap to verify</message>
   <message name="IDS_BRAVE_WALLET_ENABLE_REWARDS" desc="Action label on the wallet card hub rewards card to enable Brave Rewards" formatter_data="webui=Wallet">Enable Rewards</message>
   <message name="IDS_BRAVE_WALLET_HIDE_BALANCES" desc="Action label on the wallet card hub menu to hide balances" formatter_data="webui=Wallet">Hide balances</message>
@@ -1306,7 +1315,25 @@
   <message name="IDS_BRAVE_WALLET_HIDE_CARD_FROM_HOME" desc="Title of the confirmation dialog for hiding a wallet card hub card from home" formatter_data="webui=Wallet">Hide <ph name="CARD_NAME">$1<ex>Crypto</ex></ph> from home?</message>
   <message name="IDS_BRAVE_WALLET_HIDE_CARD_FROM_HOME_DESCRIPTION" desc="Description of the confirmation dialog for hiding a wallet card hub card from home" formatter_data="webui=Wallet">Your <ph name="CARD_NAME">$1<ex>Crypto</ex></ph> balance is unchanged. This only hides the card from home. You can show it again anytime in Settings, under Wallet.</message>
   <message name="IDS_BRAVE_WALLET_ADD_FUNDS" desc="Action label on the wallet card hub details screen to add funds" formatter_data="webui=Wallet">Add funds</message>
+  <message name="IDS_BRAVE_WALLET_ADD_FUNDS_CHOOSE_METHOD" desc="Heading on the add funds screen for choosing how to add to a balance" formatter_data="webui=Wallet">Choose a method</message>
+  <message name="IDS_BRAVE_WALLET_ADD_FUNDS_DESCRIPTION" desc="Description under the heading on the add funds screen" formatter_data="webui=Wallet">Top up your Brave Rewards balance.</message>
+  <message name="IDS_BRAVE_WALLET_ADD_FUNDS_WHAT_BACKS_BALANCE" desc="Link on the add funds screen that opens an explanation of what backs the Rewards balance" formatter_data="webui=Wallet">What backs my balance?</message>
+  <message name="IDS_BRAVE_WALLET_ADD_FUNDS_WITH_CARD" desc="Option on the add funds screen to add funds with a saved card" formatter_data="webui=Wallet">With a card</message>
+  <message name="IDS_BRAVE_WALLET_ADD_FUNDS_WITH_CARD_DESCRIPTION" desc="Description of the saved card option on the add funds screen" formatter_data="webui=Wallet">Use a saved Visa or Mastercard.</message>
+  <message name="IDS_BRAVE_WALLET_ADD_FUNDS_WITH_CRYPTO" desc="Option on the add funds screen to add funds with a crypto asset" formatter_data="webui=Wallet">With crypto</message>
+  <message name="IDS_BRAVE_WALLET_ADD_FUNDS_WITH_CRYPTO_DESCRIPTION" desc="Description of the cryptocurrency option on the add funds screen" formatter_data="webui=Wallet">USDC, ETH, BAT, or others.</message>
   <message name="IDS_BRAVE_WALLET_NEW_CARD" desc="Action label on the wallet card hub details screen to create a new card" formatter_data="webui=Wallet">New card</message>
+  <message name="IDS_BRAVE_WALLET_FREEZE_CARD" desc="Menu item on the Rewards card more menu that freezes the card" formatter_data="webui=Wallet">Freeze card</message>
+  <message name="IDS_BRAVE_WALLET_UNFREEZE_CARD" desc="Menu item on the Rewards card more menu that unfreezes the card" formatter_data="webui=Wallet">Unfreeze card</message>
+  <message name="IDS_BRAVE_WALLET_FREEZE_CARD_TITLE" desc="Title of the confirmation dialog for freezing a Rewards card" formatter_data="webui=Wallet">Freeze <ph name="CARD_NAME">$1<ex>Brave Rewards Card</ex></ph>?</message>
+  <message name="IDS_BRAVE_WALLET_FREEZE_CARD_DESCRIPTION" desc="Description of the confirmation dialog for freezing a Rewards card" formatter_data="webui=Wallet">This card will decline payments. You can unfreeze any time.</message>
+  <message name="IDS_BRAVE_WALLET_UNFREEZE_CARD_TITLE" desc="Title of the confirmation dialog for unfreezing a Rewards card" formatter_data="webui=Wallet">Unfreeze <ph name="CARD_NAME">$1<ex>Brave Rewards Card</ex></ph>?</message>
+  <message name="IDS_BRAVE_WALLET_UNFREEZE_CARD_DESCRIPTION" desc="Description of the confirmation dialog for unfreezing a Rewards card" formatter_data="webui=Wallet">This card will accept payments and top ups again.</message>
+  <message name="IDS_BRAVE_WALLET_FREEZE_CARD_BUTTON" desc="Confirmation button that freezes a Rewards card" formatter_data="webui=Wallet">Freeze</message>
+  <message name="IDS_BRAVE_WALLET_UNFREEZE_CARD_BUTTON" desc="Confirmation button that unfreezes a Rewards card" formatter_data="webui=Wallet">Unfreeze</message>
+  <message name="IDS_BRAVE_WALLET_SPENDING_LIMIT" desc="Menu item on the Rewards card more menu that opens the spending limit" formatter_data="webui=Wallet">Spending limit</message>
+  <message name="IDS_BRAVE_WALLET_CHANGE_CARD_DETAILS" desc="Menu item on the Rewards card more menu that replaces the card number and security code" formatter_data="webui=Wallet">Change card details</message>
+  <message name="IDS_BRAVE_WALLET_REMOVE_FROM_WALLET" desc="Menu item on the Rewards card more menu that removes the card from the wallet" formatter_data="webui=Wallet">Remove from wallet</message>
   <message name="IDS_BRAVE_WALLET_EARNINGS" desc="Title for the earnings row on the wallet card hub details screen. $1 and /$1 wrap the date in a secondary style. $2 is the month and year." formatter_data="webui=Wallet">Earnings <ph name="DATE_BEGIN">$1</ph>(<ph name="DATE">$2<ex>September 2026</ex></ph>)<ph name="DATE_END">/$1</ph></message>
   <message name="IDS_BRAVE_WALLET_INTEREST_PLUS_CASHBACK" desc="Subtitle for the earnings row showing interest and BAT cashback on the wallet card hub details screen" formatter_data="webui=Wallet">Interest + <ph name="AMOUNT">$1<ex>0.000</ex></ph> BAT cashback</message>
   <message name="IDS_BRAVE_WALLET_SPENDING" desc="Title for the spending row on the wallet card hub details screen" formatter_data="webui=Wallet">Spending</message>
@@ -1314,13 +1341,13 @@
   <message name="IDS_BRAVE_WALLET_GET_PHYSICAL_CARD" desc="Title for the get physical card row on the wallet card hub details screen" formatter_data="webui=Wallet">Get physical card</message>
   <message name="IDS_BRAVE_WALLET_USE_IN_STORES_AND_ATMS" desc="Subtitle for the get physical card row on the wallet card hub details screen" formatter_data="webui=Wallet">Use in stores and ATMs</message>
   <message name="IDS_BRAVE_WALLET_VERIFY_CARD" desc="Title of the wallet card hub screen that starts Brave Rewards Card identity verification" formatter_data="webui=Wallet">Verify card</message>
-  <message name="IDS_BRAVE_WALLET_VERIFY_CARD_DESCRIPTION" desc="Intro on the wallet card hub verify card screen explaining that identity confirmation is required before the card can be used" formatter_data="webui=Wallet">Before you can see card numbers or spend with your Brave Rewards Card, Brave needs to confirm it's you. This takes about 2 minutes.</message>
+  <message name="IDS_BRAVE_WALLET_VERIFY_CARD_DESCRIPTION" desc="Intro on the wallet card hub verify card screen explaining that identity confirmation is required before the card can be used" formatter_data="webui=Wallet">Before you can see card details or spend with your Brave Rewards Card, Brave needs to confirm it's you. This takes about 2 minutes.</message>
   <message name="IDS_BRAVE_WALLET_VERIFY_CARD_REQUIRED_TITLE" desc="Title of the identity-check row on the wallet card hub verify card screen" formatter_data="webui=Wallet">Required to issue the card</message>
   <message name="IDS_BRAVE_WALLET_VERIFY_CARD_REQUIRED_DESCRIPTION" desc="Description of the identity-check row on the wallet card hub verify card screen" formatter_data="webui=Wallet">Same identity check as any debit card—so only you can spend from your Brave Rewards balance.</message>
   <message name="IDS_BRAVE_WALLET_VERIFY_CARD_PHOTO_ID_TITLE" desc="Title of the photo ID row on the wallet card hub verify card screen" formatter_data="webui=Wallet">Photo ID and a selfie</message>
   <message name="IDS_BRAVE_WALLET_VERIFY_CARD_PHOTO_ID_DESCRIPTION" desc="Description of the photo ID row on the wallet card hub verify card screen" formatter_data="webui=Wallet">Enter a few details, photograph your passport or license, and take a selfie.</message>
   <message name="IDS_BRAVE_WALLET_VERIFY_CARD_NEW_TAB_TITLE" desc="Title of the new tab row on the wallet card hub verify card screen" formatter_data="webui=Wallet">Continues in a new tab</message>
-  <message name="IDS_BRAVE_WALLET_VERIFY_CARD_NEW_TAB_DESCRIPTION" desc="Description of the new tab row on the wallet card hub verify card screen" formatter_data="webui=Wallet">Finish there, then reopen Brave Wallet. Approved verification unlocks card numbers on this card.</message>
+  <message name="IDS_BRAVE_WALLET_VERIFY_CARD_NEW_TAB_DESCRIPTION" desc="Description of the new tab row on the wallet card hub verify card screen" formatter_data="webui=Wallet">Finish there, then reopen Brave Wallet. Approved verification unlocks card details on this card.</message>
   <message name="IDS_BRAVE_WALLET_ONBOARDING_WELCOME_TITLE" desc="Onboarding welcome screen title" formatter_data="webui=Wallet">Your browser. Your wallet. Your money.</message>
   <message name="IDS_BRAVE_WALLET_ONBOARDING_WELCOME_DESCRIPTION" desc="Onboarding welcome screen description" formatter_data="webui=Wallet">Brave Wallet keeps your cards, crypto, and Rewards together. Your Brave Rewards Card works anywhere Mastercard is accepted. A self-custody wallet supports Ethereum, EVM chains, Solana, Filecoin, Bitcoin and more.</message>
   <message name="IDS_BRAVE_WALLET_ONBOARDING_WELCOME_NEW_ACCOUNT_TITLE" desc="Title of the create-a-new-wallet action on the onboarding welcome screen" formatter_data="webui=Wallet">Get started with a new account</message>
@@ -1338,4 +1365,9 @@
   <message name="IDS_BRAVE_WALLET_ONBOARDING_WALLET_READY_TITLE" desc="Title on the onboarding screen shown after wallet setup finishes" formatter_data="webui=Wallet">Your wallet is ready</message>
   <message name="IDS_BRAVE_WALLET_ONBOARDING_WALLET_READY_DESCRIPTION" desc="Description on the onboarding screen shown after wallet setup finishes" formatter_data="webui=Wallet">You’re all set. Open the Wallet to start sending, receiving, and paying with Brave.</message>
   <message name="IDS_BRAVE_WALLET_ONBOARDING_OPEN_WALLET_BUTTON" desc="Button on the onboarding success screen that opens the wallet" formatter_data="webui=Wallet">Open wallet</message>
+  <message name="IDS_BRAVE_WALLET_CARD_HUB_GET_STARTED_TITLE" desc="Title on the wallet card hub screen shown before wallet setup" formatter_data="webui=Wallet">Your cards, crypto, and Rewards</message>
+  <message name="IDS_BRAVE_WALLET_CARD_HUB_GET_STARTED_DESCRIPTION" desc="Description on the wallet card hub screen shown before wallet setup" formatter_data="webui=Wallet">Set up your wallet to unlock the Brave Rewards Card. Import saved cards and earn BAT.</message>
+  <message name="IDS_BRAVE_WALLET_CARD_HUB_GET_STARTED_BUTTON" desc="Button on the wallet card hub screen that begins wallet setup" formatter_data="webui=Wallet">Get started</message>
+  <message name="IDS_BRAVE_WALLET_CARD_HUB_GET_STARTED_DURATION" desc="Caption under the wallet card hub get started button estimating setup time" formatter_data="webui=Wallet">Takes about a minute</message>
+  <message name="IDS_BRAVE_WALLET_CARD_HUB_GET_STARTED_SAMPLE_CARD_NUMBER" desc="Sample masked card number on the wallet card hub get started illustration. Do not translate the digits." formatter_data="webui=Wallet">•••• 5028</message>
 </grit-part>

@@ -263,6 +263,14 @@ describe('workspace directive', () => {
     expect(screen.getByText('src/app.tsx')).toBeInTheDocument()
   })
 
+  test('does not label the file button with a location', () => {
+    const { container } = renderMarkdown('::workspace[src/app.tsx]')
+    expect(screen.getByText('src/app.tsx')).toBeInTheDocument()
+    expect(
+      container.querySelector('[data-key="subtitle"]'),
+    ).not.toBeInTheDocument()
+  })
+
   test('embeds the file with {inline}', () => {
     renderMarkdown('::workspace[src/app.tsx]{inline}')
     expect(screen.getByTestId('workspace-file-viewer')).toBeInTheDocument()
@@ -270,6 +278,14 @@ describe('workspace directive', () => {
       'src',
       expect.stringContaining('#file=src%2Fapp.tsx'),
     )
+  })
+
+  test('renders a button for PDFs even with {inline}', () => {
+    renderMarkdown('::workspace[docs/Plan.PDF]{inline}')
+    expect(
+      screen.queryByTestId('workspace-file-viewer'),
+    ).not.toBeInTheDocument()
+    expect(screen.getByText('docs/Plan.PDF')).toBeInTheDocument()
   })
 
   test('ignores attributes other than inline', () => {

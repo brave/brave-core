@@ -19,6 +19,7 @@ import {
 } from '../lib/format_time'
 import { useCopyToClipboard } from './copy_toast'
 import { computeDateRange, DateRangeFilter } from './date_range_filter'
+import { MatchIcon } from './match_icon'
 import { TabHeader } from './tab_header'
 
 // Matches the `ToString(mojom::AdType)` values baked into `adEvents` by
@@ -35,7 +36,7 @@ const VIEWED_IMPRESSION_EVENT_TYPE = 'view'
 // "Created At" is dropped in favor of one content-card per date (see `Events`
 // below); repeating the same date on every row for events created close
 // together just adds noise.
-const AD_EVENT_COLUMNS: Array<keyof AdEvent> = [
+export const AD_EVENT_COLUMNS: Array<keyof AdEvent> = [
   'Placement ID',
   'Creative Instance ID',
   'Target URL',
@@ -47,6 +48,11 @@ const TRUNCATED_COLUMNS = new Set<keyof AdEvent>([
   'Placement ID',
   'Creative Instance ID',
   'Target URL',
+])
+
+const BOOLEAN_COLUMNS = new Set<keyof AdEvent>([
+  'Has Order ID',
+  'Has Order Value',
 ])
 
 // Explicit widths for every column (including the hardcoded "Time" column
@@ -61,6 +67,21 @@ const COLUMN_WIDTH_CLASSES: Partial<Record<keyof AdEvent, string>> = {
   'Target URL': 'rule-column',
   'Ad Type': 'narrow-value-column',
   'Event Type': 'narrow-value-column',
+  'Has Order ID': 'narrow-value-column',
+  'Has Order Value': 'narrow-value-column',
+}
+
+function cellClassName(header: keyof AdEvent) {
+  return [
+    TRUNCATED_COLUMNS.has(header) ? 'truncate-cell' : '',
+    COLUMN_WIDTH_CLASSES[header] ?? '',
+  ].join(' ').trim()
+}
+
+// Truncation is for the values, which have a copy tooltip to recover the full
+// text; a header has no tooltip and reads as "Creative Instance..." instead.
+function headerClassName(header: keyof AdEvent) {
+  return COLUMN_WIDTH_CLASSES[header] ?? ''
 }
 
 function buildPlacementEventsMap(rows: AdEvent[]) {
@@ -121,7 +142,15 @@ function downloadAdEvents(rows: AdEvent[]) {
   document.body.removeChild(element)
 }
 
-function AdEventTable({ data, allRows }: { data: AdEvent[], allRows: AdEvent[] }) {
+export function AdEventTable(
+  { data, allRows, columns = AD_EVENT_COLUMNS }: {
+    data: AdEvent[]
+    allRows: AdEvent[]
+    // Lets the Conversions tab drop "Event Type", every row there is a
+    // conversion, so the column would just repeat the section title.
+    columns?: Array<keyof AdEvent>
+  },
+) {
   const copy = useCopyToClipboard()
   const placementEventsMap = React.useMemo(
     () => buildPlacementEventsMap(allRows),
@@ -132,14 +161,8 @@ function AdEventTable({ data, allRows }: { data: AdEvent[], allRows: AdEvent[] }
     <table>
       <thead>
         <tr>
-          {AD_EVENT_COLUMNS.map((header) => (
-            <th
-              key={header}
-              className={[
-                TRUNCATED_COLUMNS.has(header) ? 'truncate-cell' : '',
-                COLUMN_WIDTH_CLASSES[header] ?? '',
-              ].join(' ').trim()}
-            >
+          {columns.map((header) => (
+            <th key={header} className={headerClassName(header)}>
               {header}
             </th>
           ))}
@@ -149,11 +172,18 @@ function AdEventTable({ data, allRows }: { data: AdEvent[], allRows: AdEvent[] }
       <tbody>
         {data.map((row, index) => (
           <tr key={index}>
-            {AD_EVENT_COLUMNS.map((header) => {
-              const className = [
-                TRUNCATED_COLUMNS.has(header) ? 'truncate-cell' : '',
-                COLUMN_WIDTH_CLASSES[header] ?? '',
-              ].join(' ').trim()
+            {columns.map((header) => {
+              const className = cellClassName(header)
+              if (BOOLEAN_COLUMNS.has(header)) {
+                const value = row[header]
+                return (
+                  <td key={header} className={className}>
+                    {value === undefined
+                      ? <span className='diagnostic-muted'>&mdash;</span>
+                      : <MatchIcon isMatch={Boolean(value)} />}
+                  </td>
+                )
+              }
               if (!TRUNCATED_COLUMNS.has(header)) {
                 return <td key={header} className={className}>{row[header]}</td>
               }

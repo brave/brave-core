@@ -1,0 +1,28 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Include build_config.h for the IS_ANDROID guard on ShowSidePanelAsPopup().
+    add_include:
+      header:
+        - build/build_config.h
+
+  - description: |-
+      Let the extension's side panel be shown and closed as its popup.
+
+      Android phones have no side panel UI, so the Android popup sheet hosts
+      the side panel page instead. Defined in
+      chromium_src/chrome/browser/ui/extensions/extension_action_view_model.cc.
+    add_to_public:
+      class_name: ExtensionActionViewModel
+      code: |-
+        #if BUILDFLAG(IS_ANDROID)
+        // Shows the side panel for the current tab as a popup.
+        void ShowSidePanelAsPopup();
+        // Closes the side panel shown as a popup by ShowSidePanelAsPopup(), if
+        // it's the one for `tab_contents`, or the global one if it's null.
+        void CloseSidePanelPopup(content::WebContents* tab_contents);
+        #endif  // BUILDFLAG(IS_ANDROID)

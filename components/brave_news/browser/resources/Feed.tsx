@@ -10,7 +10,6 @@ import styled from "styled-components";
 import Article from "./feed/Article";
 import CaughtUp from "./feed/CaughtUp";
 import Cluster from "./feed/Cluster";
-import Discover from "./feed/Discover";
 import HeroArticle from "./feed/Hero";
 import LoadingCard from "./feed/LoadingCard";
 import NoArticles from "./feed/NoArticles";
@@ -48,7 +47,6 @@ const getKey = (feedItem: FeedItemV2, index: number): React.Key => {
   if (feedItem.article) return feedItem.article.data.url.url
   if (feedItem.hero) return feedItem.hero.data.url.url
   if (feedItem.cluster) return index
-  if (feedItem.discover) return index
   throw new Error("Unsupported FeedItem!")
 }
 
@@ -177,9 +175,6 @@ export default function Component({ feed, onViewCountChange, onSessionStart }: P
       }
       else if (item.cluster) {
         el = <Cluster info={item.cluster} feedDepth={currentCardCount} />
-      }
-      else if (item.discover) {
-        el = <Discover info={item.discover} />
       }
       else if (item.hero) {
         el = <HeroArticle info={item.hero} feedDepth={currentCardCount} />

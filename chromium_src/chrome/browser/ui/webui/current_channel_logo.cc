@@ -3,16 +3,14 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#define CurrentChannelLogoResourceId CurrentChannelLogoResourceId_Unused
 #include "base/notreached.h"
-
-#include <chrome/browser/ui/webui/current_channel_logo.cc>
-#undef CurrentChannelLogoResourceId
+#include "base/version_info/channel.h"
+#include "chrome/common/channel_info.h"
+#include "chrome/grit/theme_resources.h"
 
 namespace webui {
 
-int CurrentChannelLogoResourceId() {
-#if !BUILDFLAG(IS_ANDROID)
+int CurrentChannelBraveLogoResourceId() {
   switch (chrome::GetChannel()) {
 #if defined(OFFICIAL_BUILD)
     case version_info::Channel::CANARY:
@@ -33,8 +31,9 @@ int CurrentChannelLogoResourceId() {
     case version_info::Channel::UNKNOWN:
       return IDR_PRODUCT_LOGO_32_DEVELOPMENT;
   }
-#endif  // BUILDFLAG(IS_ANDROID)
   return -1;
 }
 
 }  // namespace webui
+
+#include <chrome/browser/ui/webui/current_channel_logo.cc>

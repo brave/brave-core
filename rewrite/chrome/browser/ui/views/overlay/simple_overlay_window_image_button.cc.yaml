@@ -1,0 +1,16 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Override the icon size calculation in
+      SimpleOverlayWindowImageButton::UpdateImage().
+
+      Prefer the explicitly set icon_size_ (declared in the header yaml) over
+      the button width.
+    regex:
+      pattern: std::max(0, width() - (2 * kPipWindowIconPadding))
+      replace:
+        std::max(0, icon_size_.value_or(width()) - (2 * kPipWindowIconPadding))

@@ -84,7 +84,7 @@ struct CustomSearchEngineForm: View {
       } header: {
         Text(Strings.URL)
       } footer: {
-        Text(Strings.CustomSearchEngine.customEngineAddDesription)
+        Text(Strings.CustomSearchEngine.customEngineAddDescriptionWithoutAutoDetect)
       }
     }
     .navigationTitle(Strings.searchSettingAddCustomEngineCellTitle)

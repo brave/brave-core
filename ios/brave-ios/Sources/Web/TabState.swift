@@ -147,10 +147,12 @@ public protocol TabState: AnyObject {
   /// Gets the URL currently being displayed in the URL bar, if there is one.
   ///
   /// This URL might be a pending navigation that hasn't committed yet, so it is not guaranteed to
-  /// match the current page in this TabState.
+  /// match the current page in this TabState. Before the web view has a visible URL this returns
+  /// the tab's last known URL.
   var visibleURL: URL? { get }
   /// The URL associated with the most recent navigation that committed and represents the current
-  /// security context
+  /// security context. Until the first navigation commits (i.e. unrealized or restoring tabs) this
+  /// returns the tab's last known URL.
   var lastCommittedURL: URL? { get }
   /// The URL associated with the previous navigation that committed
   var previousCommittedURL: URL? { get }
@@ -179,13 +181,14 @@ public protocol TabState: AnyObject {
 
   /// Starts a navigation for the given request
   func loadRequest(_ request: URLRequest)
-  /// Override the current `visibleURL`
+  /// Sets the URL returned by `visibleURL` and `lastCommittedURL` until the web view commits its
+  /// first navigation
   ///
   /// This should only be used in certain scenarios such as restoring a tab, creating a child tab as
-  /// typically the `visibleURL` property is updated based on web navigations.
+  /// typically these properties are updated based on web navigations.
   ///
   /// - warning: This does not notify TabObserver's that the url has changed
-  func setVirtualURL(_ url: URL?)
+  func setLastKnownURL(_ url: URL?)
   /// Reloads the page contents
   func reload()
   /// Reloads the page contents with an explicit user agent type
@@ -203,8 +206,9 @@ public protocol TabState: AnyObject {
   /// Takes a snapshot of the web contents with the given rect. Pass in a `null` rect to capture
   /// the entire page. `handler` may be called more than once
   func takeSnapshot(rect: CGRect, handler: @escaping (UIImage?) -> Void)
-  /// Creates a full page PDF of the web contents
-  func createFullPagePDF() async throws -> Data?
+  /// Creates a PDF of the web contents in the given rect, in the document's coordinate space. Pass
+  /// in a `null` rect to create a PDF of the entire page
+  func createPDF(rect: CGRect) async throws -> Data?
   /// Downloads the last committed page to `fileURL` using the web view's network session.
   ///
   /// Throws `CancellationError` if the calling task is cancelled.
@@ -373,6 +377,12 @@ public protocol WebViewProxy: AnyObject {
   var isKeyboardVisible: Bool { get }
   var obscuredInsets: UIEdgeInsets { get set }
   func setMinimumViewportInset(_ minInset: UIEdgeInsets, maximumViewportInset: UIEdgeInsets)
+  func overrideLayoutParameters(
+    obscuredInsets: UIEdgeInsets,
+    minimumViewportInset: UIEdgeInsets,
+    maximumViewportInset: UIEdgeInsets
+  )
+  func clearOverrideLayoutParameters()
   func becomeFirstResponder() -> Bool
 }
 

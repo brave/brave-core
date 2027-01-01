@@ -1,0 +1,37 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Rename RunShareOperation's share_url parameter.
+
+      The sanitized URL is bound to the original name below, so the rest of the
+      body keeps calling share_url without further edits.
+    regex:
+      re_pattern:
+        '(void ShareServiceImpl::RunShareOperation\([^)]*const GURL&) share_url,'
+      replace: '\1 unsanitized_share_url,'
+
+  - description: |-
+      Sanitize the Web Share URL before it leaves the browser.
+
+      navigator.share() is a JS API that hands a page-supplied URL to the OS
+      share sheet, so it is cleaned the same way a JS-driven clipboard write is,
+      reusing brave::SanitizeURLForJsApi from the
+      //brave/browser/url_sanitizer target. Done here rather than in Share so
+      Share keeps validating the page-supplied URL, and both the direct and
+      Safe Browsing deferred paths share one sanitization site.
+    preempt_function_impl:
+      function_name: ShareServiceImpl::RunShareOperation
+      code: |-
+        const GURL share_url =
+            brave::SanitizeURLForJsApi(&render_frame_host(), unsanitized_share_url)
+                .value_or(unsanitized_share_url);
+
+  - description: |-
+      Include what the substitution above uses.
+    add_include:
+      header:
+        - brave/browser/url_sanitizer/url_sanitizer_js_helper.h

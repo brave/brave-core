@@ -62,7 +62,8 @@ export default function FullScreen() {
     }
   }, [isSmall])
 
-  // Add handler for closing the sidebar when clicking outside of it.
+  // Add handlers for closing the sidebar overlay on outside click, blur, or
+  // Escape.
   React.useEffect(() => {
     if (!aiChatContext.showSidebar || !isSmall) return
     const handleClick = (e: MouseEvent) => {
@@ -89,15 +90,66 @@ export default function FullScreen() {
       aiChatContext.toggleSidebar()
     }
 
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return
+      if (
+        aiChatContext.editingConversationId
+        || aiChatContext.deletingConversationId
+      ) {
+        return
+      }
+      const hasOpenMenu = Array.from(
+        asideRef.current?.querySelectorAll<HTMLElement & { isOpen?: boolean }>(
+          'leo-buttonmenu',
+        ) ?? [],
+      ).some((menu) => menu.isOpen)
+      if (hasOpenMenu) return
+      aiChatContext.toggleSidebar()
+    }
+
     document.addEventListener('click', handleClick, { capture: true })
+    document.addEventListener('keydown', handleKeyDown)
     window.addEventListener('blur', handleBlur)
     return () => {
       document.removeEventListener('click', handleClick, { capture: true })
+      document.removeEventListener('keydown', handleKeyDown)
       window.removeEventListener('blur', handleBlur)
     }
-  }, [aiChatContext.showSidebar, isSmall])
+  }, [
+    aiChatContext.showSidebar,
+    isSmall,
+    aiChatContext.editingConversationId,
+    aiChatContext.deletingConversationId,
+  ])
+
+  // Focus the conversation filter once the sidebar has opened from the
+  // collapsed rail's search button.
+  const [shouldFocusFilter, setShouldFocusFilter] = React.useState(false)
+  React.useEffect(() => {
+    if (!shouldFocusFilter || !aiChatContext.showSidebar) return
+    const frame = requestAnimationFrame(() => {
+      asideRef.current?.querySelector<HTMLElement>('leo-input')?.focus()
+      setShouldFocusFilter(false)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [shouldFocusFilter, aiChatContext.showSidebar])
+
+  const openSidebarAndFocusFilter = () => {
+    setShouldFocusFilter(true)
+    if (!aiChatContext.showSidebar) {
+      aiChatContext.toggleSidebar()
+    }
+  }
 
   const newChatButtonLabel = getLocale(S.CHAT_UI_NEW_CONVERSATION_BUTTON_LABEL)
+  const searchButtonLabel = getLocale(
+    S.AI_CHAT_CONVERSATION_LIST_FILTER_PLACEHOLDER,
+  )
+  const hasConversationHistory = aiChatContext.conversations.some(
+    (c) => !c.temporary && c.hasContent,
+  )
+  const showCollapsedRail =
+    !aiChatContext.showSidebar && (!aiChatContext.isMobile || !isSmall)
 
   return (
     <div
@@ -107,28 +159,52 @@ export default function FullScreen() {
       )}
       data-testid='full-page'
     >
+      {isSmall && (
+        <div
+          className={classNames(
+            styles.scrim,
+            aiChatContext.showSidebar && styles.open,
+            isAnimated && styles.animated,
+          )}
+          data-testid='sidebar-scrim'
+        />
+      )}
       <div className={styles.left}>
-        {(!aiChatContext.isMobile || !isSmall) && (
-          <div className={styles.controls}>
-            <Button
-              fab
-              kind='plain-faint'
-              onClick={() => aiChatContext.toggleSidebar()}
-            >
-              <Icon name='window-tabs-vertical-expanded' />
-            </Button>
-            {!aiChatContext.showSidebar && canStartNewConversation && (
-              <Button
-                fab
-                kind='plain-faint'
-                aria-label={newChatButtonLabel}
-                title={newChatButtonLabel}
-                onClick={createNewConversation}
-                data-testid='new-chat-button'
-              >
-                <Icon name='edit-box' />
-              </Button>
-            )}
+        {showCollapsedRail && (
+          <div
+            className={styles.rail}
+            data-testid='collapsed-sidebar'
+          >
+            <Icon
+              className={styles.railLogo}
+              name='social-leo-favicon-fullheight-color'
+            />
+            <div className={styles.railActions}>
+              {hasConversationHistory && (
+                <Button
+                  fab
+                  kind='plain-faint'
+                  aria-label={searchButtonLabel}
+                  title={searchButtonLabel}
+                  onClick={openSidebarAndFocusFilter}
+                  data-testid='collapsed-sidebar-search-button'
+                >
+                  <Icon name='search' />
+                </Button>
+              )}
+              {canStartNewConversation && (
+                <Button
+                  fab
+                  kind='plain-faint'
+                  aria-label={newChatButtonLabel}
+                  title={newChatButtonLabel}
+                  onClick={createNewConversation}
+                  data-testid='new-chat-button'
+                >
+                  <Icon name='edit-box' />
+                </Button>
+              )}
+            </div>
           </div>
         )}
         <aside

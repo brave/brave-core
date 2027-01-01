@@ -241,8 +241,8 @@ void BraveTabStrip::MaybeStartDrag(TabSlotView* source,
 
       auto* shared_pinned_tab_service =
           SharedPinnedTabServiceFactory::GetForProfile(browser->GetProfile());
-      DCHECK(shared_pinned_tab_service);
-      if (shared_pinned_tab_service->IsDummyContents(
+      if (shared_pinned_tab_service &&
+          shared_pinned_tab_service->IsDummyContents(
               browser->GetTabStripModel()->GetWebContentsAt(index))) {
         return;
       }
@@ -318,7 +318,7 @@ bool BraveTabStrip::ShouldShowPinnedTabsInGrid() const {
         controller_->GetBrowserWindowInterface()
             ->GetProfile()
             ->GetPrefs()
-            ->GetBoolean(brave_tabs::kVerticalTabsHideCompletelyWhenCollapsed);
+            ->GetBoolean(prefs::kVerticalTabsHideCompletelyWhenCollapsed);
   }
 
   return should_layout_pinned_tabs_in_grid;

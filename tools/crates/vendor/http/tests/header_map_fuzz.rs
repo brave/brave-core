@@ -3,8 +3,8 @@ use http::*;
 
 use quickcheck::{Arbitrary, Gen, QuickCheck, TestResult};
 use rand::rngs::StdRng;
-use rand::seq::SliceRandom;
-use rand::{Rng, SeedableRng};
+use rand::seq::IndexedRandom;
+use rand::{RngExt, SeedableRng};
 
 use std::collections::HashMap;
 
@@ -37,6 +37,7 @@ struct Weight {
     insert: usize,
     remove: usize,
     append: usize,
+    retain: usize,
 }
 
 #[derive(Debug, Clone)]
@@ -61,6 +62,10 @@ enum Action {
         name: HeaderName,         // Name to remove
         val: Option<HeaderValue>, // Value to get
     },
+    Retain {
+        modulus: usize,
+        residue: usize,
+    },
 }
 
 // An alternate implementation of HeaderMap backed by HashMap
@@ -76,12 +81,13 @@ impl Fuzz {
 
         let mut steps = vec![];
         let mut expect = AltMap::default();
-        let num = rng.gen_range(5..500);
+        let num = rng.random_range(5..500);
 
         let weight = Weight {
-            insert: rng.gen_range(1..10),
-            remove: rng.gen_range(1..10),
-            append: rng.gen_range(1..10),
+            insert: rng.random_range(1..10),
+            remove: rng.random_range(1..10),
+            append: rng.random_range(1..10),
+            retain: rng.random_range(0..3),
         };
 
         while steps.len() < num {
@@ -111,8 +117,8 @@ impl Fuzz {
 }
 
 impl Arbitrary for Fuzz {
-    fn arbitrary(_: &mut Gen) -> Self {
-        Self::new(rand::thread_rng().gen())
+    fn arbitrary(g: &mut Gen) -> Self {
+        Self::new(Arbitrary::arbitrary(g))
     }
 }
 
@@ -128,9 +134,9 @@ impl AltMap {
 
     /// This will also apply the action against `self`
     fn gen_action(&mut self, weight: &Weight, rng: &mut StdRng) -> Action {
-        let sum = weight.insert + weight.remove + weight.append;
+        let sum = weight.insert + weight.remove + weight.append + weight.retain;
 
-        let mut num = rng.gen_range(0..sum);
+        let mut num = rng.random_range(0..sum);
 
         if num < weight.insert {
             return self.gen_insert(rng);
@@ -146,6 +152,12 @@ impl AltMap {
 
         if num < weight.append {
             return self.gen_append(rng);
+        }
+
+        num -= weight.append;
+
+        if num < weight.retain {
+            return self.gen_retain(rng);
         }
 
         unreachable!();
@@ -178,9 +190,21 @@ impl AltMap {
         Action::Append { name, val, ret }
     }
 
+    fn gen_retain(&mut self, rng: &mut StdRng) -> Action {
+        let modulus = rng.random_range(1..5);
+        let residue = rng.random_range(0..modulus);
+
+        self.map.retain(|_, vals| {
+            vals.retain(|val| keep_value(val, modulus, residue));
+            !vals.is_empty()
+        });
+
+        Action::Retain { modulus, residue }
+    }
+
     /// Negative numbers weigh finding an existing header higher
     fn gen_name(&self, weight: i32, rng: &mut StdRng) -> HeaderName {
-        let mut existing = rng.gen_ratio(1, weight.abs() as u32);
+        let mut existing = rng.random_ratio(1, weight.abs() as u32);
 
         if weight < 0 {
             existing = !existing;
@@ -202,7 +226,7 @@ impl AltMap {
         if self.map.is_empty() {
             None
         } else {
-            let n = rng.gen_range(0..self.map.len());
+            let n = rng.random_range(0..self.map.len());
             self.map.keys().nth(n).map(Clone::clone)
         }
     }
@@ -218,6 +242,8 @@ impl AltMap {
 
     fn assert_identical(&self, other: &HeaderMap<HeaderValue>) {
         assert_eq!(self.map.len(), other.keys_len());
+        assert_eq!(self.map.values().map(Vec::len).sum::<usize>(), other.len());
+        assert_eq!(other.iter().count(), other.len());
 
         for (key, val) in &self.map {
             // Test get
@@ -227,6 +253,11 @@ impl AltMap {
             let vals = other.get_all(key);
             let actual: Vec<_> = vals.iter().collect();
             assert_eq!(&actual[..], &val[..]);
+
+            // Walk backwards to check tail links
+            let mut reversed: Vec<_> = vals.iter().rev().collect();
+            reversed.reverse();
+            assert_eq!(&reversed[..], &val[..]);
         }
     }
 }
@@ -248,8 +279,22 @@ impl Action {
             Action::Append { name, val, ret } => {
                 assert_eq!(ret, map.append(name, val));
             }
+            Action::Retain { modulus, residue } => {
+                let len = map.len();
+                let mut calls = 0;
+                map.retain(|_, val| {
+                    calls += 1;
+                    keep_value(val, modulus, residue)
+                });
+                assert_eq!(calls, len);
+            }
         }
     }
+}
+
+fn keep_value(val: &HeaderValue, modulus: usize, residue: usize) -> bool {
+    let checksum: usize = val.as_bytes().iter().map(|&b| b as usize).sum();
+    checksum % modulus != residue
 }
 
 fn gen_header_name(g: &mut StdRng) -> HeaderName {
@@ -337,7 +382,7 @@ fn gen_header_name(g: &mut StdRng) -> HeaderName {
         header::X_XSS_PROTECTION,
     ];
 
-    if g.gen_ratio(1, 2) {
+    if g.random_ratio(1, 2) {
         STANDARD_HEADERS.choose(g).unwrap().clone()
     } else {
         let value = gen_string(g, 1, 25);

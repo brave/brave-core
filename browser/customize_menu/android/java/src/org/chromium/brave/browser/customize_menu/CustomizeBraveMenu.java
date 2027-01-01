@@ -129,12 +129,14 @@ public class CustomizeBraveMenu {
         MENU_ICON_MAP.put(R.id.downloads_menu_id, R.drawable.ic_download);
         MENU_ICON_MAP.put(R.id.all_bookmarks_menu_id, R.drawable.ic_product_bookmarks);
         MENU_ICON_MAP.put(R.id.recent_tabs_menu_id, R.drawable.ic_browser_mobile_tabs);
+        MENU_ICON_MAP.put(R.id.brave_extensions_menu_id, R.drawable.ic_browser_extensions);
         MENU_ICON_MAP.put(R.id.brave_wallet_id, R.drawable.ic_product_brave_wallet);
         MENU_ICON_MAP.put(R.id.brave_playlist_id, R.drawable.ic_product_playlist);
         MENU_ICON_MAP.put(R.id.add_to_playlist_id, R.drawable.ic_product_playlist_add);
         MENU_ICON_MAP.put(R.id.brave_news_id, R.drawable.ic_product_brave_news);
         MENU_ICON_MAP.put(R.id.brave_leo_id, R.drawable.ic_product_brave_leo);
         MENU_ICON_MAP.put(R.id.request_brave_vpn_id, R.drawable.ic_product_vpn);
+        MENU_ICON_MAP.put(R.id.request_vpn_location_id, R.drawable.ic_location_on);
         MENU_ICON_MAP.put(R.id.brave_rewards_id, R.drawable.ic_product_bat_outline);
         MENU_ICON_MAP.put(R.id.default_browser_promo_menu_id, R.drawable.ic_set_as_default);
         MENU_ICON_MAP.put(R.id.exit_id, R.drawable.ic_outside);
@@ -289,7 +291,14 @@ public class CustomizeBraveMenu {
         return bundle;
     }
 
-    private static void populateMenuItemData(
+    /**
+     * Converts menu items into parcelable data, with their saved visibility. Dividers are skipped.
+     *
+     * @param resources the resources used to access the entry name of a given menu item ID
+     * @param menuItemDataList the list to add the menu item data to
+     * @param menuItems the menu items to convert
+     */
+    public static void populateMenuItemData(
             final Resources resources,
             final List<MenuItemData> menuItemDataList,
             final MVCListAdapter.ModelList menuItems) {
@@ -326,6 +335,25 @@ public class CustomizeBraveMenu {
         }
         return ChromeSharedPreferences.getInstance()
                 .readBoolean(getFormattedSharedPreferenceMenuItemName(resourceName), true);
+    }
+
+    /**
+     * Saves whether a menu item is visible, as the Customize menu settings screen does.
+     *
+     * @param resources the resources used to access the entry name of a given menu item ID
+     * @param itemId the resource ID of the menu item
+     * @param visible whether the menu item is shown
+     */
+    public static void setVisible(final Resources resources, final int itemId, boolean visible) {
+        String resourceName;
+        try {
+            resourceName = resources.getResourceEntryName(itemId);
+        } catch (Resources.NotFoundException notFoundException) {
+            assert false : "Resource not found for item with ID " + itemId;
+            return;
+        }
+        ChromeSharedPreferences.getInstance()
+                .writeBoolean(getFormattedSharedPreferenceMenuItemName(resourceName), visible);
     }
 
     /**

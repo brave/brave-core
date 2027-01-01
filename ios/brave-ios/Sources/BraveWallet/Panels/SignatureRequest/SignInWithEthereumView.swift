@@ -11,6 +11,7 @@ import SwiftUI
 /// View for showing `SignMessageRequest` for  ethSiweData
 struct SignInWithEthereumView: View {
 
+  let requestId: Int32
   let account: BraveWallet.AccountInfo
   let dappOriginInfo: BraveWallet.DappOriginInfo
   let message: BraveWallet.SIWEMessage
@@ -18,6 +19,16 @@ struct SignInWithEthereumView: View {
 
   @State private var isShowingDetails: Bool = false
   @Environment(\.sizeCategory) private var sizeCategory
+
+  /// The request whose sign in button has been visible long enough to accept a
+  /// tap. Nil until the delay elapses, and stale as soon as a new request is
+  /// shown, so a tap aimed elsewhere cannot approve a request that was just
+  /// drawn.
+  @State private var signEnabledRequestId: Int32?
+
+  private var isSignDelayed: Bool {
+    signEnabledRequestId != requestId
+  }
 
   var body: some View {
     ScrollView {
@@ -55,6 +66,11 @@ struct SignInWithEthereumView: View {
     }
     .background(Color(braveSystemName: .containerHighlight))
     .navigationTitle(Strings.Wallet.signInWithBraveWallet)
+    .task(id: requestId) {
+      try? await Task.sleep(for: WalletConstants.confirmationDisabledDelay)
+      guard !Task.isCancelled else { return }
+      signEnabledRequestId = requestId
+    }
   }
 
   private var faviconAndOrigin: some View {
@@ -149,12 +165,14 @@ struct SignInWithEthereumView: View {
     .buttonStyle(.outline)
     .controlSize(.large)
     Button {  // approve
+      guard !isSignDelayed else { return }
       action(true)
     } label: {
       Text(Strings.Wallet.siweSignInButtonTitle)
     }
     .buttonStyle(.filled)
     .controlSize(.large)
+    .disabled(isSignDelayed)
   }
 }
 

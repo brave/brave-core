@@ -4,7 +4,7 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import os from 'node:os'
-import chalk from 'chalk'
+import { styleText } from 'node:util'
 import logUpdate from 'log-update'
 import tsm from 'teamcity-service-messages'
 import { activeAiAgentEnvVars, isTeamcity } from './ciDetect.ts'
@@ -16,14 +16,28 @@ function setLineLength() {
 setLineLength()
 process.stdout.on('resize', setLineLength)
 
-const progressStyle = chalk.bold.inverse
-const statusStyle = chalk.green.italic
-const warningStyle = chalk.black.bgYellow
-const errorStyle = chalk.red
+function progressStyle(text: string) {
+  return styleText(['bold', 'inverse'], text)
+}
+function statusStyle(text: string) {
+  return styleText(['green', 'italic'], text)
+}
+function warningStyle(text: string) {
+  return styleText(['black', 'bgYellow'], text, { stream: process.stderr })
+}
+function errorStyle(text: string) {
+  return styleText('red', text, { stream: process.stderr })
+}
 
-const cmdDirStyle = chalk.blue
-const cmdCmdStyle = chalk.green
-const cmdArrowStyle = chalk.magenta
+function cmdDirStyle(text: string) {
+  return styleText('blue', text)
+}
+function cmdCmdStyle(text: string) {
+  return styleText('green', text)
+}
+function cmdArrowStyle(text: string) {
+  return styleText('magenta', text)
+}
 
 // Track Teamcity progress scopes and finish them on unexpected exit.
 const progressScopes: string[] = []
@@ -185,7 +199,7 @@ export function updateStatus(
 ) {
   const statusLines = Object.values(projectUpdateStatus).map(
     (entry) =>
-      `${chalk.bold(entry.name)} (${entry.ref}): ${chalk.green.italic(
+      `${styleText('bold', entry.name)} (${entry.ref}): ${statusStyle(
         entry.phase,
       )}`,
   )

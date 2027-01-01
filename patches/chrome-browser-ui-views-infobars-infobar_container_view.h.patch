@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/views/infobars/infobar_container_view.h b/chrome/browser/ui/views/infobars/infobar_container_view.h
+index 82c741f9ff541eb265ba463bba2811bf2f033be3..b8c6c19322f2edbd1336e48d5033d7f376ac4f38 100644
+--- a/chrome/browser/ui/views/infobars/infobar_container_view.h
++++ b/chrome/browser/ui/views/infobars/infobar_container_view.h
+@@ -51,6 +51,7 @@ class InfoBarContainerView : public views::AccessiblePaneView,
+                          infobars::InfoBar* new_infobar) override;
+ 
+  private:
++  friend class BraveInfoBarContainerView;
+   // Re-evaluates which infobar hosts the queued sequence indicator and its
+   // "X of Y" position. The host is the bottom-most infobar that is staying,
+   // unless it is kCriticalSecurity or non-closeable, which suppresses the

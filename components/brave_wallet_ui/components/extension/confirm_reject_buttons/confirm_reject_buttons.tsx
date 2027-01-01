@@ -7,6 +7,7 @@ import * as React from 'react'
 import Button from '@brave/nala/react/button'
 
 // Hooks
+import { useDisabledDelay } from '../../../common/hooks/use_disabled_delay'
 import { useUnsafeUISelector } from '../../../common/hooks/use-safe-selector'
 import { UISelectors } from '../../../common/selectors'
 
@@ -20,6 +21,8 @@ export interface Props {
   onConfirm: (() => Promise<void>) | (() => void)
   onReject: () => void
   isConfirmButtonDisabled: boolean
+  // Restarts the confirm delay when a new request is shown in this panel.
+  confirmationId?: string
   isAccountSyncing?: boolean
   isShieldingFunds?: boolean
   isUnshieldingFunds?: boolean
@@ -31,6 +34,7 @@ export const ConfirmRejectButtons = (props: Props) => {
     onConfirm,
     onReject,
     isConfirmButtonDisabled,
+    confirmationId,
     isAccountSyncing,
     isShieldingFunds,
     isUnshieldingFunds,
@@ -41,22 +45,26 @@ export const ConfirmRejectButtons = (props: Props) => {
   const submittingTransaction = useUnsafeUISelector(
     UISelectors.submittingTransaction,
   )
+  const isConfirmDelayed = useDisabledDelay(confirmationId)
 
   // State
   const [transactionConfirmed, setTranactionConfirmed] = React.useState(false)
 
   // Methods
   const onClickConfirmTransaction = React.useCallback(async () => {
+    if (isConfirmDelayed) {
+      return
+    }
     // Sets transactionConfirmed state to disable the send button to prevent
     // being clicked again and submitting the same transaction.
     setTranactionConfirmed(true)
     await onConfirm()
-  }, [onConfirm])
+  }, [isConfirmDelayed, onConfirm])
 
   const isTransactionConfirmedOrSubmitting =
     transactionConfirmed || !!submittingTransaction
   const isConfirmButtonDisabledOrSubmitting =
-    isConfirmButtonDisabled || !!submittingTransaction
+    isConfirmButtonDisabled || !!submittingTransaction || isConfirmDelayed
 
   return (
     <Row

@@ -30,7 +30,6 @@ class ElementPickerJavaScriptFeature : public web::JavaScriptFeature {
 
   // JavaScriptFeature:
   std::optional<std::string> GetScriptMessageHandlerName() const override;
-  bool GetFeatureRepliesToPrompts() const override;
   bool GetFeatureRepliesToMessages() const override;
   void ScriptMessageReceivedWithReply(
       web::WebState* web_state,

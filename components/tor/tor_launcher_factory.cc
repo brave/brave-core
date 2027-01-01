@@ -5,10 +5,14 @@
 
 #include "brave/components/tor/tor_launcher_factory.h"
 
+#include <memory>
+#include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
 #include "base/check.h"
+#include "base/check_is_test.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
 #include "base/logging.h"
@@ -17,7 +21,9 @@
 #include "base/strings/to_string.h"
 #include "base/task/bind_post_task.h"
 #include "base/task/sequenced_task_runner.h"
+#include "base/time/time.h"
 #include "brave/components/tor/constants.h"
+#include "brave/components/tor/custom_proxy_checker.h"
 #include "brave/components/tor/tor_file_watcher.h"
 #include "brave/components/tor/tor_launcher_observer.h"
 #include "brave/components/tor/tor_utils.h"
@@ -28,6 +34,8 @@
 
 namespace {
 constexpr char kTorProxyScheme[] = "socks5://";
+// How long to wait before checking an unreachable custom proxy again.
+constexpr base::TimeDelta kCustomProxyRetryDelay = base::Seconds(5);
 // tor::TorControlEvent::STATUS_CLIENT response
 constexpr char kStatusClientBootstrap[] = "BOOTSTRAP";
 constexpr char kStatusClientBootstrapProgress[] = "PROGRESS=";
@@ -49,6 +57,7 @@ std::string GetMessageParam(const std::string& message,
 }
 
 TorLauncherFactory* g_tor_launcher_factory_for_testing = nullptr;
+std::optional<base::TimeDelta> g_custom_proxy_retry_delay_for_testing;
 
 }  // namespace
 
@@ -65,6 +74,12 @@ TorLauncherFactory* TorLauncherFactory::GetInstance() {
 void TorLauncherFactory::SetTorLauncherFactoryForTesting(
     TorLauncherFactory* tlf) {
   g_tor_launcher_factory_for_testing = tlf;
+}
+
+// static
+void TorLauncherFactory::SetCustomProxyRetryDelayForTesting(
+    std::optional<base::TimeDelta> delay) {
+  g_custom_proxy_retry_delay_for_testing = delay;
 }
 
 TorLauncherFactory::TorLauncherFactory()
@@ -101,6 +116,10 @@ TorLauncherFactory::~TorLauncherFactory() {
 
 void TorLauncherFactory::LaunchTorProcess(const tor::mojom::TorConfig& config) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+
+  if (custom_proxy_) {
+    KillTorProcess();
+  }
 
   if (is_starting_) {
     LOG(WARNING) << "tor process is already starting";
@@ -141,8 +160,64 @@ void TorLauncherFactory::LaunchTorInternal() {
   }
 }
 
+void TorLauncherFactory::ConnectCustomProxy(const net::IPEndPoint& endpoint) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (custom_proxy_ == endpoint) {
+    return;
+  }
+  KillTorProcess();
+  custom_proxy_ = endpoint;
+  CheckCustomProxy();
+}
+
+void TorLauncherFactory::CheckCustomProxy() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  CHECK(custom_proxy_);
+  // `custom_proxy_checker_` drops the result once it is destroyed, so the
+  // callback can't outlive this.
+  custom_proxy_checker_ = std::make_unique<tor::CustomProxyChecker>(
+      *custom_proxy_, base::BindOnce(&TorLauncherFactory::OnCustomProxyChecked,
+                                     base::Unretained(this)));
+}
+
+void TorLauncherFactory::OnCustomProxyChecked(bool success) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  CHECK(custom_proxy_);
+  custom_proxy_checker_.reset();
+  if (!success) {
+    VLOG(1) << "Custom Tor proxy " << custom_proxy_->ToString()
+            << " failed the check";
+    // Retries keep failing the same way; observers only need the first one.
+    if (!custom_proxy_failure_notified_) {
+      custom_proxy_failure_notified_ = true;
+      observers_.Notify(&TorLauncherObserver::OnTorCircuitEstablished, false);
+    }
+    base::TimeDelta retry_delay = kCustomProxyRetryDelay;
+    if (g_custom_proxy_retry_delay_for_testing) {
+      CHECK_IS_TEST();
+      retry_delay = *g_custom_proxy_retry_delay_for_testing;
+    }
+    custom_proxy_retry_timer_.Start(
+        FROM_HERE, retry_delay,
+        base::BindOnce(&TorLauncherFactory::CheckCustomProxy,
+                       base::Unretained(this)));
+    return;
+  }
+  tor_proxy_uri_ = kTorProxyScheme + custom_proxy_->ToString();
+  observers_.Notify(&TorLauncherObserver::OnTorNewProxyURI, tor_proxy_uri_);
+  is_connected_ = true;
+  observers_.Notify(&TorLauncherObserver::OnTorCircuitEstablished, true);
+}
+
 void TorLauncherFactory::KillTorProcess() {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (custom_proxy_) {
+    custom_proxy_retry_timer_.Stop();
+    custom_proxy_checker_.reset();
+    custom_proxy_.reset();
+    custom_proxy_failure_notified_ = false;
+    tor_proxy_uri_.clear();
+  }
   if (tor_launcher_.is_bound()) {
     tor_launcher_->Shutdown();
   }

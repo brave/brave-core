@@ -10,18 +10,25 @@
 #include "base/check.h"
 #include "base/check_deref.h"
 #include "brave/browser/ui/brave_file_select_utils.h"
+#include "brave/browser/ui/peek/buildflags/buildflags.h"
 #include "brave/browser/ui/split_view/split_view_link_redirect_utils.h"
 #include "brave/browser/ui/tabs/public/before_unload_ignore_controller.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/unload_controller.h"
 #include "components/tabs/public/tab_interface.h"
+#include "content/public/browser/page_navigator.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/common/url_constants.h"
 #include "third_party/blink/public/mojom/choosers/file_chooser.mojom.h"
-#include "ui/base/window_open_disposition.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "url/gurl.h"
 #include "url/origin.h"
+
+#if BUILDFLAG(ENABLE_PEEK)
+#include "brave/browser/ui/peek/peek_utils.h"
+#include "brave/browser/ui/peek/public/peek_controller.h"
+#endif
 
 BraveBrowserWebContentsDelegate::BraveBrowserWebContentsDelegate(
     BrowserWindowInterface* browser,
@@ -45,11 +52,33 @@ BraveBrowserWebContentsDelegate::BraveBrowserWebContentsDelegate(
 
 BraveBrowserWebContentsDelegate::~BraveBrowserWebContentsDelegate() = default;
 
+content::WebContents* BraveBrowserWebContentsDelegate::OpenURLFromTab(
+    content::WebContents* source,
+    const content::OpenURLParams& params,
+    base::OnceCallback<void(content::NavigationHandle&)>
+        navigation_handle_callback) {
+#if BUILDFLAG(ENABLE_PEEK)
+  // While Peek is enabled, Shift+click on a link in a tab opens it in Peek
+  // instead of a new window. Link clicks from the renderer never ask for the
+  // navigation handle; callers that do get the window they asked for, since
+  // Peek doesn't hand out its navigation.
+  if (source && !navigation_handle_callback && peek::IsShiftClickOpen(params)) {
+    if (auto* peek_controller = PeekController::From(&*browser_);
+        peek_controller && peek_controller->Open(*source, params)) {
+      return peek_controller->GetWebContents();
+    }
+  }
+#endif  // BUILDFLAG(ENABLE_PEEK)
+
+  return BrowserWebContentsDelegate::OpenURLFromTab(
+      source, params, std::move(navigation_handle_callback));
+}
+
 content::WebContents* BraveBrowserWebContentsDelegate::AddNewContents(
     content::WebContents* source,
     std::unique_ptr<content::WebContents> new_contents,
     const GURL& target_url,
-    WindowOpenDisposition disposition,
+    ui::mojom::WindowOpenDisposition disposition,
     const blink::mojom::WindowFeatures& window_features,
     bool user_gesture,
     bool* was_blocked) {
@@ -61,10 +90,10 @@ content::WebContents* BraveBrowserWebContentsDelegate::AddNewContents(
   // It'll be closed immediately right after navigation is routed to right
   // pane. By routing at SplitViewLinkNavigationThrottle, proper referrer/opener
   // could be set. These are set after navigation starts. So, can't get it here.
-  if (disposition == WindowOpenDisposition::kNewForegroundTab && source &&
-      user_gesture && new_contents.get() && !target_url.is_empty()) {
+  if (disposition == ui::mojom::WindowOpenDisposition::kNewForegroundTab &&
+      source && user_gesture && new_contents.get() && !target_url.is_empty()) {
     if (split_view::SetSplitTabIdForRedirect(source, new_contents.get())) {
-      disposition = WindowOpenDisposition::kNewBackgroundTab;
+      disposition = ui::mojom::WindowOpenDisposition::kNewBackgroundTab;
     }
   }
 

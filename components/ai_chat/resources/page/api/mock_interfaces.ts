@@ -143,6 +143,7 @@ export function createMockConversationHandler(
     setContentToolPermission: () => {},
     respondToVisionModelSwitch: () => {},
     setContentAgentChosen: () => {},
+    reportConversationIsVisible: () => {},
 
     // Apply overrides - these will replace defaults
     ...overrides,
@@ -304,6 +305,30 @@ export function createMockHistoryService(
 ): Closable<Mojom.HistoryUIHandlerInterface> {
   return makeCloseable({
     getHistory: () => Promise.resolve({ history: [] }),
+
+    // Apply overrides
+    ...overrides,
+  })
+}
+
+/**
+ * Creates a mock DictationHandlerInterface for Storybook/tests. By default no
+ * locale is available.
+ *
+ * @param overrides - Partial implementation to override default behavior
+ */
+export function createMockDictationHandler(
+  overrides: Partial<Mojom.DictationHandlerInterface> = {},
+): Closable<Mojom.DictationHandlerInterface> {
+  return makeCloseable({
+    getDictationLocales: () =>
+      Promise.resolve({
+        locales: [],
+        selectedLocale: '',
+        canDownloadMoreLocales: false,
+      }),
+    setDictationLocale: () => {},
+    openDictationSettings: () => {},
 
     // Apply overrides
     ...overrides,

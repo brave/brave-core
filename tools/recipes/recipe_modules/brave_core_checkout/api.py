@@ -15,21 +15,21 @@ from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 
 import config_types
-from PB.recipe_modules.brave.brave_core_checkout.properties import (
+from PB.recipe_modules.browser.brave_core_checkout.properties import (
     InputProperties,
 )
 from recipe_api import RecipeApi
-from recipe_modules.git.api import RefKind
+from recipe_modules.base.git.api import RefKind
 
 from .config import validate_config
 
 if TYPE_CHECKING:
-    from recipe_modules import brave_core_checkout
-    from recipe_modules.brave_tests_builder_config import (
+    from recipe_modules.browser import brave_core_checkout
+    from recipe_modules.browser.brave_tests_builder_config import (
         BuilderConfig,
         BuilderId,
     )
-    from recipe_modules.git.api import GitRef
+    from recipe_modules.base.git.api import GitRef
 
 # Default SSH remote for the brave-core repository.
 REPO_URL = 'git@github.com:brave/brave-core.git'
@@ -172,6 +172,13 @@ class BraveCoreCheckoutApi(RecipeApi):
         )
 
     @property
+    def build_dir(self) -> str | Path | config_types.Path:
+        """Where `pnpm run build` builds the configured builder:
+        `<chromium_src>/out/<builder>`."""
+        assert self.c is not None and self.c.BUILDER, 'see configure_build()'
+        return self.m.path.chromium_src / 'out' / self.c.BUILDER
+
+    @property
     def _builder_args(self) -> list[str]:
         """The `pnpm` arguments that make it run as the configured builder,
         none for the deprecated mode."""
@@ -296,7 +303,7 @@ class BraveCoreCheckoutApi(RecipeApi):
         )
 
     def ensure_checkout(
-        self, *, chromium_src: str | Path | None = None
+        self, *, chromium_src: str | Path | None = None, sync: bool = True
     ) -> Path:
         """Check out brave-core on `brave_core_ref` and Chromium, then sync.
 
@@ -309,6 +316,8 @@ class BraveCoreCheckoutApi(RecipeApi):
         Args:
             chromium_src: Chromium `src/` directory. Defaults to the `path`
                 module's `chromium_src`.
+            sync: Whether to run `pnpm run sync`, which a recipe that moves
+                Chromium to another version itself can skip.
 
         Returns:
             The absolute `Path` to the brave-core checkout root.
@@ -321,8 +330,23 @@ class BraveCoreCheckoutApi(RecipeApi):
         self._checkout_from_mirror(ref, mirror_dir)
         # Before `pnpm run sync`, which already needs the RBE settings.
         self._write_dotenv()
-        self._pnpm_sync()
+        self._install_secrets()
+        if sync:
+            self._pnpm_sync()
         return self._root
+
+    def _install_secrets(self) -> None:
+        """Copy the `secrets_dotenv` file, if any, to the checkout's
+        `.internal/.env`, where `bots gen` reads the builder's secrets."""
+        if not self._properties.secrets_dotenv:
+            return
+        internal = self._root / '.internal'
+        self.m.file.ensure_directory('ensure .internal', internal, mode=0o700)
+        secrets = internal / '.env'
+        self.m.file.copy(
+            'install secrets', self._properties.secrets_dotenv, secrets
+        )
+        self.m.file.chmod('restrict secrets', secrets, 0o600)
 
     def _deploy_chromium(
         self, chromium_src: str | Path | None, mirror_dir: str, rev: str

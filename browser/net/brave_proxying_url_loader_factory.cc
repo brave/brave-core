@@ -26,7 +26,6 @@
 #include "content/public/browser/browser_context.h"
 #include "content/public/browser/browser_task_traits.h"
 #include "content/public/browser/browser_thread.h"
-#include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/common/url_utils.h"
 #include "mojo/public/cpp/system/data_pipe_producer.h"
@@ -72,17 +71,10 @@ net::RedirectInfo CreateRedirectInfo(
     const GURL& new_url,
     int response_code,
     const std::optional<std::string>& referrer_policy_header) {
-  // Workaround for a bug in Chromium (crbug.com/1097681).
-  // download_utils.cc do not set update_first_party_url_on_redirect to true
-  // for new ResourceRequests, but we can mitigate it by looking at
-  // |is_outermost_main_frame| which is true for navigations and downloads.
-  const bool update_first_party_url_on_redirect =
-      (original_request.update_first_party_url_on_redirect ||
-       original_request.is_outermost_main_frame);
   return net::RedirectInfo::ComputeRedirectInfo(
       original_request.method, original_request.url,
       original_request.site_for_cookies,
-      update_first_party_url_on_redirect
+      original_request.update_first_party_url_on_redirect
           ? net::RedirectInfo::FirstPartyURLPolicy::UPDATE_URL_ON_REDIRECT
           : net::RedirectInfo::FirstPartyURLPolicy::NEVER_CHANGE_URL,
       original_request.referrer_policy, original_request.referrer.spec(),
@@ -154,31 +146,6 @@ template <template <typename> class T>
 void BraveProxyingURLLoaderFactory<T>::InProgressRequest::Restart() {
   UpdateRequestInfo();
   RestartInternal();
-}
-
-template <template <typename> class T>
-void BraveProxyingURLLoaderFactory<
-    T>::InProgressRequest::AuthorizeBypassRedirectChecks() {
-  if (!factory_->navigation_id_) {
-    return;
-  }
-  if (auto* rfh =
-          content::RenderFrameHost::FromFrameToken(render_frame_token_)) {
-    content::NavigationHandle::SetBypassRedirectChecksForNextRedirect(
-        rfh->GetFrameTreeNodeId(), *factory_->navigation_id_);
-  }
-}
-
-template <template <typename> class T>
-bool BraveProxyingURLLoaderFactory<
-    T>::InProgressRequest::IsBypassRedirectChecksAuthorized() const {
-  if (!factory_->navigation_id_) {
-    return factory_->bypass_redirect_checks_;
-  }
-  auto* rfh = content::RenderFrameHost::FromFrameToken(render_frame_token_);
-  return rfh &&
-         content::NavigationHandle::HasBypassRedirectChecksForNextRedirect(
-             rfh->GetFrameTreeNodeId(), *factory_->navigation_id_);
 }
 
 template <template <typename> class T>
@@ -356,7 +323,7 @@ void BraveProxyingURLLoaderFactory<T>::InProgressRequest::SetPriority(
 template <template <typename> class T>
 void BraveProxyingURLLoaderFactory<T>::InProgressRequest::OnReceiveEarlyHints(
     network::mojom::EarlyHintsPtr early_hints) {
-  target_client_->OnReceiveEarlyHints(std::move(early_hints));
+  // Intentionally disabled
 }
 
 template <template <typename> class T>
@@ -377,7 +344,11 @@ template <template <typename> class T>
 void BraveProxyingURLLoaderFactory<T>::InProgressRequest::OnReceiveRedirect(
     const net::RedirectInfo& redirect_info,
     network::mojom::URLResponseHeadPtr head) {
-  if (!IsBypassRedirectChecksAuthorized() &&
+  // Navigation redirects are checked by NavigationURLLoaderImpl, which honors
+  // authorizations recorded on the NavigationHandle by inner proxies.
+  if (factory_->url_loader_factory_type_ !=
+          content::ContentBrowserClient::URLLoaderFactoryType::kNavigation &&
+      !factory_->bypass_redirect_checks_ &&
       !content::IsSafeRedirectTarget(request_.url, redirect_info.new_url)) {
     OnRequestError(
         network::URLLoaderCompletionStatus(net::ERR_UNSAFE_REDIRECT));
@@ -468,7 +439,6 @@ void BraveProxyingURLLoaderFactory<
   head->headers = base::MakeRefCounted<net::HttpResponseHeaders>(
       net::HttpUtil::AssembleRawHeaders(headers));
   head->encoded_data_length = 0;
-  AuthorizeBypassRedirectChecks();
 
   current_response_head_ = std::move(head);
   ctx_->set_internal_redirect(true);
@@ -678,7 +648,6 @@ void BraveProxyingURLLoaderFactory<
     net::RedirectInfo redirect_info = CreateRedirectInfo(
         request_, new_url, override_headers_->response_code(),
         net::RedirectUtil::GetReferrerPolicyHeader(override_headers_.get()));
-    AuthorizeBypassRedirectChecks();
 
     // These will get re-bound if a new request is initiated by
     // |FollowRedirect()|.
@@ -724,7 +693,6 @@ void BraveProxyingURLLoaderFactory<T>::InProgressRequest::
   if (request_.method == net::HttpRequestHeaders::kGetMethod) {
     request_.request_body = nullptr;
   }
-
 }
 
 template <template <typename> class T>
@@ -790,7 +758,6 @@ BraveProxyingURLLoaderFactory<T>::BraveProxyingURLLoaderFactory(
     content::ContentBrowserClient::URLLoaderFactoryType url_loader_factory_type,
     const url::Origin& request_initiator,
     const net::IsolationInfo& isolation_info,
-    std::optional<int64_t> navigation_id,
     scoped_refptr<RequestIDGenerator> request_id_generator,
     DisconnectCallback on_disconnect,
     scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner)
@@ -800,7 +767,6 @@ BraveProxyingURLLoaderFactory<T>::BraveProxyingURLLoaderFactory(
       url_loader_factory_type_(url_loader_factory_type),
       request_initiator_(request_initiator),
       isolation_info_(isolation_info),
-      navigation_id_(navigation_id),
       request_id_generator_(request_id_generator),
       disconnect_callback_(std::move(on_disconnect)),
       navigation_response_task_runner_(
@@ -837,7 +803,6 @@ BraveProxyingURLLoaderFactory<T>::MaybeProxyRequest(
     content::ContentBrowserClient::URLLoaderFactoryType url_loader_factory_type,
     const url::Origin& request_initiator,
     const net::IsolationInfo& isolation_info,
-    std::optional<int64_t> navigation_id,
     scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner) {
   DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
   return ResourceContextData<T>::StartProxying(
@@ -845,7 +810,7 @@ BraveProxyingURLLoaderFactory<T>::MaybeProxyRequest(
       render_frame_host ? render_frame_host->GetGlobalFrameToken()
                         : content::GlobalRenderFrameHostToken(),
       factory_builder, url_loader_factory_type, request_initiator,
-      isolation_info, navigation_id, navigation_response_task_runner);
+      isolation_info, navigation_response_task_runner);
 }
 
 template <template <typename> class T>
@@ -874,7 +839,16 @@ void BraveProxyingURLLoaderFactory<T>::CreateLoaderAndStart(
 template <template <typename> class T>
 void BraveProxyingURLLoaderFactory<T>::Clone(
     mojo::PendingReceiver<network::mojom::URLLoaderFactory> loader_receiver) {
-  proxy_receivers_.Add(this, std::move(loader_receiver));
+  DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
+  // As upstream's `WebRequestProxyingURLLoaderFactory`, clones of a subresource
+  // factory stay on its task runner, so they don't wait behind the UI thread's
+  // default queue.
+  proxy_receivers_.Add(this, std::move(loader_receiver),
+                       url_loader_factory_type_ ==
+                               content::ContentBrowserClient::
+                                   URLLoaderFactoryType::kDocumentSubResource
+                           ? navigation_response_task_runner_
+                           : nullptr);
 }
 
 template <template <typename> class T>

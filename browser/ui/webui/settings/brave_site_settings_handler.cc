@@ -10,6 +10,7 @@
 #include "base/check_op.h"
 #include "base/values.h"
 #include "brave/components/brave_shields/content/browser/brave_shields_util.h"
+#include "brave/components/psst/buildflags/buildflags.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/ui/webui/settings/site_settings_helper.h"
 #include "components/grit/brave_components_strings.h"
@@ -79,6 +80,10 @@ void BraveSiteSettingsHandler::RemoveNonModelData(
     // base::Value() is a default value which removes the setting internally.
     settings_map->SetWebsiteSettingDefaultScope(
         url, url, ContentSettingsType::BRAVE_SHIELDS_METADATA, base::Value());
+#if BUILDFLAG(ENABLE_PSST)
+    settings_map->SetWebsiteSettingDefaultScope(
+        url, url, ContentSettingsType::BRAVE_PSST, base::Value());
+#endif  // BUILDFLAG(ENABLE_PSST)
   }
 }
 

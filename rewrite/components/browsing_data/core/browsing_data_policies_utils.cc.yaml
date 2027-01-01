@@ -5,8 +5,8 @@
 
 substitutions:
   - description: |-
-      Account for Brave's extra UserSelectableType in the kLastType
-      static_assert. Add one to the upstream count rather than matching its
+      Account for Brave's extra UserSelectableTypes (kAIChat and kBraveNews) in
+      the kLastType static_assert. Add them to the upstream count rather than matching its
       value, so the assert is undisturbed when upstream adds or removes types.
     regex:
       re_pattern:
@@ -14,4 +14,4 @@ substitutions:
         == (\d+),'
       replace:
         'static_assert(static_cast<int>(syncer::UserSelectableType::kLastType)
-        == \1 + 1,'
+        == \1 + 2,'

@@ -25,6 +25,7 @@ export interface SendFeedbackState {
   handleRateMessage: (
     turnUuid: string,
     isLiked: boolean,
+    threadUuid?: string | null,
     ignoreFutureWarnings?: boolean,
   ) => Promise<void>
 }
@@ -46,6 +47,7 @@ export const defaultSendFeedbackState: SendFeedbackState = {
  */
 export default function useSendFeedback(
   api: ConversationAPI,
+  isThread: boolean,
 ): SendFeedbackState {
   const aiChat = useAIChat()
 
@@ -62,7 +64,7 @@ export default function useSendFeedback(
   // send the rating. To cancel, set handleCloseRateMessagePrivacyModal.
   // Also further allows a feedback form after a negative rating.
   const handleRateMessage = React.useCallback(
-    async (turnUuid: string, isLiked: boolean) => {
+    async (turnUuid: string, isLiked: boolean, threadUuid?: string | null) => {
       // Reset feedback form
       feedbackId.current = null
       setIsFeedbackFormVisible(false)
@@ -78,6 +80,7 @@ export default function useSendFeedback(
       const response = await api.conversationHandler.rateMessage(
         isLiked,
         turnUuid,
+        threadUuid ?? null,
       )
       if (!response.ratingId) {
         showAlert({
@@ -120,7 +123,16 @@ export default function useSendFeedback(
   )
 
   // Listen to ratings requests from the child frame
-  aiChat.api.useRateMessage(handleRateMessage, [])
+  aiChat.api.useRateMessage(
+    (turnUuid, isLiked, threadUuid) => {
+      // Already handled by the parent context, which renders the rating UI.
+      if (isThread) {
+        return
+      }
+      handleRateMessage(turnUuid, isLiked, threadUuid)
+    },
+    [isThread],
+  )
 
   function handleFeedbackFormCancel() {
     setIsFeedbackFormVisible(false)

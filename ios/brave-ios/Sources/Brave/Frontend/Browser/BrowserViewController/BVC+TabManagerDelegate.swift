@@ -49,9 +49,11 @@ extension BrowserViewController: TabManagerDelegate {
       braveTalkJavascript: braveTalkJitsiCoordinator,
       profileController: profileController
     )
-    tab.aiChatWebUIHelper?.attachPrivacySensitiveTabHelpers = { detachedTab, _ in
+    tab.aiChatWebUIHelper?.attachPrivacySensitiveTabHelpers = { [weak self] detachedTab, _ in
+      guard let self else { return }
       detachedTab.detachedPrivacyHelper = .init(
-        tab: detachedTab
+        tab: detachedTab,
+        shieldStats: self.shieldStats
       )
     }
     tab.aiChatWebUIHelper?.handler = { [weak self] tab, action in
@@ -99,6 +101,18 @@ extension BrowserViewController: TabManagerDelegate {
         )
       }
     )
+    tab.braveRecapWebUIHelper = .init(
+      tab: tab,
+      openTabHandler: { [weak self, weak tab] url in
+        // Brave Recap WebUI only works in regular tab
+        guard let self, let tab, !tab.isPrivate else { return }
+        self.tabManager.addTabAndSelect(
+          URLRequest(url: url),
+          afterTab: self.tabManager.selectedTab,
+          isPrivate: tab.isPrivate
+        )
+      }
+    )
     let braveShieldsHelper: BraveShieldsTabHelper = .init(
       tab: tab,
       braveShieldsSettings: BraveShieldsSettingsServiceFactory.get(profile: tab.profile)
@@ -123,7 +137,7 @@ extension BrowserViewController: TabManagerDelegate {
     }
     tab.cosmeticFilteringTabHelper = .init(tab: tab)
     tab.logins = .init(tab: tab, passwordAPI: profileController.passwordAPI)
-    tab.protectionStats = .init(tab: tab)
+    tab.protectionStats = .init(tab: tab, shieldStats: shieldStats)
     tab.nightMode = .init(tab: tab)
     // reader mode
     tab.readerMode = .init(tab: tab, readerModeCache: ReaderModeScriptHandler.cache(for: tab))
@@ -142,8 +156,17 @@ extension BrowserViewController: TabManagerDelegate {
     }
 
     if FeatureList.kUseProfileWebViewConfiguration.enabled {
-      tab.requestBlockingTabHelper = .init(tab: tab)
+      tab.requestBlockingTabHelper = .init(tab: tab, shieldStats: shieldStats)
       tab.cosmeticFilteringTabHelper = .init(tab: tab)
+      if FeatureList.kBraveShieldsElementPicker.enabled,
+        // Block Elements unavailable in private mode.
+        !tab.isPrivate
+      {
+        tab.elementPickerTabHelper = .init(tab: tab)
+        tab.elementPickerTabHelper?.onManageCustomFilters = { [weak self] in
+          self?.showCustomFilterListEditor()
+        }
+      }
       tab.scriptletsTabHelper = .init(tab: tab)
     }
 
@@ -181,7 +204,9 @@ extension BrowserViewController: TabManagerDelegate {
         syncAPI: profileController.syncAPI,
         sendTabAPI: profileController.sendTabAPI,
         historyAPI: profileController.historyAPI,
+        defaultHostContentSettings: profileController.defaultHostContentSettings,
         httpsUpgradeExceptionsService: braveCore.httpsUpgradeExceptionsService,
+        shieldStats: shieldStats,
         onOpenInNewTab: { [weak self] request, isPrivateMode in
           guard let self else { return }
           self.tabManager.addTabAndSelect(

@@ -10,8 +10,9 @@
 
 #include "base/check.h"
 #include "base/functional/bind.h"
-#include "brave/components/local_ai/core/on_device_speech_models_state.h"
+#include "brave/components/local_ai/core/on_device_speech_recognition.mojom-shared.h"
 #include "brave/components/local_ai/core/pref_names.h"
+#include "brave/components/local_ai/core/utils.h"
 #include "brave/grit/brave_generated_resources.h"
 #include "components/permissions/permission_decision.h"
 #include "components/permissions/permission_prompt_decision.h"
@@ -19,11 +20,11 @@
 #include "components/permissions/request_type.h"
 #include "components/prefs/pref_service.h"
 #include "ui/base/l10n/l10n_util.h"
-#include "ui/base/text/bytes_formatting.h"
 
 namespace speech {
 
 OnDeviceSpeechModelPermissionRequest::OnDeviceSpeechModelPermissionRequest(
+    local_ai::OnDeviceSpeechModel model,
     PrefService& local_state,
     PrefService& profile_prefs,
     const GURL& requesting_origin,
@@ -36,6 +37,7 @@ OnDeviceSpeechModelPermissionRequest::OnDeviceSpeechModelPermissionRequest(
           base::BindRepeating(
               &OnDeviceSpeechModelPermissionRequest::PermissionDecided,
               base::Unretained(this))),
+      model_(model),
       callback_(std::move(callback)),
       local_state_(local_state),
       profile_prefs_(profile_prefs) {
@@ -47,9 +49,16 @@ OnDeviceSpeechModelPermissionRequest::~OnDeviceSpeechModelPermissionRequest() =
 
 std::u16string OnDeviceSpeechModelPermissionRequest::GetMessageTextFragment()
     const {
-  return l10n_util::GetStringFUTF16(
-      IDS_ON_DEVICE_SPEECH_MODEL_PERMISSION_FRAGMENT,
-      ui::FormatBytes(local_ai::kApproxModelSize));
+  // Reads the enabled model when the prompt shows, because the user can change
+  // it in settings after the request was made.
+  if (model_ == local_ai::OnDeviceSpeechModel::kMultilingual &&
+      local_ai::GetEnabledOnDeviceSpeechModel(&*local_state_) ==
+          local_ai::OnDeviceSpeechModel::kEnglish) {
+    return l10n_util::GetStringUTF16(
+        IDS_ON_DEVICE_SPEECH_MULTILINGUAL_MODEL_REPLACES_ENGLISH_PERMISSION_FRAGMENT);
+  }
+  return l10n_util::GetStringUTF16(
+      IDS_ON_DEVICE_SPEECH_MODEL_PERMISSION_FRAGMENT);
 }
 
 void OnDeviceSpeechModelPermissionRequest::PermissionDecided(
@@ -62,12 +71,13 @@ void OnDeviceSpeechModelPermissionRequest::PermissionDecided(
     return;
   }
 
-  if (decision.overall_decision == PermissionDecision::kAllow) {
-    local_state_->SetBoolean(
-        local_ai::prefs::kOnDeviceSpeechEnglishModelEnabled, true);
-  } else if (decision.overall_decision == PermissionDecision::kDeny) {
+  // Only the request that the prompt shows gets the checkbox. A request that
+  // joined the prompt gets the same block without it, so a block without the
+  // checkbox writes nothing, and does not undo the choice of the user.
+  if (decision.overall_decision == PermissionDecision::kDeny &&
+      get_dont_ask_again()) {
     profile_prefs_->SetBoolean(local_ai::prefs::kAskEnableOnDeviceSpeechModel,
-                               !get_dont_ask_again());
+                               false);
   }
   std::move(callback_).Run(decision.overall_decision ==
                            PermissionDecision::kAllow);

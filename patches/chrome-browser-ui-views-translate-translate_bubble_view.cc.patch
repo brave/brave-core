@@ -1,0 +1,577 @@
+diff --git a/chrome/browser/ui/views/translate/translate_bubble_view.cc b/chrome/browser/ui/views/translate/translate_bubble_view.cc
+index f0ca2c210e67364d5d4469fa530fbbc8169c229e..b7894087f74a3c5e46181f946cce4f8dcf36ad81 100644
+--- a/chrome/browser/ui/views/translate/translate_bubble_view.cc
++++ b/chrome/browser/ui/views/translate/translate_bubble_view.cc
+@@ -155,7 +155,7 @@ void OpenLanguageSettings(TranslateBubbleModel* model_,
+ 
+ }  // namespace
+ 
+-TranslateBubbleView::TranslateBubbleView(
++TranslateBubbleView_ChromiumImpl::TranslateBubbleView_ChromiumImpl(
+     views::BubbleAnchor anchor,
+     std::unique_ptr<TranslateBubbleModel> model,
+     translate::TranslateErrors error_type,
+@@ -180,7 +180,7 @@ TranslateBubbleView::TranslateBubbleView(
+   SetProperty(views::kElementIdentifierKey, kIdentifier);
+ }
+ 
+-TranslateBubbleView::~TranslateBubbleView() {
++TranslateBubbleView_ChromiumImpl::~TranslateBubbleView_ChromiumImpl() {
+   // A child view could refer to a model which is owned by this class when
+   // the child view is destructed. For example, `source_language_combobox_` has
+   // a pointer to `model_`. Before destroying the models, removing the child
+@@ -203,33 +203,33 @@ TranslateBubbleView::~TranslateBubbleView() {
+   RemoveAllChildViews();
+ }
+ 
+-DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView, kIdentifier);
+-DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView, kSourceLanguageTab);
+-DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView, kTargetLanguageTab);
+-DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView, kCloseButton);
+-DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView, kOptionsMenuButton);
+-DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView,
++DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView_ChromiumImpl, kIdentifier);
++DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView_ChromiumImpl, kSourceLanguageTab);
++DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView_ChromiumImpl, kTargetLanguageTab);
++DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView_ChromiumImpl, kCloseButton);
++DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView_ChromiumImpl, kOptionsMenuButton);
++DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView_ChromiumImpl,
+                                       kChangeTargetLanguage);
+-DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView,
++DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView_ChromiumImpl,
+                                       kTargetLanguageCombobox);
+-DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView,
++DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView_ChromiumImpl,
+                                       kTargetLanguageDoneButton);
+-DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView,
++DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView_ChromiumImpl,
+                                       kChangeSourceLanguage);
+-DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView,
++DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView_ChromiumImpl,
+                                       kSourceLanguageCombobox);
+-DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView,
++DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView_ChromiumImpl,
+                                       kSourceLanguageDoneButton);
+-DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView, kErrorMessage);
+-DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView,
++DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView_ChromiumImpl, kErrorMessage);
++DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(TranslateBubbleView_ChromiumImpl,
+                                       kOpenLanguageSettings);
+ 
+-void TranslateBubbleView::CloseBubble() {
++void TranslateBubbleView_ChromiumImpl::CloseBubble() {
+   mouse_handler_.reset();
+   LocationBarBubbleDelegateView::CloseBubble();
+ }
+ 
+-void TranslateBubbleView::TabSelectedAt(int index) {
++void TranslateBubbleView_ChromiumImpl::TabSelectedAt(int index) {
+   // Tabbed pane is indexed from left to right starting at 0.
+   if (!model_->IsPageTranslatedInCurrentLanguages() && index == 1) {
+     Translate();
+@@ -238,7 +238,7 @@ void TranslateBubbleView::TabSelectedAt(int index) {
+   }
+ }
+ 
+-void TranslateBubbleView::Init() {
++void TranslateBubbleView_ChromiumImpl::Init() {
+   SetLayoutManager(std::make_unique<views::BoxLayout>(
+       views::BoxLayout::Orientation::kVertical));
+ 
+@@ -266,7 +266,7 @@ void TranslateBubbleView::Init() {
+   }
+ }
+ 
+-views::View* TranslateBubbleView::GetInitiallyFocusedView() {
++views::View* TranslateBubbleView_ChromiumImpl::GetInitiallyFocusedView() {
+   // Focus the selected tab of the tabbed pane (source / target language tabs)
+   // initially when visible. Focus should not fall back to default focus
+   // traversal because it may set focus to the "Choose target language" button.
+@@ -278,15 +278,15 @@ views::View* TranslateBubbleView::GetInitiallyFocusedView() {
+   return GetCurrentView()->GetNextFocusableView();
+ }
+ 
+-bool TranslateBubbleView::ShouldShowCloseButton() const {
++bool TranslateBubbleView_ChromiumImpl::ShouldShowCloseButton() const {
+   return false;
+ }
+ 
+-bool TranslateBubbleView::ShouldShowWindowTitle() const {
++bool TranslateBubbleView_ChromiumImpl::ShouldShowWindowTitle() const {
+   return false;
+ }
+ 
+-bool TranslateBubbleView::DidLanguageSelectionChange(
++bool TranslateBubbleView_ChromiumImpl::DidLanguageSelectionChange(
+     TranslateBubbleModel::ViewState view_state) {
+   if (view_state == TranslateBubbleModel::VIEW_STATE_SOURCE_LANGUAGE) {
+     return source_language_combobox_->GetSelectedIndex() !=
+@@ -297,7 +297,7 @@ bool TranslateBubbleView::DidLanguageSelectionChange(
+   }
+ }
+ 
+-void TranslateBubbleView::ResetLanguage() {
++void TranslateBubbleView_ChromiumImpl::ResetLanguage() {
+   if (GetViewState() == TranslateBubbleModel::VIEW_STATE_SOURCE_LANGUAGE) {
+     source_language_combobox_->SetSelectedIndex(
+         previous_source_language_index_);
+@@ -322,7 +322,7 @@ void TranslateBubbleView::ResetLanguage() {
+   UpdateAdvancedView();
+ }
+ 
+-void TranslateBubbleView::WindowClosing() {
++void TranslateBubbleView_ChromiumImpl::WindowClosing() {
+   if (GetBubbleFrameView()->GetWidget()->closed_reason() ==
+       views::Widget::ClosedReason::kCloseButtonClicked) {
+     model_->DeclineTranslation();
+@@ -349,7 +349,7 @@ void TranslateBubbleView::WindowClosing() {
+   }
+ }
+ 
+-bool TranslateBubbleView::AcceleratorPressed(
++bool TranslateBubbleView_ChromiumImpl::AcceleratorPressed(
+     const ui::Accelerator& accelerator) {
+   switch (GetViewState()) {
+     case TranslateBubbleModel::VIEW_STATE_BEFORE_TRANSLATE: {
+@@ -377,7 +377,7 @@ bool TranslateBubbleView::AcceleratorPressed(
+   return BubbleDialogDelegateView::AcceleratorPressed(accelerator);
+ }
+ 
+-gfx::Size TranslateBubbleView::CalculatePreferredSize(
++gfx::Size TranslateBubbleView_ChromiumImpl::CalculatePreferredSize(
+     const views::SizeBounds& available_size) const {
+   int width = 0;
+   for (const views::View* child : children()) {
+@@ -386,12 +386,12 @@ gfx::Size TranslateBubbleView::CalculatePreferredSize(
+   return gfx::Size(width, GetCurrentView()->GetPreferredSize().height());
+ }
+ 
+-bool TranslateBubbleView::ShouldShowAlwaysTranslate() {
++bool TranslateBubbleView_ChromiumImpl::ShouldShowAlwaysTranslate() {
+   return model_->ShouldShowAlwaysTranslateShortcut();
+ }
+ 
+ // Create the menu items for the dropdown options menu under TAB UI.
+-void TranslateBubbleView::ShowOptionsMenu(views::Button* source) {
++void TranslateBubbleView_ChromiumImpl::ShowOptionsMenu(views::Button* source) {
+   // Recreate the menu model as translated languages can change while the menu
+   // is not showing, which invalidates these text strings.
+   options_menu_model_ = std::make_unique<ui::SimpleMenuModel>(this);
+@@ -462,7 +462,7 @@ void TranslateBubbleView::ShowOptionsMenu(views::Button* source) {
+                                   ui::mojom::MenuSourceType::kMouse);
+ }
+ 
+-bool TranslateBubbleView::IsCommandIdChecked(int command_id) const {
++bool TranslateBubbleView_ChromiumImpl::IsCommandIdChecked(int command_id) const {
+   switch (command_id) {
+     case static_cast<int>(OptionsMenuItem::kNeverTranslateLanguage):
+       return should_never_translate_language_;
+@@ -475,11 +475,11 @@ bool TranslateBubbleView::IsCommandIdChecked(int command_id) const {
+   }
+ }
+ 
+-bool TranslateBubbleView::IsCommandIdEnabled(int command_id) const {
++bool TranslateBubbleView_ChromiumImpl::IsCommandIdEnabled(int command_id) const {
+   return true;
+ }
+ 
+-void TranslateBubbleView::ExecuteCommand(int command_id, int event_flags) {
++void TranslateBubbleView_ChromiumImpl::ExecuteCommand(int command_id, int event_flags) {
+   switch (command_id) {
+     case static_cast<int>(OptionsMenuItem::kAlwaysTranslateLanguage):
+       should_always_translate_ = !should_always_translate_;
+@@ -535,11 +535,11 @@ void TranslateBubbleView::ExecuteCommand(int command_id, int event_flags) {
+   }
+ }
+ 
+-TranslateBubbleModel::ViewState TranslateBubbleView::GetViewState() const {
++TranslateBubbleModel::ViewState TranslateBubbleView_ChromiumImpl::GetViewState() const {
+   return model_->GetViewState();
+ }
+ 
+-void TranslateBubbleView::SetViewState(translate::TranslateStep step,
++void TranslateBubbleView_ChromiumImpl::SetViewState(translate::TranslateStep step,
+                                        translate::TranslateErrors error_type) {
+   if (step == translate::TRANSLATE_STEP_TRANSLATE_ERROR) {
+     SwitchToErrorView(error_type);
+@@ -550,7 +550,7 @@ void TranslateBubbleView::SetViewState(translate::TranslateStep step,
+   }
+ }
+ 
+-views::View* TranslateBubbleView::GetCurrentView() const {
++views::View* TranslateBubbleView_ChromiumImpl::GetCurrentView() const {
+   switch (GetViewState()) {
+     case TranslateBubbleModel::VIEW_STATE_BEFORE_TRANSLATE:
+     case TranslateBubbleModel::VIEW_STATE_TRANSLATING:
+@@ -566,19 +566,19 @@ views::View* TranslateBubbleView::GetCurrentView() const {
+   NOTREACHED();
+ }
+ 
+-void TranslateBubbleView::Translate() {
++void TranslateBubbleView_ChromiumImpl::Translate() {
+   model_->ReportUIInteraction(translate::UIInteraction::kTranslate);
+   model_->Translate();
+   SwitchView(TranslateBubbleModel::VIEW_STATE_TRANSLATING);
+ }
+ 
+-void TranslateBubbleView::ShowOriginal() {
++void TranslateBubbleView_ChromiumImpl::ShowOriginal() {
+   model_->ReportUIInteraction(translate::UIInteraction::kRevert);
+   model_->RevertTranslation();
+   SwitchView(TranslateBubbleModel::VIEW_STATE_BEFORE_TRANSLATE);
+ }
+ 
+-void TranslateBubbleView::ConfirmAdvancedOptions() {
++void TranslateBubbleView_ChromiumImpl::ConfirmAdvancedOptions() {
+   model_->SetAlwaysTranslate(should_always_translate_);
+   if (model_->IsPageTranslatedInCurrentLanguages()) {
+     SwitchView(TranslateBubbleModel::VIEW_STATE_AFTER_TRANSLATE);
+@@ -595,7 +595,7 @@ void TranslateBubbleView::ConfirmAdvancedOptions() {
+   }
+ }
+ 
+-void TranslateBubbleView::SourceLanguageChanged() {
++void TranslateBubbleView_ChromiumImpl::SourceLanguageChanged() {
+   model_->ReportUIInteraction(translate::UIInteraction::kChangeSourceLanguage);
+   const int source_language_index =
+       source_language_combobox_->GetSelectedIndex().value();
+@@ -611,18 +611,18 @@ void TranslateBubbleView::SourceLanguageChanged() {
+   UpdateAdvancedView();
+ }
+ 
+-void TranslateBubbleView::TargetLanguageChanged() {
++void TranslateBubbleView_ChromiumImpl::TargetLanguageChanged() {
+   TargetLanguageChangedWithIndex(
+       target_language_combobox_->GetSelectedIndex().value());
+ }
+ 
+-void TranslateBubbleView::TargetLanguageChangedWithIndex(int language_index) {
++void TranslateBubbleView_ChromiumImpl::TargetLanguageChangedWithIndex(int language_index) {
+   model_->ReportUIInteraction(translate::UIInteraction::kChangeTargetLanguage);
+   model_->UpdateTargetLanguageIndex(language_index);
+   UpdateAdvancedView();
+ }
+ 
+-void TranslateBubbleView::AlwaysTranslatePressed() {
++void TranslateBubbleView_ChromiumImpl::AlwaysTranslatePressed() {
+   should_always_translate_ = GetAlwaysTranslateCheckbox()->GetChecked();
+   // In the tab UI the always translate button should apply immediately
+   // except for in an advanced view.
+@@ -635,7 +635,7 @@ void TranslateBubbleView::AlwaysTranslatePressed() {
+   }
+ }
+ 
+-void TranslateBubbleView::UpdateChildVisibilities() {
++void TranslateBubbleView_ChromiumImpl::UpdateChildVisibilities() {
+   const bool has_valid_source_language =
+       model_->GetSourceLanguageCode() !=
+       language_detection::kUnknownLanguageCode;
+@@ -679,7 +679,7 @@ void TranslateBubbleView::UpdateChildVisibilities() {
+   }
+ }
+ 
+-std::unique_ptr<views::View> TranslateBubbleView::CreateEmptyPane() {
++std::unique_ptr<views::View> TranslateBubbleView_ChromiumImpl::CreateEmptyPane() {
+   auto pane = std::make_unique<views::View>();
+   pane->SetBorder(
+       views::CreateEmptyBorder(ChromeLayoutProvider::Get()->GetInsetsMetric(
+@@ -687,7 +687,7 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateEmptyPane() {
+   return pane;
+ }
+ 
+-std::unique_ptr<views::View> TranslateBubbleView::CreateView() {
++std::unique_ptr<views::View> TranslateBubbleView_ChromiumImpl::CreateView() {
+   std::u16string source_language_name;
+   std::u16string target_language_name;
+   UpdateLanguageNames(&source_language_name, &target_language_name);
+@@ -740,7 +740,7 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateView() {
+         l10n_util::GetStringFUTF16(
+             IDS_TRANSLATE_BUBBLE_ALWAYS_TRANSLATE_LANG,
+             model_->GetSourceLanguageNameAt(model_->GetSourceLanguageIndex())),
+-        base::BindRepeating(&TranslateBubbleView::AlwaysTranslatePressed,
++        base::BindRepeating(&TranslateBubbleView_ChromiumImpl::AlwaysTranslatePressed,
+                             base::Unretained(this)));
+     before_always_translate_checkbox->SetID(BUTTON_ID_ALWAYS_TRANSLATE);
+     always_translate_checkbox_ =
+@@ -748,7 +748,7 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateView() {
+   }
+   if (base::FeatureList::IsEnabled(translate::kTranslateLanguageSearchUI)) {
+     auto choose_language_button = std::make_unique<HoverButton>(
+-        base::BindRepeating(&TranslateBubbleView::SwitchView,
++        base::BindRepeating(&TranslateBubbleView_ChromiumImpl::SwitchView,
+                             base::Unretained(this),
+                             TranslateBubbleModel::VIEW_STATE_TARGET_LANGUAGE),
+         /*icon_view=*/nullptr,
+@@ -798,13 +798,13 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateView() {
+ 
+ // TODO(crbug.com/40336858): Revise this later to show a specific message for
+ // each error.
+-std::unique_ptr<views::View> TranslateBubbleView::CreateViewError() {
++std::unique_ptr<views::View> TranslateBubbleView_ChromiumImpl::CreateViewError() {
+   auto translate_options_button =
+       std::make_unique<views::MdTextButtonWithDownArrow>(
+           views::Button::PressedCallback(),
+           l10n_util::GetStringUTF16(IDS_TRANSLATE_BUBBLE_OPTIONS_MENU_BUTTON));
+   translate_options_button->SetCallback(base::BindRepeating(
+-      &TranslateBubbleView::ShowOptionsMenu, base::Unretained(this),
++      &TranslateBubbleView_ChromiumImpl::ShowOptionsMenu, base::Unretained(this),
+       base::Unretained(translate_options_button.get())));
+   std::u16string translate_options_button_label(
+       l10n_util::GetStringUTF16(IDS_TRANSLATE_BUBBLE_OPTIONS_MENU_BUTTON));
+@@ -816,7 +816,7 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateViewError() {
+   return CreateViewErrorNoTitle(std::move(translate_options_button));
+ }
+ 
+-std::unique_ptr<views::View> TranslateBubbleView::CreateViewErrorNoTitle(
++std::unique_ptr<views::View> TranslateBubbleView_ChromiumImpl::CreateViewErrorNoTitle(
+     std::unique_ptr<views::Button> advanced_button) {
+   const ChromeLayoutProvider* provider = ChromeLayoutProvider::Get();
+   auto view = std::make_unique<views::View>();
+@@ -868,7 +868,7 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateViewErrorNoTitle(
+   return view;
+ }
+ 
+-std::unique_ptr<views::View> TranslateBubbleView::CreateViewAdvancedSource() {
++std::unique_ptr<views::View> TranslateBubbleView_ChromiumImpl::CreateViewAdvancedSource() {
+   // Bubble title
+   std::unique_ptr<views::Label> source_language_title_label =
+       std::make_unique<views::Label>(
+@@ -891,27 +891,27 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateViewAdvancedSource() {
+   if (!is_in_incognito_window_) {
+     advanced_always_translate_checkbox = std::make_unique<views::Checkbox>(
+         l10n_util::GetStringUTF16(IDS_TRANSLATE_BUBBLE_ALWAYS),
+-        base::BindRepeating(&TranslateBubbleView::AlwaysTranslatePressed,
++        base::BindRepeating(&TranslateBubbleView_ChromiumImpl::AlwaysTranslatePressed,
+                             base::Unretained(this)));
+     advanced_always_translate_checkbox->SetID(BUTTON_ID_ALWAYS_TRANSLATE);
+   }
+ 
+   source_language_combobox->SetCallback(base::BindRepeating(
+-      &TranslateBubbleView::SourceLanguageChanged, base::Unretained(this)));
++      &TranslateBubbleView_ChromiumImpl::SourceLanguageChanged, base::Unretained(this)));
+   source_language_combobox->GetViewAccessibility().SetName(
+       l10n_util::GetStringUTF16(
+           IDS_TRANSLATE_BUBBLE_SOURCE_LANG_COMBOBOX_ACCNAME));
+   source_language_combobox_ = source_language_combobox.get();
+ 
+   auto advanced_reset_button = std::make_unique<views::MdTextButton>(
+-      base::BindRepeating(&TranslateBubbleView::ResetLanguage,
++      base::BindRepeating(&TranslateBubbleView_ChromiumImpl::ResetLanguage,
+                           base::Unretained(this)),
+       l10n_util::GetStringUTF16(IDS_TRANSLATE_BUBBLE_RESET));
+   advanced_reset_button->SetID(BUTTON_ID_RESET);
+   advanced_reset_button_source_ = advanced_reset_button.get();
+ 
+   auto advanced_done_button = std::make_unique<views::MdTextButton>(
+-      base::BindRepeating(&TranslateBubbleView::ConfirmAdvancedOptions,
++      base::BindRepeating(&TranslateBubbleView_ChromiumImpl::ConfirmAdvancedOptions,
+                           base::Unretained(this)),
+       l10n_util::GetStringUTF16(IDS_DONE));
+   advanced_done_button->SetID(BUTTON_ID_DONE);
+@@ -928,7 +928,7 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateViewAdvancedSource() {
+ }
+ 
+ std::unique_ptr<views::View>
+-TranslateBubbleView::CreateSearchTargetLanguageView() {
++TranslateBubbleView_ChromiumImpl::CreateSearchTargetLanguageView() {
+   // Get the list of recent target languages from translate prefs.
+   Profile* profile =
+       Profile::FromBrowserContext(web_contents()->GetBrowserContext());
+@@ -942,7 +942,7 @@ TranslateBubbleView::CreateSearchTargetLanguageView() {
+       std::make_unique<TranslateLanguageSearchView>(
+           model_.get(), recent_target_codes,
+           base::BindRepeating(
+-              &TranslateBubbleView::TargetLanguageChangedWithIndex,
++              &TranslateBubbleView_ChromiumImpl::TargetLanguageChangedWithIndex,
+               base::Unretained(this)));
+   translate_language_search_view->SetProperty(views::kElementIdentifierKey,
+                                               kTargetLanguageCombobox);
+@@ -951,7 +951,7 @@ TranslateBubbleView::CreateSearchTargetLanguageView() {
+ }
+ 
+ std::unique_ptr<views::View>
+-TranslateBubbleView::CreateTargetLanguageComboboxView() {
++TranslateBubbleView_ChromiumImpl::CreateTargetLanguageComboboxView() {
+   int target_default_index = model_->GetTargetLanguageIndex();
+   auto target_language_combobox_model =
+       std::make_unique<TargetLanguageComboboxModel>(target_default_index,
+@@ -962,7 +962,7 @@ TranslateBubbleView::CreateTargetLanguageComboboxView() {
+                                         kTargetLanguageCombobox);
+ 
+   target_language_combobox->SetCallback(base::BindRepeating(
+-      &TranslateBubbleView::TargetLanguageChanged, base::Unretained(this)));
++      &TranslateBubbleView_ChromiumImpl::TargetLanguageChanged, base::Unretained(this)));
+   target_language_combobox->GetViewAccessibility().SetName(
+       l10n_util::GetStringUTF16(
+           IDS_TRANSLATE_BUBBLE_TARGET_LANG_COMBOBOX_ACCNAME));
+@@ -970,7 +970,7 @@ TranslateBubbleView::CreateTargetLanguageComboboxView() {
+   return target_language_combobox;
+ }
+ 
+-std::unique_ptr<views::View> TranslateBubbleView::CreateViewAdvancedTarget() {
++std::unique_ptr<views::View> TranslateBubbleView_ChromiumImpl::CreateViewAdvancedTarget() {
+   std::unique_ptr<views::View> child_view;
+ 
+   // Create the searchable target language view if the feature flag is enabled,
+@@ -981,14 +981,14 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateViewAdvancedTarget() {
+           : CreateTargetLanguageComboboxView();
+ 
+   auto advanced_reset_button = std::make_unique<views::MdTextButton>(
+-      base::BindRepeating(&TranslateBubbleView::ResetLanguage,
++      base::BindRepeating(&TranslateBubbleView_ChromiumImpl::ResetLanguage,
+                           base::Unretained(this)),
+       l10n_util::GetStringUTF16(IDS_TRANSLATE_BUBBLE_RESET));
+   advanced_reset_button->SetID(BUTTON_ID_RESET);
+   advanced_reset_button_target_ = advanced_reset_button.get();
+ 
+   auto advanced_done_button = std::make_unique<views::MdTextButton>(
+-      base::BindRepeating(&TranslateBubbleView::ConfirmAdvancedOptions,
++      base::BindRepeating(&TranslateBubbleView_ChromiumImpl::ConfirmAdvancedOptions,
+                           base::Unretained(this)),
+       l10n_util::GetStringUTF16(IDS_DONE));
+   advanced_done_button->SetID(BUTTON_ID_DONE);
+@@ -1012,7 +1012,7 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateViewAdvancedTarget() {
+                             std::move(advanced_done_button), nullptr);
+ }
+ 
+-std::unique_ptr<views::View> TranslateBubbleView::CreateViewAdvanced(
++std::unique_ptr<views::View> TranslateBubbleView_ChromiumImpl::CreateViewAdvanced(
+     std::unique_ptr<views::View> child_view,
+     std::unique_ptr<views::Label> language_title_label,
+     std::unique_ptr<views::Button> advanced_reset_button,
+@@ -1102,7 +1102,7 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateViewAdvanced(
+   return view;
+ }
+ 
+-std::unique_ptr<views::ImageView> TranslateBubbleView::CreateTranslateIcon() {
++std::unique_ptr<views::ImageView> TranslateBubbleView_ChromiumImpl::CreateTranslateIcon() {
+   const int language_icon_id = IDR_TRANSLATE_BUBBLE_ICON;
+   std::unique_ptr<views::ImageView> language_icon =
+       std::make_unique<views::ImageView>();
+@@ -1110,7 +1110,7 @@ std::unique_ptr<views::ImageView> TranslateBubbleView::CreateTranslateIcon() {
+   return language_icon;
+ }
+ 
+-std::unique_ptr<views::Button> TranslateBubbleView::CreateOptionsMenuButton() {
++std::unique_ptr<views::Button> TranslateBubbleView_ChromiumImpl::CreateOptionsMenuButton() {
+   // Three dots options menu button
+   auto tab_translate_options_button =
+       views::CreateVectorImageButtonWithNativeTheme(
+@@ -1118,7 +1118,7 @@ std::unique_ptr<views::Button> TranslateBubbleView::CreateOptionsMenuButton() {
+                                                 ? kMoreVertIcon
+                                                 : kBrowserToolsOldIcon);
+   tab_translate_options_button->SetCallback(base::BindRepeating(
+-      &TranslateBubbleView::ShowOptionsMenu, base::Unretained(this),
++      &TranslateBubbleView_ChromiumImpl::ShowOptionsMenu, base::Unretained(this),
+       base::Unretained(tab_translate_options_button.get())));
+   InstallCircleHighlightPathGenerator(tab_translate_options_button.get());
+   std::u16string translate_options_button_label(
+@@ -1132,7 +1132,7 @@ std::unique_ptr<views::Button> TranslateBubbleView::CreateOptionsMenuButton() {
+   return tab_translate_options_button;
+ }
+ 
+-std::unique_ptr<views::Button> TranslateBubbleView::CreateCloseButton() {
++std::unique_ptr<views::Button> TranslateBubbleView_ChromiumImpl::CreateCloseButton() {
+   auto close_button =
+       views::BubbleFrameView::CreateCloseButton(base::BindRepeating(
+           [](View* view) {
+@@ -1146,7 +1146,7 @@ std::unique_ptr<views::Button> TranslateBubbleView::CreateCloseButton() {
+   return close_button;
+ }
+ 
+-views::Checkbox* TranslateBubbleView::GetAlwaysTranslateCheckbox() {
++views::Checkbox* TranslateBubbleView_ChromiumImpl::GetAlwaysTranslateCheckbox() {
+   const TranslateBubbleModel::ViewState state = GetViewState();
+   if (state == TranslateBubbleModel::VIEW_STATE_SOURCE_LANGUAGE ||
+       state == TranslateBubbleModel::VIEW_STATE_TARGET_LANGUAGE) {
+@@ -1158,7 +1158,7 @@ views::Checkbox* TranslateBubbleView::GetAlwaysTranslateCheckbox() {
+   return always_translate_checkbox_;
+ }
+ 
+-void TranslateBubbleView::SetWindowTitle(
++void TranslateBubbleView_ChromiumImpl::SetWindowTitle(
+     TranslateBubbleModel::ViewState view_state) {
+   switch (view_state) {
+     case TranslateBubbleModel::VIEW_STATE_BEFORE_TRANSLATE:
+@@ -1182,13 +1182,13 @@ void TranslateBubbleView::SetWindowTitle(
+   }
+ }
+ 
+-void TranslateBubbleView::UpdateViewState(
++void TranslateBubbleView_ChromiumImpl::UpdateViewState(
+     TranslateBubbleModel::ViewState view_state) {
+   model_->SetViewState(view_state);
+   SetWindowTitle(view_state);
+ }
+ 
+-void TranslateBubbleView::SwitchView(
++void TranslateBubbleView_ChromiumImpl::SwitchView(
+     TranslateBubbleModel::ViewState view_state) {
+   UpdateInsets(view_state);
+ 
+@@ -1239,12 +1239,12 @@ void TranslateBubbleView::SwitchView(
+   }
+ }
+ 
+-void TranslateBubbleView::AnnounceTextToScreenReader(
++void TranslateBubbleView_ChromiumImpl::AnnounceTextToScreenReader(
+     const std::u16string& announcement_text) {
+   GetViewAccessibility().AnnounceText(announcement_text);
+ }
+ 
+-void TranslateBubbleView::SwitchTabForViewState(
++void TranslateBubbleView_ChromiumImpl::SwitchTabForViewState(
+     TranslateBubbleModel::ViewState view_state) {
+   if ((view_state == TranslateBubbleModel::VIEW_STATE_AFTER_TRANSLATE ||
+        view_state == TranslateBubbleModel::VIEW_STATE_TRANSLATING) &&
+@@ -1262,14 +1262,14 @@ void TranslateBubbleView::SwitchTabForViewState(
+   }
+ }
+ 
+-void TranslateBubbleView::SwitchToErrorView(
++void TranslateBubbleView_ChromiumImpl::SwitchToErrorView(
+     translate::TranslateErrors error_type) {
+   SwitchView(TranslateBubbleModel::VIEW_STATE_ERROR);
+   error_type_ = error_type;
+   model_->ShowError(error_type);
+ }
+ 
+-void TranslateBubbleView::UpdateAdvancedView() {
++void TranslateBubbleView_ChromiumImpl::UpdateAdvancedView() {
+   if (advanced_done_button_source_) {
+     advanced_done_button_source_->SetText(
+         l10n_util::GetStringUTF16(model_->IsPageTranslatedInCurrentLanguages()
+@@ -1288,7 +1288,7 @@ void TranslateBubbleView::UpdateAdvancedView() {
+   }
+ }
+ 
+-void TranslateBubbleView::UpdateLanguageNames(
++void TranslateBubbleView_ChromiumImpl::UpdateLanguageNames(
+     std::u16string* source_language_name,
+     std::u16string* target_language_name) {
+   CHECK(source_language_name && target_language_name,
+@@ -1301,7 +1301,7 @@ void TranslateBubbleView::UpdateLanguageNames(
+       model_->GetTargetLanguageNameAt(previous_target_language_index_);
+ }
+ 
+-void TranslateBubbleView::UpdateInsets(TranslateBubbleModel::ViewState state) {
++void TranslateBubbleView_ChromiumImpl::UpdateInsets(TranslateBubbleModel::ViewState state) {
+   ChromeLayoutProvider* provider = ChromeLayoutProvider::Get();
+   const int horizontal_spacing =
+       provider->GetDistanceMetric(views::DISTANCE_RELATED_CONTROL_HORIZONTAL);
+@@ -1320,7 +1320,7 @@ void TranslateBubbleView::UpdateInsets(TranslateBubbleModel::ViewState state) {
+   }
+ }
+ 
+-void TranslateBubbleView::RevertOrDeclineTranslation() {
++void TranslateBubbleView_ChromiumImpl::RevertOrDeclineTranslation() {
+   if (model_->IsPageTranslatedInCurrentLanguages()) {
+     model_->RevertTranslation();
+   } else {
+@@ -1329,5 +1329,5 @@ void TranslateBubbleView::RevertOrDeclineTranslation() {
+   GetWidget()->Close();
+ }
+ 
+-BEGIN_METADATA(TranslateBubbleView)
++BEGIN_METADATA(TranslateBubbleView_ChromiumImpl)
+ END_METADATA

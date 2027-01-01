@@ -5,8 +5,8 @@
 
 substitutions:
   - description: |-
-      Return the kSyncAIChat pref for the kAIChat type, at the end of the switch
-      in GetPrefNameForType.
+      Return the kSyncAIChat and kSyncBraveNews prefs for the kAIChat and
+      kBraveNews types, at the end of the switch in GetPrefNameForType.
     regex:
       re_pattern:
         '(SyncPrefs::GetPrefNameForType\(UserSelectableType type\) \{.*?switch
@@ -15,11 +15,13 @@ substitutions:
       replace: |-
         \1
             case UserSelectableType::kAIChat:
-              return prefs::internal::kSyncAIChat;\2
+              return prefs::internal::kSyncAIChat;
+            case UserSelectableType::kBraveNews:
+              return prefs::internal::kSyncBraveNews;\2
 
   - description: |-
-      Mark kAIChat as supported in transport mode, at the end of the switch in
-      IsTypeSupportedInTransportMode.
+      Mark kAIChat and kBraveNews as supported in transport mode, at the end of
+      the switch in IsTypeSupportedInTransportMode.
     regex:
       re_pattern:
         '(SyncPrefs::IsTypeSupportedInTransportMode\(.*?switch \(type\)
@@ -28,11 +30,14 @@ substitutions:
       replace: |-
         \1
             case UserSelectableType::kAIChat:
+            case UserSelectableType::kBraveNews:
               return true;\2
 
   - description: |-
-      Mark kAIChat as selected by default in transport mode, at the end of the
-      switch in IsTypeSelectedByDefaultInTransportMode.
+      Mark kAIChat and kBraveNews as selected by default in transport mode, at
+      the end of the switch in IsTypeSelectedByDefaultInTransportMode. Brave
+      Sync doesn't use transport mode, so this only matters for upstream
+      expectations about it.
     regex:
       re_pattern:
         '(SyncPrefs::IsTypeSelectedByDefaultInTransportMode\(.*?switch \(type\)
@@ -41,4 +46,5 @@ substitutions:
       replace: |-
         \1
             case UserSelectableType::kAIChat:
+            case UserSelectableType::kBraveNews:
               return true;\2

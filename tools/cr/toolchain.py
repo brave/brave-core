@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import ast
 from dataclasses import dataclass
 import os
 import re
@@ -214,49 +215,145 @@ class ToolchainSpec:
         )
 
 
-def get_assigned_value(
-    contents: str, lookup: str, added: bool = False, removed: bool = False
-) -> str | None:
-    """Uses a basic regex to extract the value being assigned to a key.
+@dataclass(frozen=True)
+class _Assignment:
+    """What a source file assigns to a key."""
 
-    This helper extracts the value of a key from file contents that is being
-    diffed or read in general.
+    # The value, with its quotes taken off; a value wrapped in parentheses over
+    # several lines has its string literals joined.
+    value: str
+    # The value as written, for finding the commit that set it: the first
+    # string literal of a wrapped one, which is a line of its own.
+    raw: str
+    # Whether the value is wrapped in parentheses, so that its line doesn't
+    # carry the key.
+    wrapped: bool
 
-    Args:
-        contents:
-            The contents of the file to look for the key.
-        lookup:
-            The key to look for in the contents.
-        added:
-            If set to True, looks for the key starting with +.
-        removed:
-            If set to True, looks for the key starting with -.
-    Returns:
-        The value assigned to the key, or None if not found.
+
+# What a wrapped value is made of: a string, a comment, a parenthesis, or the
+# rest.
+_VALUE_TOKEN = re.compile(r"""'[^'\n]*'|"[^"\n]*"|#[^\n]*|[()]|[^()'"#]+""")
+
+
+def _assignment(contents: str, key: str) -> _Assignment | None:
+    """The first `key = <value>` of `contents`, a Python or GN source, or None.
+
+    The value is read as a formatter may lay it out: indented, followed by a
+    comment, or wrapped in parentheses over several lines.
     """
-    for line in contents.splitlines():
-        # Discard any comment that there may be in the line.
-        line = line.split('#', 1)[0].strip()
+    match = re.search(
+        rf'(?m)^[ \t]*{re.escape(key)}[ \t]*=(?!=)[ \t]*', contents
+    )
+    if not match:
+        return None
+    rest = contents[match.end() :]
 
-        if lookup not in line:
-            continue
-        if added and not line.startswith('+'):
-            continue
-        if removed and not line.startswith('-'):
-            continue
+    if not rest.startswith('('):
+        line = rest.split('\n', 1)[0].split('#', 1)[0].strip()
+        return _Assignment(
+            value=line.replace('"', '').replace("'", ''),
+            raw=line,
+            wrapped=False,
+        )
 
-        # Remove the sign at the beginning of the line, if that's the case we
-        # are looking for.
-        if added or removed:
-            line = line[1:]
+    literals = []
+    depth = 0
+    for token in _VALUE_TOKEN.finditer(rest):
+        text = token.group()
+        if text == '(':
+            depth += 1
+        elif text == ')':
+            depth -= 1
+            if depth == 0:
+                break
+        elif text[0] in '\'"':
+            literals.append(text)
+    if not literals:
+        return None
+    return _Assignment(
+        value=''.join(literal[1:-1] for literal in literals),
+        raw=literals[0],
+        wrapped=True,
+    )
 
-        if '=' not in line:
-            continue
 
-        [key, value] = line.split('=', 1)
-        if key.strip().lstrip() == lookup:
-            return value.strip().lstrip().replace('"', '').replace("'", "")
-    return None
+def get_assigned_value(contents: str, lookup: str) -> str | None:
+    """The value `contents`, a Python or GN source, assigns to `lookup`, with
+    its quotes taken off, or None if it doesn't."""
+    assignment = _assignment(contents, lookup)
+    return assignment.value if assignment else None
+
+
+def _literal_assignments(
+    source: str,
+) -> dict[str, tuple[int, int, str | int]]:
+    """The module-level `NAME = <literal>` assignments of Python `source`, as
+    `name -> (start, end, value)`, where the span is the literal's own bytes in
+    the UTF-8 text, which leaves any parentheses around it alone."""
+    data = source.encode('utf-8')
+    line_starts = [0]
+    for line in data.splitlines(keepends=True):
+        line_starts.append(line_starts[-1] + len(line))
+
+    assignments = {}
+    for node in ast.parse(source).body:
+        if (
+            isinstance(node, ast.Assign)
+            and len(node.targets) == 1
+            and isinstance(node.targets[0], ast.Name)
+            and isinstance(node.value, ast.Constant)
+        ):
+            value = node.value
+            assignments[node.targets[0].id] = (
+                line_starts[value.lineno - 1] + value.col_offset,
+                line_starts[value.end_lineno - 1] + value.end_col_offset,
+                value.value,
+            )
+    return assignments
+
+
+def _pin_python_constants(
+    source: str, values: dict[str, str | int], script: str
+) -> str:
+    """`source`, a Python script, with the literal each module-level
+    `NAME = <literal>` of `values` assigns replaced by the value.
+
+    The literal is found by parsing the script and replaced where it stands,
+    so how a formatter lays the assignment out (a value wrapped in parentheses,
+    on its own line) doesn't matter, and the result is read back the same way:
+    a constant the script lacks as a literal, or one that doesn't come out as
+    asked, fails the pin rather than leaving the old value in place.
+
+    Raises:
+        BadOutcomeException: If `script`, named in the message, doesn't assign
+            one of the constants a literal, or the result doesn't hold the
+            values.
+    """
+    found = _literal_assignments(source)
+    missing = sorted(set(values) - set(found))
+    if missing:
+        raise BadOutcomeException(
+            f'Could not find a literal assignment of {", ".join(missing)} in '
+            f'{script}.'
+        )
+
+    data = source.encode('utf-8')
+    for name in sorted(values, key=lambda name: found[name][0], reverse=True):
+        start, end, _ = found[name]
+        data = data[:start] + repr(values[name]).encode('utf-8') + data[end:]
+    result = data.decode('utf-8')
+
+    pinned = _literal_assignments(result)
+    wrong = sorted(
+        name
+        for name in values
+        if pinned.get(name, (0, 0, None))[2] != values[name]
+    )
+    if wrong:
+        raise BadOutcomeException(
+            f'Pinning {", ".join(wrong)} in {script} did not set the value.'
+        )
+    return result
 
 
 class Toolchain:
@@ -267,30 +364,28 @@ class Toolchain:
 
     # -- detection ----------------------------------------------------------
 
-    def _diff(self, working: Version | str, target: Version | str) -> str:
-        """Diffs this toolchain's files across the `working..target` range."""
-        # `--no-ext-diff` because a `diff.external` driver would render the
-        # change its own way, without the +/- prefixes `get_assigned_value`
-        # looks for, silently reporting every toolchain as unchanged.
-        return repository.chromium.run_git(
-            'diff',
-            '--no-ext-diff',
-            str(working),
-            str(target),
-            '--',
-            *self.spec.files,
+    def _values(self, ref: Version | str) -> tuple[str | None, ...]:
+        """The detection constants' values at `ref`, None for one missing,
+        including from a file `ref` lacks."""
+        present = set(
+            repository.chromium.run_git(
+                'ls-tree', '--name-only', str(ref), '--', *self.spec.files
+            ).splitlines()
         )
+        files = [file for file in self.spec.files if file in present]
+        text = (
+            repository.chromium.read_file(*files, commit=str(ref))
+            if files
+            else ''
+        )
+        return tuple(get_assigned_value(text, key) for key in self.spec.keys)
 
     def was_updated(
         self, working: Version | str, target: Version | str
     ) -> bool:
-        """Whether any detection constant changed across the range."""
-        diff = self._diff(working, target)
-        return any(
-            get_assigned_value(diff, key, added=True) is not None
-            or get_assigned_value(diff, key, removed=True) is not None
-            for key in self.spec.keys
-        )
+        """Whether any detection constant has another value at `target` than
+        at `working`."""
+        return self._values(working) != self._values(target)
 
     def is_published(self, target: Version | str) -> bool:
         """Whether a built toolchain is already available for `target`.
@@ -307,39 +402,27 @@ class Toolchain:
         `RUST_REVISION-RUST_SUB_REVISION-CLANG_REVISION` or the Windows
         `SDK_VERSION-TOOLCHAIN_HASH`.
         """
-        text = repository.chromium.read_file(*self.spec.files, commit=str(ref))
-        return '-'.join(
-            get_assigned_value(text, key) or '?' for key in self.spec.keys
-        )
+        return '-'.join(value or '?' for value in self._values(ref))
 
     # -- culprit attribution (shared by all toolchain types) ----------------
-
-    @staticmethod
-    def _raw_assignment(text: str, key: str) -> str | None:
-        """Returns the verbatim right-hand side of `key = <value>` in `text`.
-
-        Unlike `get_assigned_value`, quotes are preserved and leading
-        indentation is tolerated (e.g. `mac_sdk.gni` nests its assignments),
-        so the value can be pickaxed against the file exactly as written.
-        """
-        match = re.search(rf'(?m)^\s*{re.escape(key)} = (.+)$', text)
-        if not match:
-            return None
-        return match.group(1).split('#', 1)[0].strip()
 
     def _culprit_regex(self, ref: Version | str) -> str | None:
         """Builds the `git log -G` alternation identifying the culprit commit.
 
-        Reads the culprit constants' verbatim values at `ref` and joins them as
-        `key = <escaped value>` alternatives. Returns None when none of the
-        constants can be read.
+        Reads the culprit constants' values as written at `ref` (quotes kept,
+        so that they can be pickaxed against the file) and joins them as
+        `key = <escaped value>` alternatives; for a value wrapped in
+        parentheses, whose line doesn't carry the key, as its first literal.
+        Returns None when none of the constants can be read.
         """
         text = repository.chromium.read_file(*self.spec.files, commit=str(ref))
         parts = []
         for key in self.spec.keys:
-            value = self._raw_assignment(text, key)
-            if value is not None:
-                parts.append(f'{key} = {re.escape(value)}')
+            assignment = _assignment(text, key)
+            if assignment is None:
+                continue
+            raw = re.escape(assignment.raw)
+            parts.append(raw if assignment.wrapped else f'{key} = {raw}')
         return '|'.join(parts) if parts else None
 
     def _pickaxe(
@@ -760,35 +843,25 @@ class XcodeToolchain(Toolchain):
         sdk_version = sdk_info.sdk_version
         build_version = sdk_info.product_build_version
 
-        content = re.sub(
-            r"MAC_BINARIES_HASH = '[^']*'",
-            f"MAC_BINARIES_HASH = '{index['sha256sum']}'",
+        content = _pin_python_constants(
             original,
-            count=1,
+            {
+                'MAC_BINARIES_HASH': index['sha256sum'],
+                'MAC_BINARIES_SIZE': int(index['size_bytes']),
+                'MAC_SDK_OFFICIAL_VERSION': sdk_version,
+                'MAC_SDK_OFFICIAL_BUILD_VERSION': build_version,
+            },
+            self.spec.script,
         )
-        content = re.sub(
-            r'MAC_BINARIES_SIZE = \d+',
-            f"MAC_BINARIES_SIZE = {index['size_bytes']}",
-            content,
-            count=1,
-        )
-        content = re.sub(
-            r"MAC_SDK_OFFICIAL_VERSION = '[^']*'",
-            f"MAC_SDK_OFFICIAL_VERSION = '{sdk_version}'",
-            content,
-            count=1,
-        )
-        content = re.sub(
-            r"MAC_SDK_OFFICIAL_BUILD_VERSION = '[^']*'",
-            f"MAC_SDK_OFFICIAL_BUILD_VERSION = '{build_version}'",
-            content,
-            count=1,
-        )
-        content = self._PROVENANCE_COMMENT_RE.sub(
+        content, provenance = self._PROVENANCE_COMMENT_RE.subn(
             lambda _: self._provenance_comment(sdk_info, index),
             content,
             count=1,
         )
+        if not provenance:
+            raise BadOutcomeException(
+                f'Could not find the provenance comment in {self.spec.script}.'
+            )
 
         # Lift the minimum-OS gate (and its comment) verbatim from upstream.
         upstream_min_os = self._MIN_OS_VERSION_BLOCK_RE.search(mac_toolchain_py)
@@ -797,9 +870,14 @@ class XcodeToolchain(Toolchain):
                 'Could not find the MAC_MINIMUM_OS_VERSION block in '
                 f'{self.spec.upstream_min_os_file}.'
             )
-        content = self._MIN_OS_VERSION_BLOCK_RE.sub(
+        content, min_os = self._MIN_OS_VERSION_BLOCK_RE.subn(
             lambda _: upstream_min_os.group(0), content, count=1
         )
+        if not min_os:
+            raise BadOutcomeException(
+                f'Could not find the MAC_MINIMUM_OS_VERSION block in '
+                f'{self.spec.script}.'
+            )
 
         if content == original:
             return False

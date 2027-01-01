@@ -47,3 +47,9 @@ substitutions:
         \2case PermissionType::BRAVE_GOOGLE_SIGN_IN:
         \2case PermissionType::BRAVE_OPEN_AI_CHAT:
         \2\3
+
+  - description: |-
+      Include what the substitutions above use
+    add_include:
+      header:
+        - brave/components/brave_wallet/common/buildflags/buildflags.h

@@ -1,0 +1,65 @@
+{
+  "linux-x64-asan-chromium": {
+    "additional_compile_targets": [
+      "brave"
+    ],
+    "gtest_tests": [
+      {
+        "args": [
+          "--asan-detect-odr-violation=0",
+          "--test-launcher-filter-file=../../brave/test/filters/base_unittests.filter;../../brave/test/filters/base_unittests-linux.filter;../../brave/test/filters/generated/base_unittests-linux.filter;../../brave/test/filters/generated/base_unittests-linux-asan.filter"
+        ],
+        "name": "base_unittests",
+        "test": "base_unittests"
+      },
+      {
+        "args": [
+          "--asan-detect-odr-violation=0",
+          "--test-launcher-filter-file=../../brave/test/filters/net_unittests.filter;../../brave/test/filters/generated/net_unittests-linux.filter;../../brave/test/filters/generated/net_unittests-linux-asan.filter"
+        ],
+        "name": "net_unittests",
+        "test": "net_unittests"
+      },
+      {
+        "args": [
+          "--asan-detect-odr-violation=0",
+          "--test-launcher-filter-file=../../brave/test/filters/services_unittests.filter;../../brave/test/filters/generated/services_unittests-linux.filter;../../brave/test/filters/generated/services_unittests-linux-asan.filter"
+        ],
+        "name": "services_unittests",
+        "test": "services_unittests"
+      },
+      {
+        "args": [
+          "--asan-detect-odr-violation=0",
+          "--test-launcher-filter-file=../../brave/test/filters/unit_tests.filter;../../brave/test/filters/unit_tests-linux.filter;../../brave/test/filters/generated/unit_tests-linux.filter;../../brave/test/filters/unit_tests-linux-asan.filter;../../brave/test/filters/generated/unit_tests-linux-asan.filter"
+        ],
+        "name": "unit_tests",
+        "test": "unit_tests"
+      },
+      {
+        "args": [
+          "--asan-detect-odr-violation=0",
+          "--test-launcher-filter-file=../../brave/test/filters/content_unittests.filter;../../brave/test/filters/generated/content_unittests-linux.filter;../../brave/test/filters/generated/content_unittests-linux-asan.filter"
+        ],
+        "name": "content_unittests",
+        "test": "content_unittests"
+      },
+      {
+        "args": [
+          "--asan-detect-odr-violation=0",
+          "--test-launcher-filter-file=../../brave/test/filters/components_unittests.filter;../../brave/test/filters/components_unittests-linux.filter;../../brave/test/filters/generated/components_unittests-linux.filter;../../brave/test/filters/generated/components_unittests-linux-asan.filter"
+        ],
+        "name": "components_unittests",
+        "test": "components_unittests"
+      },
+      {
+        "args": [
+          "--asan-detect-odr-violation=0",
+          "--test-launcher-filter-file=../../brave/test/filters/browser_tests.filter;../../brave/test/filters/browser_tests-linux.filter;../../brave/test/filters/generated/browser_tests-linux.filter;../../brave/test/filters/browser_tests-linux-asan.filter;../../brave/test/filters/generated/browser_tests-linux-asan.filter;../../testing/buildbot/filters/linux.asan.browser_tests.filter"
+        ],
+        "name": "browser_tests",
+        "test": "browser_tests"
+      }
+    ]
+  }
+}

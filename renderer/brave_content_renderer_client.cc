@@ -12,13 +12,13 @@
 #include "base/containers/flat_set.h"
 #include "base/feature_list.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
+#include "brave/components/brave_ads/buildflags/buildflags.h"
 #include "brave/components/brave_news/renderer/rss_link_reader.h"
 #include "brave/components/brave_search/common/brave_search_utils.h"
 #include "brave/components/brave_search/renderer/brave_search_render_frame_observer.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "brave/components/cosmetic_filters/renderer/cosmetic_filters_js_render_frame_observer.h"
-#include "brave/components/misc_metrics/renderer/web3_metrics_render_frame_observer.h"
 #include "brave/components/playlist/core/common/buildflags/buildflags.h"
 #include "brave/components/psst/buildflags/buildflags.h"
 #include "brave/components/script_injector/renderer/script_injector_render_frame_observer.h"
@@ -44,6 +44,10 @@
 #include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/ai_chat/renderer/page_content_extractor.h"
 #endif  // BUILDFLAG(ENABLE_AI_CHAT)
+
+#if BUILDFLAG(ENABLE_BRAVE_ADS)
+#include "brave/components/brave_ads/content/renderer/order_extractor.h"
+#endif  // BUILDFLAG(ENABLE_BRAVE_ADS)
 
 #if BUILDFLAG(ENABLE_SPEEDREADER)
 #include "brave/components/speedreader/common/features.h"
@@ -103,26 +107,6 @@ void MaybeRemoveWidevineSupport(
   cb.Run(std::move(key_systems), std::move(pending_key_systems));
 }
 
-class Web3MetricsDelegate
-    : public misc_metrics::Web3MetricsRenderFrameObserver::Delegate {
- public:
-  ~Web3MetricsDelegate() override = default;
-
-  // Whether any wallet provider object is being installed into pages. The web3
-  // metrics proxy has nothing to observe until one is.
-  bool IsWeb3Enabled() override {
-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
-    const auto& dynamic_params = BraveRenderThreadObserver::GetDynamicParams();
-    return dynamic_params.install_window_brave_ethereum_provider ||
-           dynamic_params.install_window_ethereum_provider ||
-           dynamic_params.install_window_brave_cardano_provider ||
-           dynamic_params.brave_use_native_solana_wallet;
-#else
-    return false;
-#endif
-  }
-};
-
 }  // namespace
 
 BraveContentRendererClient::BraveContentRendererClient() = default;
@@ -132,7 +116,6 @@ void BraveContentRendererClient::
   ChromeContentRendererClient::
       SetRuntimeFeaturesDefaultsBeforeBlinkInitialization();
 
-  blink::WebRuntimeFeatures::EnableFledge(false);
   // Disable the fenced frames API; kFencedFrames is disabled browser-side.
   blink::WebRuntimeFeatures::EnableFencedFrames(false);
   // Disable topics APIs because kBrowsingTopics feature is disabled
@@ -152,12 +135,6 @@ void BraveContentRendererClient::
 
   // These features don't have dedicated WebRuntimeFeatures wrappers.
   blink::WebRuntimeFeatures::EnableFeatureFromString("AdTagging", false);
-  blink::WebRuntimeFeatures::EnableFeatureFromString("AIDecisionModelAPI",
-                                                     false);
-  blink::WebRuntimeFeatures::EnableFeatureFromString(
-      "AIDecisionModelAPIForWorkers", false);
-  blink::WebRuntimeFeatures::EnableFeatureFromString(
-      "ApproximateGeolocationPermissionAccuracyMode", true);
   blink::WebRuntimeFeatures::EnableFeatureFromString("DigitalGoods", false);
   if (!base::FeatureList::IsEnabled(blink::features::kFileSystemAccessAPI)) {
     blink::WebRuntimeFeatures::EnableFeatureFromString("FileSystemAccessLocal",
@@ -165,21 +142,8 @@ void BraveContentRendererClient::
     blink::WebRuntimeFeatures::EnableFeatureFromString(
         "FileSystemAccessAPIExperimental", false);
   }
-  blink::WebRuntimeFeatures::EnableFeatureFromString("FledgeMultiBid", false);
-  blink::WebRuntimeFeatures::EnableFeatureFromString("LanguageDetectionAPI",
-                                                     false);
   blink::WebRuntimeFeatures::EnableFeatureFromString("PrivateStateTokens",
                                                      false);
-  blink::WebRuntimeFeatures::EnableFeatureFromString("ProfilerAPI", false);
-  blink::WebRuntimeFeatures::EnableFeatureFromString("TranslationAPI", false);
-
-#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
-  if (base::FeatureList::IsEnabled(
-          blink::features::kMiddleButtonClickAutoscroll)) {
-    blink::WebRuntimeFeatures::EnableFeatureFromString("MiddleClickAutoscroll",
-                                                       true);
-  }
-#endif  // BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
 }
 
 BraveContentRendererClient::~BraveContentRendererClient() = default;
@@ -213,9 +177,6 @@ void BraveContentRendererClient::RenderFrameCreated(
     new cosmetic_filters::CosmeticFiltersJsRenderFrameObserver(
         render_frame, ISOLATED_WORLD_ID_BRAVE_INTERNAL, dynamic_params_closure);
   }
-
-  new misc_metrics::Web3MetricsRenderFrameObserver(
-      render_frame, std::make_unique<Web3MetricsDelegate>());
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
   if (IsBraveWalletAvailable()) {
@@ -290,6 +251,12 @@ void BraveContentRendererClient::RenderFrameCreated(
                                       ISOLATED_WORLD_ID_BRAVE_INTERNAL);
   }
 #endif  // BUILDFLAG(ENABLE_AI_CHAT)
+
+#if BUILDFLAG(ENABLE_BRAVE_ADS)
+  if (!process_state::IsIncognitoProcess()) {
+    new brave_ads::OrderExtractor(render_frame, registry);
+  }
+#endif  // BUILDFLAG(ENABLE_BRAVE_ADS)
 
 #if BUILDFLAG(ENABLE_WEB_DISCOVERY_NATIVE)
   if (base::FeatureList::IsEnabled(

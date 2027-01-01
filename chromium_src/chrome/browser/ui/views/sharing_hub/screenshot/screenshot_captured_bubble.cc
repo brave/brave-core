@@ -23,10 +23,4 @@ std::u16string GetBraveFilenameForURL(const GURL& url) {
 
 }  // namespace
 
-#define set_suggested_name(...) \
-  set_suggested_name(           \
-      GetBraveFilenameForURL(web_contents_->GetLastCommittedURL()))
-
 #include <chrome/browser/ui/views/sharing_hub/screenshot/screenshot_captured_bubble.cc>
-
-#undef set_suggested_name

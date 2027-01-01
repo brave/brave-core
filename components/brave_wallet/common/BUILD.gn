@@ -94,18 +94,21 @@ source_set("common_constants") {
     "web3_provider_constants.h",
     "web_ui_constants.h",
   ]
-  deps = [ ":mojom" ]
+  deps = [
+    ":mojom",
+    "//brave/components/brave_wallet/common/buildflags",
+  ]
 }
 
 generated_types("generated_json_rpc_requests") {
-  sources = [ "json_rpc_requests.idl" ]
+  sources = [ "json_rpc_requests.webidl" ]
   root_namespace = "brave_wallet::%(namespace)s"
   deps = [ "//base" ]
   visibility = [ ":common" ]
 }
 
 generated_types("generated_eth_requests") {
-  sources = [ "eth_requests.idl" ]
+  sources = [ "eth_requests.webidl" ]
   root_namespace = "brave_wallet::%(namespace)s"
   deps = [ "//base" ]
   visibility = [
@@ -131,6 +134,9 @@ mojom("mojom") {
     "mojom/brave_wallet_common.mojom",
     "polkadot_bridge.mojom",
   ]
+  if (enable_zcash_wasm_core) {
+    sources += [ "zcash_core.mojom" ]
+  }
   public_deps = [
     "//mojo/public/mojom/base",
     "//url/mojom:url_mojom_gurl",
@@ -198,7 +204,6 @@ rust_static_library("rust_lib") {
     "//brave/components/brave_wallet/browser/zcash/rust:*",
     "//brave/components/brave_wallet/common",
   ]
-  crate_name = "brave_wallet"
   crate_root = "lib.rs"
   allow_unsafe = true
   sources = [ "lib.rs" ]
@@ -209,6 +214,7 @@ rust_static_library("rust_lib") {
     "//brave/third_party/rust/bls_signatures/v0_15:lib",
     "//brave/third_party/rust/ciborium/v0_2:lib",
     "//brave/third_party/rust/curve25519_dalek/v4:lib",
+    "//brave/third_party/rust/orchard/v0_15:lib",
     "//third_party/rust/crc32fast/v1:lib",
   ]
 }

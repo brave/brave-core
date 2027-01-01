@@ -14,7 +14,6 @@ import { FeedView, useFeedV2 } from './useFeedV2'
 // Leave possibility for more pages open.
 type NewsPage = null
   | 'news'
-  | 'suggestions'
   | 'popular'
 
 interface BraveNewsContext {
@@ -34,9 +33,6 @@ interface BraveNewsContext {
   filteredPublisherIds: string[]
   // Publishers the user is directly subscribed to
   subscribedPublisherIds: string[]
-  // Publishers to suggest to the user.
-  suggestedPublisherIds: string[]
-  updateSuggestedPublisherIds: () => Promise<void>
   isOptInPrefEnabled: boolean | undefined
   isShowOnNTPPrefEnabled: boolean | undefined
   toggleBraveNewsOnNTP: (enabled: boolean) => void
@@ -65,8 +61,6 @@ export const BraveNewsContext = React.createContext<BraveNewsContext>({
   filteredPublisherIds: [],
   subscribedPublisherIds: [],
   channels: {},
-  suggestedPublisherIds: [],
-  updateSuggestedPublisherIds: async () => { },
   isOptInPrefEnabled: undefined,
   isShowOnNTPPrefEnabled: undefined,
   toggleBraveNewsOnNTP: (enabled: boolean) => { },
@@ -111,7 +105,6 @@ export function BraveNewsContextProvider(props: BraveNewsContextProviderProps) {
   const [customizePage, setCustomizePage] = useState<NewsPage>(null)
   const [channels, setChannels] = useState<Channels>({})
   const [publishers, setPublishers] = useState<Publishers>({})
-  const [suggestedPublisherIds, setSuggestedPublisherIds] = useState<string[]>([])
   const [hasScrolled, setHasScrolled] = useState(false)
   const shouldRenderImages = props.renderImagesImmediately || hasScrolled
 
@@ -129,12 +122,6 @@ export function BraveNewsContextProvider(props: BraveNewsContextProviderProps) {
   React.useEffect(() => {
     configurationCache.addListener(setConfiguration)
     return () => configurationCache.removeListener(setConfiguration)
-  }, [])
-
-  const updateSuggestedPublisherIds = useCallback(async () => {
-    setSuggestedPublisherIds([])
-    const { suggestedPublisherIds } = await getBraveNewsController().getSuggestedPublisherIds()
-    setSuggestedPublisherIds(suggestedPublisherIds)
   }, [])
 
   React.useEffect(() => {
@@ -211,11 +198,9 @@ export function BraveNewsContextProvider(props: BraveNewsContextProviderProps) {
     setCustomizePage,
     channels,
     publishers,
-    suggestedPublisherIds,
     sortedPublishers,
     filteredPublisherIds,
     subscribedPublisherIds,
-    updateSuggestedPublisherIds,
     isOptInPrefEnabled: configuration.isOptedIn,
     isShowOnNTPPrefEnabled: configuration.showOnNTP,
     toggleBraveNewsOnNTP,
@@ -226,7 +211,7 @@ export function BraveNewsContextProvider(props: BraveNewsContextProviderProps) {
     reportSidebarFilterUsage,
     reportSessionStart,
     shouldRenderImages,
-  }), [customizePage, setFeedView, feedV2, feedV2UpdatesAvailable, channels, publishers, suggestedPublisherIds, filteredPublisherIds, updateSuggestedPublisherIds, configuration, props.openArticlesInNewTab, toggleBraveNewsOnNTP, reportSidebarFilterUsage, reportViewCount, reportVisit, reportSessionStart, shouldRenderImages])
+  }), [customizePage, setFeedView, feedV2, feedV2UpdatesAvailable, channels, publishers, filteredPublisherIds, configuration, props.openArticlesInNewTab, toggleBraveNewsOnNTP, reportSidebarFilterUsage, reportViewCount, reportVisit, reportSessionStart, shouldRenderImages])
 
   return <BraveNewsContext.Provider value={context}>
     {props.children}

@@ -206,6 +206,14 @@ class MockKeyringService: BraveWalletKeyringService {
     completion(.success)
   }
 
+  func verifyMnemonicForRecovery(
+    mnemonic: String,
+    isLegacyEthSeedFormat: Bool,
+    completion: @escaping (BraveWallet.RecoverWalletResult) -> Void
+  ) {
+    completion(.success)
+  }
+
   func validatePassword(_ password: String, completion: @escaping (Bool) -> Void) {
     completion(password == self.password)
   }

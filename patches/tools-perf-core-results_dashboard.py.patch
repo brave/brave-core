@@ -1,9 +1,10 @@
 diff --git a/tools/perf/core/results_dashboard.py b/tools/perf/core/results_dashboard.py
-index db8d2d6195860f000d467a751463a670a071d38d..6010a1881f4051823e652cb3737200b19d26a30d 100755
+index db8d2d6195860f000d467a751463a670a071d38d..5c99e00e67d3a9d61f02d907b2cc13f63a4e875d 100755
 --- a/tools/perf/core/results_dashboard.py
 +++ b/tools/perf/core/results_dashboard.py
-@@ -556,3 +556,4 @@ def _SendHistogramJson(url, histogramset_json, token_generator_callback):
+@@ -556,3 +556,5 @@ def _SendHistogramJson(url, histogramset_json, token_generator_callback):
        logging.info('Upload completion token created. Token id: %s' % token)
    except Exception as e:
      logging.warning('Error fetching upload completion token: %s' % e)
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
 +from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())

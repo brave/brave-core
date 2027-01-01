@@ -1,0 +1,27 @@
+diff --git a/chrome/browser/ui/extensions/extension_action_view_model.h b/chrome/browser/ui/extensions/extension_action_view_model.h
+index 7c34e1ab2b0c1d9908443f1ee343e8493e145117..11f303f3d81aac1b97706fe8818133cc78730178 100644
+--- a/chrome/browser/ui/extensions/extension_action_view_model.h
++++ b/chrome/browser/ui/extensions/extension_action_view_model.h
+@@ -11,6 +11,7 @@
+ #include "base/memory/raw_ptr.h"
+ #include "base/memory/weak_ptr.h"
+ #include "base/scoped_observation.h"
++#include "build/build_config.h"
+ #include "chrome/browser/extensions/commands/command_service.h"
+ #include "chrome/browser/extensions/extension_context_menu_model.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+@@ -125,6 +126,14 @@ class ExtensionActionViewModel
+       content::WebContents* web_contents,
+       const gfx::Size& size);
+ 
++  #if BUILDFLAG(IS_ANDROID)
++  // Shows the side panel for the current tab as a popup.
++  void ShowSidePanelAsPopup();
++  // Closes the side panel shown as a popup by ShowSidePanelAsPopup(), if
++  // it's the one for `tab_contents`, or the global one if it's null.
++  void CloseSidePanelPopup(content::WebContents* tab_contents);
++  #endif  // BUILDFLAG(IS_ANDROID)
++
+  private:
+   // New instances should be instantiated with Create().
+   ExtensionActionViewModel(scoped_refptr<const extensions::Extension> extension,

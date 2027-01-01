@@ -205,12 +205,12 @@
     "META": {"sizes": {"includes": [30]}},
     "includes": [53960],
   },
-  "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-email_aliases/email_aliases.grd": {
-    "META": {"sizes": {"includes": [40]}},
+  "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-email_aliases_popups/email_aliases_popups.grd": {
+    "META": {"sizes": {"includes": [20]}},
     "includes": [53980],
   },
   "<(SHARED_INTERMEDIATE_DIR)/brave/components/brave_account/resources/resources.grd": {
-    "META": {"sizes": {"includes": [70]}},
+    "META": {"sizes": {"includes": [80]}},
     "includes": [54000],
   },
   "brave/ios/web/test/test_resources.grd": {
@@ -277,6 +277,15 @@
   "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-polkadot_bridge/polkadot_bridge.grd": {
       "META": {"sizes": {"includes": [10]}},
     "includes": [54220],
+  },
+  "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-brave_psst_internals/brave_psst_internals.grd": {
+    "META": {"sizes": {"includes": [10]}},
+    "includes": [54230],
+  },
+  # This file is generated during the build.
+  "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-zcash_core/zcash_core.grd": {
+    "META": {"sizes": {"includes": [10]}},
+    "includes": [54240],
   },
   # WARNING: The IDs range is 2^16-1. Check
   # out/<BUILD_TYPE>/gen/brave/resources/brave_resource_ids for how much the

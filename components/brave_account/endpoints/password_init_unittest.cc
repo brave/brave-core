@@ -21,14 +21,13 @@ namespace {
 using PasswordInitTestCase = EndpointTestCase<PasswordInit>;
 
 const PasswordInitTestCase* RegistrationSuccess() {
-  static const base::NoDestructor<PasswordInitTestCase> kRegistrationSuccess(
+  static const base::NoDestructor<PasswordInitTestCase> kTestCase(
       {.test_name = "registration_success",
        .http_status_code = net::HTTP_OK,
-       .raw_response_body = R"(
-         { "serializedResponse": "34c375d933e3c",
-           "verificationToken": "eyJhbGciOiJFUz",
-           "verificationTokenExpiresAt": "2026-06-11T16:02:59.234260946Z" }
-        )",
+       .raw_response_body =
+           R"({ "serializedResponse": "34c375d933e3c",
+                "verificationToken": "eyJhbGciOiJFUz",
+                "verificationTokenExpiresAt": "2026-06-11T16:02:59Z" })",
        .expected_response = {
            .net_error = net::OK, .status_code = net::HTTP_OK, .body = [] {
              PasswordInit::Response::SuccessBody body;
@@ -36,11 +35,11 @@ const PasswordInitTestCase* RegistrationSuccess() {
              body.verification_token = "eyJhbGciOiJFUz";
              return body;
            }()}});
-  return kRegistrationSuccess.get();
+  return kTestCase.get();
 }
 
 const PasswordInitTestCase* PasswordResetSuccess() {
-  static const base::NoDestructor<PasswordInitTestCase> kPasswordResetSuccess(
+  static const base::NoDestructor<PasswordInitTestCase> kTestCase(
       {.test_name = "password_reset_success",
        .http_status_code = net::HTTP_OK,
        .raw_response_body = R"({ "serializedResponse": "34c375d933e3c" })",
@@ -51,7 +50,7 @@ const PasswordInitTestCase* PasswordResetSuccess() {
              body.verification_token = std::nullopt;
              return body;
            }()}});
-  return kPasswordResetSuccess.get();
+  return kTestCase.get();
 }
 
 // clang-format off
@@ -70,56 +69,53 @@ const PasswordInitTestCase* PasswordResetSuccess() {
 //   - { "code": null, "error": "Internal Server Error", "status": <5xx> }
 // clang-format on
 const PasswordInitTestCase* ApplicationJsonErrorCodeIsNull() {
-  static const base::NoDestructor<PasswordInitTestCase>
-      kApplicationJsonErrorCodeIsNull(
-          {.test_name = "application_json_error_code_is_null",
-           .http_status_code = net::HTTP_UNAUTHORIZED,
-           .raw_response_body =
-               R"({ "code": null,
-                    "error": "Unauthorized",
-                    "status": 401 })",
-           .expected_response = {.net_error = net::OK,
-                                 .status_code = net::HTTP_UNAUTHORIZED,
-                                 .body = base::unexpected([] {
-                                   PasswordInit::Response::ErrorBody body;
-                                   body.code = base::Value();
-                                   return body;
-                                 }())}});
-  return kApplicationJsonErrorCodeIsNull.get();
+  static const base::NoDestructor<PasswordInitTestCase> kTestCase(
+      {.test_name = "application_json_error_code_is_null",
+       .http_status_code = net::HTTP_UNAUTHORIZED,
+       .raw_response_body =
+           R"({ "code": null,
+                "error": "Unauthorized",
+                "status": 401 })",
+       .expected_response = {.net_error = net::OK,
+                             .status_code = net::HTTP_UNAUTHORIZED,
+                             .body = base::unexpected([] {
+                               PasswordInit::Response::ErrorBody body;
+                               body.code = base::Value();
+                               return body;
+                             }())}});
+  return kTestCase.get();
 }
 
 const PasswordInitTestCase* ApplicationJsonErrorCodeIsNotNull() {
-  static const base::NoDestructor<PasswordInitTestCase>
-      kApplicationJsonErrorCodeIsNotNull(
-          {.test_name = "application_json_error_code_is_not_null",
-           .http_status_code = net::HTTP_BAD_REQUEST,
-           .raw_response_body =
-               R"({ "code": 13004,
-                    "error": "account already exists",
-                    "status": 400 })",
-           .expected_response = {.net_error = net::OK,
-                                 .status_code = net::HTTP_BAD_REQUEST,
-                                 .body = base::unexpected([] {
-                                   PasswordInit::Response::ErrorBody body;
-                                   body.code = base::Value(13004);
-                                   return body;
-                                 }())}});
-  return kApplicationJsonErrorCodeIsNotNull.get();
+  static const base::NoDestructor<PasswordInitTestCase> kTestCase(
+      {.test_name = "application_json_error_code_is_not_null",
+       .http_status_code = net::HTTP_BAD_REQUEST,
+       .raw_response_body =
+           R"({ "code": 13004,
+                "error": "account already exists",
+                "status": 400 })",
+       .expected_response = {.net_error = net::OK,
+                             .status_code = net::HTTP_BAD_REQUEST,
+                             .body = base::unexpected([] {
+                               PasswordInit::Response::ErrorBody body;
+                               body.code = base::Value(13004);
+                               return body;
+                             }())}});
+  return kTestCase.get();
 }
 
 // non-application/json errors:
 // - HTTP 5XX:
 //   - plain text errors returned by AWS/load balancer
 const PasswordInitTestCase* NonApplicationJsonError() {
-  static const base::NoDestructor<PasswordInitTestCase>
-      kNonApplicationJsonError(
-          {.test_name = "non_application_json_error",
-           .http_status_code = net::HTTP_INTERNAL_SERVER_ERROR,
-           .raw_response_body = "non-application/json error",
-           .expected_response = {.net_error = net::OK,
-                                 .status_code = net::HTTP_INTERNAL_SERVER_ERROR,
-                                 .body = std::nullopt}});
-  return kNonApplicationJsonError.get();
+  static const base::NoDestructor<PasswordInitTestCase> kTestCase(
+      {.test_name = "non_application_json_error",
+       .http_status_code = net::HTTP_INTERNAL_SERVER_ERROR,
+       .raw_response_body = "non-application/json error",
+       .expected_response = {.net_error = net::OK,
+                             .status_code = net::HTTP_INTERNAL_SERVER_ERROR,
+                             .body = std::nullopt}});
+  return kTestCase.get();
 }
 
 using PasswordInitTest = EndpointTest<PasswordInit>;

@@ -717,13 +717,23 @@ TEST_F(SwapServiceUnitTest, IsSwapSupported) {
        mojom::kSolanaMainnet,
 
        // LiFi (in addition to ZeroEx)
-       mojom::kPolygonZKEVMChainId, mojom::kGnosisChainId,
-       mojom::kZkSyncEraChainId, mojom::kAuroraMainnetChainId});
+       mojom::kGnosisChainId, mojom::kZkSyncEraChainId,
+
+       // Squid (in addition to ZeroEx and LiFi)
+       mojom::kFantomMainnetChainId, mojom::kCeloMainnetChainId,
+       mojom::kFilecoinEthereumMainnetChainId, mojom::kImmutableZkEVMChainId});
 
   for (auto& chain_id : supported_chain_ids) {
     SCOPED_TRACE(testing::Message() << "chain_id: " << chain_id);
     EXPECT_TRUE(SwapService::IsChainIdSupportedBySwap(chain_id));
   }
+
+  // Dropped by every provider.
+  EXPECT_FALSE(
+      SwapService::IsChainIdSupportedBySwap(mojom::kPolygonZKEVMChainId));
+  EXPECT_FALSE(
+      SwapService::IsChainIdSupportedBySwap(mojom::kAuroraMainnetChainId));
+  EXPECT_FALSE(SwapService::IsChainIdSupportedBySwap(mojom::kMoonbeamChainId));
 
   EXPECT_FALSE(SwapService::IsChainIdSupportedBySwap("0x4"));
   EXPECT_FALSE(SwapService::IsChainIdSupportedBySwap("0x3"));

@@ -36,6 +36,7 @@ class WalletPageHandler : public mojom::PageHandler {
   void OpenWalletHome() override;
   void ScanQRCode(ScanQRCodeCallback callback) override;
   void OpenTab(const GURL& url) override;
+  void OpenCrossSiteUrl(const GURL& url) override;
 
  private:
   raw_ptr<Profile> profile_ = nullptr;  // NOT OWNED

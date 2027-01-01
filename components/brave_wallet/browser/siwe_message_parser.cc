@@ -157,68 +157,108 @@ bool ShrinkMessage(std::string_view& msg_view, std::string_view::size_type n) {
   return true;
 }
 
+// Only scheme, host and port are allowed, and the host must not be an IP
+// address. This is stricter than ERC-4361, whose RFC 3986 authority permits
+// both userinfo and IP addresses:
+// https://eips.ethereum.org/EIPS/eip-4361#abnf-message-format
+bool IsValidSIWEOriginUrl(const GURL& url) {
+  if (!url.is_valid()) {
+    return false;
+  }
+  if (!url.IsStandard()) {
+    return false;
+  }
+  if (!url.SchemeIs(url::kHttpsScheme)) {
+    return false;
+  }
+  if (url.has_username()) {
+    return false;
+  }
+  if (url.has_password()) {
+    return false;
+  }
+  if (url.HostIsIPAddress()) {
+    return false;
+  }
+  // Standard URLs are canonicalized to have at least "/" as their path.
+  if (!url.path().empty() && url.path() != "/") {
+    return false;
+  }
+  if (url.has_query()) {
+    return false;
+  }
+  if (url.has_ref()) {
+    return false;
+  }
+  return true;
+}
+
 }  // namespace
 
 SIWEMessageParser::SIWEMessageParser() = default;
 SIWEMessageParser::~SIWEMessageParser() = default;
 
-mojom::SIWEMessagePtr SIWEMessageParser::Parse(const std::string& message) {
+base::expected<mojom::SIWEMessagePtr, SIWEMessageParser::Error>
+SIWEMessageParser::Parse(const std::string& message) {
   state_ = State::kStart;
   auto result = mojom::SIWEMessage::New();
   std::string_view message_view(message);
+  if (message_view.find(kStartingToken) == std::string_view::npos) {
+    return base::unexpected(Error::kNonSIWE);
+  }
   if (!ParseSchemeAndDomain(message_view, result->origin)) {
-    return {};
+    return base::unexpected(Error::kCorruptedOrigin);
   }
   if (!ParseAddress(message_view, result->address)) {
-    return {};
+    return base::unexpected(Error::kCorruptedSIWE);
   }
   if (!ParseStatement(message_view, result->statement)) {
-    return {};
+    return base::unexpected(Error::kCorruptedSIWE);
   }
   if (!ParseURI(message_view, result->uri)) {
-    return {};
+    return base::unexpected(Error::kCorruptedSIWE);
   }
   if (!ParseVersion(message_view, result->version)) {
-    return {};
+    return base::unexpected(Error::kCorruptedSIWE);
   }
   if (!ParseChainId(message_view, result->chain_id)) {
-    return {};
+    return base::unexpected(Error::kCorruptedSIWE);
   }
   if (!ParseNonce(message_view, result->nonce)) {
-    return {};
+    return base::unexpected(Error::kCorruptedSIWE);
   }
   if (!ParseIssuedAt(message_view, result->issued_at)) {
-    return {};
+    return base::unexpected(Error::kCorruptedSIWE);
   }
   if (state_ == State::kOptionalFields) {
     if (!ParseOptionalStringField(message_view, kExpirationTimeToken,
                                   result->expiration_time)) {
-      return {};
+      return base::unexpected(Error::kCorruptedSIWE);
     }
     if (!message_view.empty()) {
       if (!ParseOptionalStringField(message_view, kNotBeforeToken,
                                     result->not_before)) {
-        return {};
+        return base::unexpected(Error::kCorruptedSIWE);
       }
     }
     if (!message_view.empty()) {
       if (!ParseOptionalStringField(message_view, kRequestIdToken,
                                     result->request_id)) {
-        return {};
+        return base::unexpected(Error::kCorruptedSIWE);
       }
     }
     if (result->request_id &&
         !std::ranges::all_of(*result->request_id, &IsPChar)) {
-      return {};
+      return base::unexpected(Error::kCorruptedSIWE);
     }
     if (!message_view.empty()) {
       if (!ParseOptionalResources(message_view, result->resources)) {
-        return {};
+        return base::unexpected(Error::kCorruptedSIWE);
       }
     }
   }
   if (!message_view.empty()) {
-    return {};
+    return base::unexpected(Error::kCorruptedSIWE);
   }
   state_ = State::kEnd;
   return result;
@@ -232,14 +272,13 @@ bool SIWEMessageParser::ParseSchemeAndDomain(std::string_view& msg_view,
     return false;
   }
   std::string_view old_origin_str(msg_view.begin(), msg_view.begin() + n);
-  std::string new_origin_str(old_origin_str);
-  // If scheme is not specified, https will be used by default.
-  if (!old_origin_str.contains(url::kStandardSchemeSeparator)) {
-    new_origin_str = base::StrCat(
-        {url::kHttpsScheme, url::kStandardSchemeSeparator, old_origin_str});
-  }
-  GURL url(new_origin_str);
+  GURL url(old_origin_str);
+  // If scheme is not specified, https is used by default.
   if (!url.is_valid()) {
+    url = GURL(base::StrCat(
+        {url::kHttpsScheme, url::kStandardSchemeSeparator, old_origin_str}));
+  }
+  if (!IsValidSIWEOriginUrl(url)) {
     return false;
   }
 

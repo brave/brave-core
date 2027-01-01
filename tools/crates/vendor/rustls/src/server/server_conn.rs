@@ -13,9 +13,9 @@ use super::hs;
 #[cfg(feature = "std")]
 use crate::WantsVerifier;
 use crate::builder::ConfigBuilder;
-use crate::common_state::{CommonState, Side};
 #[cfg(feature = "std")]
-use crate::common_state::{Protocol, State};
+use crate::common_state::State;
+use crate::common_state::{CommonState, Protocol, Side};
 use crate::conn::{ConnectionCommon, ConnectionCore, UnbufferedConnectionCommon};
 #[cfg(doc)]
 use crate::crypto;
@@ -34,7 +34,7 @@ use crate::time_provider::DefaultTimeProvider;
 use crate::time_provider::TimeProvider;
 use crate::vecbuf::ChunkVecBuffer;
 use crate::{
-    DistinguishedName, KeyLog, NamedGroup, WantsVersions, compress, sign, verify, versions,
+    DistinguishedName, KeyLog, NamedGroup, WantsVersions, compress, quic, sign, verify, versions,
 };
 
 /// A trait for the ability to store server session data.
@@ -398,10 +398,23 @@ pub struct ServerConfig {
     /// do any resumption.
     pub send_tls13_tickets: usize,
 
+    /// Upper bound on the number of TLS 1.3 tickets sent in response to a
+    /// client [RFC 9149] `ticket_request` extension.
+    ///
+    /// A client requesting `n` tickets receives `min(n, max_tls13_tickets)`.
+    /// Set to 0 to ignore client requests entirely (clients get
+    /// `send_tls13_tickets` regardless).
+    ///
+    /// The default is 0 (extension is ignored, preserving current behavior).
+    ///
+    /// [RFC 9149]: https://datatracker.ietf.org/doc/html/rfc9149
+    pub max_tls13_tickets: usize,
+
     /// If set to `true`, requires the client to support the extended
     /// master secret extraction method defined in [RFC 7627].
     ///
-    /// The default is `true` if the "fips" crate feature is enabled,
+    /// The default is `true` if the configured [`CryptoProvider`] is
+    /// FIPS-compliant (i.e., [`CryptoProvider::fips()`] returns `true`),
     /// `false` otherwise.
     ///
     /// It must be set to `true` to meet FIPS requirement mentioned in section
@@ -531,6 +544,37 @@ impl ServerConfig {
         }
     }
 
+    /// Check that this configuration can be used for QUIC connections.
+    #[deprecated(since = "0.23.48", note = "Use `quic_initial_suite()` instead")]
+    pub fn check_quic(&self) -> Result<(), Error> {
+        self.quic_initial_suite().map(|_| ())
+    }
+
+    /// Check that this configuration can be used for QUIC connections.
+    ///
+    /// QUIC requires TLS 1.3 with at least one QUIC-compatible cipher suite, and a
+    /// [`ServerConfig::max_early_data_size`] of either 0 or 2^32-1. It also requires a
+    /// QUIC-compatible `TLS13_AES_128_GCM_SHA256` to protect initial packets
+    /// (<https://www.rfc-editor.org/info/rfc9001#name-initial-secrets>). These are the
+    /// same checks made when creating a QUIC server connection.
+    pub fn quic_initial_suite(&self) -> Result<quic::Suite, Error> {
+        if !self.supports_version(ProtocolVersion::TLSv1_3, Protocol::Quic) {
+            return Err(Error::General(
+                "TLS 1.3 support is required for QUIC".into(),
+            ));
+        }
+
+        let suite = self.provider.quic_initial()?;
+
+        if self.max_early_data_size != 0 && self.max_early_data_size != 0xffff_ffff {
+            return Err(Error::General(
+                "QUIC sessions must set a max early data of 0 or 2^32-1".into(),
+            ));
+        }
+
+        Ok(suite)
+    }
+
     /// Return `true` if connections made with this `ServerConfig` will
     /// operate in FIPS mode.
     ///
@@ -557,21 +601,14 @@ impl ServerConfig {
     /// We support a given TLS version if it's quoted in the configured
     /// versions *and* at least one ciphersuite for this version is
     /// also configured.
-    pub(crate) fn supports_version(&self, v: ProtocolVersion) -> bool {
+    pub(crate) fn supports_version(&self, v: ProtocolVersion, protocol: Protocol) -> bool {
         self.versions.contains(v)
             && self
                 .provider
                 .cipher_suites
                 .iter()
                 .any(|cs| cs.version().version == v)
-    }
-
-    #[cfg(feature = "std")]
-    pub(crate) fn supports_protocol(&self, proto: Protocol) -> bool {
-        self.provider
-            .cipher_suites
-            .iter()
-            .any(|cs| cs.usable_for_protocol(proto))
+            && protocol.supports_version(v)
     }
 
     pub(super) fn current_time(&self) -> Result<UnixTime, Error> {
@@ -622,7 +659,7 @@ mod connection {
         }
 
         #[cfg(read_buf)]
-        fn read_buf(&mut self, cursor: core::io::BorrowedCursor<'_>) -> io::Result<()> {
+        fn read_buf(&mut self, cursor: core::io::BorrowedCursor<'_, u8>) -> io::Result<()> {
             self.early_data.read_buf(cursor)
         }
     }
@@ -1166,7 +1203,7 @@ impl EarlyDataState {
     }
 
     #[cfg(read_buf)]
-    fn read_buf(&mut self, cursor: core::io::BorrowedCursor<'_>) -> io::Result<()> {
+    fn read_buf(&mut self, cursor: core::io::BorrowedCursor<'_, u8>) -> io::Result<()> {
         match self {
             Self::Accepted { received, .. } => received.read_buf(cursor),
             _ => Err(io::Error::from(io::ErrorKind::BrokenPipe)),
@@ -1275,7 +1312,7 @@ mod tests {
         use core::io::BorrowedBuf;
 
         let mut buf = [0u8; 5];
-        let mut buf: BorrowedBuf<'_> = buf.as_mut_slice().into();
+        let mut buf: BorrowedBuf<'_, u8> = buf.as_mut_slice().into();
         assert_eq!(
             format!("{:?}", EarlyDataState::default().read_buf(buf.unfilled())),
             "Err(Kind(BrokenPipe))"

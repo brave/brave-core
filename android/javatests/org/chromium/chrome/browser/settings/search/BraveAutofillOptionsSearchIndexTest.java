@@ -48,8 +48,6 @@ import java.util.List;
 @EnableFeatures({
     ChromeFeatureList.AUTOFILL_AI_WITH_DATA_SCHEMA,
     ChromeFeatureList.AUTOFILL_ENABLE_NEW_CARD_BENEFITS_TOGGLE_TEXT,
-    ChromeFeatureList.AUTOFILL_ENABLE_SEPARATE_PIX_PREFERENCE_ITEM,
-    ChromeFeatureList.FACILITATED_PAYMENTS_ENABLE_A2A_PAYMENT,
     ChromeFeatureList.AUTOFILL_SYNC_EWALLET_ACCOUNTS,
     ChromeFeatureList.DETAILED_LANGUAGE_SETTINGS
 })
@@ -116,6 +114,18 @@ public class BraveAutofillOptionsSearchIndexTest {
         assertEquals(2, breadcrumbEntries.size());
         assertEquals(mainAutofillAndPasswordsEntry.id, breadcrumbEntries.get(0).id);
         assertEquals(homeAutofillOptionsEntry.id, breadcrumbEntries.get(1).id);
+    }
+
+    @Test
+    @SmallTest
+    public void testMainAutofillAndPasswordsEntryUsesDisplayHeader() {
+        buildIndex();
+
+        SettingsIndexData.Entry entry =
+                mIndexData.getEntryForKey(
+                        MainSettings.class.getName(), MainSettings.PREF_AUTOFILL_AND_PASSWORDS);
+        assertNotNull(entry);
+        assertEquals(mContext.getString(R.string.prefs_section_display), entry.header);
     }
 
     private void buildIndex() {

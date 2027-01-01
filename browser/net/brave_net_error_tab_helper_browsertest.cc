@@ -21,8 +21,8 @@
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_navigation_observer.h"
+#include "content/public/test/url_loader_interceptor.h"
 #include "net/base/net_errors.h"
-#include "net/dns/mock_host_resolver.h"
 #include "net/dns/public/dns_config_overrides.h"
 #include "url/gurl.h"
 
@@ -60,7 +60,6 @@ class BraveNetErrorTabHelperBrowserTest : public PlatformBrowserTest {
  public:
   void SetUpOnMainThread() override {
     PlatformBrowserTest::SetUpOnMainThread();
-    host_resolver()->AddSimulatedFailure(kDnsFailureHost);
 
     NetErrorTabHelper::set_state_for_testing(
         NetErrorTabHelper::TESTING_DEFAULT);
@@ -96,9 +95,13 @@ class BraveNetErrorTabHelperBrowserTest : public PlatformBrowserTest {
 // probes turned on.
 IN_PROC_BROWSER_TEST_F(BraveNetErrorTabHelperBrowserTest,
                        DnsErrorDoesNotSendProbe) {
+  const GURL url(std::string("https://") + kDnsFailureHost + "/");
+  // Fail the request directly rather than through the host resolver, which
+  // reports ERR_INTERNET_DISCONNECTED instead on an offline device.
+  auto interceptor = content::URLLoaderInterceptor::SetupRequestFailForURL(
+      url, net::ERR_NAME_NOT_RESOLVED);
   content::TestNavigationObserver observer(web_contents());
-  EXPECT_FALSE(content::NavigateToURL(
-      web_contents(), GURL(std::string("https://") + kDnsFailureHost + "/")));
+  EXPECT_FALSE(content::NavigateToURL(web_contents(), url));
   EXPECT_EQ(net::ERR_NAME_NOT_RESOLVED, observer.last_net_error_code());
 
   EXPECT_EQ(0, probe_service_->probe_count());

@@ -64,6 +64,7 @@ import {
   isCancelTransaction,
   getSetApprovalForAllOperator,
   isSetApprovalForAllTransaction,
+  isSwapTransaction,
   parseSwapInfo,
 } from './tx-utils'
 
@@ -1018,6 +1019,27 @@ describe('getIsRevokeApprovalTx', () => {
         ],
       }),
     ).toBe(false)
+  })
+})
+
+describe('isSwapTransaction', () => {
+  test('does not treat a call to the 0x v1 Exchange Proxy as a swap', () => {
+    expect(
+      isSwapTransaction({
+        ...getMockedTransactionInfo(),
+        txType: BraveWallet.TransactionType.Other,
+        effectiveRecipient: '0xdef1c0ded9bec7f1a1670819833240f027b25eff',
+      }),
+    ).toBeFalsy()
+  })
+
+  test('treats ETHSwap transactions as swaps', () => {
+    expect(
+      isSwapTransaction({
+        ...getMockedTransactionInfo(),
+        txType: BraveWallet.TransactionType.ETHSwap,
+      }),
+    ).toBe(true)
   })
 })
 

@@ -11,6 +11,7 @@
 
 #include "base/containers/span.h"
 #include "base/functional/callback.h"
+#include "base/memory/self_deleting.h"
 #include "brave/grit/brave_generated_resources.h"
 #include "chrome/browser/platform_util.h"
 #include "third_party/skia/include/core/SkBitmap.h"
@@ -102,15 +103,17 @@ class ScreenshotPreviewDialogDelegate : public views::DialogDelegate {
 
 // Owns ScreenshotPreviewDialogDelegate and views::Widget of the dialog.
 // cleans them up when the dialog closes.
-class ScreenshotPreviewDialogHolder {
+class ScreenshotPreviewDialogHolder : public base::SelfDeleting {
  public:
   ScreenshotPreviewDialogHolder(
       gfx::NativeWindow parent,
       std::vector<uint8_t> png,
       base::OnceCallback<void(std::vector<uint8_t>)> on_download,
       base::OnceCallback<void(std::vector<uint8_t>)> on_copy,
-      base::OnceClosure on_cancel)
-      : delegate_(
+      base::OnceClosure on_cancel,
+      base::SelfDeletingPassKey key)
+      : SelfDeleting(key),
+        delegate_(
             std::make_unique<ScreenshotPreviewDialogDelegate>(std::move(png))),
         on_download_(std::move(on_download)),
         on_copy_(std::move(on_copy)),
@@ -124,6 +127,8 @@ class ScreenshotPreviewDialogHolder {
   }
 
  private:
+  ~ScreenshotPreviewDialogHolder() = default;
+
   void OnClosed(views::Widget::ClosedReason reason) {
     // Per Widget::MakeCloseSynchronous()'s contract, this is the client's cue
     // to actually close the widget. `delegate_` (and its `png_`) outlives
@@ -154,9 +159,9 @@ void ShowScreenshotPreviewDialog(
     base::OnceCallback<void(std::vector<uint8_t>)> on_download,
     base::OnceCallback<void(std::vector<uint8_t>)> on_copy,
     base::OnceClosure on_cancel) {
-  new ScreenshotPreviewDialogHolder(parent, std::move(png),
-                                    std::move(on_download), std::move(on_copy),
-                                    std::move(on_cancel));
+  base::MakeSelfDeleting<ScreenshotPreviewDialogHolder>(
+      parent, std::move(png), std::move(on_download), std::move(on_copy),
+      std::move(on_cancel));
 }
 
 }  // namespace screenshot

@@ -21,6 +21,7 @@
 #include "mojo/public/cpp/bindings/pending_remote.h"
 #include "services/metrics/public/cpp/ukm_source_id.h"
 #include "third_party/blink/public/mojom/loader/referrer.mojom.h"
+#include "ui/base/mojom/window_open_disposition.mojom-forward.h"
 #include "url/origin.h"
 
 class BraveBluetoothDelegate;
@@ -145,7 +146,9 @@ class BraveContentBrowserClient : public ChromeContentBrowserClient {
   content::ContentBrowserClient::WebSocketOptions GetWebSocketOptions(
       content::RenderFrameHost* frame) override;
 
-  bool WillInterceptWebSocket(content::RenderFrameHost* frame) override;
+  bool WillInterceptWebSocket(
+      content::RenderFrameHost* frame,
+      content::BrowserContext* browser_context) override;
 
   void WillCreateWebTransport(
       int process_id,
@@ -186,6 +189,10 @@ class BraveContentBrowserClient : public ChromeContentBrowserClient {
                          const GURL& document_url,
                          blink::mojom::ReferrerPtr* referrer) override;
 
+  void OnNavigationCreated(
+      content::NavigationHandle& navigation,
+      content::RenderFrameHost& current_frame_host) override;
+
   bool IsHandledURL(const GURL& url) override;
 
   std::optional<GURL> GetEffectiveURL(content::BrowserContext* browser_context,
@@ -194,6 +201,8 @@ class BraveContentBrowserClient : public ChromeContentBrowserClient {
       GURL* url,
       content::BrowserContext* browser_context);
   void CreateThrottlesForNavigation(
+      content::NavigationThrottleRegistry& registry) override;
+  void CreateThrottlesForCommitWithoutUrlLoader(
       content::NavigationThrottleRegistry& registry) override;
   std::vector<url::Origin> GetOriginsRequiringDedicatedProcess() override;
   // We use this for the Google Sign-In feature
@@ -205,7 +214,7 @@ class BraveContentBrowserClient : public ChromeContentBrowserClient {
                        const GURL& target_url,
                        const content::Referrer& referrer,
                        const std::string& frame_name,
-                       WindowOpenDisposition disposition,
+                       ui::mojom::WindowOpenDisposition disposition,
                        const blink::mojom::WindowFeatures& features,
                        bool user_gesture,
                        bool opener_suppressed,
@@ -243,6 +252,9 @@ class BraveContentBrowserClient : public ChromeContentBrowserClient {
       const base::CommandLine& command_line,
       int child_process_id,
       content::PosixFileDescriptorInfo* mappings) override;
+  bool IsFileAccessAllowed(const base::FilePath& path,
+                           const base::FilePath& absolute_path,
+                           const base::FilePath& profile_path) override;
 #endif
 
 #if !BUILDFLAG(IS_ANDROID)
@@ -257,6 +269,7 @@ class BraveContentBrowserClient : public ChromeContentBrowserClient {
   template <template <typename> class T>
   void CreateChromeWebSocket(
       content::RenderFrameHost* frame,
+      content::BrowserContext* browser_context,
       const GURL& url,
       const net::SiteForCookies& site_for_cookies,
       const std::optional<std::string>& user_agent,

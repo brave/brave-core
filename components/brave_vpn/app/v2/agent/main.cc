@@ -112,7 +112,7 @@ int main(int argc, char* argv[]) {
   AgentApp agent_app;
   const int exit_code = agent_app.Run();
 
-  // Blocks until running pool tasks have finished, so the IPC server's socket
+  // Blocks until running pool tasks have finished, so the IPC server's endpoint
   // work is not still executing while the process unwinds.
   base::ThreadPoolInstance::Get()->Shutdown();
 

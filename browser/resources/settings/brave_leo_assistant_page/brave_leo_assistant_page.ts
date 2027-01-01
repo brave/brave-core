@@ -3,12 +3,12 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import '/shared/settings/md_select.css.js'
+import '../site_settings/md_select.css.js'
 import 'chrome://resources/brave/leo.bundle.js'
 import {I18nMixin} from 'chrome://resources/cr_elements/i18n_mixin.js'
 import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
-import {WebUiListenerMixin} from '/shared/settings/web_ui_listener_mixin.js'
-import {PrefServiceObserverMixin} from '/shared/settings/prefs2/pref_service_observer_mixin.js'
+import {WebUiListenerMixin} from '../web_ui_listener_mixin.js'
+import {PrefServiceObserverMixin} from '../pref_service_observer_mixin.js'
 import {Router} from '../router.js'
 import {loadTimeData} from '../i18n_setup.js'
 import {routes} from '../route.js';
@@ -62,6 +62,18 @@ class BraveLeoAssistantPageElement extends BraveLeoAssistantPageBase {
           value: () => loadTimeData.getBoolean(
             'isHistoryEmbeddingsFeatureEnabled')
         },
+        isWorkspaceToolsFeatureEnabled_: {
+          type: Boolean,
+          value: () => loadTimeData.getBoolean(
+            'isWorkspaceToolsFeatureEnabled')
+        },
+        // <if expr="enable_local_ai">
+        isOnDeviceSpeechModelAvailable_: {
+          type: Boolean,
+          value: () => loadTimeData.getBoolean(
+            'isOnDeviceSpeechModelAvailable')
+        },
+        // </if>
       }
     }
 
@@ -74,6 +86,10 @@ class BraveLeoAssistantPageElement extends BraveLeoAssistantPageBase {
     declare isHistoryFeatureEnabled_: boolean
     declare isTabOrganizationFeatureEnabled_: boolean
     declare isHistoryEmbeddingsFeatureEnabled_: boolean
+    declare isWorkspaceToolsFeatureEnabled_: boolean
+    // <if expr="enable_local_ai">
+    declare isOnDeviceSpeechModelAvailable_: boolean
+    // </if>
     declare leoAssistantShowOnToolbar_: boolean
     premiumStatus_: PremiumStatus = PremiumStatus.Unknown
     browserProxy_: BraveLeoAssistantBrowserProxy =
@@ -153,7 +169,8 @@ class BraveLeoAssistantPageElement extends BraveLeoAssistantPageBase {
       window.open(this.manageUrl_, "_self", "noopener noreferrer")
     }
 
-    openHistorySettings_() {
+    // Semantic history search and on-device speech recognition are there.
+    openPrivacySettings_() {
       Router.getInstance().navigateTo(routes.PRIVACY)
     }
 

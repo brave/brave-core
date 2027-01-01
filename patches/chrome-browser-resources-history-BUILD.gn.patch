@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/history/BUILD.gn b/chrome/browser/resources/history/BUILD.gn
-index 0148250b82a0f48a47f6f0a0273a60b87f279656..670de2176f8fbe0836d882237c13ffa69ac705de 100644
+index 69f4c74802136d7d959e84c1391ba88d86e0b5e2..1050178d52236c76ed9f4e2f613c8575856fcbd3 100644
 --- a/chrome/browser/resources/history/BUILD.gn
 +++ b/chrome/browser/resources/history/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -20,23 +20,23 @@ index 0148250b82a0f48a47f6f0a0273a60b87f279656..670de2176f8fbe0836d882237c13ffa6
    grd_prefix = "history"
  
    static_files = [
-@@ -54,6 +58,7 @@ build_webui("build") {
+@@ -49,6 +53,7 @@ build_webui("build") {
      "synced_device_manager.html.ts",
      "synced_device_manager.ts",
    ]
 +  ts_files += brave_history_ts_files
-   if (!is_chromeos) {
-     ts_files += [
-       "history_cross_device_signin_promo.html.ts",
-@@ -78,6 +83,7 @@ build_webui("build") {
+   if (is_android) {
+     ts_files += [ "empty_state_illustration.html.ts" ]
+   }
+@@ -79,6 +84,7 @@ build_webui("build") {
      "synced_device_card.css",
      "synced_device_manager.css",
    ]
 +  css_files += brave_history_css_files
    if (!is_chromeos) {
-     css_files += [
-       "history_cross_device_signin_promo.css",
-@@ -86,6 +92,7 @@ build_webui("build") {
+     css_files += [ "history_sync_promo.css" ]
+   }
+@@ -87,6 +93,7 @@ build_webui("build") {
    }
  
    icons_html_files = [ "shared_icons.html" ]

@@ -5,11 +5,10 @@
 
 substitutions:
   - description:
-      Call BuildCommandsForTreeTab at in
-      SessionTabBase::BuildCommandsForBrowser().
+      Call BuildCommandsForTabs at in SessionTabBase::BuildCommandsForBrowser().
     regex:
       re_pattern: |-
         (void SessionServiceBase::BuildCommandsForBrowser\([\s\S]*?\) {)
       replace: |-
         \1
-          BuildCommandsForTreeTab(browser->tab_strip_model(), command_storage_manager());
+          BuildCommandsForTabs(browser->tab_strip_model(), command_storage_manager());

@@ -1,0 +1,66 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Add Brave's adaptive toolbar button variants after `kTabGrouping`.
+
+      These back the extra choices in the "Toolbar shortcut" setting. The
+      variants are persisted to SharedPreferences as integers, so Brave's keep
+      the values they have always had rather than moving to the end of the enum
+      whenever upstream adds a variant of its own.
+
+      Every value is spelled out, and must stay that way:
+      `BraveAdaptiveToolbarSettingsFragmentTest.testSelectShortcuts` asserts
+      each of these numbers so that nothing can shift them silently. The pattern
+      holds upstream's `kTabGrouping = 16` for the same reason — this block has
+      to start at 17 for the enum to stay gapless, as its own comment requires,
+      so a change to that value should fail here rather than quietly leave a gap
+      or a collision.
+
+      `add_enum_entries` does not fit: it appends, which would renumber Brave's
+      variants, and tree-sitter's C++ grammar also rejects the attribute on
+      `kPageSummary [[deprecated]]`, ending the enumerator list there.
+    regex:
+      re_pattern: |-
+        ( *)(kTabGrouping = 16,)
+      replace: |-
+        \1\2
+        \1kBookmarks = 17,
+        \1kHistory = 18,
+        \1kDownloads = 19,
+        \1kPlaylist = 20,
+        \1kLeo = 21,
+        \1kWallet = 22,
+        \1kNews = 23,
+
+  - description: |-
+      Renumber the variants upstream added after `kTabGrouping` past Brave's.
+
+      One substitution each, so a variant that upstream drops or renames fails
+      on its own line. These values are asserted by
+      `BraveAdaptiveToolbarSettingsFragmentTest.testSelectShortcuts` too, which
+      also checks that `kMaxValue` still names the last of them; `kMaxValue`
+      itself needs no change here, since it names `kAskGoogle` rather than a
+      value.
+    regex:
+      re_pattern: |-
+        kGlic = \d+,
+      replace: |-
+        kGlic = 24,
+
+  - description: Renumber `kTtc` past Brave's variants.
+    regex:
+      re_pattern: |-
+        kTtc = \d+,
+      replace: |-
+        kTtc = 25,
+
+  - description: Renumber `kAskGoogle` past Brave's variants.
+    regex:
+      re_pattern: |-
+        kAskGoogle = \d+,
+      replace: |-
+        kAskGoogle = 26,

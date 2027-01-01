@@ -22,8 +22,9 @@ void FakeBrowserEndpoint::OnConnectionStateChanged(
       ConnectionStateUpdate{.state = state, .error_message = error_message});
 }
 
-void FakeBrowserEndpoint::OnSelectedRegionChanged(mojom::VpnRegionPtr region) {
-  selected_region_updates_.push_back(std::move(region));
+void FakeBrowserEndpoint::OnRegionSelectionChanged(
+    mojom::VpnRegionSelectionPtr selection) {
+  region_selection_updates_.push_back(std::move(selection));
 }
 
 void FakeBrowserEndpoint::OnAutoReconnectStateChanged(bool enabled) {
@@ -34,10 +35,8 @@ void FakeBrowserEndpoint::OnSmartProxyRoutingStateChanged(bool enabled) {
   smart_proxy_routing_state_updates_.push_back(enabled);
 }
 
-void FakeBrowserEndpoint::OnAllowLanTrafficStateChanged(bool available,
-                                                        bool enabled) {
-  allow_lan_traffic_state_updates_.push_back(
-      AllowLanTrafficStateUpdate{.available = available, .enabled = enabled});
+void FakeBrowserEndpoint::OnAllowLanTrafficStateChanged(bool enabled) {
+  allow_lan_traffic_state_updates_.push_back(enabled);
 }
 
 void FakeBrowserEndpoint::OnLastHostnameChanged(const std::string& hostname) {

@@ -20,7 +20,6 @@
 #include "brave/components/brave_news/browser/feed_sampling.h"
 #include "brave/components/brave_news/browser/publishers_controller.h"
 #include "brave/components/brave_news/browser/signal_calculator.h"
-#include "brave/components/brave_news/browser/suggestions_controller.h"
 #include "brave/components/brave_news/browser/topics_fetcher.h"
 #include "brave/components/brave_news/common/brave_news.mojom-forward.h"
 #include "brave/components/brave_news/common/subscriptions_snapshot.h"
@@ -31,7 +30,7 @@
 
 namespace brave_news {
 
-using BuildFeedCallback = mojom::BraveNewsController::GetFeedV2Callback;
+using BuildFeedCallback = mojom::BraveNewsController::GetFollowingFeedCallback;
 using GetSignalsCallback = mojom::BraveNewsController::GetSignalsCallback;
 using HashCallback = base::OnceCallback<void(const std::string&)>;
 
@@ -42,7 +41,6 @@ class FeedV2Builder {
   FeedV2Builder(
       PublishersController& publishers_controller,
       ChannelsController& channels_controller,
-      SuggestionsController& suggestions_controller,
       BackgroundHistoryQuerier& history_querier,
       scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
       base::WeakPtr<DirectFeedFetcher::Delegate> direct_feed_fetcher_delegate);
@@ -60,8 +58,6 @@ class FeedV2Builder {
   void BuildPublisherFeed(const SubscriptionsSnapshot& subscriptions,
                           const std::string& publisher_id,
                           BuildFeedCallback callback);
-  void BuildAllFeed(const SubscriptionsSnapshot& subscriptions,
-                    BuildFeedCallback callback);
 
   void GetSignals(const SubscriptionsSnapshot& subscriptions,
                   GetSignalsCallback callback);
@@ -79,7 +75,6 @@ class FeedV2Builder {
   using UpdateCallback = base::OnceClosure;
   struct UpdateSettings {
     bool signals = false;
-    bool suggested_publishers = false;
     bool feed = false;
     bool topics = false;
   };
@@ -128,7 +123,6 @@ class FeedV2Builder {
                                             PickArticles pick_hero,
                                             PickArticles pick_article,
                                             PickArticles pick_peeking);
-  static mojom::FeedV2Ptr GenerateAllFeed(FeedGenerationInfo info);
 
   void UpdateData(const SubscriptionsSnapshot& subscriptions,
                   UpdateSettings settings,
@@ -140,10 +134,6 @@ class FeedV2Builder {
 
   void CalculateSignals();
   void OnCalculatedSignals(Signals signals);
-
-  void GetSuggestedPublisherIds();
-  void OnGotSuggestedPublisherIds(
-      const std::vector<std::string>& suggested_ids);
 
   void GetTopics();
   void OnGotTopics(TopicsResult topics);
@@ -158,7 +148,6 @@ class FeedV2Builder {
 
   raw_ref<PublishersController> publishers_controller_;
   raw_ref<ChannelsController> channels_controller_;
-  raw_ref<SuggestionsController> suggestions_controller_;
 
   FeedFetcher fetcher_;
   TopicsFetcher topics_fetcher_;
@@ -173,7 +162,6 @@ class FeedV2Builder {
   std::string hash_;
 
   Signals signals_;
-  std::vector<std::string> suggested_publisher_ids_;
   TopicsResult topics_;
   size_t subscribed_count_ = 0;
 

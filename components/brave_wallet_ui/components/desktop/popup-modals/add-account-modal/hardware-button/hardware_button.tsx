@@ -4,23 +4,30 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import * as React from 'react'
+import Icon from '@brave/nala/react/icon'
 
 // styles
-import { Row, Column } from '../../../../shared/style'
+import { Text, Row, Column } from '../../../../shared/style'
 import {
   Container,
-  Title,
   ArrowIcon,
   Description,
+  ArrowIconWrapper,
 } from './hardware_button.style'
 
 interface Props {
+  isOnboarding?: boolean
   title: string
   description: string
   onClick: () => void
 }
 
-export const HardwareButton = ({ title, description, onClick }: Props) => {
+export const HardwareButton = ({
+  isOnboarding,
+  title,
+  description,
+  onClick,
+}: Props) => {
   return (
     <Container onClick={onClick}>
       <Row width='100%'>
@@ -30,12 +37,30 @@ export const HardwareButton = ({ title, description, onClick }: Props) => {
         >
           <Row
             justifyContent='space-between'
-            marginBottom='12px'
+            marginBottom={isOnboarding ? '0px' : '12px'}
           >
-            <Title>{title}</Title>
-            <ArrowIcon />
+            <Text
+              variant='heading.h3'
+              textColor='primary'
+              textAlign='left'
+            >
+              {title}
+            </Text>
+            {isOnboarding ? (
+              <ArrowIconWrapper>
+                <Icon name='arrow-right' />
+              </ArrowIconWrapper>
+            ) : (
+              <ArrowIcon />
+            )}
           </Row>
-          <Description>{description}</Description>
+          <Description
+            variant='default.regular'
+            textColor='secondary'
+            textAlign='left'
+          >
+            {description}
+          </Description>
         </Column>
       </Row>
     </Container>

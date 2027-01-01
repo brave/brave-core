@@ -12,7 +12,9 @@ import androidx.annotation.VisibleForTesting;
 
 import org.chromium.base.ApplicationStatus;
 import org.chromium.base.ContextUtils;
+import org.chromium.brave.browser.extensions.BraveAndroidExtensions;
 import org.chromium.chrome.browser.notifications.NotificationPlatformBridge.NotificationIdentifyingAttributes;
+import org.chromium.components.embedder_support.util.UrlConstants;
 
 public class BraveNotificationPlatformBridge {
     private static final int[] EMPTY_VIBRATION_PATTERN = new int[0];
@@ -86,6 +88,14 @@ public class BraveNotificationPlatformBridge {
             ((BraveNotificationBuilder) result)
                     .setIsBraveNotification(
                             identifyingAttributes.notificationType == NotificationType.BRAVE_ADS);
+        }
+
+        // Upstream labels it with the origin, which for an extension shows its id.
+        if (identifyingAttributes.origin.startsWith(UrlConstants.CHROME_EXTENSION_URL_PREFIX)) {
+            String name =
+                    BraveAndroidExtensions.getExtensionName(
+                            identifyingAttributes.origin, identifyingAttributes.profileId);
+            if (name != null) result.setOrigin(name);
         }
 
         return result;
