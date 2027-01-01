@@ -1,0 +1,18 @@
+# Copyright (c) 2027 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Let Brave adjust the prompt's buttons before they are created.
+
+      Brave doesn't support one-time permission grants, so a prompt must never
+      offer "Allow this time": AcceptThisTime() asks for a ONE_TIME content
+      setting that no provider stores. The permission lifetime combobox is
+      offered instead, as in the non-embedded permission prompt bubble.
+    regex:
+      pattern: 'auto buttons_configuration = GetButtonsConfiguration();'
+      replace: |-
+        auto buttons_configuration = BraveReplaceAllowThisTimeWithLifetimeOptions(
+              GetButtonsConfiguration());

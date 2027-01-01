@@ -1,0 +1,22 @@
+diff --git a/chrome/browser/ui/views/permissions/embedded_permission_prompt_base_view.h b/chrome/browser/ui/views/permissions/embedded_permission_prompt_base_view.h
+index b4134be6b51bea7dadb9032a2e4247b2af926bff..efbb93320a04a143dee83817d9b69f59b06cac8a 100644
+--- a/chrome/browser/ui/views/permissions/embedded_permission_prompt_base_view.h
++++ b/chrome/browser/ui/views/permissions/embedded_permission_prompt_base_view.h
+@@ -87,6 +87,8 @@ class EmbeddedPermissionPromptBaseView : public PermissionPromptBaseView,
+                              const gfx::Rect& new_bounds) override;
+   void OnWidgetVisibilityChanged(views::Widget* widget, bool visible) override;
+ 
++  DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kBraveAllowId);
++
+  protected:
+   enum class ButtonType {
+     kAllow = 0,
+@@ -120,6 +122,8 @@ class EmbeddedPermissionPromptBaseView : public PermissionPromptBaseView,
+   virtual std::vector<RequestLineConfiguration> GetRequestLinesConfiguration()
+       const = 0;
+   virtual std::vector<ButtonConfiguration> GetButtonsConfiguration() const = 0;
++  std::vector<ButtonConfiguration> BraveReplaceAllowThisTimeWithLifetimeOptions(
++      std::vector<ButtonConfiguration> buttons);
+   const virtual gfx::VectorIcon& GetIcon() const;
+   virtual bool ShowLoadingIcon() const;
+   virtual bool ShouldShowMediaPreview() const;

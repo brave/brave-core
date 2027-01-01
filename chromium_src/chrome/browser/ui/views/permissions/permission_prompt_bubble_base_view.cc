@@ -11,7 +11,7 @@
 #include "base/check_op.h"
 #include "base/feature_list.h"
 #include "base/memory/raw_ptr.h"
-#include "base/memory/raw_ref.h"
+#include "base/memory/weak_ptr.h"
 #include "brave/browser/ui/geolocation/brave_geolocation_permission_tab_helper.h"
 #include "brave/browser/ui/geolocation/geolocation_utils.h"
 #include "brave/browser/ui/views/dialog_footnote_utils.h"
@@ -19,7 +19,6 @@
 #include "brave/components/constants/url_constants.h"
 #include "brave/components/constants/webui_url_constants.h"
 #include "brave/components/local_ai/buildflags/buildflags.h"
-#include "brave/components/permissions/permission_lifetime_utils.h"
 #include "brave/components/permissions/permission_widevine_utils.h"
 #include "brave/components/vector_icons/vector_icons.h"
 #include "brave/grit/brave_generated_resources.h"
@@ -39,13 +38,11 @@
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/metadata/metadata_header_macros.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
-#include "ui/base/models/combobox_model.h"
 #include "ui/base/models/image_model.h"
 #include "ui/base/ui_base_types.h"
 #include "ui/gfx/text_constants.h"
 #include "ui/views/bubble/bubble_dialog_delegate_view.h"
 #include "ui/views/controls/button/checkbox.h"
-#include "ui/views/controls/combobox/combobox.h"
 #include "ui/views/controls/image_view.h"
 #include "ui/views/controls/label.h"
 #include "ui/views/controls/styled_label.h"
@@ -57,6 +54,13 @@
 #if BUILDFLAG(ENABLE_WIDEVINE)
 #include "brave/browser/widevine/widevine_permission_request.h"
 #endif
+
+// Forward declared to avoid adding a compile-time dependency on Brave's
+// views. Implementation is provided by
+// //brave/browser/ui/views/permissions/permission_lifetime_combobox_util.cc.
+views::View* AddPermissionLifetimeComboboxIfNeeded(
+    views::View* parent,
+    base::WeakPtr<permissions::PermissionPrompt::Delegate> delegate);
 
 namespace {
 
@@ -169,49 +173,6 @@ void AddWidevineFootnoteView(
                                                 urls));
 }
 #endif  // BUILDFLAG(ENABLE_WIDEVINE)
-
-// Custom combobox, shows permission lifetime options and applies selected value
-// to all permissions currently visible in the bubble.
-class PermissionLifetimeCombobox : public views::Combobox,
-                                   public ui::ComboboxModel {
-  METADATA_HEADER(PermissionLifetimeCombobox, views::Combobox)
- public:
-  explicit PermissionLifetimeCombobox(
-      permissions::PermissionPrompt::Delegate& delegate)
-      : delegate_(delegate),
-        lifetime_options_(permissions::CreatePermissionLifetimeOptions()) {
-    SetCallback(base::BindRepeating(&PermissionLifetimeCombobox::OnItemSelected,
-                                    base::Unretained(this)));
-    SetModel(this);
-    OnItemSelected();
-    SetAccessibleName(l10n_util::GetStringUTF16(
-        IDS_PERMISSIONS_BUBBLE_LIFETIME_COMBOBOX_LABEL));
-  }
-
-  PermissionLifetimeCombobox(const PermissionLifetimeCombobox&) = delete;
-  PermissionLifetimeCombobox& operator=(const PermissionLifetimeCombobox&) =
-      delete;
-
-  // ui::ComboboxModel:
-  size_t GetItemCount() const override { return lifetime_options_.size(); }
-
-  std::u16string GetItemAt(size_t index) const override {
-    return lifetime_options_[index].label;
-  }
-
- private:
-  void OnItemSelected() {
-    SetRequestsLifetime(lifetime_options_, GetSelectedIndex().value(),
-                        &*delegate_);
-  }
-
-  const raw_ref<permissions::PermissionPrompt::Delegate, DanglingUntriaged>
-      delegate_;
-  std::vector<permissions::PermissionLifetimeOption> lifetime_options_;
-};
-
-BEGIN_METADATA(PermissionLifetimeCombobox)
-END_METADATA
 
 std::unique_ptr<views::View> CreateGeolocationDescLabel(
     BrowserWindowInterface* browser,
@@ -362,39 +323,6 @@ void AddGeolocationDescriptionIfNeeded(
       },
       bubble_base_view->GetWeakPtr(), browser->GetWeakPtr(),
       enable_high_accuracy));
-}
-
-views::View* AddPermissionLifetimeComboboxIfNeeded(
-    views::BubbleDialogDelegateView* dialog_delegate_view,
-    permissions::PermissionPrompt::Delegate* delegate) {
-  if (!ShouldShowLifetimeOptions(delegate)) {
-    return nullptr;
-  }
-
-  // Create a single line container for a label and a combobox.
-  auto container = std::make_unique<views::View>();
-  container->SetLayoutManager(std::make_unique<views::BoxLayout>(
-      views::BoxLayout::Orientation::kHorizontal, gfx::Insets(),
-      views::LayoutProvider::Get()->GetDistanceMetric(
-          views::DISTANCE_RELATED_BUTTON_HORIZONTAL)));
-
-  // Add the label.
-  auto label = std::make_unique<views::Label>(
-      l10n_util::GetStringUTF16(IDS_PERMISSIONS_BUBBLE_LIFETIME_COMBOBOX_LABEL),
-      views::style::CONTEXT_LABEL, views::style::STYLE_SECONDARY);
-  label->SetMultiLine(true);
-  label->SetHorizontalAlignment(gfx::ALIGN_LEFT);
-  container->AddChildView(std::move(label));
-
-  // Add the combobox.
-  DCHECK(delegate);
-  auto* combobox = container->AddChildView(
-      std::make_unique<PermissionLifetimeCombobox>(*delegate));
-  static_cast<views::BoxLayout*>(container->GetLayoutManager())
-      ->SetFlexForView(combobox, 1);
-
-  // Add the container to the view.
-  return dialog_delegate_view->AddChildView(std::move(container));
 }
 
 void AddFootnoteViewIfNeeded(

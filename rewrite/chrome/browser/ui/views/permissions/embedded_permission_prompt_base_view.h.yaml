@@ -1,0 +1,34 @@
+# Copyright (c) 2027 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Declare the hook that trades "Allow this time" for lifetime options.
+
+      Brave doesn't support one-time permission grants, so embedded prompts
+      offer the permission lifetime combobox instead. The hook is defined in
+      the chromium_src shadow of this class' implementation file, and is
+      called from Init() (see the matching .cc yaml).
+
+      It is declared next to GetButtonsConfiguration(), whose result it
+      rewrites, rather than at the top of the protected section, because
+      ButtonConfiguration is only declared further down the class.
+    add_after_line:
+      line:
+        'virtual std::vector<ButtonConfiguration> GetButtonsConfiguration()
+        const = 0;'
+      code: |2-
+          std::vector<ButtonConfiguration> BraveReplaceAllowThisTimeWithLifetimeOptions(
+              std::vector<ButtonConfiguration> buttons);
+
+  - description: |-
+      Declare an element identifier for Brave's durable "Allow" button.
+
+      A prompt whose only grant button was "Allow this time" gets it turned
+      into a durable "Allow", so the button no longer is the one its view
+      declared an identifier for.
+    add_to_public:
+      class_name: EmbeddedPermissionPromptBaseView
+      code: 'DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kBraveAllowId);'

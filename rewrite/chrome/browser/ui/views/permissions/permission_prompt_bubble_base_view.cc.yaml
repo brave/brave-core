@@ -13,7 +13,7 @@ substitutions:
         BrowserWindowInterface* const brave_browser = GetBrowser();
         AddAdditionalPermissionViewControlsIfNeeded(this, delegate_->Requests());
         auto* permission_lifetime_view =
-            AddPermissionLifetimeComboboxIfNeeded(this, delegate_.get());
+            AddPermissionLifetimeComboboxIfNeeded(this, delegate_);
         AddFootnoteViewIfNeeded(this, delegate_->Requests(), brave_browser);
         if (permission_lifetime_view) {
           set_fixed_width(
