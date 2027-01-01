@@ -23,10 +23,12 @@ source_set("overlay") {
   deps = [
     "//brave/components/vector_icons",
     "//chrome/app/vector_icons",
+    "//chrome/browser/picture_in_picture",
     "//chrome/browser/ui/browser_window",
     "//chrome/browser/ui/color:color_headers",
     "//chrome/browser/ui/views/frame:browser_view_header",
     "//chrome/browser/ui/views/frame:browser_widget",
+    "//content/public/browser",
   ]
 
   if (is_linux) {
