@@ -1800,11 +1800,18 @@ export const transactionEndpoints = ({
     >({
       queryFn: async (arg, api, extraOptions, baseQuery) => {
         const { pageHandler } = baseQuery(undefined).data
-        const { ui } = api.getState() as { ui: { isMobile: boolean } }
-        // Desktop-only: wallet-origin txs confirm in-page. Mobile (Android /
-        // iOS) still opens the native approve panel for all origins.
+        const { ui } = api.getState() as {
+          ui: { isMobile: boolean; isIOS: boolean }
+        }
+        // Core sends both showApprovePanelUI (webui requests) and
+        // showPanel via BraveWalletProviderDelegate (dApp requests). On iOS
+        // that bypasses the Web3 notification gate, so only call
+        // showApprovePanelUI for wallet-origin requests there.
         const isWalletOrigin = !arg.dappOriginInfo
-        if (pageHandler && (ui.isMobile || !isWalletOrigin)) {
+        const shouldShowApprovePanel = ui.isIOS
+          ? isWalletOrigin
+          : ui.isMobile || !isWalletOrigin
+        if (pageHandler && shouldShowApprovePanel) {
           pageHandler.showApprovePanelUI()
         }
         return {
