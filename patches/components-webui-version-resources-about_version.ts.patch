@@ -1,0 +1,25 @@
+diff --git a/components/webui/version/resources/about_version.ts b/components/webui/version/resources/about_version.ts
+index 105c2e28e6ecdab82246a67cca35a512681c4a1d..57c739f16b945db90f8e3578858a38bd04285b53 100644
+--- a/components/webui/version/resources/about_version.ts
++++ b/components/webui/version/resources/about_version.ts
+@@ -133,8 +133,18 @@ function returnCustomizationId(response: {[customizationId: string]: unknown}) {
+ // </if>
+ 
+ async function copyVersionToClipboard() {
+-  await navigator.clipboard.writeText(
+-      getRequiredElement('copy-content').innerText);
++  const version = getRequiredElement('copy-content').innerText.trim();
++  const revision = loadTimeData.getString('cl');
++  const details = [
++    `${loadTimeData.getString('application_label')}: ${version}`,
++    `${loadTimeData.getString('revision')}: ${revision}`,
++  ];
++  const os = document.querySelector<HTMLElement>('#copy-os-content');
++  if (os) {
++    const osName = loadTimeData.getString('os_name');
++    details.push(`${osName}: ${os.innerText.trim()}`);
++  }
++  await navigator.clipboard.writeText(details.join('\n'));
+   announceCopy('copy_notice');
+ }
+ 
