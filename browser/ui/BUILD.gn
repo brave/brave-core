@@ -1038,6 +1038,7 @@ source_set("ui") {
       "//brave/browser/ui/views/infobars",
       "//brave/browser/ui/views/overlay",
       "//brave/browser/ui/views/page_info",
+      "//brave/browser/ui/views/permissions",
       "//ui/views/controls/webview",
     ]
   }

@@ -1,0 +1,14 @@
+diff --git a/chrome/browser/ui/views/permissions/embedded_permission_prompt_base_view.cc b/chrome/browser/ui/views/permissions/embedded_permission_prompt_base_view.cc
+index 841722cbc4e06865559beed4a70d11acb0403368..4fb53db751038ffba66e12d6d990e7aba2aa8c87 100644
+--- a/chrome/browser/ui/views/permissions/embedded_permission_prompt_base_view.cc
++++ b/chrome/browser/ui/views/permissions/embedded_permission_prompt_base_view.cc
+@@ -381,7 +381,8 @@ void EmbeddedPermissionPromptBaseView::Init() {
+       views::BoxLayout::Orientation::kVertical, gfx::Insets(),
+       DISTANCE_BUTTON_VERTICAL));
+ 
+-  auto buttons_configuration = GetButtonsConfiguration();
++  auto buttons_configuration = BraveReplaceAllowThisTimeWithLifetimeOptions(
++      GetButtonsConfiguration());
+ 
+   for (auto& button : buttons_configuration) {
+     AddButton(*buttons_container, button);

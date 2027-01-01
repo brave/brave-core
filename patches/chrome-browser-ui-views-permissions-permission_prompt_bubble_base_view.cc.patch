@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.cc b/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.cc
-index ce603d5375a2a90756d126d1442a4769261e8a00..88783c89b1469e0dfa96db4c4f824259a8ae7081 100644
+index ce603d5375a2a90756d126d1442a4769261e8a00..b6c8c31463c801670ebfe2f9b778eea157e03e2e 100644
 --- a/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.cc
 +++ b/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.cc
 @@ -90,6 +90,7 @@ PermissionPromptBubbleBaseView::~PermissionPromptBubbleBaseView() = default;
@@ -18,7 +18,7 @@ index ce603d5375a2a90756d126d1442a4769261e8a00..88783c89b1469e0dfa96db4c4f824259
 +  BrowserWindowInterface* const brave_browser = GetBrowser();
 +  AddAdditionalPermissionViewControlsIfNeeded(this, delegate_->Requests());
 +  auto* permission_lifetime_view =
-+      AddPermissionLifetimeComboboxIfNeeded(this, delegate_.get());
++      AddPermissionLifetimeComboboxIfNeeded(this, delegate_);
 +  AddFootnoteViewIfNeeded(this, delegate_->Requests(), brave_browser);
 +  if (permission_lifetime_view) {
 +    set_fixed_width(

@@ -3,6 +3,61 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+source_set("permissions") {
+  sources = [
+    "permission_lifetime_combobox_util.cc",
+    "permission_lifetime_combobox_util.h",
+    "permission_lifetime_combobox_view.cc",
+    "permission_lifetime_combobox_view.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//components/permissions",
+    "//ui/base",
+    "//ui/views",
+  ]
+
+  deps = [
+    "//brave/components/resources:strings_grit",
+    "//ui/gfx",
+  ]
+}
+
+source_set("interactive_ui_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  sources = [ "embedded_permission_prompt_interactive_uitest.cc" ]
+
+  deps = [
+    ":permissions",
+    "//base",
+    "//base/test:test_support",
+    "//chrome/browser/content_settings",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/views",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//chrome/browser/ui/views/permissions",
+    "//chrome/test:test_support",
+    "//chrome/test/interaction",
+    "//components/content_settings/core/browser",
+    "//components/content_settings/core/common",
+    "//components/permissions",
+    "//components/strings:components_strings",
+    "//content/test:test_support",
+    "//net:test_support",
+    "//services/device/public/cpp:test_support",
+    "//services/device/public/mojom",
+    "//testing/gtest",
+    "//third_party/blink/public/common",
+    "//ui/base",
+    "//ui/base/interaction:test_support",
+    "//ui/views",
+    "//url",
+  ]
+}
+
 source_set("browser_tests") {
   testonly = true
   defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
