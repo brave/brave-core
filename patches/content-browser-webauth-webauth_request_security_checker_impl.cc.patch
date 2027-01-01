@@ -1,0 +1,14 @@
+diff --git a/content/browser/webauth/webauth_request_security_checker_impl.cc b/content/browser/webauth/webauth_request_security_checker_impl.cc
+index acbf6ffc8f4ff2d80058733d4f84b41272066899..2f21de511ca92731d97ebf96ee36f3bca8686478 100644
+--- a/content/browser/webauth/webauth_request_security_checker_impl.cc
++++ b/content/browser/webauth/webauth_request_security_checker_impl.cc
+@@ -297,7 +297,8 @@ WebAuthRequestSecurityCheckerImpl::ValidateDomainAndRelyingPartyID(
+              webauthn::ValidationStatus status) {
+             std::move(callback).Run(ToAuthenticatorStatus(status));
+           },
+-          std::move(callback)));
++          std::move(callback)),
++      render_frame_host_->GetIsolationInfoForSubresources());
+ }
+ 
+ blink::mojom::AuthenticatorStatus

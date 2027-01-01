@@ -1,0 +1,27 @@
+diff --git a/components/webauthn/core/browser/remote_validation.cc b/components/webauthn/core/browser/remote_validation.cc
+index c02c0849ef8de0b8177bda9800fb4959d634e0e7..e30ca1272af19f53320d01868318852638a2118a 100644
+--- a/components/webauthn/core/browser/remote_validation.cc
++++ b/components/webauthn/core/browser/remote_validation.cc
+@@ -78,7 +78,8 @@ std::unique_ptr<RemoteValidation> RemoteValidation::Create(
+     std::vector<network::mojom::ContentSecurityPolicyPtr>
+         content_security_policies,
+     base::OnceClosure log_use_counter_callback,
+-    base::OnceCallback<void(ValidationStatus)> callback) {
++    base::OnceCallback<void(ValidationStatus)> callback,
++    const net::IsolationInfo& isolation_info) {
+   if (!url_loader_factory) {
+     std::move(callback).Run(ValidationStatus::kBadRelyingPartyId);
+     return nullptr;
+@@ -94,6 +95,12 @@ std::unique_ptr<RemoteValidation> RemoteValidation::Create(
+   auto network_request = std::make_unique<network::ResourceRequest>();
+   network_request->url = *well_known_url;
+   network_request->credentials_mode = network::mojom::CredentialsMode::kOmit;
++  // Use the requesting frame's isolation info, as for its other subresources.
++  // Otherwise it would be derived from the RP ID's origin.
++  if (!isolation_info.IsEmpty()) {
++    network_request->trusted_params.emplace();
++    network_request->trusted_params->isolation_info = isolation_info;
++  }
+ 
+   std::unique_ptr<RemoteValidation> validation(new RemoteValidation(
+       caller_origin, std::move(content_security_policies),

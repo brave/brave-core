@@ -1,0 +1,23 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Let callers of Create pass the isolation info to use for the fetch.
+
+      It defaults to empty for callers that have no frame to take it from.
+    regex:
+      re_pattern:
+        '(static std::unique_ptr<RemoteValidation>
+        Create\(.*?ValidationStatus\)> callback)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1,
+              const net::IsolationInfo& isolation_info = net::IsolationInfo()
+
+  - description: 'Include the header for the new parameter.'
+    add_include:
+      header:
+        - net/base/isolation_info.h
