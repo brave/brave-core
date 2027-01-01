@@ -206,3 +206,112 @@ files, so a missing dep shows up only at link time.
   build before uploading.
 - Remember platform-only consumers (`.mm`, `is_win`, `is_android`) are invisible
   to a Linux `gn check`.
+
+---
+
+<a id="MOD-009"></a>
+
+## ✅ Prefer `@ServiceImpl` Over Compiling New Java Into `chrome_java`
+
+**When new Brave helper or feature Java code needs
+`//chrome/android:chrome_java` and is also called from code compiled into
+`chrome_java` (including patched upstream classes), prefer inverting the
+dependency with `ServiceLoaderUtil` and `@ServiceImpl` over adding the file to
+`brave_java_sources`.** Java has no equivalent of
+`allow_circular_includes_from`: javac compiles each target against the jars of
+its deps, so a GN cycle cannot build. Compiling the file into `chrome_java`
+avoids the cycle but grows the monolith and hides the dependency.
+
+1. Put an interface in a small target that does not depend on `chrome_java`, and
+   add that target to `brave_chrome_java_deps`. Callers in `chrome_java` look up
+   the implementation with `ServiceLoaderUtil.maybeCreate()`.
+2. Put the implementation in a separate target that depends on `chrome_java`,
+   annotate it with `@ServiceImpl(TheInterface.class)`, and add the target to
+   `brave_chrome_all_java_deps` (deps of `//chrome/android:chrome_all_java`).
+   **NEVER add a target that depends on `chrome_java` to
+   `brave_chrome_java_deps`**; that is a cycle and will not build.
+
+```gn
+# ❌ WRONG - compile new feature logic into chrome_java to dodge the cycle
+# browser/my_feature/android/java_sources.gni (appended to brave_java_sources)
+brave_my_feature_java_sources = [ "../../brave/browser/my_feature/android/java/src/org/chromium/chrome/browser/my_feature/MyFeatureTiles.java" ]
+```
+
+```gn
+# ✅ CORRECT - interface below chrome_java, implementation above it
+# browser/my_feature/android/BUILD.gn
+android_library("public_java") {
+  sources = [ "java/src/org/chromium/chrome/browser/my_feature/MyFeatureTilesDelegate.java" ]
+  deps = [
+    "//base:service_loader_java",
+    "//build/android:build_java",
+  ]
+}
+
+android_library("java") {
+  sources = [ "java/src/org/chromium/chrome/browser/my_feature/MyFeatureTilesDelegateImpl.java" ]
+  deps = [
+    ":public_java",
+    "//build/android:build_java",
+    "//chrome/android:chrome_java",
+  ]
+}
+
+# build/android/config.gni (after the existing list definitions)
+brave_chrome_java_deps += [ "//brave/browser/my_feature/android:public_java" ]
+brave_chrome_all_java_deps += [ "//brave/browser/my_feature/android:java" ]
+```
+
+```java
+// MyFeatureTilesDelegate.java (:public_java)
+@NullMarked
+public interface MyFeatureTilesDelegate {
+    static @Nullable MyFeatureTilesDelegate getInstance() {
+        return ServiceLoaderUtil.maybeCreate(MyFeatureTilesDelegate.class);
+    }
+
+    void addTo(ViewGroup parent);
+}
+
+// MyFeatureTilesDelegateImpl.java (:java) - may use any chrome_java class
+@ServiceImpl(MyFeatureTilesDelegate.class)
+@NullMarked
+public class MyFeatureTilesDelegateImpl implements MyFeatureTilesDelegate {
+    @Override
+    public void addTo(ViewGroup parent) { ... }
+}
+
+// Caller in chrome_java (e.g. a patched upstream class)
+MyFeatureTilesDelegate delegate = MyFeatureTilesDelegate.getInstance();
+if (delegate != null) {
+    delegate.addTo(parent);
+}
+```
+
+- The interface's signatures MUST NOT use types from `chrome_java`. Pass
+  lower-level types (`View`, `ViewGroup`, `Context`, callbacks) instead.
+- The `@ServiceImpl` class must be public with a public no-arg constructor, and
+  each interface must have exactly one implementation in the build.
+- `maybeCreate()` returns `null` when no implementation is in the build, so
+  callers must handle `null`. Test targets find the implementation only if they
+  depend on its target; otherwise inject one with
+  `ServiceLoaderUtil.setInstanceForTesting()`.
+- R8 replaces the lookup with a direct constructor call (or `null`) in release
+  builds, so there is no reflection cost.
+
+Upstream uses this pattern to keep modularized code from depending on
+`chrome_java`: the `PrintingDelegate` interface lives in the small
+`//chrome/browser/printing/android:java` target, `PrintingDelegateImpl` in
+`chrome_java` is annotated with `@ServiceImpl`, and callers look it up with
+`ServiceLoaderUtil`.
+
+**Exception: NEVER flag Brave subclasses of upstream `chrome_java` classes (e.g.
+`BraveActivity`, `BraveBookmarkActivity`) that are swapped in by bytecode
+rewriting or patches.** These replace upstream classes and must be compiled into
+`chrome_java` through `brave_java_sources`.
+
+**Fallback:** when the interface cannot avoid upstream `chrome_java` types (for
+example, a method that takes upstream tile or layout classes) and redesigning
+around lower-level types is not practical, adding the file to
+`brave_java_sources` is acceptable. Add a comment in the `.gni` naming the cycle
+so it can be untangled later.
