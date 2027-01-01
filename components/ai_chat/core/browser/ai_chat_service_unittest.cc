@@ -28,6 +28,7 @@
 #include "base/memory/raw_ref.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/memory/weak_ptr.h"
+#include "base/strings/strcat.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/task/thread_pool.h"
@@ -450,10 +451,11 @@ EngineConsumer::GenerationCompletedCallback StartGeneration(
   return done.Take();
 }
 
+// Ends the response with text, as an empty response is an error.
 void CompleteGeneration(EngineConsumer::GenerationCompletedCallback resolve) {
   std::move(resolve).Run(base::ok(EngineConsumer::GenerationResultData(
       mojom::ConversationEntryEvent::NewCompletionEvent(
-          mojom::CompletionEvent::New("")),
+          mojom::CompletionEvent::New("Answer")),
       std::nullopt)));
 }
 
@@ -481,6 +483,16 @@ mojom::ConversationEntryEventPtr ToolUseNeedingPermission() {
                                           std::nullopt, std::nullopt,
                                           /*supports_allow_session=*/false),
           false));
+}
+
+// The user choice tool, offering |choice_type| choices.
+mojom::ConversationEntryEventPtr UserChoice(std::string_view choice_type) {
+  return mojom::ConversationEntryEvent::NewToolUseEvent(
+      mojom::ToolUseEvent::New(
+          mojom::kUserChoiceToolName, "tool_id_1",
+          base::StrCat({R"({"choice_type": ")", choice_type,
+                        R"(", "choices": ["Python", "C++"]})"}),
+          std::nullopt, std::nullopt, nullptr, false));
 }
 
 }  // namespace
@@ -3078,7 +3090,7 @@ TEST_P(AIChatServiceUnitTest,
 }
 
 TEST_P(AIChatServiceUnitTest,
-       GenerationState_AwaitingUserInput_WhenToolAsksPermission) {
+       GenerationState_AwaitingPermission_WhenToolAsksPermission) {
   ConversationHandler* handler = CreateConversation();
   auto* provider =
       handler->AddToolProviderForTesting(std::make_unique<MockToolProvider>());
@@ -3096,7 +3108,7 @@ TEST_P(AIChatServiceUnitTest,
   auto resolve = StartGeneration(handler, *client_, ToolUse());
   ExpectGenerationState(
       *client_, handler->get_conversation_uuid(),
-      mojom::ConversationGenerationState::kAwaitingUserInput,
+      mojom::ConversationGenerationState::kAwaitingPermission,
       base::BindOnce(&CompleteGeneration, std::move(resolve)));
   EXPECT_TRUE(handler->IsAwaitingUserInput());
 }
@@ -3119,22 +3131,23 @@ TEST_P(AIChatServiceUnitTest,
 }
 
 TEST_P(AIChatServiceUnitTest,
-       GenerationState_AwaitingUserInput_WhenBackgroundToolNeedsPermission) {
+       GenerationState_AwaitingPermission_WhenBackgroundToolNeedsPermission) {
   ConversationHandler* handler = CreateConversation();
   auto resolve = StartGeneration(handler, *client_, ToolUseNeedingPermission());
   ExpectGenerationState(
       *client_, handler->get_conversation_uuid(),
-      mojom::ConversationGenerationState::kAwaitingUserInput,
+      mojom::ConversationGenerationState::kAwaitingPermission,
       base::BindOnce(&CompleteGeneration, std::move(resolve)));
   EXPECT_TRUE(handler->IsAwaitingUserInput());
 }
 
-TEST_P(AIChatServiceUnitTest, GenerationState_ViewingClearsAwaitingUserInput) {
+TEST_P(AIChatServiceUnitTest,
+       GenerationState_AwaitingUserReply_WhenAssistantAsksQuestion) {
   ConversationHandler* handler = CreateConversation();
   const std::string uuid = handler->get_conversation_uuid();
-  auto resolve = StartGeneration(handler, *client_, ToolUseNeedingPermission());
+  auto resolve = StartGeneration(handler, *client_, UserChoice("preference"));
   ExpectGenerationState(
-      *client_, uuid, mojom::ConversationGenerationState::kAwaitingUserInput,
+      *client_, uuid, mojom::ConversationGenerationState::kAwaitingUserReply,
       base::BindOnce(&CompleteGeneration, std::move(resolve)));
 
   std::unique_ptr<MockConversationHandlerClient> client;
@@ -3144,7 +3157,67 @@ TEST_P(AIChatServiceUnitTest, GenerationState_ViewingClearsAwaitingUserInput) {
 }
 
 TEST_P(AIChatServiceUnitTest,
-       GenerationState_LeavingUnansweredChallengeFlagsAwaitingUserInput) {
+       GenerationState_FollowUpSuggestionsAreNotAwaitingUserReply) {
+  ConversationHandler* handler = CreateConversation();
+  auto resolve = StartGeneration(handler, *client_, UserChoice("follow_up"));
+  ExpectGenerationState(
+      *client_, handler->get_conversation_uuid(),
+      mojom::ConversationGenerationState::kCompletedNotViewed,
+      base::BindOnce(&CompleteGeneration, std::move(resolve)));
+}
+
+TEST_P(AIChatServiceUnitTest, GenerationState_Failed_WhenGenerationErrors) {
+  ConversationHandler* handler = CreateConversation();
+  const std::string uuid = handler->get_conversation_uuid();
+  auto resolve = StartGeneration(handler, *client_);
+  ExpectGenerationState(
+      *client_, uuid, mojom::ConversationGenerationState::kFailed,
+      base::BindLambdaForTesting([&] {
+        std::move(resolve).Run(
+            base::unexpected(mojom::APIError::RateLimitReached));
+      }));
+
+  std::unique_ptr<MockConversationHandlerClient> client;
+  ExpectGenerationIdle(*client_, uuid, base::BindLambdaForTesting([&] {
+    client = CreateVisibleConversationClient(handler);
+  }));
+}
+
+// A turn submitted outside the WebUI (e.g. the context menu) isn't blocked by
+// an earlier error, and shouldn't be shown as failed when it succeeds.
+TEST_P(AIChatServiceUnitTest, GenerationState_SuccessAfterFailureIsNotFailed) {
+  ConversationHandler* handler = CreateConversation();
+  const std::string uuid = handler->get_conversation_uuid();
+  auto resolve = StartGeneration(handler, *client_);
+  ExpectGenerationState(
+      *client_, uuid, mojom::ConversationGenerationState::kFailed,
+      base::BindLambdaForTesting([&] {
+        std::move(resolve).Run(
+            base::unexpected(mojom::APIError::RateLimitReached));
+      }));
+
+  resolve = StartGeneration(handler, *client_);
+  ExpectGenerationState(
+      *client_, uuid, mojom::ConversationGenerationState::kCompletedNotViewed,
+      base::BindOnce(&CompleteGeneration, std::move(resolve)));
+}
+
+TEST_P(AIChatServiceUnitTest, GenerationState_ViewingClearsAwaitingPermission) {
+  ConversationHandler* handler = CreateConversation();
+  const std::string uuid = handler->get_conversation_uuid();
+  auto resolve = StartGeneration(handler, *client_, ToolUseNeedingPermission());
+  ExpectGenerationState(
+      *client_, uuid, mojom::ConversationGenerationState::kAwaitingPermission,
+      base::BindOnce(&CompleteGeneration, std::move(resolve)));
+
+  std::unique_ptr<MockConversationHandlerClient> client;
+  ExpectGenerationIdle(*client_, uuid, base::BindLambdaForTesting([&] {
+    client = CreateVisibleConversationClient(handler);
+  }));
+}
+
+TEST_P(AIChatServiceUnitTest,
+       GenerationState_LeavingUnansweredChallengeFlagsAwaitingPermission) {
   ConversationHandler* handler = CreateConversation();
   const std::string uuid = handler->get_conversation_uuid();
   auto client = CreateVisibleConversationClient(handler);
@@ -3155,7 +3228,7 @@ TEST_P(AIChatServiceUnitTest,
 
   // Leaving without answering it does.
   ExpectGenerationState(*client_, uuid,
-                        mojom::ConversationGenerationState::kAwaitingUserInput,
+                        mojom::ConversationGenerationState::kAwaitingPermission,
                         base::BindLambdaForTesting([&] { client.reset(); }));
 }
 
@@ -3176,7 +3249,7 @@ TEST_P(AIChatServiceUnitTest,
 
   auto resolve = StartGeneration(handler, *client_, ToolUseNeedingPermission());
   ExpectGenerationState(
-      *client_, uuid, mojom::ConversationGenerationState::kAwaitingUserInput,
+      *client_, uuid, mojom::ConversationGenerationState::kAwaitingPermission,
       base::BindOnce(&CompleteGeneration, std::move(resolve)));
   std::unique_ptr<MockConversationHandlerClient> client;
   ExpectGenerationIdle(*client_, uuid, base::BindLambdaForTesting([&] {
@@ -3198,7 +3271,7 @@ TEST_P(AIChatServiceUnitTest, GenerationState_StoppedChallengeIsNotAwaiting) {
   auto resolve = StartGeneration(handler, *client_, ToolUseNeedingPermission());
   ExpectGenerationState(
       *client_, handler->get_conversation_uuid(),
-      mojom::ConversationGenerationState::kAwaitingUserInput,
+      mojom::ConversationGenerationState::kAwaitingPermission,
       base::BindOnce(&CompleteGeneration, std::move(resolve)));
 
   // Stopping happens from an open conversation. A stopped task won't
@@ -3248,7 +3321,7 @@ TEST_P(AIChatServiceUnitTest,
   // to approve.
   ExpectGenerationState(
       *client_, handler->get_conversation_uuid(),
-      mojom::ConversationGenerationState::kCompletedNotViewed,
+      mojom::ConversationGenerationState::kFailed,
       base::BindLambdaForTesting([&] {
         std::move(resolve_post_tool)
             .Run(base::unexpected(mojom::APIError::InternalError));
@@ -3304,12 +3377,12 @@ TEST_P(AIChatServiceUnitTest,
   }));
 }
 
-TEST_P(AIChatServiceUnitTest, GenerationState_AwaitingUserInputIsNotUnloaded) {
+TEST_P(AIChatServiceUnitTest, GenerationState_AwaitingPermissionIsNotUnloaded) {
   ConversationHandler* handler = CreateConversation();
   auto resolve = StartGeneration(handler, *client_, ToolUseNeedingPermission());
   ExpectGenerationState(
       *client_, handler->get_conversation_uuid(),
-      mojom::ConversationGenerationState::kAwaitingUserInput,
+      mojom::ConversationGenerationState::kAwaitingPermission,
       base::BindOnce(&CompleteGeneration, std::move(resolve)));
 
   // Unloading would drop the unpersisted permission challenge.
@@ -3430,7 +3503,7 @@ TEST_P(AIChatServiceUnitTest, Notification_NeedsApprovalOnToolRequest) {
   EXPECT_CALL(*notifications,
               ShowCompletionNotification(uuid, _, /*needs_approval=*/true));
   ExpectGenerationState(
-      *client_, uuid, mojom::ConversationGenerationState::kAwaitingUserInput,
+      *client_, uuid, mojom::ConversationGenerationState::kAwaitingPermission,
       base::BindOnce(&CompleteGeneration, std::move(resolve)));
 
   // Opening the conversation to answer the request closes the notification.
@@ -3619,7 +3692,7 @@ TEST_P(AIChatServiceUnitTest,
 }
 
 TEST_P(AIChatServiceUnitTest,
-       GenerationState_AwaitingUserInput_WhenHiddenClientToolNeedsPermission) {
+       GenerationState_AwaitingPermission_WhenHiddenClientToolNeedsPermission) {
   auto* notifications = SetMockNotificationDelegate(*ai_chat_service_);
   EXPECT_CALL(*notifications,
               ShowCompletionNotification(_, _, /*needs_approval=*/true));
@@ -3631,12 +3704,12 @@ TEST_P(AIChatServiceUnitTest,
   auto resolve = StartGeneration(handler, *client_, ToolUseNeedingPermission());
   ExpectGenerationState(
       *client_, handler->get_conversation_uuid(),
-      mojom::ConversationGenerationState::kAwaitingUserInput,
+      mojom::ConversationGenerationState::kAwaitingPermission,
       base::BindOnce(&CompleteGeneration, std::move(resolve)));
 }
 
 TEST_P(AIChatServiceUnitTest,
-       GenerationState_HidingUnansweredChallengeFlagsAwaitingUserInput) {
+       GenerationState_HidingUnansweredChallengeFlagsAwaitingPermission) {
   ConversationHandler* handler = CreateConversation();
   const std::string uuid = handler->get_conversation_uuid();
   auto client = CreateVisibleConversationClient(handler);
@@ -3647,7 +3720,7 @@ TEST_P(AIChatServiceUnitTest,
   // Hiding it without answering the challenge, while it stays connected,
   // flags it like leaving does.
   ExpectGenerationState(
-      *client_, uuid, mojom::ConversationGenerationState::kAwaitingUserInput,
+      *client_, uuid, mojom::ConversationGenerationState::kAwaitingPermission,
       base::BindLambdaForTesting([&] { client->SetVisible(false); }));
   EXPECT_TRUE(handler->IsAnyClientConnected());
 }

@@ -1628,7 +1628,7 @@ void AIChatService::OnClientVisibilityChanged(ConversationHandler* handler) {
   } else if (handler->IsAwaitingUserInput() &&
              !conversation_generation_state_.contains(uuid)) {
     conversation_generation_state_[uuid] =
-        mojom::ConversationGenerationState::kAwaitingUserInput;
+        mojom::ConversationGenerationState::kAwaitingPermission;
     NotifyConversationGenerationStateChanged();
   }
 }
@@ -1833,9 +1833,7 @@ void AIChatService::NotifyConversationGenerationStateChanged() {
   }
   base::EraseIf(notified_conversations_, [this](const std::string& uuid) {
     const auto* state = base::FindOrNull(conversation_generation_state_, uuid);
-    if (state &&
-        (*state == mojom::ConversationGenerationState::kCompletedNotViewed ||
-         *state == mojom::ConversationGenerationState::kAwaitingUserInput)) {
+    if (state && *state != mojom::ConversationGenerationState::kGenerating) {
       return false;
     }
     notification_delegate_->CloseCompletionNotification(uuid);
@@ -1861,9 +1859,15 @@ void AIChatService::MaybeMarkGenerationComplete(ConversationHandler* handler) {
     return;
   }
   const bool needs_approval = handler->IsAwaitingUserInput();
-  it->second = needs_approval
-                   ? mojom::ConversationGenerationState::kAwaitingUserInput
-                   : mojom::ConversationGenerationState::kCompletedNotViewed;
+  if (needs_approval) {
+    it->second = mojom::ConversationGenerationState::kAwaitingPermission;
+  } else if (handler->current_error() != mojom::APIError::None) {
+    it->second = mojom::ConversationGenerationState::kFailed;
+  } else if (handler->IsAwaitingUserReply()) {
+    it->second = mojom::ConversationGenerationState::kAwaitingUserReply;
+  } else {
+    it->second = mojom::ConversationGenerationState::kCompletedNotViewed;
+  }
   NotifyConversationGenerationStateChanged();
   ShowCompletionNotification(conversation_uuid, needs_approval);
 }

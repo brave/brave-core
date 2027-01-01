@@ -24,6 +24,87 @@ import ProgressRing from '@brave/nala/react/progressRing'
 // The maximum number of workspaces shown in the recent workspaces section.
 const MAX_RECENT_WORKSPACES = 5
 
+interface RowState {
+  className: string
+  icon: string
+  label: string
+}
+
+// Background states that tint the row and show an icon.
+const ROW_STATES: Partial<Record<Mojom.ConversationGenerationState, RowState>> =
+  {
+    [Mojom.ConversationGenerationState.kAwaitingPermission]: {
+      className: styles.isAwaitingPermission,
+      icon: 'warning-triangle-filled',
+      label: S.AI_CHAT_CONVERSATION_LIST_NEEDS_APPROVAL,
+    },
+    [Mojom.ConversationGenerationState.kAwaitingUserReply]: {
+      className: styles.isAwaitingUserReply,
+      icon: 'help-filled',
+      label: S.AI_CHAT_CONVERSATION_LIST_NEEDS_REPLY,
+    },
+    [Mojom.ConversationGenerationState.kFailed]: {
+      className: styles.isFailed,
+      icon: 'warning-octagon-filled',
+      label: S.AI_CHAT_CONVERSATION_LIST_FAILED,
+    },
+  }
+
+function getRowState(
+  state: Mojom.ConversationGenerationState | undefined,
+): RowState | undefined {
+  return state === undefined ? undefined : ROW_STATES[state]
+}
+
+// Two classes running the same bloom under different animation names, so a
+// second state change restarts it rather than continuing the first.
+const BLOOM_CLASSES = [styles.bloomA, styles.bloomB]
+
+// Blooms the row when its conversation enters a tinted state while the row
+// shows its state. Not on mount, on the first states the page receives, when
+// the row starts showing its state again or when the user prefers reduced
+// motion. Returns the class to apply and a handler that clears it once the
+// bloom ends.
+function useRowStateBloom(
+  rowState: RowState | undefined,
+  hasGenerationStates: boolean,
+  isStateShown: boolean,
+) {
+  const previous = React.useRef<RowState | undefined>(undefined)
+  const hasBaseline = React.useRef(false)
+  const [bloom, setBloom] = React.useState<number>()
+
+  React.useLayoutEffect(() => {
+    if (!hasGenerationStates) {
+      return
+    }
+    const entered =
+      hasBaseline.current && !!rowState && rowState !== previous.current
+    hasBaseline.current = true
+    previous.current = rowState
+    if (
+      !entered
+      || !isStateShown
+      || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      setBloom(undefined)
+      return
+    }
+    setBloom((current) => (current === 0 ? 1 : 0))
+  }, [rowState, hasGenerationStates, isStateShown])
+
+  const onAnimationEnd = (e: React.AnimationEvent) => {
+    if (e.target === e.currentTarget) {
+      setBloom(undefined)
+    }
+  }
+
+  return {
+    bloomClass: bloom === undefined ? undefined : BLOOM_CLASSES[bloom],
+    onAnimationEnd,
+  }
+}
+
 interface SimpleInputProps {
   text?: string
   onSubmit?: (value: string) => void
@@ -147,10 +228,16 @@ function ConversationItem(props: ConversationItemProps) {
 
   // The open conversation shows its own progress, so it gets no indicator
   // unless the list is covering it.
-  const shownGenerationState =
-    isActive && !itemState.coversConversation
-      ? undefined
-      : itemState.generationStates?.[uuid]
+  const isStateShown = !isActive || itemState.coversConversation
+  const shownGenerationState = isStateShown
+    ? itemState.generationStates?.[uuid]
+    : undefined
+  const rowState = getRowState(shownGenerationState)
+  const { bloomClass, onAnimationEnd } = useRowStateBloom(
+    getRowState(itemState.generationStates?.[uuid]),
+    itemState.generationStates !== undefined,
+    isStateShown,
+  )
 
   return (
     <li>
@@ -159,6 +246,7 @@ function ConversationItem(props: ConversationItemProps) {
           styles.navItem,
           isActive && styles.navItemActive,
           isOptionsMenuOpen && styles.isOptionsMenuOpen,
+          rowState?.className,
         )}
         onClick={(e) => {
           if (isEditing) {
@@ -171,7 +259,10 @@ function ConversationItem(props: ConversationItemProps) {
         href={`/${uuid}`}
         data-testid={`conversation-item-${uuid}`}
       >
-        <div className={styles.displayTitle}>
+        <div
+          className={classnames(styles.displayTitle, bloomClass)}
+          onAnimationEnd={onAnimationEnd}
+        >
           <div className={styles.displayTitleContent}>
             <div
               className={styles.text}
@@ -204,16 +295,15 @@ function ConversationItem(props: ConversationItemProps) {
               role='img'
             />
           )}
-          {shownGenerationState
-            === Mojom.ConversationGenerationState.kAwaitingUserInput && (
+          {rowState && (
             <span
-              className={styles.awaitingUserInputIndicator}
-              data-testid='awaiting-user-input-indicator'
-              aria-label={getLocale(S.AI_CHAT_CONVERSATION_LIST_NEEDS_APPROVAL)}
-              title={getLocale(S.AI_CHAT_CONVERSATION_LIST_NEEDS_APPROVAL)}
+              className={styles.rowStateIndicator}
+              data-testid='row-state-indicator'
+              aria-label={getLocale(rowState.label)}
+              title={getLocale(rowState.label)}
               role='img'
             >
-              <Icon name='warning-triangle-filled' />
+              <Icon name={rowState.icon} />
             </span>
           )}
 

@@ -560,6 +560,28 @@ bool ConversationHandler::IsAwaitingUserInput() const {
   });
 }
 
+bool ConversationHandler::IsAwaitingUserReply() const {
+  const auto& history = GetConversationHistory();
+  if (history.empty()) {
+    return false;
+  }
+  const auto& last_entry = history.back();
+  if (last_entry->character_type != mojom::CharacterType::ASSISTANT ||
+      !last_entry->events) {
+    return false;
+  }
+  // Follow-up suggestions are taken out of the entry, so a user choice left
+  // without output is one the assistant is waiting on.
+  return std::ranges::any_of(*last_entry->events, [](const auto& event) {
+    if (!event->is_tool_use_event()) {
+      return false;
+    }
+    const auto& tool_use = event->get_tool_use_event();
+    return tool_use->tool_name == mojom::kUserChoiceToolName &&
+           !tool_use->output.has_value();
+  });
+}
+
 void ConversationHandler::OnConversationDeleted() {
   for (auto& client : conversation_ui_handlers_) {
     client->OnConversationDeleted();
@@ -907,6 +929,11 @@ void ConversationHandler::SubmitHumanConversationEntry(
     return;
   }
   DCHECK(latest_turn->character_type == mojom::CharacterType::HUMAN);
+  // Callers outside the UI (e.g. the context menu) can submit while an earlier
+  // error is shown; it doesn't apply to this turn.
+  if (current_error_.api_error != mojom::APIError::None) {
+    SetAPIError(mojom::APIError::None);
+  }
   is_request_in_progress_ = true;
   thread_uuid_in_progress_ = turn->thread_uuid;
   OnAPIRequestInProgressChanged();

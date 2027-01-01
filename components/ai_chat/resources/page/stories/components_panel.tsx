@@ -370,7 +370,9 @@ type CustomArgs = {
   deletingConversationId: string | null
   generatingConversationId: string | null
   completedNotViewedConversationId: string | null
-  awaitingUserInputConversationId: string | null
+  awaitingPermissionConversationId: string | null
+  awaitingUserReplyConversationId: string | null
+  failedConversationId: string | null
   conversationListCount: number
   hasSuggestedQuestions: boolean
   hasAssociatedContent: boolean
@@ -431,7 +433,9 @@ const args: CustomArgs = {
   deletingConversationId: null,
   generatingConversationId: null,
   completedNotViewedConversationId: null,
-  awaitingUserInputConversationId: null,
+  awaitingPermissionConversationId: null,
+  awaitingUserReplyConversationId: null,
+  failedConversationId: null,
   isFeedbackFormVisible: false,
   isStorageNoticeDismissed: false,
   canShowPremiumPrompt: false,
@@ -515,7 +519,9 @@ const meta: Meta<CustomArgs> = {
     deletingConversationId: CONVERSATION_ID_CONTROL,
     generatingConversationId: CONVERSATION_ID_CONTROL,
     completedNotViewedConversationId: CONVERSATION_ID_CONTROL,
-    awaitingUserInputConversationId: CONVERSATION_ID_CONTROL,
+    awaitingPermissionConversationId: CONVERSATION_ID_CONTROL,
+    awaitingUserReplyConversationId: CONVERSATION_ID_CONTROL,
+    failedConversationId: CONVERSATION_ID_CONTROL,
     dictation: {
       options: ['off', ...FAKE_DICTATION_OUTCOMES],
       control: { type: 'select' },
@@ -605,9 +611,17 @@ function getGenerationStates(args: CustomArgs) {
     states[args.completedNotViewedConversationId] =
       Mojom.ConversationGenerationState.kCompletedNotViewed
   }
-  if (args.awaitingUserInputConversationId) {
-    states[args.awaitingUserInputConversationId] =
-      Mojom.ConversationGenerationState.kAwaitingUserInput
+  if (args.awaitingPermissionConversationId) {
+    states[args.awaitingPermissionConversationId] =
+      Mojom.ConversationGenerationState.kAwaitingPermission
+  }
+  if (args.awaitingUserReplyConversationId) {
+    states[args.awaitingUserReplyConversationId] =
+      Mojom.ConversationGenerationState.kAwaitingUserReply
+  }
+  if (args.failedConversationId) {
+    states[args.failedConversationId] =
+      Mojom.ConversationGenerationState.kFailed
   }
   return states
 }
@@ -987,7 +1001,7 @@ export const _FullPageWithGenerationStatus = {
     ..._FullPage.args,
     generatingConversationId: CONVERSATIONS[0].uuid,
     completedNotViewedConversationId: CONVERSATIONS[2].uuid,
-    awaitingUserInputConversationId: CONVERSATIONS[1].uuid,
+    awaitingPermissionConversationId: CONVERSATIONS[1].uuid,
   },
 }
 
@@ -1003,6 +1017,15 @@ export const _FullPageMobile = {
     viewport: {
       defaultViewport: 'mobile2',
     },
+  },
+}
+
+export const _FullPageWithMoreGenerationStatus = {
+  ..._FullPage,
+  args: {
+    ..._FullPage.args,
+    awaitingUserReplyConversationId: CONVERSATIONS[0].uuid,
+    failedConversationId: CONVERSATIONS[1].uuid,
   },
 }
 
