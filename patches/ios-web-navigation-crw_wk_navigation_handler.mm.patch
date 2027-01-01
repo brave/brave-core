@@ -1,0 +1,17 @@
+diff --git a/ios/web/navigation/crw_wk_navigation_handler.mm b/ios/web/navigation/crw_wk_navigation_handler.mm
+index ec0b4b4e7d028a9f20130fe183643cdf59b3b7f1..e26311ae38fd1facc5699acb62ab6d12974b043a 100644
+--- a/ios/web/navigation/crw_wk_navigation_handler.mm
++++ b/ios/web/navigation/crw_wk_navigation_handler.mm
+@@ -1816,7 +1816,11 @@ NSError* SanitizeNavigationError(
+       }
+     }
+   } else {
+-    if (action.targetFrame.mainFrame) {
++    // Use `isMainFrameNavigationAction` rather than `action.targetFrame.mainFrame`
++    // so that a cancelled navigation which should display an error page is still
++    // rendered when `targetFrame` is nil (e.g. a new-window navigation), in
++    // which case the source frame determines whether it is a main frame.
++    if ([self isMainFrameNavigationAction:action]) {
+       if (!self.beingDestroyed && policyDecision.ShouldDisplayError()) {
+         DCHECK(policyDecision.GetDisplayError());
+ 

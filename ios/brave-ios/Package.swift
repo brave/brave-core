@@ -142,7 +142,6 @@ var package = Package(
         .copy("Assets/Fonts/FiraSans-Regular.ttf"),
         .copy("Assets/Fonts/FiraSans-SemiBold.ttf"),
         .copy("Assets/Fonts/FiraSans-UltraLight.ttf"),
-        .copy("Assets/InterstitialPages/Pages/BlockedDomain.html"),
         .copy("Assets/InterstitialPages/Pages/HTTPBlocked.html"),
         .copy("Assets/InterstitialPages/Pages/Web3Domain.html"),
         .copy("Assets/InterstitialPages/Images/Info.svg"),

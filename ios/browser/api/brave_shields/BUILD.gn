@@ -13,6 +13,8 @@ source_set("brave_shields") {
     "adblock_service+private.h",
     "adblock_service.h",
     "adblock_service.mm",
+    "domain_block_interstitial.h",
+    "domain_block_interstitial.mm",
   ]
   deps = [
     "//base",
@@ -24,10 +26,13 @@ source_set("brave_shields") {
     "//brave/components/cosmetic_filters/common",
     "//brave/components/cosmetic_filters/resources/data:generated_resources",
     "//brave/components/resources:static_resources",
+    "//brave/ios/browser/brave_shields/domain_block",
     "//components/application_locale_storage",
     "//components/component_updater",
     "//components/crx_file",
     "//ios/chrome/browser/shared/model/application_context",
+    "//ios/web_view/framework:web_view_sources",
+    "//net",
     "//ui/base",
   ]
 }

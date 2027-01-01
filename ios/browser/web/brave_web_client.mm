@@ -26,6 +26,9 @@
 #include "brave/ios/browser/brave_search/brave_search_make_default_javascript_feature.h"
 #include "brave/ios/browser/brave_shields/cookie_control_javascript_feature.h"
 #include "brave/ios/browser/brave_shields/cosmetic_filtering/cosmetic_filtering_javascript_feature.h"
+#include "brave/ios/browser/brave_shields/domain_block/domain_block_controller_client.h"
+#include "brave/ios/browser/brave_shields/domain_block/domain_block_error.h"
+#include "brave/ios/browser/brave_shields/domain_block/domain_block_page.h"
 #include "brave/ios/browser/brave_shields/element_picker/element_picker_javascript_feature.h"
 #include "brave/ios/browser/brave_shields/farbling_javascript_feature.h"
 #include "brave/ios/browser/brave_shields/protection_stats_javascript_feature.h"
@@ -49,6 +52,7 @@
 #include "brave/ios/browser/web/text_content_distiller/text_content_distiller_javascript_feature.h"
 #include "brave/ios/browser/youtube/youtube_quality_javascript_feature.h"
 #include "brave/ios/web/js_messaging/safe_builtins_javascript_feature.h"
+#include "components/application_locale_storage/application_locale_storage.h"
 #include "components/autofill/ios/browser/autofill_java_script_feature.h"
 #include "components/autofill/ios/browser/suggestion_controller_java_script_feature.h"
 #include "components/autofill/ios/form_util/form_handlers_java_script_feature.h"
@@ -56,10 +60,12 @@
 #include "components/password_manager/ios/password_manager_java_script_feature.h"
 #include "components/prefs/pref_service.h"
 #import "components/translate/ios/browser/translate_java_script_feature.h"
+#include "ios/chrome/browser/shared/model/application_context/application_context.h"
 #include "ios/chrome/browser/shared/model/profile/profile_ios.h"
 #include "ios/chrome/browser/shared/model/url/chrome_url_constants.h"
 #include "ios/chrome/browser/web/model/chrome_web_client.h"
 #include "ios/chrome/browser/web/model/print/print_java_script_feature.h"
+#import "ios/components/security_interstitials/ios_blocking_page_tab_helper.h"
 #import "ios/components/security_interstitials/ios_security_interstitial_java_script_feature.h"
 #import "ios/components/security_interstitials/lookalikes/lookalike_url_error.h"
 #import "ios/components/security_interstitials/safe_browsing/safe_browsing_error.h"
@@ -87,6 +93,27 @@
 #include "brave/ios/browser/brave_wallet/cardano_provider_javascript_feature.h"
 #include "brave/ios/browser/brave_wallet/ethereum_provider_javascript_feature.h"
 #endif
+
+namespace {
+
+NSString* GetDomainBlockErrorPageHtml(web::WebState* web_state,
+                                      const GURL& url,
+                                      int64_t navigation_id) {
+  auto page = std::make_unique<brave_shields::DomainBlockPage>(
+      web_state, url,
+      std::make_unique<brave_shields::DomainBlockControllerClient>(
+          web_state, url,
+          std::string(GetApplicationContext()
+                          ->GetApplicationLocaleStorage()
+                          ->GetTag()
+                          .tag_string())));
+  std::string error_page_content = page->GetHtmlContents();
+  security_interstitials::IOSBlockingPageTabHelper::FromWebState(web_state)
+      ->AssociateBlockingPage(navigation_id, std::move(page));
+  return base::SysUTF8ToNSString(error_page_content);
+}
+
+}  // namespace
 
 BraveWebClient::BraveWebClient() {}
 
@@ -248,6 +275,28 @@ bool BraveWebClient::EnableWebInspector(
 
 void BraveWebClient::SetLegacyUserAgent(const std::string& user_agent) {
   legacy_user_agent_ = user_agent;
+}
+
+void BraveWebClient::PrepareErrorPage(
+    web::WebState* web_state,
+    const GURL& url,
+    NSError* error,
+    bool is_post,
+    bool is_off_the_record,
+    const std::optional<net::SSLInfo>& info,
+    int64_t navigation_id,
+    base::OnceCallback<void(NSString*)> callback) {
+  NSError* final_underlying_error =
+      base::ios::GetFinalUnderlyingErrorFromError(error);
+  if ([final_underlying_error.domain
+          isEqualToString:brave_shields::kDomainBlockErrorDomain]) {
+    std::move(callback).Run(
+        GetDomainBlockErrorPageHtml(web_state, url, navigation_id));
+    return;
+  }
+  ChromeWebClient::PrepareErrorPage(web_state, url, error, is_post,
+                                    is_off_the_record, info, navigation_id,
+                                    std::move(callback));
 }
 
 bool BraveWebClient::IsInsecureFormWarningEnabled(
