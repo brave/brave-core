@@ -29,3 +29,23 @@ substitutions:
         (IsBrowsingInstanceSwapAllowedForPageTransition\([^{]+\{\s+return BrowsingContextGroupSwap::CreateSecuritySwap)\(\);
       replace: |-
         \1ForPageTransition();
+
+  - description: |-
+      Force a BrowsingInstance swap for typed navigations in opened popups.
+
+      Upstream skips the forced swap for cross-site browser-initiated
+      navigations when the frame hasn't committed a navigation yet, so a popup
+      still on its initial empty document stays in its opener's
+      BrowsingInstance after the user navigates it from the address bar. The
+      opener can then keep scripting and navigating the page the user chose.
+      Intended to be upstreamed.
+    regex:
+      re_pattern: |-
+        (IsBrowsingInstanceSwapAllowedForPageTransition\(transition,\s+destination_url\) &&\n)(\s+)render_frame_host_->has_committed_any_navigation\(\)\) \{
+      replace: |-
+        \1\2// Frames that haven't committed a navigation are skipped so that the
+        \2// first navigation in a new tab can use a spare renderer, but not if the
+        \2// frame was opened by another window, which may still script its
+        \2// initial empty document (even after window.opener is cleared).
+        \2(render_frame_host_->has_committed_any_navigation() ||
+        \2 frame_tree_node_->first_live_main_frame_in_original_opener_chain())) {

@@ -1,0 +1,71 @@
+diff --git a/content/browser/renderer_host/render_frame_host_manager_browsertest.cc b/content/browser/renderer_host/render_frame_host_manager_browsertest.cc
+index 7f6ac9711acde1af7368c978a05f9d23eb8aea71..1ee5ee67bdb357a1bc62362d210b544d512b6f71 100644
+--- a/content/browser/renderer_host/render_frame_host_manager_browsertest.cc
++++ b/content/browser/renderer_host/render_frame_host_manager_browsertest.cc
+@@ -4310,6 +4310,66 @@ IN_PROC_BROWSER_TEST_P(RenderFrameHostManagerTest,
+   }
+ }
+ 
++// Verify that a cross-site browser-initiated navigation that forces a
++// BrowsingInstance swap also does so in a popup that is still on its initial
++// empty document, so that the opener can no longer script or navigate the
++// page that the user navigated to.
++IN_PROC_BROWSER_TEST_P(RenderFrameHostManagerTest,
++                       BrowserInitiatedNavigationFromInitialEmptyPopupSwaps) {
++  ASSERT_TRUE(embedded_test_server()->Start());
++  GURL a_url(embedded_test_server()->GetURL("a.com", "/title1.html"));
++  GURL b_url(embedded_test_server()->GetURL("b.com", "/title2.html"));
++  EXPECT_TRUE(NavigateToURL(shell(), a_url));
++  scoped_refptr<SiteInstance> a_site_instance(
++      shell()->web_contents()->GetSiteInstance());
++
++  ShellAddedObserver new_shell_observer;
++  EXPECT_TRUE(ExecJs(shell(), "window.w = window.open('about:blank');"));
++  Shell* popup = new_shell_observer.GetShell();
++  EXPECT_TRUE(WaitForLoadStop(popup->web_contents()));
++  RenderFrameHostImpl* popup_rfh = static_cast<RenderFrameHostImpl*>(
++      popup->web_contents()->GetPrimaryMainFrame());
++  EXPECT_FALSE(popup_rfh->has_committed_any_navigation());
++  EXPECT_TRUE(a_site_instance->IsRelatedSiteInstance(
++      popup->web_contents()->GetSiteInstance()));
++
++  EXPECT_TRUE(NavigateToURL(popup, b_url));
++  EXPECT_FALSE(a_site_instance->IsRelatedSiteInstance(
++      popup->web_contents()->GetSiteInstance()));
++  EXPECT_EQ(true, EvalJs(popup, "window.opener === null"));
++}
++
++// Same as above, but the opener disowns itself before the navigation. The
++// opener still holds a reference to the popup, so the BrowsingInstance should
++// still be swapped.
++IN_PROC_BROWSER_TEST_P(
++    RenderFrameHostManagerTest,
++    BrowserInitiatedNavigationFromInitialEmptyPopupWithDisownedOpenerSwaps) {
++  ASSERT_TRUE(embedded_test_server()->Start());
++  GURL a_url(embedded_test_server()->GetURL("a.com", "/title1.html"));
++  GURL b_url(embedded_test_server()->GetURL("b.com", "/title2.html"));
++  EXPECT_TRUE(NavigateToURL(shell(), a_url));
++  scoped_refptr<SiteInstance> a_site_instance(
++      shell()->web_contents()->GetSiteInstance());
++
++  ShellAddedObserver new_shell_observer;
++  EXPECT_TRUE(ExecJs(shell(), "window.w = window.open('about:blank');"));
++  Shell* popup = new_shell_observer.GetShell();
++  EXPECT_TRUE(WaitForLoadStop(popup->web_contents()));
++  EXPECT_TRUE(ExecJs(shell(), "window.w.opener = null;"));
++  FrameTreeNode* popup_root =
++      static_cast<WebContentsImpl*>(popup->web_contents())
++          ->GetPrimaryFrameTree()
++          .root();
++  EXPECT_FALSE(popup_root->opener());
++  EXPECT_FALSE(
++      popup_root->current_frame_host()->has_committed_any_navigation());
++
++  EXPECT_TRUE(NavigateToURL(popup, b_url));
++  EXPECT_FALSE(a_site_instance->IsRelatedSiteInstance(
++      popup->web_contents()->GetSiteInstance()));
++}
++
+ // Verifies that a renderer-initiated navigation from a site in the default
+ // StoragePartition to one that ContentBrowserClient places in a non-default
+ // StoragePartition will swap to a new BrowsingInstance.

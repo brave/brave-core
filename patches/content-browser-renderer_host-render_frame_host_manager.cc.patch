@@ -1,17 +1,24 @@
 diff --git a/content/browser/renderer_host/render_frame_host_manager.cc b/content/browser/renderer_host/render_frame_host_manager.cc
-index 5d4b9305128d3c741f9fe53b9fe43ad740318635..cde0d0d2b13e07309fbd8fdeb11583c18d14009e 100644
+index 5d4b9305128d3c741f9fe53b9fe43ad740318635..d02ce00eb1e6c4139aae7796513c2db25284b1c6 100644
 --- a/content/browser/renderer_host/render_frame_host_manager.cc
 +++ b/content/browser/renderer_host/render_frame_host_manager.cc
-@@ -2933,7 +2933,7 @@ RenderFrameHostManager::ShouldSwapBrowsingInstancesForNavigation(
+@@ -2932,8 +2932,13 @@ RenderFrameHostManager::ShouldSwapBrowsingInstancesForNavigation(
+       !is_for_isolated_error_page &&
        IsBrowsingInstanceSwapAllowedForPageTransition(transition,
                                                       destination_url) &&
-       render_frame_host_->has_committed_any_navigation()) {
+-      render_frame_host_->has_committed_any_navigation()) {
 -    return BrowsingContextGroupSwap::CreateSecuritySwap();
++      // Frames that haven't committed a navigation are skipped so that the
++      // first navigation in a new tab can use a spare renderer, but not if the
++      // frame was opened by another window, which may still script its
++      // initial empty document (even after window.opener is cleared).
++      (render_frame_host_->has_committed_any_navigation() ||
++       frame_tree_node_->first_live_main_frame_in_original_opener_chain())) {
 +    return BrowsingContextGroupSwap::CreateSecuritySwapForPageTransition();
    }
  
    // Experimental mode to swap BrowsingInstances on most navigations when there
-@@ -3135,7 +3135,9 @@ RenderFrameHostManager::GetSiteInstanceForNavigation(
+@@ -3135,7 +3140,9 @@ RenderFrameHostManager::GetSiteInstanceForNavigation(
        GetNavigationController().GetBrowserContext();
    const GURL& last_successful_url = render_frame_host_->last_successful_url();
    const GURL& current_effective_url =
