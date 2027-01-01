@@ -68,6 +68,14 @@ bool IsZCashNetwork(const std::string& network_id);
 bool IsZCashKeyring(mojom::KeyringId keyring_id);
 bool IsZCashMainnetKeyring(mojom::KeyringId keyring_id);
 bool IsZCashTestnetKeyring(mojom::KeyringId keyring_id);
+bool IsZCashHDKeyring(mojom::KeyringId keyring_id);
+bool IsZCashHardwareKeyring(mojom::KeyringId keyring_id);
+
+// True if |address| holds a real transparent address. Viewing-key (hardware)
+// Zcash accounts have no transparent addresses in PR 1; their non-nullable
+// |next_transparent_*_address| fields carry an empty |address_string|, so
+// consumers test with this predicate instead of checking the string directly.
+bool HasTransparentAddress(const mojom::ZCashAddressPtr& address);
 std::string GetNetworkForZCashKeyring(const mojom::KeyringId& keyring_id);
 std::string GetNetworkForZCashAccount(const mojom::AccountIdPtr& account_id);
 

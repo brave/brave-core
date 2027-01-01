@@ -214,16 +214,31 @@ std::string GetNetworkForBitcoinAccount(const mojom::AccountIdPtr& account_id) {
 }
 
 bool IsZCashKeyring(mojom::KeyringId keyring_id) {
+  return IsZCashHDKeyring(keyring_id) || IsZCashHardwareKeyring(keyring_id);
+}
+
+bool IsZCashMainnetKeyring(mojom::KeyringId keyring_id) {
+  return keyring_id == mojom::KeyringId::kZCashMainnet ||
+         keyring_id == mojom::KeyringId::kZCashHardware;
+}
+
+bool IsZCashTestnetKeyring(mojom::KeyringId keyring_id) {
+  return keyring_id == mojom::KeyringId::kZCashTestnet ||
+         keyring_id == mojom::KeyringId::kZCashHardwareTestnet;
+}
+
+bool IsZCashHDKeyring(mojom::KeyringId keyring_id) {
   return keyring_id == mojom::KeyringId::kZCashMainnet ||
          keyring_id == mojom::KeyringId::kZCashTestnet;
 }
 
-bool IsZCashMainnetKeyring(mojom::KeyringId keyring_id) {
-  return keyring_id == mojom::KeyringId::kZCashMainnet;
+bool IsZCashHardwareKeyring(mojom::KeyringId keyring_id) {
+  return keyring_id == mojom::KeyringId::kZCashHardware ||
+         keyring_id == mojom::KeyringId::kZCashHardwareTestnet;
 }
 
-bool IsZCashTestnetKeyring(mojom::KeyringId keyring_id) {
-  return keyring_id == mojom::KeyringId::kZCashTestnet;
+bool HasTransparentAddress(const mojom::ZCashAddressPtr& address) {
+  return address && !address->address_string.empty();
 }
 
 bool IsZCashNetwork(const std::string& network_id) {
@@ -232,9 +247,16 @@ bool IsZCashNetwork(const std::string& network_id) {
 }
 
 bool IsZCashAccount(const mojom::AccountIdPtr& account_id) {
-  return account_id && account_id->coin == mojom::CoinType::ZEC &&
-         IsZCashKeyring(account_id->keyring_id) &&
-         account_id->kind == mojom::AccountKind::kDerived;
+  if (!account_id || account_id->coin != mojom::CoinType::ZEC) {
+    return false;
+  }
+  if (IsZCashHDKeyring(account_id->keyring_id)) {
+    return account_id->kind == mojom::AccountKind::kDerived;
+  }
+  if (IsZCashHardwareKeyring(account_id->keyring_id)) {
+    return account_id->kind == mojom::AccountKind::kHardware;
+  }
+  return false;
 }
 
 std::string GetNetworkForZCashKeyring(const mojom::KeyringId& keyring_id) {
@@ -415,6 +437,8 @@ std::vector<mojom::KeyringId> GetEnabledKeyrings() {
   if (IsZCashEnabled()) {
     ids.push_back(mojom::KeyringId::kZCashMainnet);
     ids.push_back(mojom::KeyringId::kZCashTestnet);
+    ids.push_back(mojom::KeyringId::kZCashHardware);
+    ids.push_back(mojom::KeyringId::kZCashHardwareTestnet);
   }
   if (IsCardanoEnabled()) {
     ids.push_back(mojom::KeyringId::kCardanoMainnet);
@@ -480,9 +504,11 @@ std::vector<mojom::KeyringId> GetSupportedKeyringsForKnownNetwork(
       }
     case mojom::CoinType::ZEC:
       if (chain_id == mojom::kZCashMainnet) {
-        return {mojom::KeyringId::kZCashMainnet};
+        return {mojom::KeyringId::kZCashMainnet,
+                mojom::KeyringId::kZCashHardware};
       } else {
-        return {mojom::KeyringId::kZCashTestnet};
+        return {mojom::KeyringId::kZCashTestnet,
+                mojom::KeyringId::kZCashHardwareTestnet};
       }
     case mojom::CoinType::ADA:
       if (chain_id == mojom::kCardanoMainnet) {
@@ -542,7 +568,12 @@ mojom::AccountIdPtr MakeIndexBasedAccountId(mojom::CoinType coin,
   }
   if (coin == mojom::CoinType::ZEC) {
     DCHECK(IsZCashKeyring(keyring_id));
-    DCHECK_EQ(kind, mojom::AccountKind::kDerived);
+    if (IsZCashHDKeyring(keyring_id)) {
+      DCHECK_EQ(kind, mojom::AccountKind::kDerived);
+    }
+    if (IsZCashHardwareKeyring(keyring_id)) {
+      DCHECK_EQ(kind, mojom::AccountKind::kHardware);
+    }
   }
   if (coin == mojom::CoinType::ADA) {
     DCHECK(IsCardanoKeyring(keyring_id));

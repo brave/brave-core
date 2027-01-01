@@ -377,6 +377,11 @@ void ZCashWalletService::DiscoverNextUnusedAddress(
   auto start_address =
       change ? account_info->next_transparent_change_address.Clone()
              : account_info->next_transparent_receive_address.Clone();
+  // Viewing-key (hardware) accounts have no transparent addresses in PR 1.
+  if (!HasTransparentAddress(start_address)) {
+    return std::move(callback).Run(
+        base::unexpected(WalletInternalErrorMessage()));
+  }
   auto task = base::MakeRefCounted<ZCashDiscoverNextUnusedZCashAddressTask>(
       base::PassKey<ZCashWalletService>(), weak_ptr_factory_.GetWeakPtr(),
       account_id, start_address, std::move(callback));
@@ -517,7 +522,7 @@ bool ZCashWalletService::IsOwnInternalShieldAddress(
     }
     auto zcash_account_info =
         keyring_service_->GetZCashAccountInfo(account_info->account_id);
-    if (zcash_account_info->orchard_internal_address &&
+    if (zcash_account_info && zcash_account_info->orchard_internal_address &&
         base::EqualsCaseInsensitiveASCII(
             *zcash_account_info->orchard_internal_address, addr)) {
       return true;
@@ -557,8 +562,11 @@ mojom::ZCashTxType ZCashWalletService::GetShieldedToTransparentTransactionType(
     }
     auto zcash_account_info =
         keyring_service_->GetZCashAccountInfo(account_info->account_id);
-    if (zcash_account_info->next_transparent_receive_address->address_string ==
-        addr) {
+    if (zcash_account_info &&
+        HasTransparentAddress(
+            zcash_account_info->next_transparent_receive_address) &&
+        zcash_account_info->next_transparent_receive_address->address_string ==
+            addr) {
       return from_ironwood ? TxType::kUnshieldingIronwood
                            : TxType::kUnshieldingOrchard;
     }

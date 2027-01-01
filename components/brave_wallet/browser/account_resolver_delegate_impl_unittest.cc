@@ -111,7 +111,7 @@ TEST_F(AccountResolverDelegateImplUnitTest, ResolveAccountId) {
   }
   static_assert(AllCoinsTested<7>());
 
-  static_assert(AllKeyringsTested<18>());
+  static_assert(AllKeyringsTested<20>());
 
   // HW account is not resolvable after removal.
   keyring_service()->RemoveAccount(hw_eth_acc->account_id.Clone(),
@@ -138,6 +138,8 @@ TEST_F(AccountResolverDelegateImplUnitTest, ResolveAccountId) {
            mojom::KeyringId::kBitcoinHardwareTestnet,
            mojom::KeyringId::kZCashMainnet,
            mojom::KeyringId::kZCashTestnet,
+           mojom::KeyringId::kZCashHardware,
+           mojom::KeyringId::kZCashHardwareTestnet,
            mojom::KeyringId::kCardanoMainnet,
            mojom::KeyringId::kCardanoTestnet,
        }) {
@@ -147,7 +149,7 @@ TEST_F(AccountResolverDelegateImplUnitTest, ResolveAccountId) {
   }
   static_assert(AllCoinsTested<7>());
 
-  static_assert(AllKeyringsTested<18>());
+  static_assert(AllKeyringsTested<20>());
 
   const std::string empty_address = "";
   EXPECT_FALSE(resolver()->ResolveAccountId(nullptr, &empty_address));
@@ -180,7 +182,7 @@ TEST_F(AccountResolverDelegateImplUnitTest, ValidateAccountId) {
   }
   static_assert(AllCoinsTested<7>());
 
-  static_assert(AllKeyringsTested<18>());
+  static_assert(AllKeyringsTested<20>());
 
   EXPECT_FALSE(
       resolver()->ValidateAccountId(GetAccountUtils().EthUnkownAccountId()));

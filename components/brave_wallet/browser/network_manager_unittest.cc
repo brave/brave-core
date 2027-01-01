@@ -372,9 +372,11 @@ TEST_F(NetworkManagerUnitTest, GetAllChainsTest) {
   EXPECT_EQ(zec_chains[0]->decimals, 123);
   EXPECT_EQ(zec_chains[1]->chain_id, mojom::kZCashTestnet);
   EXPECT_THAT(zec_chains[0]->supported_keyrings,
-              ElementsAreArray({mojom::KeyringId::kZCashMainnet}));
+              ElementsAreArray({mojom::KeyringId::kZCashMainnet,
+                                mojom::KeyringId::kZCashHardware}));
   EXPECT_THAT(zec_chains[1]->supported_keyrings,
-              ElementsAreArray({mojom::KeyringId::kZCashTestnet}));
+              ElementsAreArray({mojom::KeyringId::kZCashTestnet,
+                                mojom::KeyringId::kZCashHardwareTestnet}));
 
   // Cardano
   auto cardano_main_custom =
@@ -424,7 +426,7 @@ TEST_F(NetworkManagerUnitTest, GetAllChainsTest) {
 
   static_assert(AllCoinsTested<7>());
 
-  static_assert(AllKeyringsTested<18>());
+  static_assert(AllKeyringsTested<20>());
 }
 
 TEST_F(NetworkManagerUnitTest, GetNetworkURLTest) {

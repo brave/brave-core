@@ -209,7 +209,9 @@ TEST(CommonUtils, IsBitcoinAccount) {
 TEST(CommonUtils, IsZCashKeyring) {
   for (const auto& keyring_id : kAllKeyrings) {
     if (keyring_id == mojom::KeyringId::kZCashMainnet ||
-        keyring_id == mojom::KeyringId::kZCashTestnet) {
+        keyring_id == mojom::KeyringId::kZCashTestnet ||
+        keyring_id == mojom::KeyringId::kZCashHardware ||
+        keyring_id == mojom::KeyringId::kZCashHardwareTestnet) {
       EXPECT_TRUE(IsZCashKeyring(keyring_id));
     } else {
       EXPECT_FALSE(IsZCashKeyring(keyring_id));
@@ -219,7 +221,8 @@ TEST(CommonUtils, IsZCashKeyring) {
 
 TEST(CommonUtils, IsZCashMainnetKeyring) {
   for (const auto& keyring_id : kAllKeyrings) {
-    if (keyring_id == mojom::KeyringId::kZCashMainnet) {
+    if (keyring_id == mojom::KeyringId::kZCashMainnet ||
+        keyring_id == mojom::KeyringId::kZCashHardware) {
       EXPECT_TRUE(IsZCashMainnetKeyring(keyring_id));
     } else {
       EXPECT_FALSE(IsZCashMainnetKeyring(keyring_id));
@@ -229,7 +232,8 @@ TEST(CommonUtils, IsZCashMainnetKeyring) {
 
 TEST(CommonUtils, IsZCashTestnetKeyring) {
   for (const auto& keyring_id : kAllKeyrings) {
-    if (keyring_id == mojom::KeyringId::kZCashTestnet) {
+    if (keyring_id == mojom::KeyringId::kZCashTestnet ||
+        keyring_id == mojom::KeyringId::kZCashHardwareTestnet) {
       EXPECT_TRUE(IsZCashTestnetKeyring(keyring_id));
     } else {
       EXPECT_FALSE(IsZCashTestnetKeyring(keyring_id));
@@ -527,6 +531,8 @@ TEST(CommonUtils, GetEnabledKeyrings) {
     if (IsZCashEnabled()) {
       EXPECT_EQ(keyrings[last_pos++], mojom::KeyringId::kZCashMainnet);
       EXPECT_EQ(keyrings[last_pos++], mojom::KeyringId::kZCashTestnet);
+      EXPECT_EQ(keyrings[last_pos++], mojom::KeyringId::kZCashHardware);
+      EXPECT_EQ(keyrings[last_pos++], mojom::KeyringId::kZCashHardwareTestnet);
     }
 
     if (IsCardanoEnabled()) {
@@ -544,7 +550,7 @@ TEST(CommonUtils, GetEnabledKeyrings) {
     EXPECT_EQ(last_pos, keyrings.size());
   }
 
-  static_assert(AllKeyringsTested<18>());
+  static_assert(AllKeyringsTested<20>());
 }
 
 TEST(CommonUtils, GetPolkadotKeyrings) {
@@ -604,13 +610,16 @@ TEST(CommonUtils, GetSupportedKeyringsForKnownNetwork) {
 
   EXPECT_THAT(GetSupportedKeyringsForKnownNetwork(mojom::CoinType::ZEC,
                                                   mojom::kZCashMainnet),
-              ElementsAreArray({mojom::KeyringId::kZCashMainnet}));
+              ElementsAreArray({mojom::KeyringId::kZCashMainnet,
+                                mojom::KeyringId::kZCashHardware}));
   EXPECT_THAT(GetSupportedKeyringsForKnownNetwork(mojom::CoinType::ZEC,
                                                   mojom::kZCashTestnet),
-              ElementsAreArray({mojom::KeyringId::kZCashTestnet}));
+              ElementsAreArray({mojom::KeyringId::kZCashTestnet,
+                                mojom::KeyringId::kZCashHardwareTestnet}));
   EXPECT_THAT(GetSupportedKeyringsForKnownNetwork(mojom::CoinType::ZEC,
                                                   "any non mainnet chain"),
-              ElementsAreArray({mojom::KeyringId::kZCashTestnet}));
+              ElementsAreArray({mojom::KeyringId::kZCashTestnet,
+                                mojom::KeyringId::kZCashHardwareTestnet}));
 
   EXPECT_THAT(GetSupportedKeyringsForKnownNetwork(mojom::CoinType::ADA,
                                                   mojom::kCardanoMainnet),
@@ -645,7 +654,7 @@ TEST(CommonUtils, GetSupportedKeyringsForKnownNetwork) {
 
   static_assert(AllCoinsTested<7>());
 
-  static_assert(AllKeyringsTested<18>());
+  static_assert(AllKeyringsTested<20>());
 }
 
 TEST(CommonUtilsDeathTest, MakeAccountId) {
@@ -733,7 +742,7 @@ TEST(CommonUtilsDeathTest, MakeAccountId) {
                                     mojom::AccountKind::kDerived, "0xabc"));
   static_assert(AllCoinsTested<7>());
 
-  static_assert(AllKeyringsTested<18>());
+  static_assert(AllKeyringsTested<20>());
 }
 
 TEST(CommonUtilsDeathTest, MakeIndexBasedAccountId) {
@@ -803,7 +812,7 @@ TEST(CommonUtils, MakeIndexBasedAccountId_BTC) {
                                       mojom::AccountKind::kHardware, 123));
   static_assert(AllCoinsTested<7>());
 
-  static_assert(AllKeyringsTested<18>());
+  static_assert(AllKeyringsTested<20>());
 }
 
 TEST(CommonUtilsDeathTest, MakeIndexBasedAccountId_ZEC) {

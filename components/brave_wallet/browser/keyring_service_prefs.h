@@ -6,8 +6,11 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_WALLET_BROWSER_KEYRING_SERVICE_PREFS_H_
 #define BRAVE_COMPONENTS_BRAVE_WALLET_BROWSER_KEYRING_SERVICE_PREFS_H_
 
+#include <optional>
 #include <string>
 #include <vector>
+
+#include "base/functional/function_ref.h"
 
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"  // IWYU pragma: keep
 #include "brave/components/brave_wallet/common/common_utils.h"
@@ -31,6 +34,8 @@ inline constexpr char kBitcoinXpub[] = "bitcoin.xpub";
 inline constexpr char kNextAccountIndex[] = "next_account_index";
 inline constexpr char kLedgerPrefValue[] = "Ledger";
 inline constexpr char kTrezorPrefValue[] = "Trezor";
+inline constexpr char kKeystonePrefValue[] = "Keystone";
+inline constexpr char kZCashOrchardFvk[] = "zcash.orchard_fvk";
 inline constexpr char kZcashAccountBirthdayBlockId[] =
     "zcash.account_birthday.block_id";
 inline constexpr char kZcashAccountBirthdayBlockHash[] =
@@ -39,6 +44,9 @@ inline constexpr char kZcashIronwoodSyncStateReset[] =
     "zcash.account_birthday.ironwood_sync_state_reset";
 
 std::string KeyringIdPrefString(mojom::KeyringId keyring_id);
+std::string HardwareVendorToPrefString(mojom::HardwareVendor vendor);
+std::optional<mojom::HardwareVendor> HardwareVendorFromPrefString(
+    std::string_view vendor);
 
 // Gets a `key`ed value for a given keyring from prefs.
 const base::Value* GetPrefForKeyring(PrefService* profile_prefs,
@@ -109,6 +117,9 @@ struct HardwareAccountInfo {
   std::optional<std::string> bitcoin_xpub;
   std::optional<uint32_t> bitcoin_next_receive_address_index;
   std::optional<uint32_t> bitcoin_next_change_address_index;
+  std::optional<std::string> zcash_orchard_fvk;
+  std::optional<std::pair<uint64_t, std::string>> zcash_account_birthday;
+  bool zcash_ironwood_sync_state_reset = false;
 };
 
 std::vector<HardwareAccountInfo> GetHardwareAccountsForKeyring(
@@ -122,6 +133,18 @@ void AddHardwareAccountToPrefs(PrefService* profile_prefs,
                                const HardwareAccountInfo& info);
 void RemoveHardwareAccountFromPrefs(PrefService* profile_prefs,
                                     const mojom::AccountId& account_id);
+
+// Applies `update` to the index-based hardware account matching `account_id`
+// and writes the list back. Returns false if no such account is stored.
+bool UpdateHardwareAccountInPrefs(
+    PrefService* profile_prefs,
+    const mojom::AccountId& account_id,
+    base::FunctionRef<void(HardwareAccountInfo&)> update);
+
+// Returns the index-based hardware account matching |account_id|, if stored.
+std::optional<HardwareAccountInfo> FindHardwareAccountInPrefs(
+    PrefService* profile_prefs,
+    const mojom::AccountId& account_id);
 
 }  // namespace brave_wallet
 
