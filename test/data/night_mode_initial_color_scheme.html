@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Night Mode: records the color scheme the page starts with</title>
+  <script>
+    window.prefersDarkAtStart =
+        window.matchMedia('(prefers-color-scheme: dark)').matches;
+  </script>
+</head>
+<body>
+  <p>Records whether the page preferred a dark color scheme while loading.</p>
+</body>
+</html>
