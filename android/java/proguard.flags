@@ -106,3 +106,10 @@
 -keep class org.chromium.chrome.browser.tab.TabImpl$DeferredContentViewStub {
     <init>(android.content.Context, org.chromium.content_public.browser.WebContents);
 }
+
+# Keep Impress SplitEngine JNI callbacks and signature types (such as
+# IBufferHandle) unobfuscated in split_xr so libimpress_api_jni.so native
+# lookups succeed on Android XR startup. Backports crrev.com/c/8921853
+# until Chromium 161.
+-keep class com.google.imp.splitengine.extensions.** { *; }
+-dontwarn com.google.android.apps.common.proguard.UsedByNative
