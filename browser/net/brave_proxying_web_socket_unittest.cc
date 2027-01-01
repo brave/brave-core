@@ -30,6 +30,7 @@
 #include "net/base/ip_address.h"
 #include "net/base/ip_endpoint.h"
 #include "net/base/net_errors.h"
+#include "net/http/http_auth.h"
 #include "net/cert/cert_status_flags.h"
 #include "net/http/http_request_headers.h"
 #include "services/network/public/cpp/resource_request.h"
@@ -246,6 +247,47 @@ TEST_F(BraveProxyingWebSocketTest,
   // The network-service handshake has not completed yet, so the downstream
   // handshake client must not see OnConnectionEstablished before response
   // header processing has run.
+}
+
+TEST_F(BraveProxyingWebSocketTest,
+       OnAuthRequiredWithoutAuthHandlerFailsHandshakeInsteadOfCrashing) {
+  TestHandshakeClient downstream_handshake_client;
+
+  auto proxy = CreateProxy(base::BindLambdaForTesting(
+      [&](const GURL& url,
+          std::vector<network::mojom::HttpHeaderPtr> additional_headers,
+          mojo::PendingRemote<network::mojom::WebSocketHandshakeClient>
+              handshake_client,
+          mojo::PendingRemote<network::mojom::WebSocketAuthenticationHandler>
+              auth_handler,
+          mojo::PendingRemote<network::mojom::TrustedHeaderClient>
+              trusted_header_client) {
+        EXPECT_FALSE(auth_handler);
+        proxy_handshake_client_.Bind(std::move(handshake_client));
+      }));
+
+  auto proxy_factory = proxy->CreateWebSocketFactory();
+  std::move(proxy_factory)
+      .Run(GURL("wss://example.test/socket"),
+           /*additional_headers=*/{},
+           downstream_handshake_client.CreateRemote(), mojo::NullRemote(),
+           mojo::NullRemote());
+
+  // No auth handler was bound, so answering the challenge must fail the
+  // handshake with null credentials instead of crashing on the unbound
+  // remote.
+  const net::AuthCredentials* credentials =
+      reinterpret_cast<const net::AuthCredentials*>(0x1);
+  bool callback_called = false;
+  proxy->OnAuthRequired(
+      net::AuthChallengeInfo(), nullptr,
+      net::IPEndPoint(net::IPAddress::IPv4Localhost(), 443),
+      base::BindLambdaForTesting([&](const net::AuthCredentials* creds) {
+        callback_called = true;
+        credentials = creds;
+      }));
+  EXPECT_TRUE(callback_called);
+  EXPECT_EQ(nullptr, credentials);
 }
 
 }  // namespace
