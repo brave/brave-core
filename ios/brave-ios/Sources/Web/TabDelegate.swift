@@ -4,6 +4,7 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import Foundation
+import Security
 import UIKit
 import WebKit
 
@@ -53,6 +54,11 @@ public protocol TabDelegate: AnyObject {
     didRequestHTTPAuthFor protectionSpace: URLProtectionSpace,
     proposedCredential credential: URLCredential?
   ) async -> URLCredential?
+  /// Asks for the TLS client certificate to send to `protectionSpace`, or nil to send none
+  func tab(
+    _ tab: some TabState,
+    didRequestClientCertificateFor protectionSpace: URLProtectionSpace
+  ) async -> SecIdentity?
   func tab(
     _ tab: some TabState,
     createNewTabWithRequest request: URLRequest,
@@ -159,6 +165,13 @@ extension TabDelegate {
     didRequestHTTPAuthFor protectionSpace: URLProtectionSpace,
     proposedCredential credential: URLCredential?
   ) async -> URLCredential? {
+    return nil
+  }
+
+  public func tab(
+    _ tab: some TabState,
+    didRequestClientCertificateFor protectionSpace: URLProtectionSpace
+  ) async -> SecIdentity? {
     return nil
   }
 

@@ -65,6 +65,20 @@ class TabCWVNavigationHandler: NSObject, BraveWebViewNavigationDelegate {
     }
   }
 
+  public func webView(
+    _ webView: CWVWebView,
+    didRequestClientCertificateFor protectionSpace: URLProtectionSpace,
+    completionHandler handler: @escaping (SecIdentity?) -> Void
+  ) {
+    Task { @MainActor in
+      guard let tab, let delegate = tab.delegate else {
+        handler(nil)
+        return
+      }
+      handler(await delegate.tab(tab, didRequestClientCertificateFor: protectionSpace))
+    }
+  }
+
   public func webViewDidStartNavigation(_ webView: CWVWebView) {
     guard let tab else { return }
     tab.didStartNavigation()

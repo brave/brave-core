@@ -7,6 +7,7 @@
 #define BRAVE_IOS_BROWSER_API_WEB_VIEW_BRAVE_WEB_VIEW_H_
 
 #import <Foundation/Foundation.h>
+#import <Security/Security.h>
 #import <UIKit/UIKit.h>
 #import <WebKit/WebKit.h>
 
@@ -92,6 +93,15 @@ CWV_EXPORT
                        completionHandler:
                            (void (^)(NSString* _Nullable username,
                                      NSString* _Nullable password))handler;
+/// Notifies the delegate that the server requested a TLS client certificate.
+/// `handler` must be called exactly once. Pass nil to continue without one.
+- (void)webView:(CWVWebView*)webView
+    didRequestClientCertificateForProtectionSpace:
+        (NSURLProtectionSpace*)protectionSpace
+                                completionHandler:
+                                    (void (^)(
+                                        SecIdentityRef _Nullable identity))
+                                        handler;
 /// Notifies the delegate that a server redirect occured. At the point when this
 /// is called, the url will already be updated.
 - (void)webViewDidRedirectNavigation:(CWVWebView*)webView;

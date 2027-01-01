@@ -243,14 +243,14 @@ var package = Package(
     ),
     .target(
       name: "CertificateUtilities",
-      dependencies: ["Shared"],
+      dependencies: ["Shared", "Preferences"],
       plugins: ["LoggerPlugin"]
     ),
     .testTarget(
       name: "CertificateUtilitiesTests",
       dependencies: [
         "CertificateUtilities", "BraveShared", "BraveCore",
-        "PartitionAllocSupport",
+        "PartitionAllocSupport", "Preferences",
       ],
       resources: [
         .copy("Certificates/certviewer/brave.com.cer"),

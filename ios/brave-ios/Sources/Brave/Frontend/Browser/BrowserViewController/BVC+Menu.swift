@@ -55,6 +55,7 @@ extension BrowserViewController {
       braveCore: self.profileController,
       localState: self.braveCore.localState,
       attributionManager: attributionManager,
+      clientCertificateStore: clientCertificateStore,
       keyringStore: keyringStore,
       cryptoStore: cryptoStore
     )

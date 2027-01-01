@@ -640,6 +640,22 @@ class FaviconDriverObserver : public favicon::FaviconDriverObserver {
   }
 }
 
+- (void)webState:(web::WebState*)webState
+    didRequestClientCertAuthForProtectionSpace:
+        (NSURLProtectionSpace*)protectionSpace
+                             completionHandler:
+                                 (void (^)(SecIdentityRef))handler {
+  SEL selector = @selector(
+      webView:didRequestClientCertificateForProtectionSpace:completionHandler:);
+  if ([self.navigationDelegate respondsToSelector:selector]) {
+    [self.navigationDelegate webView:self
+        didRequestClientCertificateForProtectionSpace:protectionSpace
+                                    completionHandler:handler];
+  } else {
+    handler(nil);
+  }
+}
+
 - (void)webStateDidCreateWebView:(web::WebState*)webState {
   SEL selector = @selector(webViewDidCreateNewWebView:);
   if ([self.UIDelegate respondsToSelector:selector]) {

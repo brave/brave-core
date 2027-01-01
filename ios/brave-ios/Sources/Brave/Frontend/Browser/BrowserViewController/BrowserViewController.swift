@@ -301,6 +301,8 @@ public class BrowserViewController: UIViewController {
   }
 
   let defaultBrowserHelper: DefaultBrowserHelper = .init()
+  let clientCertificateStore = ClientCertificateStore()
+  let clientCertificatePrompts = ClientCertificatePromptQueue()
 
   let downloadBackgroundTaskModel: DownloadBackgroundTaskScheduler?
 
