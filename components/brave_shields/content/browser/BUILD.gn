@@ -5,6 +5,8 @@
 
 static_library("browser") {
   sources = [
+    "ad_block_popup_navigation_throttle.cc",
+    "ad_block_popup_navigation_throttle.h",
     "ad_block_pref_service.cc",
     "ad_block_pref_service.h",
     "ad_block_request_type_util.cc",
@@ -43,6 +45,7 @@ static_library("browser") {
     "//brave/components/p3a",
     "//brave/components/p3a_utils",
     "//brave/components/resources:static_resources_grit",
+    "//components/blocked_content",
     "//components/component_updater",
     "//components/content_settings/core/browser",
     "//components/content_settings/core/browser:cookie_settings",
@@ -65,13 +68,23 @@ static_library("browser") {
 source_set("unit_tests") {
   testonly = true
 
-  sources = [ "shields_settings_origin_unittest.cc" ]
+  sources = [
+    "ad_block_popup_navigation_throttle_unittest.cc",
+    "shields_settings_origin_unittest.cc",
+  ]
 
   deps = [
     ":browser",
+    "//base",
+    "//base/test:test_support",
+    "//brave/components/brave_shields/core/browser",
+    "//components/content_settings/core/browser",
+    "//components/prefs:test_support",
+    "//components/sync_preferences:test_support",
     "//content/public/browser",
     "//content/test:test_support",
     "//testing/gtest",
+    "//ui/base:types",
     "//url",
   ]
 }
