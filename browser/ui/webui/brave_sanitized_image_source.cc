@@ -29,6 +29,7 @@
 #include "net/traffic_annotation/network_traffic_annotation.h"
 #include "services/network/public/cpp/resource_request.h"
 #include "services/network/public/cpp/simple_url_loader.h"
+#include "services/network/public/mojom/url_loader_factory.mojom.h"
 #include "third_party/blink/public/common/loader/network_utils.h"
 #include "third_party/skia/include/core/SkBitmap.h"
 #include "ui/gfx/codec/png_codec.h"
@@ -290,6 +291,9 @@ void BraveSanitizedImageSource::StartImageDownload(
   auto loader =
       network::SimpleURLLoader::Create(std::move(request), traffic_annotation);
   auto* loader_ptr = loader.get();
+  loader_ptr->SetURLLoaderFactoryOptions(
+      network::mojom::kURLLoadOptionBlockLocalRequest |
+      network::mojom::kURLLoadOptionBlockAllCookies);
   loader_ptr->DownloadToString(
       url_loader_factory_.get(),
       base::BindOnce(&BraveSanitizedImageSource::OnImageLoaded,
