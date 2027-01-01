@@ -42,6 +42,14 @@ export default function FeatureMenu(props: Props) {
 
   const isTemporaryChat = conversationContext.api.useGetStateData().temporary
 
+  const canPin =
+    aiChatContext.isHistoryFeatureEnabled
+    && hasConversationStarted
+    && !isTemporaryChat
+  const isPinned = !!aiChatContext.api
+    .useGetConversationsData()
+    .find((c) => c.uuid === conversationContext.conversationUuid)?.pinnedTime
+
   const handleTemporaryChatToggle = (detail: { checked: boolean }) => {
     conversationContext.setTemporary(detail.checked)
   }
@@ -113,6 +121,33 @@ export default function FeatureMenu(props: Props) {
               onChange={handleTemporaryChatToggle}
               checked={isTemporaryChat}
             ></Toggle>
+          </div>
+        </leo-menu-item>
+      )}
+
+      {canPin && (
+        <leo-menu-item
+          onClick={() =>
+            aiChatContext.api.service.setConversationPinned(
+              conversationContext.conversationUuid,
+              !isPinned,
+            )
+          }
+        >
+          <div
+            className={classnames(
+              styles.menuItemWithIcon,
+              styles.menuItemMainItem,
+            )}
+          >
+            <Icon name={isPinned ? 'pin-disable' : 'pin'} />
+            <span className={styles.menuText}>
+              {getLocale(
+                isPinned
+                  ? S.CHAT_UI_MENU_UNPIN_CONVERSATION
+                  : S.CHAT_UI_MENU_PIN_CONVERSATION,
+              )}
+            </span>
           </div>
         </leo-menu-item>
       )}

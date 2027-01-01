@@ -57,6 +57,7 @@ const CONVERSATIONS: Mojom.Conversation[] = [
     totalTokens: BigInt(0),
     trimmedTokens: BigInt(0),
     temporary: false,
+    pinnedTime: undefined,
   },
   {
     title:
@@ -69,6 +70,7 @@ const CONVERSATIONS: Mojom.Conversation[] = [
     totalTokens: BigInt(0),
     trimmedTokens: BigInt(0),
     temporary: false,
+    pinnedTime: { internalValue: BigInt('13278618001000003') },
   },
   {
     title: '',
@@ -80,6 +82,7 @@ const CONVERSATIONS: Mojom.Conversation[] = [
     totalTokens: BigInt(0),
     trimmedTokens: BigInt(0),
     temporary: false,
+    pinnedTime: undefined,
   },
 ]
 

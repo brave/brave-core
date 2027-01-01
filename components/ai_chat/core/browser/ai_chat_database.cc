@@ -88,6 +88,24 @@ void BindOptionalString(sql::Statement& statement,
   }
 }
 
+std::optional<base::Time> GetOptionalTime(sql::Statement& statement,
+                                          int index) {
+  if (statement.GetColumnType(index) == sql::ColumnType::kNull) {
+    return std::nullopt;
+  }
+  return statement.ColumnTime(index);
+}
+
+void BindOptionalTime(sql::Statement& statement,
+                      int index,
+                      std::optional<base::Time> value) {
+  if (value.has_value()) {
+    statement.BindTime(index, *value);
+  } else {
+    statement.BindNull(index);
+  }
+}
+
 // Binds a modified_time column, keeping NULL as the only stored form of an
 // unknown time.
 void BindModifiedTime(sql::Statement& statement, int index, base::Time time) {
@@ -277,6 +295,13 @@ bool MigrateFrom13to14(sql::Database* db) {
   return true;
 }
 
+bool MigrateFrom14to15(sql::Database* db) {
+  static constexpr char kAddPinnedTimeColumnQuery[] =
+      "ALTER TABLE conversation ADD COLUMN pinned_time INTEGER";
+  sql::Statement statement(db->GetUniqueStatement(kAddPinnedTimeColumnQuery));
+  return statement.is_valid() && statement.Run();
+}
+
 // Key in sql::MetaTable for the serialized DataTypeState.
 const char kAIChatDataTypeStateKey[] = "ai_chat_data_type_state";
 
@@ -292,7 +317,7 @@ constexpr int kLowestSupportedDatabaseVersion = 1;
 constexpr int kCompatibleDatabaseVersionNumber = 7;
 
 // Current version of the database. Increase if breaking changes are made.
-constexpr int kCurrentDatabaseVersion = 14;
+constexpr int kCurrentDatabaseVersion = 15;
 
 AIChatDatabase::AIChatDatabase(
     const base::FilePath& db_file_path,
@@ -474,6 +499,15 @@ sql::InitStatus AIChatDatabase::InitInternal() {
       }
       current_version = 14;
     }
+    if (migration_success && current_version == 14) {
+      migration_success = MigrateFrom14to15(&GetDB());
+      if (migration_success) {
+        migration_success = meta_table.SetCompatibleVersionNumber(
+                                kCompatibleDatabaseVersionNumber) &&
+                            meta_table.SetVersionNumber(15);
+      }
+      current_version = 15;
+    }
     // Migration unsuccessful, raze the database and re-init
     if (!migration_success) {
       transaction.Rollback();
@@ -504,7 +538,7 @@ std::vector<mojom::ConversationPtr> AIChatDatabase::GetAllConversations() {
   static constexpr char kQuery[] =
       "SELECT conversation.uuid, conversation.title, conversation.model_key,"
       "  conversation.total_tokens, conversation.trimmed_tokens,"
-      "  last_activity_date.date,"
+      "  conversation.pinned_time, last_activity_date.date,"
       "  associated_content.uuid, associated_content.title,"
       "  associated_content.url, associated_content.content_type,"
       "  associated_content.content_used_percentage,"
@@ -549,6 +583,7 @@ std::vector<mojom::ConversationPtr> AIChatDatabase::GetAllConversations() {
     conversation->model_key = GetOptionalString(statement, index++);
     conversation->total_tokens = statement.ColumnInt(index++);
     conversation->trimmed_tokens = statement.ColumnInt(index++);
+    conversation->pinned_time = GetOptionalTime(statement, index++);
     conversation->updated_time = statement.ColumnTime(index++);
     conversation->has_content = true;
 
@@ -1055,8 +1090,8 @@ bool AIChatDatabase::AddConversation(mojom::ConversationPtr conversation,
 
   static constexpr char kInsertConversationQuery[] =
       "INSERT INTO conversation(uuid, title, model_key, total_tokens, "
-      "trimmed_tokens, modified_time) "
-      "VALUES(?, ?, ?, ?, ?, ?)";
+      "trimmed_tokens, modified_time, pinned_time) "
+      "VALUES(?, ?, ?, ?, ?, ?, ?)";
   sql::Statement statement(
       GetDB().GetUniqueStatement(kInsertConversationQuery));
   CHECK(statement.is_valid());
@@ -1068,6 +1103,7 @@ bool AIChatDatabase::AddConversation(mojom::ConversationPtr conversation,
   statement.BindInt64(3, conversation->total_tokens);
   statement.BindInt64(4, conversation->trimmed_tokens);
   statement.BindTime(5, base::Time::Now());
+  BindOptionalTime(statement, 6, conversation->pinned_time);
 
   if (!statement.Run()) {
     DVLOG(0) << "Failed to execute 'conversation' insert statement: "
@@ -1721,6 +1757,26 @@ bool AIChatDatabase::UpdateConversationTitle(std::string_view conversation_uuid,
   return statement.Run();
 }
 
+bool AIChatDatabase::UpdateConversationPinnedTime(
+    std::string_view conversation_uuid,
+    std::optional<base::Time> pinned_time) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (!LazyInit()) {
+    return false;
+  }
+
+  static constexpr char kUpdateConversationPinnedTimeQuery[] =
+      "UPDATE conversation SET pinned_time=? WHERE uuid=?";
+  sql::Statement statement(GetDB().GetCachedStatement(
+      SQL_FROM_HERE, kUpdateConversationPinnedTimeQuery));
+  CHECK(statement.is_valid());
+
+  BindOptionalTime(statement, 0, pinned_time);
+  statement.BindString(1, conversation_uuid);
+
+  return statement.Run();
+}
+
 bool AIChatDatabase::UpdateConversationModelKey(
     std::string_view conversation_uuid,
     std::optional<std::string> model_key) {
@@ -2254,7 +2310,9 @@ bool AIChatDatabase::CreateSchema() {
       "is_sync_stub INTEGER NOT NULL DEFAULT 0,"
       // When the title or model last changed, on whichever device changed it.
       // NULL when unknown. See GetConversationModifiedTime().
-      "modified_time INTEGER)";
+      "modified_time INTEGER,"
+      // When the user pinned the conversation. NULL when it isn't pinned.
+      "pinned_time INTEGER)";
   CHECK(GetDB().IsSQLValid(kCreateConversationTableQuery));
   if (!GetDB().Execute(kCreateConversationTableQuery)) {
     return false;

@@ -176,6 +176,7 @@ export function createMockService(
     bindConversation: () => {},
     deleteConversation: () => {},
     renameConversation: () => {},
+    setConversationPinned: () => {},
     conversationExists: () => Promise.resolve({ exists: true }),
     shareConversation: () =>
       Promise.resolve({

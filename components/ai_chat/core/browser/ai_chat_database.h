@@ -140,6 +140,12 @@ class AIChatDatabase : public syncer::SyncMetadataStore {
   virtual bool UpdateConversationTitle(std::string_view conversation_uuid,
                                        std::string_view title);
 
+  // Pins the conversation with the provided UUID at |pinned_time|, or unpins
+  // it when |pinned_time| is nullopt.
+  virtual bool UpdateConversationPinnedTime(
+      std::string_view conversation_uuid,
+      std::optional<base::Time> pinned_time);
+
   // Updates the model of the conversation with the provided value
   virtual bool UpdateConversationModelKey(std::string_view conversation_uuid,
                                           std::optional<std::string> model_key);

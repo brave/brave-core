@@ -6,11 +6,20 @@
 import '$test-utils/disable_custom_elements'
 
 import * as React from 'react'
-import { render, screen, act, waitFor, within } from '@testing-library/react'
+import {
+  render,
+  screen,
+  act,
+  fireEvent,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { MockContext } from '../../state/mock_context'
 import { ActiveChatContext } from '../../state/active_chat_context'
+import { useAIChat } from '../../state/ai_chat_context'
 import { clearAllDataForTesting } from '$web-common/api'
 import ConversationsList from './index'
+import FeatureMenu from '../feature_button_menu'
 import * as Mojom from '../../../common/mojom'
 import { ConversationGenerationState as CG } from '../../../common/mojom'
 
@@ -24,6 +33,7 @@ const mockConversations: Mojom.Conversation[] = [
     totalTokens: BigInt(0),
     trimmedTokens: BigInt(0),
     temporary: false,
+    pinnedTime: undefined,
     associatedContent: [],
   },
   {
@@ -35,6 +45,7 @@ const mockConversations: Mojom.Conversation[] = [
     totalTokens: BigInt(0),
     trimmedTokens: BigInt(0),
     temporary: false,
+    pinnedTime: undefined,
     associatedContent: [],
   },
   {
@@ -46,6 +57,7 @@ const mockConversations: Mojom.Conversation[] = [
     totalTokens: BigInt(0),
     trimmedTokens: BigInt(0),
     temporary: false,
+    pinnedTime: undefined,
     associatedContent: [],
   },
 ]
@@ -64,6 +76,7 @@ function makeConversation(
   uuid: string,
   title: string,
   workspaceUuids: string[] = [],
+  pinnedTime?: number,
 ): Mojom.Conversation {
   return {
     uuid,
@@ -74,6 +87,10 @@ function makeConversation(
     totalTokens: BigInt(0),
     trimmedTokens: BigInt(0),
     temporary: false,
+    pinnedTime:
+      pinnedTime === undefined
+        ? undefined
+        : { internalValue: BigInt(pinnedTime) },
     associatedContent: workspaceUuids.map((workspaceUuid) => ({
       uuid: `${uuid}-${workspaceUuid}`,
       contentType: Mojom.ContentType.Workspace,
@@ -90,20 +107,56 @@ function makeConversation(
 function renderWithConversations(
   conversations: Mojom.Conversation[],
   isWorkspaceToolsEnabled = true,
+  {
+    service = {},
+    generationStates = {},
+    list = <ConversationsList />,
+  }: {
+    service?: Partial<Mojom.ServiceInterface>
+    generationStates?: { [uuid: string]: Mojom.ConversationGenerationState }
+    list?: React.ReactNode
+  } = {},
 ) {
   return renderConversationsList(
     <MockContext
       service={{
         getConversations: () => Promise.resolve({ conversations }),
+        ...service,
       }}
       initialState={{
         serviceState: { isStoragePrefEnabled: true },
+        conversationGenerationState: generationStates,
       }}
       aiChatOverrides={{ isWorkspaceToolsEnabled }}
     >
-      <ConversationsList />
+      {list}
     </MockContext>,
   )
+}
+
+interface ApiRef {
+  current?: ReturnType<typeof useAIChat>['api']
+}
+
+// Gives a test the api, to update the list as the service would.
+function CaptureApi({ apiRef }: { apiRef: ApiRef }) {
+  const { api } = useAIChat()
+  React.useEffect(() => {
+    apiRef.current = api
+  }, [api])
+  return null
+}
+
+function getIconNames(container: HTMLElement) {
+  return [...container.querySelectorAll('leo-icon')].map(
+    (icon) => 'name' in icon && icon.name,
+  )
+}
+
+function getTitles(container: HTMLElement) {
+  return within(container)
+    .getAllByTestId('conversation-title')
+    .map((el) => el.textContent)
 }
 
 // Renders |list| with |activeUuid| bound and the given generation states, and
@@ -497,16 +550,22 @@ describe('ConversationsList', () => {
         'recent-workspaces-toggle',
       )
       expect(sectionToggle).toHaveAttribute('aria-expanded', 'true')
+      expect(getIconNames(sectionToggle)).toEqual(['carat-up'])
       const workspaceA = screen.getAllByTestId('workspace-item')[0]
       const workspaceToggle = within(workspaceA).getByTestId('workspace-toggle')
 
       // Workspaces start collapsed, and expand to show their conversations.
       expect(workspaceToggle).toHaveAttribute('aria-expanded', 'false')
+      expect(getIconNames(workspaceToggle)).toEqual(['carat-right', 'folder'])
       expect(
         within(workspaceA).queryAllByTestId('conversation-title'),
       ).toHaveLength(0)
       act(() => workspaceToggle.click())
       expect(workspaceToggle).toHaveAttribute('aria-expanded', 'true')
+      expect(getIconNames(workspaceToggle)).toEqual([
+        'carat-down',
+        'folder-open',
+      ])
       expect(
         within(workspaceA)
           .getAllByTestId('conversation-title')
@@ -515,6 +574,7 @@ describe('ConversationsList', () => {
 
       act(() => sectionToggle.click())
       expect(sectionToggle).toHaveAttribute('aria-expanded', 'false')
+      expect(getIconNames(sectionToggle)).toEqual(['carat-down'])
       expect(screen.queryByTestId('workspace-item')).not.toBeInTheDocument()
     })
 
@@ -597,6 +657,362 @@ describe('ConversationsList', () => {
           screen.queryByTestId('recent-workspaces'),
         ).not.toBeInTheDocument()
       })
+    })
+  })
+
+  describe('Pinning', () => {
+    // Sorted most recently updated first, as provided by the service.
+    const pinningConversations = [
+      makeConversation('c-1', 'Pinned first', [], 1),
+      makeConversation('c-2', 'Recent one'),
+      makeConversation('c-3', 'Pinned last', [], 2),
+      makeConversation('c-4', 'Recent two'),
+    ]
+
+    it('shows no section headings when nothing is pinned', async () => {
+      await renderWithConversations(mockConversations)
+
+      await waitFor(() => {
+        expect(screen.getAllByTestId('conversation-title')).toHaveLength(3)
+      })
+      expect(
+        screen.queryByTestId('pinned-conversations'),
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByTestId('recent-conversations'),
+      ).not.toBeInTheDocument()
+    })
+
+    it('lists pinned conversations, most recently pinned first, above the rest', async () => {
+      await renderWithConversations(pinningConversations)
+
+      const pinned = await screen.findByTestId('pinned-conversations')
+      const recents = screen.getByTestId('recent-conversations')
+      expect(getTitles(pinned)).toEqual(['Pinned last', 'Pinned first'])
+      expect(getTitles(recents)).toEqual(['Recent one', 'Recent two'])
+      expect(
+        pinned.compareDocumentPosition(recents)
+          & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
+    })
+
+    it('collapses Pinned and Recents independently', async () => {
+      await renderWithConversations(pinningConversations)
+
+      const pinnedToggle = await screen.findByTestId(
+        'pinned-conversations-toggle',
+      )
+      const recentsToggle = screen.getByTestId('recent-conversations-toggle')
+      expect(pinnedToggle.tagName).toBe('BUTTON')
+      expect(pinnedToggle).toHaveAttribute('aria-expanded', 'true')
+      expect(recentsToggle).toHaveAttribute('aria-expanded', 'true')
+      expect(
+        document.getElementById(pinnedToggle.getAttribute('aria-controls')!),
+      ).toBeInTheDocument()
+
+      act(() => pinnedToggle.click())
+      expect(pinnedToggle).toHaveAttribute('aria-expanded', 'false')
+      expect(screen.queryByText('Pinned last')).not.toBeInTheDocument()
+      expect(getTitles(screen.getByTestId('recent-conversations'))).toEqual([
+        'Recent one',
+        'Recent two',
+      ])
+
+      act(() => recentsToggle.click())
+      expect(recentsToggle).toHaveAttribute('aria-expanded', 'false')
+      expect(screen.queryAllByTestId('conversation-title')).toHaveLength(0)
+
+      act(() => pinnedToggle.click())
+      expect(getTitles(screen.getByTestId('pinned-conversations'))).toEqual([
+        'Pinned last',
+        'Pinned first',
+      ])
+    })
+
+    it('shows no Recents section when every conversation is pinned', async () => {
+      await renderWithConversations([
+        makeConversation('c-1', 'Pinned first', [], 1),
+      ])
+
+      await screen.findByTestId('pinned-conversations')
+      expect(
+        screen.queryByTestId('recent-conversations'),
+      ).not.toBeInTheDocument()
+    })
+
+    it('lists matches together while filtering', async () => {
+      const { container } = await renderWithConversations(pinningConversations)
+      await screen.findByTestId('pinned-conversations')
+
+      act(() => {
+        container.querySelector('leo-input')!.dispatchEvent(
+          Object.assign(new Event('input', { bubbles: true }), {
+            value: 'last',
+          }),
+        )
+      })
+
+      await waitFor(() => {
+        expect(
+          screen.queryByTestId('pinned-conversations'),
+        ).not.toBeInTheDocument()
+      })
+      expect(getTitles(container)).toEqual(['Pinned last'])
+    })
+
+    it.each([
+      ['pins an unpinned', 'c-2', 'CHAT_UI_MENU_PIN_CONVERSATION', 'pin', true],
+      [
+        'unpins a pinned',
+        'c-1',
+        'CHAT_UI_MENU_UNPIN_CONVERSATION',
+        'pin-disable',
+        false,
+      ],
+    ])(
+      'menu item %s conversation',
+      async (_, uuid, label, iconName, pinned) => {
+        const setConversationPinned = jest.fn()
+        await renderWithConversations(pinningConversations, true, {
+          service: { setConversationPinned },
+        })
+
+        const row = await screen.findByTestId(`conversation-item-${uuid}`)
+        const menuItem = within(row).getByText(label).closest('leo-menu-item')!
+        const icon = menuItem.querySelector('leo-icon')!
+        expect('name' in icon && icon.name).toBe(iconName)
+        act(() => (menuItem as HTMLElement).click())
+
+        expect(setConversationPinned).toHaveBeenCalledWith(uuid, pinned)
+      },
+    )
+
+    // Pinning needs the history feature; turning off only the storage pref
+    // still allows it for the session.
+    it.each([
+      ['hides', 'off', 'on'],
+      ['hides', 'off', 'off'],
+      ['shows', 'on', 'off'],
+    ])(
+      '%s the pin item when the history feature is %s and storage is %s',
+      async (action, feature, storage) => {
+        const isHistoryFeatureEnabled = feature === 'on'
+        const isStoragePrefEnabled = storage === 'on'
+        await renderConversationsList(
+          <MockContext
+            service={{
+              getConversations: () =>
+                Promise.resolve({ conversations: pinningConversations }),
+            }}
+            initialState={{ serviceState: { isStoragePrefEnabled } }}
+            aiChatOverrides={{ isHistoryFeatureEnabled }}
+          >
+            <ConversationsList />
+          </MockContext>,
+        )
+
+        for (const uuid of ['c-1', 'c-2']) {
+          const row = await screen.findByTestId(`conversation-item-${uuid}`)
+          const items = [...row.querySelectorAll('leo-menu-item')].map(
+            (item) => item.textContent,
+          )
+          const pinLabel =
+            uuid === 'c-1'
+              ? 'CHAT_UI_MENU_UNPIN_CONVERSATION'
+              : 'CHAT_UI_MENU_PIN_CONVERSATION'
+          expect(items).toEqual([
+            ...(action === 'shows' ? [pinLabel] : []),
+            'CHAT_UI_MENU_RENAME_CONVERSATION',
+            'CHAT_UI_MENU_DELETE_CONVERSATION',
+          ])
+        }
+      },
+    )
+
+    it.each([
+      ['Pinned', 'pinned-conversations', 'recent-conversations', 'c-1'],
+      ['Recents', 'recent-conversations', 'pinned-conversations', 'c-2'],
+    ])(
+      'expands collapsed %s to rename its conversation from the conversation menu',
+      async (_, sectionId, otherSectionId, uuid) => {
+        await renderConversationsList(
+          <MockContext
+            service={{
+              getConversations: () =>
+                Promise.resolve({ conversations: pinningConversations }),
+            }}
+            initialState={{
+              serviceState: { isStoragePrefEnabled: true },
+              conversationState: { conversationUuid: uuid },
+            }}
+            aiChatOverrides={{ isStandalone: true }}
+          >
+            <FeatureMenu manageSharedConversations={() => {}} />
+            <ConversationsList />
+          </MockContext>,
+        )
+        await screen.findByTestId('pinned-conversations')
+        for (const id of [sectionId, otherSectionId]) {
+          act(() => screen.getByTestId(`${id}-toggle`).click())
+        }
+
+        const rename = screen
+          .getByText('CHAT_UI_MENU_RENAME_CONVERSATION')
+          .closest('leo-menu-item') as HTMLElement
+        act(() => rename.click())
+
+        await waitFor(() => {
+          expect(screen.getByTestId(`${sectionId}-toggle`)).toHaveAttribute(
+            'aria-expanded',
+            'true',
+          )
+        })
+        expect(
+          within(screen.getByTestId(`conversation-item-${uuid}`)).getByRole(
+            'textbox',
+          ),
+        ).toHaveFocus()
+        expect(screen.getByTestId(`${otherSectionId}-toggle`)).toHaveAttribute(
+          'aria-expanded',
+          'false',
+        )
+      },
+    )
+
+    it('moves a row between sections when the list changes, keeping its indicator', async () => {
+      const apiRef: ApiRef = {}
+      await renderWithConversations(pinningConversations, true, {
+        generationStates: { 'c-2': CG.kGenerating },
+        list: (
+          <>
+            <CaptureApi apiRef={apiRef} />
+            <ConversationsList />
+          </>
+        ),
+      })
+
+      const recents = await screen.findByTestId('recent-conversations')
+      expect(
+        within(recents).getByTestId('generating-indicator'),
+      ).toBeInTheDocument()
+
+      // As another Leo instance pinning the conversation would update it.
+      act(() => {
+        apiRef.current!.getConversations.update(
+          pinningConversations.map((c) =>
+            c.uuid === 'c-2'
+              ? { ...c, pinnedTime: { internalValue: BigInt(3) } }
+              : c,
+          ),
+        )
+      })
+
+      const pinned = screen.getByTestId('pinned-conversations')
+      await waitFor(() => {
+        expect(getTitles(pinned)).toEqual([
+          'Recent one',
+          'Pinned last',
+          'Pinned first',
+        ])
+      })
+      expect(
+        within(pinned).getByTestId('generating-indicator'),
+      ).toBeInTheDocument()
+      expect(screen.getAllByTestId('generating-indicator')).toHaveLength(1)
+    })
+
+    // With history storage off, a conversation leaves the list when it unloads.
+    it.each([
+      ['the only pinned', 1],
+      ['an unpinned', undefined],
+    ])(
+      'keeps a title being edited when %s conversation leaves the list',
+      async (_, pinnedTime) => {
+        const edited = makeConversation('edited', 'Saved title')
+        const apiRef: ApiRef = {}
+        await renderWithConversations(
+          [makeConversation('gone', 'Gone', [], pinnedTime), edited],
+          true,
+          {
+            list: (
+              <>
+                <CaptureApi apiRef={apiRef} />
+                <ConversationsList />
+              </>
+            ),
+          },
+        )
+        const row = () => screen.getByTestId('conversation-item-edited')
+        const rename = () => {
+          const item = within(row())
+            .getByText('CHAT_UI_MENU_RENAME_CONVERSATION')
+            .closest('leo-menu-item') as HTMLElement
+          act(() => item.click())
+          return within(row()).getByRole('textbox')
+        }
+        await screen.findByTestId('conversation-item-gone')
+        expect(screen.queryAllByTestId('pinned-conversations')).toHaveLength(
+          pinnedTime ? 1 : 0,
+        )
+
+        fireEvent.change(rename(), { target: { value: 'Draft' } })
+        act(() => apiRef.current!.getConversations.update([edited]))
+        await waitFor(() => {
+          expect(
+            screen.queryByTestId('conversation-item-gone'),
+          ).not.toBeInTheDocument()
+        })
+
+        const editor = within(row()).getByRole('textbox')
+        expect(editor).toHaveValue('Draft')
+        expect(editor).toHaveFocus()
+
+        fireEvent.keyDown(editor, { key: 'Escape' })
+        expect(within(row()).queryByRole('textbox')).not.toBeInTheDocument()
+        const reopened = rename()
+        expect(reopened).toHaveValue('Saved title')
+        fireEvent.blur(reopened)
+        expect(within(row()).queryByRole('textbox')).not.toBeInTheDocument()
+      },
+    )
+
+    it('shows every row when the last pin goes while Recents is collapsed', async () => {
+      const apiRef: ApiRef = {}
+      const pinned = makeConversation('c-1', 'Pinned', [], 1)
+      const recent = makeConversation('c-2', 'Recent')
+      const { container } = await renderWithConversations(
+        [pinned, recent],
+        true,
+        {
+          list: (
+            <>
+              <CaptureApi apiRef={apiRef} />
+              <ConversationsList />
+            </>
+          ),
+        },
+      )
+      await screen.findByTestId('pinned-conversations')
+      act(() => screen.getByTestId('recent-conversations-toggle').click())
+      expect(getTitles(container)).toEqual(['Pinned'])
+
+      act(() =>
+        apiRef.current!.getConversations.update([
+          { ...pinned, pinnedTime: undefined },
+          recent,
+        ]),
+      )
+      await waitFor(() => {
+        expect(getTitles(container)).toEqual(['Pinned', 'Recent'])
+      })
+      expect(
+        screen.queryByTestId('recent-conversations-toggle'),
+      ).not.toBeInTheDocument()
+
+      act(() => apiRef.current!.getConversations.update([pinned, recent]))
+      expect(
+        await screen.findByTestId('recent-conversations-toggle'),
+      ).toHaveAttribute('aria-expanded', 'true')
     })
   })
 
