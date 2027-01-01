@@ -188,6 +188,63 @@ class DownloadQueueTests: XCTestCase {
     )
     XCTAssertEqual(download.filename, "file4pm.doc")
   }
+
+  func test_uniqueTemporaryDownloadPath_sameFilenameProducesDistinctPaths() async throws {
+    let first = try await Download.uniqueTemporaryDownloadPath(for: "report.pdf")
+    let second = try await Download.uniqueTemporaryDownloadPath(for: "report.pdf")
+    defer {
+      try? FileManager.default.removeItem(at: first.deletingLastPathComponent())
+      try? FileManager.default.removeItem(at: second.deletingLastPathComponent())
+    }
+
+    XCTAssertNotEqual(first, second)
+    XCTAssertEqual(first.lastPathComponent, "report.pdf")
+    XCTAssertEqual(second.lastPathComponent, "report.pdf")
+
+    try Data("first".utf8).write(to: first)
+    try Data("second".utf8).write(to: second)
+    XCTAssertEqual(try Data(contentsOf: first), Data("first".utf8))
+    XCTAssertEqual(try Data(contentsOf: second), Data("second".utf8))
+  }
+
+  func test_uniqueTemporaryDownloadPath_filenameCannotEscapeDirectory() async throws {
+    let path = try await Download.uniqueTemporaryDownloadPath(for: "../../report.pdf")
+    let directory = path.deletingLastPathComponent()
+    defer { try? FileManager.default.removeItem(at: directory) }
+
+    XCTAssertEqual(
+      path.standardizedFileURL.deletingLastPathComponent().path,
+      directory.standardizedFileURL.path
+    )
+  }
+
+  func test_removeTemporaryDownloadDirectory_removesOnlyItsOwnDirectory() async throws {
+    let first = try await Download.uniqueTemporaryDownloadPath(for: "report.pdf")
+    let second = try await Download.uniqueTemporaryDownloadPath(for: "report.pdf")
+    defer { try? FileManager.default.removeItem(at: second.deletingLastPathComponent()) }
+    try Data("first".utf8).write(to: first)
+    try Data("second".utf8).write(to: second)
+
+    await Download.removeTemporaryDownloadDirectory(containing: first)
+
+    XCTAssertFalse(FileManager.default.fileExists(atPath: first.deletingLastPathComponent().path))
+    XCTAssertTrue(FileManager.default.fileExists(atPath: second.path))
+  }
+
+  func test_removeTemporaryDownloadDirectory_ignoresPathsOutsideTemporaryDownloads() async throws {
+    let directory = FileManager.default.temporaryDirectory.appending(
+      component: UUID().uuidString,
+      directoryHint: .isDirectory
+    )
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let file = directory.appending(component: "report.pdf")
+    try Data("data".utf8).write(to: file)
+
+    await Download.removeTemporaryDownloadDirectory(containing: file)
+
+    XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
+  }
 }
 
 // MARK: - Tests Helpers
