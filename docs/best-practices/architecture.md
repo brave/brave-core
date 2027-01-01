@@ -2106,22 +2106,29 @@ a `CHECK`, so it is fatal in release builds too, unless given a
 
 **Feature logic should read the last committed URL. Use the visible URL only
 when the feature is explicitly tied to what the address bar displays, such as
-the toolbar URL or a padlock icon.**
+the toolbar URL or a padlock icon.** This is a Brave rule and is stricter than
+upstream. Chromium deprecates `WebContents::GetURL()` and says to pick
+`GetVisibleURL()` or `GetLastCommittedURL()` "as appropriate".
 
-The visible URL is usually the last committed URL. It differs while a
-browser-initiated navigation, such as a typed URL or a bookmark, is pending
-(back and forward navigations excluded), because the pending URL is shown. A
-renderer-initiated pending URL is shown only in a new unmodified tab, and it
-reverts to `about:blank` once another document accesses that tab's initial
-document. Neither case is the page loaded in the frame. The last committed URL
-is that page and its security context.
+The visible URL is usually the last committed URL. It differs while a new
+browser-initiated navigation, such as a typed URL or a bookmark, is pending,
+because the pending URL is shown. Back and forward navigations do not show the
+pending URL, except a browser-initiated one in a new tab where no page has
+committed yet. A renderer-initiated pending URL is shown only in a new
+unmodified tab. Once another document accesses that tab's initial document, the
+visible URL falls back to the last committed entry. Neither pending URL is the
+page loaded in the frame. The last committed URL is that page and its security
+context.
+
+For an error page, the last committed URL is still the failed destination, not
+the error page. Do not use it on its own for security, authorization, or
+permission checks. Use the frame's `RenderFrameHost::GetLastCommittedOrigin()`
+instead, and default to restricted when it is opaque.
 
 Visible-URL names (do not use for feature state):
 
 - C++ / ObjC++: `WebContents::GetVisibleURL()`,
   `web::WebState::GetVisibleURL()`, `NavigationController::GetVisibleEntry()`.
-  For the displayed URL of an entry, use `NavigationEntry::GetVirtualURL()`, not
-  `GetURL()`.
 - Swift (iOS): `visibleURL` on `TabState`, and `url` on `ChromiumTabState` and
   `FakeTabState` (aliases for `visibleURL`). Other types' `url` properties are
   not tab-state aliases. `SessionTab.url` stores a copy of `visibleURL`, so
@@ -2135,12 +2142,23 @@ Deprecated, never use: `WebContents::GetURL()`,
 
 Last-committed names (use these):
 
-- `WebContents::GetLastCommittedURL()`, `RenderFrameHost::GetLastCommittedURL()`
+- `RenderFrameHost::GetLastCommittedURL()`, the URL of that frame's document
+- `WebContents::GetLastCommittedURL()`, the virtual URL of the primary main
+  frame's last committed `NavigationEntry`
 - `NavigationController::GetLastCommittedEntry()`
 - `web::WebState::GetLastCommittedURL()`
 - `web::WebState::GetLastCommittedURLIfTrusted()` (iOS only, returns
-  `std::optional<GURL>`)
+  `std::optional<GURL>`). Prefer it when the decision depends on the URL's
+  origin. It returns `std::nullopt` when the correctness of the URL's origin is
+  not trusted.
 - `TabState.lastCommittedURL`, `WebContents.getLastCommittedUrl()`
+
+A virtual URL, from `NavigationEntry::GetVirtualURL()`, is the form meant for
+display, such as a URL with a `view-source:` prefix. `NavigationEntry::GetURL()`
+is the URL that was actually loaded. `WebContents::GetVisibleURL()` and
+`WebContents::GetLastCommittedURL()` both return virtual URLs. When the feature
+needs the loaded URL of a frame, use `RenderFrameHost::GetLastCommittedURL()`,
+for example `web_contents->GetPrimaryMainFrame()->GetLastCommittedURL()`.
 
 ```swift
 // ❌ WRONG - a pending URL can decide a feature before it commits
@@ -2209,23 +2227,16 @@ from the URL in these cases:
 - Sandboxed, `data:`, and `file:` frames: they have opaque origins.
 
 ```cpp
-// ❌ WRONG - a URL-derived origin is the destination for an error page
-url::Origin origin = url::Origin::Create(frame_host->GetLastCommittedURL());
-if (!IsValidDappOrigin(origin)) {
-  return;
+// ❌ WRONG - doesn't work for error pages, about:blank, or sandboxed frames
+if (safelist.Matches(url::Origin::Create(frame->GetLastCommittedURL()))) {
+  // ...
 }
-BindProvider(frame_host);
 
-// ✅ CORRECT - the origin of the frame that requested the provider
-url::Origin origin = frame_host->GetLastCommittedOrigin();
-if (!IsValidDappOrigin(origin)) {
-  return;
+// ✅ CORRECT - the origin of the frame the decision applies to
+if (safelist.Matches(frame->GetLastCommittedOrigin())) {
+  // ...
 }
-BindProvider(frame_host);
 ```
-
-`IsValidDappOrigin()` rejects opaque origins and any scheme other than http or
-https, so error pages and sandboxed frames never receive the provider.
 
 An error page commits in an opaque origin, so an origin-based check does not see
 the failed destination URL. Check the frame the decision applies to, not only
@@ -2235,10 +2246,9 @@ the main frame, because error pages can commit in subframes.
 Use it only with great caution, because opaque origins should generally not
 inherit privileges from their precursor.
 
-Opaque frames default to restricted. If a decision is still required, a network
-request uses the request's `initiator_origin`. Otherwise, if applicable, walk up
-to the nearest ancestor frame with a non-opaque origin, and verify that it is
-the origin the decision is based on.
+Opaque frames default to restricted. Do not give an opaque frame the privileges
+of an ancestor frame's origin or of its precursor. A sandboxed frame is opaque
+so that it does not get its embedder's privileges.
 
 Extension code should use
 `extensions::util::GetURLForExtensionPermissionCheck(rfh)`, the permission-check
