@@ -45,6 +45,16 @@
 
 namespace brave_shields {
 
+namespace {
+
+inline constexpr char kLegacyFBEmbedControlType[] = "brave.fb_embed_default";
+inline constexpr char kLegacyTwitterEmbedControlType[] =
+    "brave.twitter_embed_default";
+inline constexpr char kLegacyLinkedInEmbedControlType[] =
+    "brave.linkedin_embed_default";
+
+}  // namespace
+
 AdBlockService::SourceProviderObserver::SourceProviderObserver(
     OnResourcesLoadedCallback on_resources_loaded,
     AdBlockResourceProvider* resource_provider,
@@ -479,6 +489,37 @@ void RegisterPrefsForAdBlockServiceForMigration(PrefRegistrySimple* registry) {
 void MigrateObsoletePrefsForAdBlockService(PrefService* local_state) {
   // Added 2025-07-11
   local_state->ClearPref(prefs::kAdBlockCookieListOptInShown);
+}
+
+void RegisterProfilePrefsForAdBlockServiceForMigration(
+    PrefRegistrySimple* registry) {
+  registry->RegisterBooleanPref(kLegacyFBEmbedControlType, true);
+  registry->RegisterBooleanPref(kLegacyTwitterEmbedControlType, true);
+  registry->RegisterBooleanPref(kLegacyLinkedInEmbedControlType, false);
+}
+
+void MigrateObsoleteProfilePrefsForAdBlockService(PrefService* profile_prefs,
+                                                  PrefService* local_state) {
+  if (local_state->GetBoolean(
+          prefs::kMigratedAdblockSocialMediaBlockingSettings)) {
+    return;
+  }
+
+  // Yes, we're reading these on the first profile launched, and migrating
+  // them to Local State. It's not ideal, but that's how the settings have
+  // existed for a long time.
+  for (const auto& [old_pref, new_pref] :
+       {std::pair{kLegacyFBEmbedControlType, prefs::kFBEmbedControlType},
+        std::pair{kLegacyTwitterEmbedControlType,
+                  prefs::kTwitterEmbedControlType},
+        std::pair{kLegacyLinkedInEmbedControlType,
+                  prefs::kLinkedInEmbedControlType}}) {
+    if (profile_prefs->FindPreference(old_pref)->HasUserSetting()) {
+      local_state->SetBoolean(new_pref, profile_prefs->GetBoolean(old_pref));
+    }
+  }
+  local_state->SetBoolean(prefs::kMigratedAdblockSocialMediaBlockingSettings,
+                          true);
 }
 
 AdBlockDefaultResourceProvider* AdBlockService::default_resource_provider() {
