@@ -3,10 +3,12 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+#include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include "base/functional/bind.h"
 #include "base/strings/escape.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/test/test_future.h"
@@ -28,7 +30,10 @@
 #include "net/device_bound_sessions/session_key.h"
 #include "net/device_bound_sessions/test_support.h"
 #include "net/dns/mock_host_resolver.h"
+#include "net/http/http_status_code.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
+#include "net/test/embedded_test_server/http_request.h"
+#include "net/test/embedded_test_server/http_response.h"
 #include "services/network/public/mojom/device_bound_sessions.mojom.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
@@ -60,6 +65,24 @@ class DeviceBoundSessionAccessObserver : public content::WebContentsObserver {
   base::RepeatingCallback<void(const SessionAccess&)> on_access_callback_;
 };
 
+std::unique_ptr<net::test_server::HttpResponse> HandleClearSiteDataRequest(
+    const net::test_server::HttpRequest& request) {
+  if (request.relative_url != "/clear_site_data_cookies" &&
+      request.relative_url != "/clear_site_data_wildcard") {
+    return nullptr;
+  }
+
+  auto response = std::make_unique<net::test_server::BasicHttpResponse>();
+  response->set_code(net::HTTP_OK);
+  response->set_content_type("text/html");
+  response->AddCustomHeader("Clear-Site-Data",
+                            request.relative_url == "/clear_site_data_wildcard"
+                                ? "\"*\""
+                                : "\"cookies\"");
+  response->set_content("<html><body>cleared</body></html>");
+  return response;
+}
+
 }  // namespace
 
 // Verifies that Device Bound Session Credentials (DBSC) follow Brave's real
@@ -89,6 +112,8 @@ class EphemeralStorageDbscBrowserTest : public InProcessBrowserTest {
     embedded_https_test_server().SetSSLConfig(
         net::EmbeddedTestServer::CERT_TEST_NAMES);
     ASSERT_TRUE(embedded_https_test_server().InitializeAndListen());
+    embedded_https_test_server().RegisterRequestHandler(
+        base::BindRepeating(&HandleClearSiteDataRequest));
     embedded_https_test_server().RegisterRequestHandler(
         net::device_bound_sessions::GetTestRequestHandler(
             GetURL("a.test", "/")));
@@ -223,4 +248,71 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorageDbscBrowserTest,
       HasSession(sessions, third_party_registration, "third_party_session"))
       << "A DBSC session was registered from a third-party (ephemeral) "
          "context; it should have been disabled.";
+}
+
+// A Clear-Site-Data: "cookies" or "*" response in a third-party (ephemeral)
+// context must not delete first-party persistent cookies or first-party DBSC
+// sessions for the embedded site.
+IN_PROC_BROWSER_TEST_F(
+    EphemeralStorageDbscBrowserTest,
+    ThirdPartyClearSiteDataDoesNotDeleteFirstPartySessionOrCookies) {
+  const GURL a_site = GetURL("a.test", "/resource_triggered_dbsc_registration");
+  RegisterFirstPartySessionAndWait(a_site);
+  ASSERT_TRUE(content::SetCookie(browser()->GetProfile(), a_site,
+                                 "fp_cookie=1; Secure; Path=/"));
+
+  ASSERT_TRUE(HasSession(GetAllSessions(), a_site, "session_id"));
+  ASSERT_NE(
+      content::GetCookies(browser()->GetProfile(), a_site).find("fp_cookie=1"),
+      std::string::npos);
+
+  const GURL third_party_clear = GetURL("a.test", "/clear_site_data_cookies");
+  const GURL top_level =
+      GetURL("b.test", "/page_with_subframe?iframe_src=" +
+                           base::EscapeQueryParamValue(third_party_clear.spec(),
+                                                       /*use_plus=*/false));
+
+  content::TestNavigationObserver subframe_observer(third_party_clear);
+  subframe_observer.WatchExistingWebContents();
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), top_level));
+  subframe_observer.Wait();
+
+  content::RenderFrameHost* subframe =
+      content::ChildFrameAt(web_contents()->GetPrimaryMainFrame(), 0);
+  ASSERT_NE(subframe, nullptr);
+  ASSERT_TRUE(content::ExecJs(
+      subframe, "fetch('/clear_site_data_wildcard').then(() => true)"));
+
+  EXPECT_TRUE(HasSession(GetAllSessions(), a_site, "session_id"))
+      << "Third-party Clear-Site-Data deleted the first-party DBSC session.";
+  EXPECT_NE(
+      content::GetCookies(browser()->GetProfile(), a_site).find("fp_cookie=1"),
+      std::string::npos)
+      << "Third-party Clear-Site-Data deleted the first-party cookie.";
+}
+
+// Baseline: a first-party Clear-Site-Data: "cookies" response still deletes
+// first-party cookies and DBSC sessions.
+IN_PROC_BROWSER_TEST_F(
+    EphemeralStorageDbscBrowserTest,
+    FirstPartyClearSiteDataDeletesFirstPartySessionAndCookies) {
+  const GURL a_site = GetURL("a.test", "/resource_triggered_dbsc_registration");
+  RegisterFirstPartySessionAndWait(a_site);
+  ASSERT_TRUE(content::SetCookie(browser()->GetProfile(), a_site,
+                                 "fp_cookie=1; Secure; Path=/"));
+
+  ASSERT_TRUE(HasSession(GetAllSessions(), a_site, "session_id"));
+  ASSERT_NE(
+      content::GetCookies(browser()->GetProfile(), a_site).find("fp_cookie=1"),
+      std::string::npos);
+
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), GetURL("a.test", "/clear_site_data_cookies")));
+
+  EXPECT_FALSE(HasSession(GetAllSessions(), a_site, "session_id"))
+      << "First-party Clear-Site-Data did not delete the DBSC session.";
+  EXPECT_EQ(
+      content::GetCookies(browser()->GetProfile(), a_site).find("fp_cookie=1"),
+      std::string::npos)
+      << "First-party Clear-Site-Data did not delete the first-party cookie.";
 }
