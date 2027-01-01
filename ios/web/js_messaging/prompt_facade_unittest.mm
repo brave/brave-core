@@ -10,11 +10,13 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 
 #include "base/functional/bind.h"
 #include "base/functional/callback.h"
 #include "base/json/json_writer.h"
 #include "base/memory/raw_ptr.h"
+#include "base/notreached.h"
 #include "base/test/gtest_util.h"
 #include "base/test/values_test_util.h"
 #include "base/values.h"
@@ -22,6 +24,9 @@
 #include "ios/web/public/js_messaging/content_world.h"
 #include "ios/web/public/js_messaging/java_script_feature.h"
 #include "ios/web/public/js_messaging/script_message.h"
+#include "ios/web/public/js_messaging/script_message_dict_value.h"
+#include "ios/web/public/js_messaging/script_message_list_value.h"
+#include "ios/web/public/js_messaging/script_message_value.h"
 #include "ios/web/public/test/fakes/fake_web_state.h"
 #include "ios/web/public/test/web_test.h"
 #include "testing/gmock/include/gmock/gmock.h"
@@ -34,6 +39,30 @@ namespace web {
 namespace {
 
 constexpr char kHandlerName[] = "TestPromptHandler";
+
+// Returns a copy of `value`. Dicts and lists share the same underlying
+// Foundation storage, which is immutable.
+ScriptMessageValue CloneScriptMessageValue(const ScriptMessageValue& value) {
+  switch (value.type()) {
+    case base::Value::Type::NONE:
+      return ScriptMessageValue();
+    case base::Value::Type::BOOLEAN:
+      return ScriptMessageValue(value.GetValue().GetBool());
+    case base::Value::Type::INTEGER:
+      return ScriptMessageValue(value.GetValue().GetInt());
+    case base::Value::Type::DOUBLE:
+      return ScriptMessageValue(value.GetValue().GetDouble());
+    case base::Value::Type::STRING:
+      return ScriptMessageValue(std::string_view(value.GetValue().GetString()));
+    case base::Value::Type::DICT:
+      return ScriptMessageValue(
+          const_cast<NSDictionary*>(value.GetDict().data()));
+    case base::Value::Type::LIST:
+      return ScriptMessageValue(const_cast<NSArray*>(value.GetList().data()));
+    case base::Value::Type::BINARY:
+      NOTREACHED();
+  }
+}
 
 // Test feature that opts in to replying to window.prompt() messages and
 // captures the most recent message it receives so tests can assert against it.
@@ -55,11 +84,9 @@ class TestPromptFeature : public JavaScriptFeature {
       ScriptMessageReplyCallback callback) override {
     last_web_state_ = web_state;
     last_message_ = std::make_unique<ScriptMessage>(
-        message.legacy_body()
-            ? std::make_unique<base::Value>(message.legacy_body()->Clone())
-            : nullptr,
-        message.is_user_interacting(), message.is_main_frame(),
-        message.request_url(), message.security_origin());
+        CloneScriptMessageValue(message.body()), message.is_user_interacting(),
+        message.is_main_frame(), message.request_url(),
+        message.security_origin());
     std::move(callback).Run(reply_value_.get(), /*error=*/nil);
   }
 
@@ -204,9 +231,12 @@ TEST_F(PromptFacadeTest, ValidPromptDispatchesToFeature) {
   EXPECT_EQ(GURL("https://example.com/foo"),
             *feature_->last_message()->request_url());
 
-  base::Value* body = feature_->last_message()->legacy_body();
+  const ScriptMessageDictValue* body =
+      feature_->last_message()->body().GetIfDict();
   ASSERT_TRUE(body);
-  EXPECT_THAT(*body, base::test::IsJson(R"({"key": "value"})"));
+  std::optional<std::string> key_value = body->FindString("key");
+  ASSERT_TRUE(key_value);
+  EXPECT_EQ("value", *key_value);
 }
 
 // Tests that `is_main_frame=false` is propagated to the dispatched message.

@@ -13,6 +13,9 @@
 #include "base/values.h"
 #include "brave/ios/browser/brave_shields/protection_stats_tab_helper.h"
 #include "ios/web/public/js_messaging/script_message.h"
+#include "ios/web/public/js_messaging/script_message_dict_value.h"
+#include "ios/web/public/js_messaging/script_message_list_value.h"
+#include "ios/web/public/js_messaging/script_message_value.h"
 #include "ios/web/public/web_state.h"
 #include "url/gurl.h"
 #include "url/origin.h"
@@ -52,10 +55,9 @@ ProtectionStatsJavaScriptFeature::GetScriptMessageHandlerName() const {
 void ProtectionStatsJavaScriptFeature::ScriptMessageReceived(
     web::WebState* web_state,
     const web::ScriptMessage& message) {
-  const base::ListValue* body =
-      message.legacy_body() ? message.legacy_body()->GetIfList() : nullptr;
   url::Origin security_origin = message.security_origin();
-  if (!body || security_origin.opaque()) {
+  if (message.body().type() != base::Value::Type::LIST ||
+      security_origin.opaque()) {
     return;
   }
 
@@ -64,14 +66,20 @@ void ProtectionStatsJavaScriptFeature::ScriptMessageReceived(
     return;
   }
 
+  // `ScriptMessageListValue::begin()`/`end()` are not marked const but do not
+  // mutate the list.
+  auto& body =
+      const_cast<web::ScriptMessageListValue&>(message.body().GetList());
   std::vector<BlockedResource> resources;
-  for (const base::Value& value : *body) {
-    const base::DictValue* resource = value.GetIfDict();
+  for (const web::ScriptMessageValue& value : body) {
+    const web::ScriptMessageDictValue* resource = value.GetIfDict();
     if (!resource) {
       continue;
     }
-    const std::string* resource_url = resource->FindString(kResourceURLKey);
-    const std::string* resource_type = resource->FindString(kResourceTypeKey);
+    std::optional<std::string> resource_url =
+        resource->FindString(kResourceURLKey);
+    std::optional<std::string> resource_type =
+        resource->FindString(kResourceTypeKey);
     if (!resource_url || !resource_type) {
       continue;
     }

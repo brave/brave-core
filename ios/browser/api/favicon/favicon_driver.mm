@@ -5,8 +5,6 @@
 
 #import "brave/ios/browser/api/favicon/favicon_driver.h"
 
-#include <optional>
-
 #include "base/check.h"
 #import "base/values.h"
 #import "brave/ios/browser/api/web/web_state/web_state+private.h"
@@ -19,10 +17,8 @@
 #include "ios/chrome/browser/shared/model/profile/profile_ios.h"
 #include "ios/chrome/browser/shared/model/profile/profile_manager_ios.h"
 #include "ios/web/favicon/favicon_util.h"
-#include "ios/web/js_messaging/web_view_js_utils.h"
 #import "ios/web/navigation/navigation_context_impl.h"
-#include "ios/web/public/js_messaging/script_message.h"
-#include "ios/web/util/wk_security_origin_util.h"
+#include "ios/web/public/js_messaging/web_view_js_utils.h"
 #import "ios/web/web_state/web_state_impl.h"
 #import "net/base/apple/url_conversions.h"
 
@@ -133,27 +129,22 @@ void FaviconDriverObserver::OnFaviconUpdated(
     driver_observer_ = nullptr;
   }
 
+  DCHECK(scriptMessage.frameInfo.mainFrame);
   NSURL* ns_url = scriptMessage.frameInfo.request.URL;
-  std::optional<GURL> url;
-  if (ns_url) {
-    url = net::GURLWithNSURL(ns_url);
-  }
-
-  web::ScriptMessage message = web::ScriptMessage(
-      web::ValueResultFromWKResult(scriptMessage.body), false,
-      scriptMessage.frameInfo.mainFrame, url,
-      web::OriginWithWKSecurityOrigin(scriptMessage.frameInfo.securityOrigin));
-
-  DCHECK(message.is_main_frame());
-  if (!message.legacy_body() || !message.legacy_body()->is_list() ||
-      !message.request_url()) {
+  if (!ns_url) {
     return;
   }
 
-  const GURL message_request_url = message.request_url().value();
+  std::unique_ptr<base::Value> body =
+      web::ValueResultFromWKResult(scriptMessage.body);
+  if (!body || !body->is_list()) {
+    return;
+  }
 
-  std::vector<web::FaviconURL> urls = web::ExtractFaviconURL(
-      message.legacy_body()->GetList(), message_request_url);
+  const GURL message_request_url = net::GURLWithNSURL(ns_url);
+
+  std::vector<web::FaviconURL> urls =
+      web::ExtractFaviconURL(body->GetList(), message_request_url);
   if (urls.empty()) {
     return;
   }

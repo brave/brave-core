@@ -10,6 +10,8 @@
 #include "brave/ios/browser/brave_ads/ads_tab_helper.h"
 #include "ios/web/public/js_messaging/java_script_feature_util.h"
 #include "ios/web/public/js_messaging/script_message.h"
+#include "ios/web/public/js_messaging/script_message_dict_value.h"
+#include "ios/web/public/js_messaging/script_message_value.h"
 #include "ios/web/public/js_messaging/web_frames_manager.h"
 #include "ios/web/public/web_state.h"
 
@@ -49,14 +51,13 @@ AdsMediaReportingJavaScriptFeature::GetScriptMessageHandlerName() const {
 void AdsMediaReportingJavaScriptFeature::ScriptMessageReceived(
     web::WebState* web_state,
     const web::ScriptMessage& message) {
-  const web::ScriptMessageValue& message_body = message.body();
-  if (message_body.type() != base::Value::Type::DICT) {
+  const web::ScriptMessageDictValue* script_dict = message.body().GetIfDict();
+  if (!script_dict) {
     return;
   }
-  const web::ScriptMessageDictValue& script_dict = message_body.GetDict();
 
-  std::optional<int> player_id = script_dict.FindInt(kMessagePlayerIdKey);
-  std::optional<bool> is_playing = script_dict.FindBool(kMessageIsPlayingKey);
+  std::optional<int> player_id = script_dict->FindInt(kMessagePlayerIdKey);
+  std::optional<bool> is_playing = script_dict->FindBool(kMessageIsPlayingKey);
   if (!player_id || !is_playing) {
     return;
   }
