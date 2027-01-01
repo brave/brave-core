@@ -21,6 +21,7 @@
 #include "brave/browser/ui/tabs/public/web_panel_marker.h"
 #include "brave/browser/ui/tabs/shared_pinned_tab_dummy_view.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/sessions/session_restore.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
 #include "chrome/browser/ui/browser_window.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
@@ -316,6 +317,35 @@ void SharedPinnedTabService::OnBrowserActivated(
     return;
   }
 
+  if (SessionRestore::IsRestoring(profile_)) {
+    // Session restore shows a window, which can activate it right away, before
+    // it has added the rest of the window's tabs. It inserts those at indices
+    // that only count its own tabs, so adding dummy tabs now would misplace
+    // them, e.g. away from their split. Synchronize once restore is done.
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE,
+        base::BindOnce(
+            &SharedPinnedTabService::SynchronizeBrowserActivatedDuringRestore,
+            weak_ptr_factory_.GetWeakPtr(), browser->GetWeakPtr()));
+    return;
+  }
+
+  SynchronizeActivatedBrowser(browser);
+}
+
+void SharedPinnedTabService::SynchronizeBrowserActivatedDuringRestore(
+    base::WeakPtr<BrowserWindowInterface> browser) {
+  if (change_source_model_ || !browser || !browsers_.contains(browser.get()) ||
+      closing_browsers_.contains(browser.get()) ||
+      browser->IsDeleteScheduled() || browser->GetTabStripModel()->empty()) {
+    return;
+  }
+
+  SynchronizeActivatedBrowser(browser.get());
+}
+
+void SharedPinnedTabService::SynchronizeActivatedBrowser(
+    BrowserWindowInterface* browser) {
   SynchronizeNewBrowser(browser);
 
   if (last_active_browser_ != browser) {
