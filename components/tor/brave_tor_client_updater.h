@@ -44,6 +44,9 @@ class BraveTorClientUpdater : public BraveComponent {
   void Register();
   void Unregister();
   void Cleanup();
+  // Stops the component updater from updating the Tor client, then does
+  // Cleanup(). Register() fetches it again.
+  void Remove();
   bool IsRegisteredForTesting() const { return registered_; }
   scoped_refptr<base::SequencedTaskRunner> GetTaskRunner() {
     return task_runner_;
