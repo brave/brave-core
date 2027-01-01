@@ -16,6 +16,7 @@
 #include "brave/components/constants/webui_url_constants.h"
 #include "brave/components/playlist/core/common/buildflags/buildflags.h"
 #include "brave/components/vector_icons/vector_icons.h"
+#include "brave/grit/brave_generated_resources.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/side_panel/side_panel_entry_id.h"
 #include "chrome/grit/generated_resources.h"
@@ -200,6 +201,13 @@ constexpr auto kBuiltInItems = std::to_array<BuiltInItemDescriptor>({
         .availability_pref = brave_news::prefs::kBraveNewsOptedIn,
     },
 #endif  // BUILDFLAG(ENABLE_BRAVE_NEWS)
+    {
+        .type = SidebarItem::BuiltInItemType::kNotes,
+        .title_string_id = IDS_SIDEBAR_NOTES_ITEM_TITLE,
+        .icon = kLeoClipboardIcon,
+        .panel_type = SidebarItem::PanelType::kSidePanel,
+        .side_panel_id = SidePanelEntryId::kNotes,
+    },
 });
 
 // A row's `type` is what every lookup keys on, so a copy-pasted row that keeps

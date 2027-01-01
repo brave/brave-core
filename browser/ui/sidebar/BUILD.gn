@@ -64,6 +64,7 @@ source_set("sidebar_impl") {
   deps = [
     ":sidebar",
     "//base",
+    "//brave/app:brave_generated_resources_grit_grit",
     "//brave/browser/misc_metrics",
     "//brave/browser/ui/tabs:tab_strip",
     "//brave/browser/ui/tabs:tabs_public",

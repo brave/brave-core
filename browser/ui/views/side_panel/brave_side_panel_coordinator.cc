@@ -22,6 +22,7 @@
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/browser/ui/views/side_panel/brave_side_panel_header.h"
 #include "brave/browser/ui/views/side_panel/brave_side_panel_header_controller.h"
+#include "brave/browser/ui/views/side_panel/notes/notes_side_panel_web_view.h"
 #include "brave/browser/ui/views/side_panel/side_panel_utils.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/brave_news/common/buildflags/buildflags.h"
@@ -106,6 +107,11 @@ BraveSidePanelCoordinator::BraveSidePanelCoordinator(
         base::NullCallback()));
   }
 #endif  // BUILDFLAG(ENABLE_BRAVE_NEWS)
+  global_registry->Register(std::make_unique<SidePanelEntry>(
+      SidePanelEntry::Key(SidePanelEntry::Id::kNotes),
+      base::BindRepeating(&NotesSidePanelWebView::CreateView,
+                          browser->GetProfile()),
+      base::NullCallback()));
 }
 
 BraveSidePanelCoordinator::~BraveSidePanelCoordinator() = default;

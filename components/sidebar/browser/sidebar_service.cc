@@ -89,6 +89,11 @@ std::optional<SidebarItem> DeserializeWebItem(const base::DictValue& dict) {
   return item;
 }
 
+constexpr char kNoteIdKey[] = "id";
+constexpr char kNoteTitleKey[] = "title";
+constexpr char kNoteContentKey[] = "content";
+constexpr char kNoteTimestampKey[] = "timestamp";
+
 }  // namespace
 
 bool SidebarItemUpdate::operator==(const SidebarItemUpdate& update) const {
@@ -103,6 +108,7 @@ void SidebarService::RegisterProfilePrefs(
     PrefRegistrySimple* registry,
     ShowSidebarOption default_show_option) {
   registry->RegisterListPref(kSidebarItems);
+  registry->RegisterListPref(kSidebarNotes);
   registry->RegisterListPref(kSidebarHiddenBuiltInItems);
   registry->RegisterBooleanPref(kLeoPanelOneShotOpen, false);
   registry->RegisterIntegerPref(kSidebarShowOption,
@@ -128,6 +134,7 @@ SidebarService::SidebarService(
   }
 
   LoadSidebarItems();
+  LoadNotes();
 
   pref_change_registrar_.Init(base::to_address(prefs_));
   pref_change_registrar_.Add(
@@ -263,12 +270,86 @@ void SidebarService::UpdateSidebarItemsToPrefStore() {
   prefs_->SetList(kSidebarHiddenBuiltInItems, std::move(builtin_items));
 }
 
+void SidebarService::LoadNotes() {
+  notes_.clear();
+  const base::ListValue& list = prefs_->GetList(kSidebarNotes);
+  for (const auto& entry : list) {
+    const auto* dict = entry.GetIfDict();
+    if (!dict) {
+      continue;
+    }
+    const auto id = dict->FindStr(kNoteIdKey);
+    if (!id || id->empty()) {
+      continue;
+    }
+    Notes note;
+    note.id = *id;
+    if (const auto title = dict->FindStr(kNoteTitleKey)) {
+      note.title = *title;
+    }
+    if (const auto content = dict->FindStr(kNoteContentKey)) {
+      note.content = *content;
+    }
+    // base::DictValue doesn't store native int64_t, so timestamps are
+    // serialized as double (which safely represents integers up to 2^53).
+    if (const auto timestamp = dict->FindDouble(kNoteTimestampKey)) {
+      note.timestamp = static_cast<int64_t>(*timestamp);
+    }
+    notes_.push_back(std::move(note));
+  }
+}
+
+void SidebarService::UpdateNotesToPrefStore() {
+  base::ListValue list;
+  for (const auto& note : notes_) {
+    base::DictValue dict;
+    dict.Set(kNoteIdKey, note.id);
+    dict.Set(kNoteTitleKey, note.title);
+    dict.Set(kNoteContentKey, note.content);
+    dict.Set(kNoteTimestampKey, static_cast<double>(note.timestamp));
+    list.Append(std::move(dict));
+  }
+  prefs_->SetList(kSidebarNotes, std::move(list));
+}
+
 void SidebarService::AddObserver(Observer* observer) {
   observers_.AddObserver(observer);
 }
 
 void SidebarService::RemoveObserver(Observer* observer) {
   observers_.RemoveObserver(observer);
+}
+
+void SidebarService::AddNote(const Notes& note) {
+  notes_.push_back(note);
+  observers_.Notify(&Observer::OnNoteAdded, note);
+  UpdateNotesToPrefStore();
+}
+
+void SidebarService::UpdateNote(const Notes& updated_note) {
+  const auto it = std::ranges::find(notes_, updated_note.id, &Notes::id);
+  if (it == notes_.end()) {
+    return;
+  }
+
+  it->title = updated_note.title;
+  it->content = updated_note.content;
+  it->timestamp = updated_note.timestamp;
+  observers_.Notify(&Observer::OnNoteUpdated, *it);
+  UpdateNotesToPrefStore();
+}
+
+void SidebarService::DeleteNote(const std::string& id) {
+  const size_t erased = std::erase_if(
+      notes_, [&id](const Notes& note) { return note.id == id; });
+  if (erased > 0) {
+    observers_.Notify(&Observer::OnNoteDeleted, id);
+    UpdateNotesToPrefStore();
+  }
+}
+
+const std::vector<Notes>& SidebarService::GetNotes() const {
+  return notes_;
 }
 
 std::vector<SidebarItem> SidebarService::GetHiddenDefaultSidebarItems() const {

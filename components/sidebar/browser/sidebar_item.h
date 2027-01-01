@@ -56,6 +56,7 @@ struct SidebarItem {
     kPlaylist = 6,
     kChatUI = 7,
     kBraveNews = 8,
+    kNotes = 9,
   };
 
   // `url` is empty for built-in items that have no page of their own.

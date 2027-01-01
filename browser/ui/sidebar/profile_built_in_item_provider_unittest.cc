@@ -139,6 +139,7 @@ TEST_F(ProfileBuiltInItemProviderTest, DefaultOrder) {
 #endif
                                   // kBraveNews needs opt-in, so it is absent
                                   // from a fresh profile.
+                                  BuiltInItemType::kNotes,
                               }));
 }
 
@@ -296,5 +297,14 @@ TEST_F(ProfileBuiltInItemProviderTest, WalletOpensInTabWithoutSidePanel) {
   EXPECT_FALSE(item->url.is_empty());
 }
 #endif  // BUILDFLAG(ENABLE_BRAVE_WALLET)
+
+TEST_F(ProfileBuiltInItemProviderTest, NotesIsASidePanelItem) {
+  const auto item = Find(Items(), BuiltInItemType::kNotes);
+  ASSERT_TRUE(item);
+  EXPECT_TRUE(item->IsValidItem());
+  EXPECT_TRUE(item->is_built_in_type());
+  EXPECT_TRUE(item->is_side_panel_type());
+  EXPECT_EQ(SidebarItem::PanelType::kSidePanel, item->panel_type);
+}
 
 }  // namespace sidebar

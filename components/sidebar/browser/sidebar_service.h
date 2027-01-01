@@ -6,8 +6,10 @@
 #ifndef BRAVE_COMPONENTS_SIDEBAR_BROWSER_SIDEBAR_SERVICE_H_
 #define BRAVE_COMPONENTS_SIDEBAR_BROWSER_SIDEBAR_SERVICE_H_
 
+#include <cstdint>
 #include <memory>
 #include <optional>
+#include <string>
 #include <vector>
 
 #include "base/gtest_prod_util.h"
@@ -24,6 +26,13 @@ class PrefRegistrySimple;
 class PrefService;
 
 namespace sidebar {
+
+struct Notes {
+  std::string title;
+  std::string content;
+  std::string id;
+  int64_t timestamp = 0;
+};
 
 struct SidebarItemUpdate {
   size_t index = 0;
@@ -70,6 +79,9 @@ class SidebarService : public KeyedService {
     virtual void OnItemUpdated(const SidebarItem& item,
                                const SidebarItemUpdate& update) {}
     virtual void OnShowSidebarOptionChanged(ShowSidebarOption option) {}
+    virtual void OnNoteAdded(const Notes& note) {}
+    virtual void OnNoteUpdated(const Notes& note) {}
+    virtual void OnNoteDeleted(const std::string& id) {}
 
    protected:
     ~Observer() override = default;
@@ -83,6 +95,11 @@ class SidebarService : public KeyedService {
   ~SidebarService() override;
 
   const std::vector<SidebarItem>& items() const { return items_; }
+
+  void AddNote(const Notes& note);
+  void UpdateNote(const Notes& updated_note);
+  void DeleteNote(const std::string& id);
+  const std::vector<Notes>& GetNotes() const;
 
   void AddItem(const SidebarItem& item);
   void RemoveItemAt(int index);
@@ -161,7 +178,8 @@ class SidebarService : public KeyedService {
   void InsertUnseenDefaults(std::vector<PendingDefault>& pending_defaults);
 
   void UpdateSidebarItemsToPrefStore();
-
+  void LoadNotes();
+  void UpdateNotesToPrefStore();
   std::vector<SidebarItem::BuiltInItemType> GetCurrentlyPresentBuiltInTypes()
       const;
   void OnBuiltInItemAvailabilityChanged();
@@ -175,6 +193,7 @@ class SidebarService : public KeyedService {
   const raw_ref<PrefService> prefs_;
 
   std::vector<SidebarItem> items_;
+  std::vector<Notes> notes_;
 
   p3a::SidebarP3A sidebar_p3a_;
 
