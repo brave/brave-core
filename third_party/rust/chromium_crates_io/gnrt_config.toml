@@ -478,21 +478,6 @@ extra_kv = { allow_unsafe = false }
 [crate.half]
 extra_kv = { allow_unsafe = true }
 
-[crate.halo2_gadgets]
-license_files = ['../../../../../common/licenses/Apache-2.0']
-extra_kv = { allow_unsafe = false }
-
-[crate.halo2_legacy_pdqsort]
-extra_kv = { allow_unsafe = true }
-
-[crate.halo2_poseidon]
-license_files = ['../../../../../common/licenses/Apache-2.0']
-extra_kv = { allow_unsafe = false }
-
-[crate.halo2_proofs]
-license_files = ['../../../../../common/licenses/Apache-2.0']
-extra_kv = { allow_unsafe = false }
-
 [crate.hashbrown]
 extra_kv = { allow_unsafe = true }
 
@@ -547,9 +532,6 @@ extra_kv = { allow_unsafe = true }
 
 [crate.json-cxx]
 license_files = ['../../../common/licenses/MPL-2.0']
-extra_kv = { allow_unsafe = false }
-
-[crate.jubjub]
 extra_kv = { allow_unsafe = false }
 
 [crate.keccak]
@@ -659,9 +641,6 @@ extra_kv = { allow_unsafe = true }
 [crate.opaque-debug]
 extra_kv = { allow_unsafe = false }
 
-[crate.orchard]
-extra_kv = { allow_unsafe = false }
-
 [crate.pairing]
 extra_kv = { allow_unsafe = false }
 
@@ -676,9 +655,6 @@ extra_kv = { allow_unsafe = true }
 
 [crate.parking_lot_core]
 extra_kv = { allow_unsafe = true }
-
-[crate.pasta_curves]
-extra_kv = { allow_unsafe = false }
 
 [crate.paste]
 extra_kv = { allow_unsafe = false }
@@ -774,11 +750,6 @@ extra_kv = { allow_unsafe = false }
 [crate.readability]
 extra_kv = { allow_unsafe = false }
 
-[crate.reddsa]
-extra_input_roots = [ "../README.md" ]
-license_files = ['LICENSE.Apache-2.0']
-extra_kv = { allow_unsafe = false }
-
 [crate.regex]
 extra_kv = { allow_unsafe = true }
 
@@ -853,12 +824,6 @@ extra_kv = { allow_unsafe = true }
 
 [crate.sha2]
 extra_kv = { allow_unsafe = true }
-
-[crate.shardtree]
-extra_kv = { allow_unsafe = false }
-
-[crate.sinsemilla]
-extra_kv = { allow_unsafe = false }
 
 [crate.siphasher]
 extra_input_roots = [ "../README.md" ]
@@ -1032,6 +997,40 @@ extra_kv = { allow_unsafe = false }
 license_files = ['LICENSE.txt']
 extra_kv = { allow_unsafe = true }
 
+[crate.zakura-bls12-381]
+extra_kv = { allow_unsafe = false }
+
+[crate.zakura-halo2-gadgets]
+extra_kv = { allow_unsafe = false }
+
+[crate.zakura-halo2-poseidon]
+extra_kv = { allow_unsafe = false }
+
+[crate.zakura-halo2-proofs]
+extra_kv = { allow_unsafe = true }
+
+[crate.zakura-jubjub]
+extra_kv = { allow_unsafe = false }
+
+[crate.zakura-note-encryption]
+extra_kv = { allow_unsafe = false }
+
+[crate.zakura-orchard]
+extra_kv = { allow_unsafe = false }
+
+[crate.zakura-orchard-legacy]
+license_files = ['../../../../../common/licenses/Apache-2.0']
+extra_kv = { allow_unsafe = false }
+
+[crate.zakura-pasta-curves]
+extra_kv = { allow_unsafe = true }
+
+[crate.zakura-reddsa]
+extra_kv = { allow_unsafe = false }
+
+[crate.zakura-sinsemilla]
+extra_kv = { allow_unsafe = false }
+
 [crate.zcash]
 license_files = ['../../../../../common/licenses/MPL-2.0']
 extra_kv = { allow_unsafe = false }
@@ -1042,9 +1041,6 @@ extra_kv = { allow_unsafe = false }
 [crate.zcash_encoding]
 extra_kv = { allow_unsafe = false }
 
-[crate.zcash_note_encryption]
-extra_kv = { allow_unsafe = false }
-
 [crate.zcash_primitives]
 license_files = ['../../../../../../../../common/licenses/Apache-2.0']
 extra_kv = { allow_unsafe = false }
@@ -1053,6 +1049,9 @@ extra_kv = { allow_unsafe = false }
 extra_kv = { allow_unsafe = false }
 
 [crate.zcash_spec]
+extra_kv = { allow_unsafe = false }
+
+[crate.zcashlabs-shardtree]
 extra_kv = { allow_unsafe = false }
 
 [crate.zerocopy]

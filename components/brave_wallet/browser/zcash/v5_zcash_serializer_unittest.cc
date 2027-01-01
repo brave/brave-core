@@ -6,12 +6,12 @@
 #include "brave/components/brave_wallet/browser/zcash/v5_zcash_serializer.h"
 
 #include <algorithm>
+#include <array>
 #include <memory>
 #include <utility>
 #include <vector>
 
 #include "base/strings/string_number_conversions.h"
-#include "brave/components/brave_wallet/browser/internal/orchard_bundle_manager.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_keyring.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_serializer.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_transaction.h"
@@ -144,24 +144,15 @@ TEST(ZCashV5SerializerTest, OrchardBundle) {
     tx.v5_part().orchard.outputs.push_back(std::move(output));
   }
 
-  std::vector<OrchardOutput> outputs;
-  for (const auto& output : tx.v5_part().orchard.outputs) {
-    outputs.push_back(OrchardOutput{output.value, output.addr});
-  }
-
-  OrchardBundleManager::OverrideRandomSeedForTesting(0);
-  auto orchard_bundle_manager = OrchardBundleManager::Create(
-      std::vector<uint8_t>() /* Use empty orchard tree */,
-      OrchardSpendsBundle(), std::move(outputs), OrchardPool::kOrchard,
-      /*is_v6_transaction=*/false);
-
-  ASSERT_TRUE(orchard_bundle_manager);
-  tx.v5_part().orchard.digest = orchard_bundle_manager->GetOrchardDigest();
-  ASSERT_TRUE(tx.v5_part().orchard.digest);
-
-  EXPECT_EQ(
+  // Pre-NU6.3 v5 Orchard proofs (orchard_v2) are frozen historical fixtures
+  // and cannot be regenerated under zakura-orchard (PostNu6_3-only proving).
+  // Populate the frozen golden digest and raw bundle bytes directly to test
+  // v5 transaction sighash computation and wire serialization.
+  std::array<uint8_t, kZCashDigestSize> frozen_orchard_digest;
+  ASSERT_TRUE(PrefixedHexStringToFixed(
       "0x10a9b751104fc2ca413fa45efaab70bcf6eaa3bafe865402a97db549456cd1ec",
-      ToHex(tx.v5_part().orchard.digest.value()));
+      frozen_orchard_digest));
+  tx.v5_part().orchard.digest = frozen_orchard_digest;
 
   auto transparent_signature_digest =
       ZCashV5Serializer::CalculateSignatureDigest(
@@ -189,15 +180,7 @@ TEST(ZCashV5SerializerTest, OrchardBundle) {
       "0xb74780ff85431f696720b96f122a000a252ca02774c8e2c6c65656814087de20",
       ToHex(shielded_sighash));
 
-  auto authorized_bundle =
-      orchard_bundle_manager->ApplySignature(shielded_sighash);
-  ASSERT_TRUE(authorized_bundle);
-  auto orchard_raw_part = tx.v5_part().orchard.raw_tx =
-      authorized_bundle->GetRawTxBytes();
-  ASSERT_TRUE(tx.v5_part().orchard.raw_tx);
-
-  EXPECT_EQ(
-      ToHex(tx.v5_part().orchard.raw_tx.value()),
+  auto frozen_orchard_raw = PrefixedHexStringToBytes(
       "0x024330112c31d0cbb0db4f77cefc9036ed215ea86ba2aee9a5de08953a8216282f5136"
       "e62a35a7a471c0a68f7a2b09915993244010af0ce69e863a0cdc68042b103dd62d315080"
       "c0bec76397d7c6ad365d84a6354d07049e484d0240410c589389eeb33ccbb564cc383b01"
@@ -452,6 +435,8 @@ TEST(ZCashV5SerializerTest, OrchardBundle) {
       "3743252ea423416df405560832e81672cf290adf6db5f622d69ad5a6c5ec468dfb33044b"
       "4b56b5e5a51e7b4e30b9d4a478f44833cd5d4d2a6e03c350ab0fae5a07298a050f34ba6a"
       "5606ab261f6e2b001246a5b2ab8f5209df22e6eb3cdc41b63ab1f7ce4b8726e8922e");
+  ASSERT_TRUE(frozen_orchard_raw);
+  tx.v5_part().orchard.raw_tx = std::move(frozen_orchard_raw);
 
   EXPECT_EQ(
       "0x050000800a27a726b4d0d6c20000000068be190001146b9d49dd8c7835f43a37dca078"

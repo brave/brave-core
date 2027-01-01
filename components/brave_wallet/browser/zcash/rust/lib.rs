@@ -10,6 +10,7 @@ use std::{
 use orchard::{
     builder::{BuildError as OrchardBuildError, InProgress, Unauthorized, Unproven},
     bundle::{Bundle, BundleVersion, TxVersion as OrchardTxVersion},
+    circuit::{OrchardCircuitVersion, ProvingKey, UnsupportedCircuitVersion},
     keys::SpendAuthorizingKey,
     keys::{
         FullViewingKey as OrchardFVK, PreparedIncomingViewingKey, Scope as OrchardScope,
@@ -35,14 +36,14 @@ use zcash_protocol::value::ZatBalance as Amount;
 
 use incrementalmerkletree::{Address, Level, Marking, Position, Retention};
 
-use rand::{rngs::OsRng, CryptoRng, Error as OtherError, RngCore};
+use rand::{rand_core::UnwrapErr, rngs::SysRng, TryCryptoRng, TryRng};
 
 chromium::import! {
     "//brave/components/brave_wallet/common:rust_lib" as brave_wallet;
 }
 
 use brave_wallet::impl_error;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 use zcash_note_encryption::{batch, BatchDomain, Domain, ShieldedOutput, COMPACT_NOTE_SIZE};
 
 use shardtree::{
@@ -138,42 +139,41 @@ pub(crate) const TESTING_CHUNK_SIZE: usize = 16;
 #[derive(Clone)]
 pub(crate) struct MockRng(u64);
 
-impl CryptoRng for MockRng {}
+impl TryCryptoRng for MockRng {}
 
 // Used for determenistic zk-proof generation in the
 // brave_wallet unittests.
 // Must not be used in production see create_testing_orchard_bundle
-impl RngCore for MockRng {
-    fn next_u32(&mut self) -> u32 {
-        self.next_u64() as u32
+impl TryRng for MockRng {
+    type Error = core::convert::Infallible;
+
+    fn try_next_u32(&mut self) -> Result<u32, Self::Error> {
+        Ok(self.try_next_u64()? as u32)
     }
 
-    fn next_u64(&mut self) -> u64 {
+    fn try_next_u64(&mut self) -> Result<u64, Self::Error> {
         self.0 += 1;
-        self.0
+        Ok(self.0)
     }
 
-    fn fill_bytes(&mut self, dest: &mut [u8]) {
+    fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), Self::Error> {
         // https://github.com/rust-random/rand/blob/master/rand_core/src/impls.rs#L38
         let mut left = dest;
         while left.len() >= 8 {
             let (l, r) = { left }.split_at_mut(8);
             left = r;
-            let chunk: [u8; 8] = self.next_u64().to_le_bytes();
+            let chunk: [u8; 8] = self.try_next_u64()?.to_le_bytes();
             l.copy_from_slice(&chunk);
         }
         let n = left.len();
         if n > 4 {
-            let chunk: [u8; 8] = self.next_u64().to_le_bytes();
+            let chunk: [u8; 8] = self.try_next_u64()?.to_le_bytes();
             left.copy_from_slice(&chunk[..n]);
         } else if n > 0 {
-            let chunk: [u8; 4] = self.next_u32().to_le_bytes();
+            let chunk: [u8; 4] = self.try_next_u32()?.to_le_bytes();
             left.copy_from_slice(&chunk[..n]);
         }
-    }
-
-    fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), OtherError> {
-        Ok(self.fill_bytes(dest))
+        Ok(())
     }
 }
 
@@ -611,10 +611,12 @@ pub enum Error {
     OrchardBuilder(OrchardBuildError),
     WitnessError,
     SpendError,
+    UnsupportedCircuitVersion(UnsupportedCircuitVersion),
 }
 
 impl_error!(Zip32Error, Zip32);
 impl_error!(OrchardBuildError, OrchardBuilder);
+impl_error!(UnsupportedCircuitVersion, UnsupportedCircuitVersion);
 
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -629,6 +631,7 @@ impl fmt::Display for Error {
             Error::WrongInputError => write!(f, "Wrong input error"),
             Error::WitnessError => write!(f, "Witness error"),
             Error::SpendError => write!(f, "Spend error"),
+            Error::UnsupportedCircuitVersion(e) => write!(f, "Unsupported circuit version: {e}"),
         }
     }
 }
@@ -644,7 +647,7 @@ impl error::Error for Error {
 // deterministic resuluts in tests.
 #[derive(Clone)]
 enum OrchardRandomSource {
-    OsRng(OsRng),
+    OsRng(UnwrapErr<SysRng>),
     MockRng(MockRng),
 }
 
@@ -898,17 +901,22 @@ fn create_orchard_builder_internal(
         orchard::Anchor::empty_tree()
     };
 
-    // A legacy-Orchard bundle inside a v6 transaction must use the post-NU6.3
-    // protocol (`orchard_v3`), matching Ironwood's circuit; `orchard_v2` is
-    // only for a v5-only transaction, i.e. before NU6.3 activation. Using the
-    // wrong one builds a proof with the wrong circuit version, which is
-    // rejected by the network at verification.
+    // Post-NU6.3 / NU8, Orchard bundle proving is v6-only (`ProtocolVersion::V3`,
+    // `OrchardCircuitVersion::PostNu6_3`):
+    // - `ironwood_v3()` proves Ironwood pool spends/outputs inside v6.
+    // - `orchard_v3()` proves legacy Orchard pool spends (e.g. Orchard -> Ironwood
+    //   migration and Orchard -> Transparent) inside v6.
+    // Pre-NU6.3 v5 Orchard proving (`orchard_v2`) is retired and rejected by
+    // zakura-orchard (`ProtocolVersion::supports_proving() == false`).
+    if !is_v6_transaction {
+        return Box::new(CxxOrchardUnauthorizedBundleResult::from(Err(Error::from(
+            OrchardBuildError::UnsupportedProtocolVersion(orchard::ProtocolVersion::V2),
+        ))));
+    }
     let bundle_version = if ironwood {
         BundleVersion::ironwood_v3()
-    } else if is_v6_transaction {
-        BundleVersion::orchard_v3()
     } else {
-        BundleVersion::orchard_v2()
+        BundleVersion::orchard_v3()
     };
 
     let mut builder = match orchard::builder::Builder::new(
@@ -1093,7 +1101,7 @@ fn create_orchard_bundle(
         fvk,
         spends,
         outputs,
-        OrchardRandomSource::OsRng(OsRng),
+        OrchardRandomSource::OsRng(UnwrapErr(SysRng)),
         ironwood,
         is_v6_transaction,
     )
@@ -1134,24 +1142,27 @@ impl CxxOrchardUnauthorizedBundle {
     ) -> Box<CxxOrchardAuthorizedBundleResult> {
         use zcash_primitives::transaction::components::orchard::write_v5_bundle;
         // The proving key must match the circuit version this bundle's actions
-        // were built for: the legacy Orchard pool (pre-NU6.2) uses
-        // InsecurePreNu6_2, while the Ironwood pool (and Orchard post-NU6.3)
-        // uses PostNu6_3. Using the wrong key makes `create_proof` fail with a
-        // circuit-version mismatch.
+        // were built for. `zakura-orchard` supports proving only for PostNu6_3
+        // (orchard_v3 / ironwood_v3) and returns `UnsupportedCircuitVersion`
+        // for historical pre-NU6.3 circuit versions.
         let circuit_version = self.0.unauthorized_bundle.circuit_version();
+        let pk = match proving_key_for(circuit_version) {
+            Ok(pk) => pk,
+            Err(e) => return Box::new(CxxOrchardAuthorizedBundleResult::from(Err(e))),
+        };
         Box::new(CxxOrchardAuthorizedBundleResult::from(
             match self.0.rng.clone() {
                 OrchardRandomSource::OsRng(mut rng) => self
                     .0
                     .unauthorized_bundle
                     .clone()
-                    .create_proof(&orchard::circuit::ProvingKey::build(circuit_version), &mut rng)
+                    .create_proof(pk, &mut rng)
                     .and_then(|b| b.apply_signatures(&mut rng, sighash, &self.0.asks)),
                 OrchardRandomSource::MockRng(mut rng) => self
                     .0
                     .unauthorized_bundle
                     .clone()
-                    .create_proof(&orchard::circuit::ProvingKey::build(circuit_version), &mut rng)
+                    .create_proof(pk, &mut rng)
                     .and_then(|b| b.apply_signatures(&mut rng, sighash, &self.0.asks)),
             }
             .map_err(Error::from)
@@ -2034,7 +2045,121 @@ fn create_orchard_testing_shard_tree(
 }
 
 fn create_mock_commitment(position: u32, seed: u32) -> [u8; 32] {
-    MerkleHashOrchard::from_bytes(&(pallas::Base::random(MockRng((position * seed).into())).into()))
+    MerkleHashOrchard::from_bytes(&(pallas::Base::random(&mut MockRng((position * seed).into())).into()))
         .unwrap()
         .to_bytes()
+}
+
+fn proving_key_for(circuit_version: OrchardCircuitVersion) -> Result<&'static ProvingKey, Error> {
+    circuit_version.check_proving_support()?;
+    static POST_NU6_3_PK: OnceLock<ProvingKey> = OnceLock::new();
+    if let Some(pk) = POST_NU6_3_PK.get() {
+        return Ok(pk);
+    }
+    let pk = ProvingKey::build(circuit_version)?;
+    Ok(POST_NU6_3_PK.get_or_init(|| pk))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use incrementalmerkletree::Hashable;
+    use rand::Rng;
+
+    #[test]
+    fn proving_key_cache_reuses_post_nu6_3_and_rejects_historical_circuits() {
+        assert!(matches!(
+            proving_key_for(OrchardCircuitVersion::InsecurePreNu6_2),
+            Err(Error::UnsupportedCircuitVersion(_))
+        ));
+        assert!(matches!(
+            proving_key_for(OrchardCircuitVersion::FixedPostNu6_2),
+            Err(Error::UnsupportedCircuitVersion(_))
+        ));
+
+        let pk1 = proving_key_for(OrchardCircuitVersion::PostNu6_3)
+            .expect("PostNu6_3 proving key must build");
+        let pk2 = proving_key_for(OrchardCircuitVersion::PostNu6_3)
+            .expect("cached PostNu6_3 proving key must succeed");
+        assert!(
+            std::ptr::eq(pk1, pk2),
+            "OnceLock cache must return the same &'static ProvingKey instance"
+        );
+    }
+
+    #[test]
+    fn mock_rng_is_deterministic_under_rand_0_10() {
+        let mut a = MockRng(42);
+        let mut b = MockRng(42);
+        let mut buf_a = [0u8; 29];
+        let mut buf_b = [0u8; 29];
+        a.fill_bytes(&mut buf_a);
+        b.fill_bytes(&mut buf_b);
+        assert_eq!(buf_a, buf_b);
+        assert_eq!(a.next_u64(), b.next_u64());
+        assert_eq!(a.next_u32(), b.next_u32());
+    }
+
+    #[test]
+    fn shardtree_v0_7_golden_wire_format_round_trip() {
+        // Golden SER_V1 shard blob matching zcash_client_backend + shardtree 0.7.0:
+        // Parent(ann=None,
+        //   left=Leaf(empty_leaf, MARKED),
+        //   right=Parent(ann=Some(empty_leaf),
+        //     left=Leaf(empty_leaf, CHECKPOINT),
+        //     right=Nil))
+        let leaf_bytes = MerkleHashOrchard::empty_leaf().to_bytes();
+        let mut golden = Vec::new();
+        golden.push(1u8); // SER_V1
+        golden.push(2u8); // PARENT_TAG
+        golden.push(0u8); // ann = None
+        golden.push(1u8); // LEAF_TAG (left)
+        golden.extend_from_slice(&leaf_bytes);
+        golden.push(RetentionFlags::MARKED.bits());
+        golden.push(2u8); // PARENT_TAG (right)
+        golden.push(1u8); // ann = Some(...)
+        golden.extend_from_slice(&leaf_bytes);
+        golden.push(1u8); // LEAF_TAG (right.left)
+        golden.extend_from_slice(&leaf_bytes);
+        golden.push(RetentionFlags::CHECKPOINT.bits());
+        golden.push(0u8); // NIL_TAG (right.right)
+
+        let parsed: PrunableTree<MerkleHashOrchard> =
+            read_shard(&mut Cursor::new(&golden)).expect("zcashlabs-shardtree must read 0.7.0 SER_V1 bytes");
+        let mut reencoded = Vec::new();
+        write_shard(&mut reencoded, &parsed).expect("zcashlabs-shardtree must write SER_V1 bytes");
+        assert_eq!(
+            reencoded, golden,
+            "zcashlabs-shardtree 0.7.2 wire format must be byte-for-byte identical to shardtree 0.7.0"
+        );
+    }
+
+    #[test]
+    fn v5_orchard_v2_rejected_and_v6_bundle_versions_supported() {
+        let anchor = orchard::Anchor::empty_tree();
+        // Pre-NU6.3 v5 Orchard proving must fail closed.
+        let v5_err = orchard::builder::Builder::new(
+            orchard::builder::BundleType::DEFAULT,
+            BundleVersion::orchard_v2(),
+            BundleVersion::orchard_v2().default_flags(),
+            anchor,
+        )
+        .expect_err("zakura-orchard must reject historical orchard_v2 proving");
+        assert!(matches!(
+            v5_err,
+            OrchardBuildError::UnsupportedProtocolVersion(orchard::ProtocolVersion::V2)
+        ));
+
+        // Post-NU6.3 v6 legacy Orchard (for Orchard->Ironwood / Orchard->Transparent)
+        // and Ironwood bundles must both be accepted by Builder::new.
+        for bv in [BundleVersion::orchard_v3(), BundleVersion::ironwood_v3()] {
+            orchard::builder::Builder::new(
+                orchard::builder::BundleType::DEFAULT,
+                bv,
+                bv.default_flags(),
+                anchor,
+            )
+            .expect("v6 PostNu6_3 bundle version must construct builder");
+        }
+    }
 }

@@ -6,14 +6,9 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_WALLET_BROWSER_ZCASH_ZCASH_COMPLETE_TRANSACTION_TASK_V5_H_
 #define BRAVE_COMPONENTS_BRAVE_WALLET_BROWSER_ZCASH_ZCASH_COMPLETE_TRANSACTION_TASK_V5_H_
 
-#include <array>
-#include <memory>
 #include <optional>
 #include <string>
-#include <vector>
 
-#include "brave/components/brave_wallet/browser/internal/orchard_bundle_manager.h"
-#include "brave/components/brave_wallet/browser/internal/orchard_storage/orchard_storage.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_action_context.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_transaction.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
@@ -23,8 +18,9 @@ namespace brave_wallet {
 class KeyringService;
 class ZCashWalletService;
 
-// Completes a v5 transaction by signing transparent inputs and generating the
-// Orchard part (if needed).
+// Completes a transparent-only v5 transaction. Shielded transactions (including
+// legacy Orchard -> Ironwood / Transparent spends) use v6 via
+// ZCashCompleteTransactionTaskV6.
 class ZCashCompleteTransactionTaskV5 {
  public:
   using ZCashCompleteTransactionTaskV5Callback =
@@ -39,10 +35,6 @@ class ZCashCompleteTransactionTaskV5 {
   void Start(ZCashCompleteTransactionTaskV5Callback callback);
 
  private:
-  static std::unique_ptr<OrchardBundleManager> ApplyOrchardSignatures(
-      std::unique_ptr<OrchardBundleManager> orchard_bundle_manager,
-      std::array<uint8_t, kZCashDigestSize> sighash);
-
   void ScheduleWorkOnTask();
   void WorkOnTask();
 
@@ -53,18 +45,6 @@ class ZCashCompleteTransactionTaskV5 {
   void GetLatestBlock();
   void OnGetLatestBlockHeight(
       base::expected<zcash::mojom::BlockIDPtr, std::string> result);
-
-  void CalculateWitness();
-  void OnWitnessCalculateResult(
-      base::expected<std::vector<OrchardInput>, OrchardStorage::Error> result);
-
-  void GetTreeState();
-  void OnGetTreeState(
-      base::expected<zcash::mojom::TreeStatePtr, std::string> result);
-
-  void SignOrchardPart();
-  void OnSignOrchardPartComplete(
-      std::unique_ptr<OrchardBundleManager> orchard_bundle_manager);
 
   void SignTransparentPart();
 
@@ -77,9 +57,6 @@ class ZCashCompleteTransactionTaskV5 {
   std::optional<std::string> error_;
   std::optional<uint32_t> consensus_branch_id_;
   std::optional<uint32_t> chain_tip_height_;
-
-  std::optional<std::vector<OrchardInput>> witness_inputs_;
-  std::optional<zcash::mojom::TreeStatePtr> anchor_tree_state_;
 
   base::WeakPtrFactory<ZCashCompleteTransactionTaskV5> weak_ptr_factory_{this};
 };

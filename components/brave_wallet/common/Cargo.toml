@@ -16,7 +16,7 @@ ciborium = "0.2.2"
 parity-scale-codec = "3.7.5"
 crc32fast = "1.5.0"
 memchr = "2.7.6"
-orchard = { version = "0.15", default-features = false }
+orchard = { package = "zakura-orchard", version = "7.0.1-rc.3", default-features = false, features = ["backend-halo2", "portable"] }
 
 [lib]
 name = "brave_wallet"
