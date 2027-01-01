@@ -545,6 +545,7 @@ source_set("browser_tests") {
       "//brave/components/text_recognition/common/buildflags",
       "//brave/components/tor/buildflags",
       "//chrome/browser",
+      "//chrome/browser/file_system_access",
       "//chrome/browser/glic",
       "//chrome/browser/glic/actor",
       "//chrome/browser/lifetime",

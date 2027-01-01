@@ -27,6 +27,7 @@
 #include "base/uuid.h"
 #include "brave/components/ai_chat/content/browser/content_tool.h"
 #include "brave/components/ai_chat/core/common/constants.h"
+#include "build/build_config.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
 #include "components/content_settings/core/browser/website_settings_info.h"
 #include "components/content_settings/core/browser/website_settings_registry.h"
@@ -106,6 +107,11 @@ GURL BuildViewerUrl(std::string_view uuid) {
                             kAIChatLeoWorkspaceUIHostSuffix, "/"}));
 }
 
+#if BUILDFLAG(IS_ANDROID)
+// File System Access doesn't persist grants on Android.
+constexpr ContentSettingsType kFolderAccessSetting =
+    ContentSettingsType::FILE_SYSTEM_WRITE_GUARD;
+
 // Auto-grants |origin| File System Access read/write for this session.
 void AllowFileSystemAccess(content::BrowserContext* browser_context,
                            const url::Origin& origin) {
@@ -114,6 +120,12 @@ void AllowFileSystemAccess(content::BrowserContext* browser_context,
           origin, {ContentSettingsType::FILE_SYSTEM_READ_GUARD,
                    ContentSettingsType::FILE_SYSTEM_WRITE_GUARD});
 }
+#else
+// Persists the origin's grants. Reset by "Remove access", but not by removing a
+// single folder in site settings.
+constexpr ContentSettingsType kFolderAccessSetting =
+    ContentSettingsType::FILE_SYSTEM_ACCESS_EXTENDED_PERMISSION;
+#endif  // BUILDFLAG(IS_ANDROID)
 
 // Returns the URL (workspace://<uuid>) of the workspace whose page or file
 // viewer is served from |origin|, or std::nullopt if neither is.
@@ -283,11 +295,13 @@ void WorkspaceAssociatedContent::AttachWebContents(
   std::move(attach_tab_helpers).Run(web_contents_.get());
   content::WebContentsObserver::Observe(web_contents_.get());
 
+#if BUILDFLAG(IS_ANDROID)
   // A restored workspace's page reopens its folder handle from IndexedDB as it
   // loads, so its grant must be in place before the navigation.
   if (HasFolderAccess()) {
     AllowFileSystemAccess(browser_context, GetOrigin());
   }
+#endif  // BUILDFLAG(IS_ANDROID)
 
   // Load eagerly so the page can receive its handle and register tools before
   // the user sends a message.
@@ -305,6 +319,8 @@ void WorkspaceAssociatedContent::DocumentOnLoadCompletedInPrimaryMainFrame() {
     content::RenderFrameHost* rfh = web_contents_->GetPrimaryMainFrame();
     if (rfh && rfh->IsRenderFrameLive()) {
       DeliverDirectoryHandle(rfh);
+      // Reloading the page must not grant access again.
+      folder_path_.reset();
     }
   }
 
@@ -355,20 +371,30 @@ void WorkspaceAssociatedContent::DeliverDirectoryHandle(
   // can use the delivered handle without a permission prompt. The origin is our
   // own system-owned chrome-untrusted://<uuid>.leo-workspace page, and access
   // is scoped by the handle to the user-picked folder. Because the uuid is part
-  // of the origin, this grants nothing to any other workspace. The content
-  // settings persist the grant for HasFolderAccess() and restored workspaces;
-  // File System Access reads them as ASK, being user-set, so the page gets its
-  // access from the allowlist.
-  auto* map = permissions::PermissionsClient::Get()->GetSettingsMap(
-      web_contents_->GetBrowserContext());
-  map->SetContentSettingDefaultScope(
-      origin_url, origin_url, ContentSettingsType::FILE_SYSTEM_READ_GUARD,
-      CONTENT_SETTING_ALLOW);
-  map->SetContentSettingDefaultScope(
-      origin_url, origin_url, ContentSettingsType::FILE_SYSTEM_WRITE_GUARD,
-      CONTENT_SETTING_ALLOW);
-  AllowFileSystemAccess(web_contents_->GetBrowserContext(),
-                        rfh->GetLastCommittedOrigin());
+  // of the origin, this grants nothing to any other workspace.
+  auto* browser_context = web_contents_->GetBrowserContext();
+  permissions::PermissionsClient::Get()
+      ->GetSettingsMap(browser_context)
+      ->SetContentSettingDefaultScope(
+          origin_url, origin_url, kFolderAccessSetting, CONTENT_SETTING_ALLOW);
+  const content::PathInfo folder(*folder_path_);
+#if BUILDFLAG(IS_ANDROID)
+  AllowFileSystemAccess(browser_context, rfh->GetLastCommittedOrigin());
+#else
+  // These triggers are the ones that grant read and write access to a folder
+  // without a prompt. The entry shares the grants while they're referenced.
+  using PermissionContext = content::FileSystemAccessPermissionContext;
+  auto* permission_context =
+      browser_context->GetFileSystemAccessPermissionContext();
+  const auto read_grant = permission_context->GetReadPermissionGrant(
+      rfh->GetLastCommittedOrigin(), folder,
+      PermissionContext::HandleType::kDirectory,
+      PermissionContext::AccessTrigger::kDragAndDrop);
+  const auto write_grant = permission_context->GetWritePermissionGrant(
+      rfh->GetLastCommittedOrigin(), folder,
+      PermissionContext::HandleType::kDirectory,
+      PermissionContext::AccessTrigger::kSave);
+#endif  // BUILDFLAG(IS_ANDROID)
 
   // Mint a directory handle for the picked folder, bound to the workspace
   // frame.
@@ -382,8 +408,7 @@ void WorkspaceAssociatedContent::DeliverDirectoryHandle(
       factory->CreateDirectoryEntryFromPath(
           content::FileSystemAccessEntryFactory::BindingContext(
               rfh->GetStorageKey(), committed_url, rfh->GetGlobalId()),
-          content::PathInfo(*folder_path_),
-          content::FileSystemAccessEntryFactory::AccessTrigger::kOpen);
+          folder, content::FileSystemAccessEntryFactory::AccessTrigger::kOpen);
   if (!entry) {
     return;
   }
@@ -402,19 +427,21 @@ void WorkspaceAssociatedContent::DeliverDirectoryHandle(
 
 bool WorkspaceAssociatedContent::HasFolderAccess() const {
   // DeliverDirectoryHandle() is the only way a workspace gets a real folder,
-  // and it grants these to the workspace origin first. Without them the page
+  // and it sets this for the workspace origin first. Without it the page
   // can't use a folder handle (it can't prompt, being hidden), so it is
   // confined to its own origin private file system. This also covers restored
   // workspaces, whose folder only the page knows.
   const GURL origin_url = GetOrigin().GetURL();
-  auto* map = permissions::PermissionsClient::Get()->GetSettingsMap(
-      web_contents_->GetBrowserContext());
-  return map->GetContentSetting(origin_url, origin_url,
-                                ContentSettingsType::FILE_SYSTEM_READ_GUARD) ==
-             CONTENT_SETTING_ALLOW ||
-         map->GetContentSetting(origin_url, origin_url,
-                                ContentSettingsType::FILE_SYSTEM_WRITE_GUARD) ==
-             CONTENT_SETTING_ALLOW;
+  const ContentSetting setting =
+      permissions::PermissionsClient::Get()
+          ->GetSettingsMap(web_contents_->GetBrowserContext())
+          ->GetContentSetting(origin_url, origin_url, kFolderAccessSetting);
+#if BUILDFLAG(IS_ANDROID)
+  return setting == CONTENT_SETTING_ALLOW;
+#else
+  // BLOCK only stops the access from outliving the session.
+  return setting != CONTENT_SETTING_ASK;
+#endif  // BUILDFLAG(IS_ANDROID)
 }
 
 void WorkspaceAssociatedContent::OnContentToolsFetched(
@@ -486,26 +513,20 @@ void WorkspaceDataDeleterDelegate::DeleteWorkspaceData(
 
 void WorkspaceDataDeleterDelegate::GetStoredWorkspaceUrls(
     base::OnceCallback<void(base::flat_set<GURL>)> callback) {
-  // The File System Access grants DeliverDirectoryHandle() makes are the only
-  // site settings a workspace sets. They outlive the session, and are scoped
-  // to the workspace's origin.
+  // DeliverDirectoryHandle() sets this for each workspace with a folder.
   base::flat_set<GURL> workspace_urls;
   if (auto* map = permissions::PermissionsClient::Get()->GetSettingsMap(
           &browser_context_.get())) {
-    for (ContentSettingsType type :
-         {ContentSettingsType::FILE_SYSTEM_READ_GUARD,
-          ContentSettingsType::FILE_SYSTEM_WRITE_GUARD}) {
-      for (const ContentSettingPatternSource& setting :
-           map->GetSettingsForOneType(type)) {
-        if (setting.primary_pattern == ContentSettingsPattern::Wildcard() ||
-            setting.primary_pattern.HasDomainWildcard()) {
-          continue;
-        }
-        if (std::optional<GURL> url =
-                GetWorkspaceUrlForOrigin(url::Origin::Create(
-                    setting.primary_pattern.ToRepresentativeUrl()))) {
-          workspace_urls.insert(std::move(*url));
-        }
+    for (const ContentSettingPatternSource& setting :
+         map->GetSettingsForOneType(kFolderAccessSetting)) {
+      if (setting.primary_pattern == ContentSettingsPattern::Wildcard() ||
+          setting.primary_pattern.HasDomainWildcard()) {
+        continue;
+      }
+      if (std::optional<GURL> url =
+              GetWorkspaceUrlForOrigin(url::Origin::Create(
+                  setting.primary_pattern.ToRepresentativeUrl()))) {
+        workspace_urls.insert(std::move(*url));
       }
     }
   }

@@ -8,12 +8,18 @@
 
 #include <memory>
 #include <string_view>
+#include <vector>
 
+#include "base/memory/scoped_refptr.h"
 #include "brave/components/ai_chat/core/common/mojom/leo_workspace.mojom-forward.h"
 #include "content/public/browser/webui_config.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "ui/webui/untrusted_web_ui_controller.h"
 #include "url/origin.h"
+
+namespace content {
+class FileSystemAccessPermissionGrant;
+}  // namespace content
 
 namespace ai_chat {
 
@@ -70,7 +76,14 @@ class LeoWorkspaceUI : public ui::UntrustedWebUIController {
       mojo::PendingReceiver<mojom::LeoWorkspaceHandler> receiver);
 
  private:
+  // The toolbar only offers to remove active access, which a restart ends.
+  void ActivatePersistedFolderAccess(const url::Origin& origin);
+
   std::unique_ptr<LeoWorkspacePageHandler> page_handler_;
+
+  // Grants are only active while referenced.
+  std::vector<scoped_refptr<content::FileSystemAccessPermissionGrant>>
+      folder_grants_;
 
   WEB_UI_CONTROLLER_TYPE_DECL();
 };
