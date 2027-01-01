@@ -572,12 +572,31 @@ describe('useProvideConversationContext focus restoration', () => {
     expect(focus).toHaveBeenCalled()
   })
 
-  it('returns focus to the composer when the attachments picker closes', async () => {
+  it.each(['tabs', 'bookmarks', 'history'] as const)(
+    'returns focus to the composer once the %s picker has closed',
+    async (dialog) => {
+      const { rendered, focus } = await setUpWithInput()
+      focus.mockImplementation(() => {
+        expect(rendered.result.current.conversation.attachmentsDialog).toBe(
+          null,
+        )
+      })
+      act(() => {
+        rendered.result.current.conversation.setAttachmentsDialog(dialog)
+      })
+      act(() => {
+        rendered.result.current.conversation.setAttachmentsDialog(null)
+      })
+      expect(focus).toHaveBeenCalledTimes(1)
+    },
+  )
+
+  it('does not move focus when no picker was open', async () => {
     const { rendered, focus } = await setUpWithInput()
     act(() => {
       rendered.result.current.conversation.setAttachmentsDialog(null)
     })
-    expect(focus).toHaveBeenCalled()
+    expect(focus).not.toHaveBeenCalled()
   })
 
   it('does not steal focus when opening the attachments picker', async () => {

@@ -39,7 +39,7 @@ jest.mock('../conversations_list', () => ({
   ),
 }))
 
-async function renderMain(isStandalone: boolean) {
+async function renderMain(isStandalone: boolean, tabs?: Mojom.TabData[]) {
   const reportConversationIsVisible = jest.fn()
   const conversationUIObserverRef: {
     current?: Mojom.ConversationUIInterface
@@ -50,6 +50,7 @@ async function renderMain(isStandalone: boolean) {
       <MockContext
         initialState={{
           isStandalone,
+          tabs,
           serviceState: { hasAcceptedAgreement: true },
         }}
         conversationHandler={{ reportConversationIsVisible }}
@@ -140,6 +141,54 @@ describe('Main', () => {
     await click('open list')
     expect(result.queryByText('close list')).toBeNull()
     expect(reportConversationIsVisible.mock.calls).toEqual([[true]])
+  })
+
+  describe('attachments dialog', () => {
+    let rafSpy: jest.SpyInstance
+
+    beforeEach(() => {
+      rafSpy = jest
+        .spyOn(window, 'requestAnimationFrame')
+        .mockImplementation((cb: FrameRequestCallback) => {
+          cb(performance.now())
+          return 0
+        })
+    })
+
+    afterEach(() => {
+      rafSpy.mockRestore()
+    })
+
+    it.each(['tabs', 'bookmarks', 'history'])(
+      'focuses the input after closing the %s dialog',
+      async (dialog) => {
+        const { result } = await renderMain(false, [
+          { id: 1, contentId: 1, title: 'Tab', url: { url: 'https://a.com' } },
+        ])
+
+        const editor = result.getByTestId('leo-input')
+        const focus = editor.focus.bind(editor)
+        jest.spyOn(editor, 'focus').mockImplementation(() => {
+          if (!result.queryByTestId('close-attachments-dialog')) {
+            focus()
+          }
+        })
+
+        fireEvent.click(result.getByTestId(`open-${dialog}`))
+        await waitFor(() =>
+          expect(result.getByTestId('close-attachments-dialog')).toBeTruthy(),
+        )
+        editor.blur()
+        expect(document.activeElement).not.toBe(editor)
+
+        await act(async () => {
+          fireEvent.click(result.getByTestId('close-attachments-dialog'))
+        })
+
+        expect(result.queryByTestId('close-attachments-dialog')).toBeNull()
+        expect(document.activeElement).toBe(editor)
+      },
+    )
   })
 
   describe('tools menu', () => {
