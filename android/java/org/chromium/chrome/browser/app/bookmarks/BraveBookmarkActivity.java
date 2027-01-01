@@ -38,6 +38,10 @@ public class BraveBookmarkActivity extends BookmarkActivity {
         }
     }
 
+    public ActivityWindowAndroid getWindowAndroidForTesting() {
+        return mWindowAndroid;
+    }
+
     @Override
     protected void onDestroy() {
         if (mWindowAndroid != null) {

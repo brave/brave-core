@@ -110,17 +110,6 @@ public class TabUtils {
         }
     }
 
-    public static void reloadIgnoringCache() {
-        try {
-            BraveActivity braveActivity = BraveActivity.getBraveActivity();
-            if (braveActivity.getActivityTab() != null) {
-                braveActivity.getActivityTab().reloadIgnoringCache();
-            }
-        } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "reloadIgnoringCache", e);
-        }
-    }
-
     /**
      * Brings the ChromeTabbedActivity to the foreground of the screen. Creates an intent that
      * clears the activity stack and brings ChromeTabbedActivity to the top with ACTION_VIEW.
