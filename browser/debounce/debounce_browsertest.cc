@@ -229,6 +229,25 @@ IN_PROC_BROWSER_TEST_F(DebounceBrowserTest, Redirect) {
   NavigateToURLAndWaitForRedirects(original_url, landing_url);
 }
 
+IN_PROC_BROWSER_TEST_F(DebounceBrowserTest, ViewSourceIsNotDebounced) {
+  ASSERT_TRUE(InstallMockExtension());
+  ToggleDebouncePref(true);
+  GURL base_url = embedded_test_server()->GetURL("simple.a.com", "/");
+  GURL landing_url = embedded_test_server()->GetURL("simple.b.com", "/");
+  GURL original_url = add_redirect_param(base_url, landing_url);
+  GURL view_source_url("view-source:" + original_url.spec());
+
+  // Assert no debounce redirect occurred — the navigation should land on the
+  // same view-source URL, not be redirected to the unwrapped landing URL.
+  NavigateToURLAndWaitForRedirects(view_source_url, view_source_url);
+
+  // Assert we're still in view-source mode (not silently dropped by debounce).
+  content::NavigationEntry* entry =
+      web_contents()->GetController().GetLastCommittedEntry();
+  ASSERT_TRUE(entry);
+  EXPECT_TRUE(entry->IsViewSourceMode());
+}
+
 // Check that URLs ending with a '.' are properly debounced.
 IN_PROC_BROWSER_TEST_F(DebounceBrowserTest, URLThatEndsWithADot) {
   ASSERT_TRUE(InstallMockExtension());
