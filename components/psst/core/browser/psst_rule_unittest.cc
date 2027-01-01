@@ -7,6 +7,7 @@
 
 #include <cstddef>
 
+#include "build/build_config.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
 
@@ -195,6 +196,113 @@ TEST_F(PsstRuleUnitTest, ParseRulesInvalidContent) {
   EXPECT_EQ(PsstRule::ParseRules("{}"), std::nullopt);
   // not valid json
   EXPECT_EQ(PsstRule::ParseRules("fdsa"), std::nullopt);
+}
+
+TEST_F(PsstRuleUnitTest, RejectsPathTraversalInScriptPaths) {
+  constexpr char kTraversalInUserScript[] = R"([
+        {
+            "name": "a",
+            "include": [
+                "https://a.com/*"
+            ],
+            "version": 1,
+            "user_script": "../../../../../../../../etc/passwd",
+            "policy_script": "policy.js"
+        }
+    ])";
+  constexpr char kTraversalInPolicyScript[] = R"([
+        {
+            "name": "a",
+            "include": [
+                "https://a.com/*"
+            ],
+            "version": 1,
+            "user_script": "user.js",
+            "policy_script": "../../../../../../../../etc/passwd"
+        }
+    ])";
+  constexpr char kAbsoluteUserScript[] = R"([
+        {
+            "name": "a",
+            "include": [
+                "https://a.com/*"
+            ],
+            "version": 1,
+            "user_script": "/etc/passwd",
+            "policy_script": "policy.js"
+        }
+    ])";
+  constexpr char kWindowsTraversalInUserScript[] = R"([
+        {
+            "name": "a",
+            "include": [
+                "https://a.com/*"
+            ],
+            "version": 1,
+            "user_script": "..\\..\\..\\..\\Windows\\win.ini",
+            "policy_script": "policy.js"
+        }
+    ])";
+  constexpr char kWindowsTraversalInPolicyScript[] = R"([
+        {
+            "name": "a",
+            "include": [
+                "https://a.com/*"
+            ],
+            "version": 1,
+            "user_script": "user.js",
+            "policy_script": "..\\..\\..\\..\\Windows\\win.ini"
+        }
+    ])";
+
+  // Rules with unsafe script paths fail to parse and are dropped.
+  auto rules = PsstRule::ParseRules(kTraversalInUserScript);
+  ASSERT_TRUE(rules.has_value());
+  EXPECT_TRUE(rules->empty());
+
+  rules = PsstRule::ParseRules(kTraversalInPolicyScript);
+  ASSERT_TRUE(rules.has_value());
+  EXPECT_TRUE(rules->empty());
+
+  rules = PsstRule::ParseRules(kAbsoluteUserScript);
+  ASSERT_TRUE(rules.has_value());
+  EXPECT_TRUE(rules->empty());
+
+  // Windows-style traversal is only meaningful on Windows, on other platforms
+  // '\\' is just a regular filename character
+  rules = PsstRule::ParseRules(kWindowsTraversalInUserScript);
+  ASSERT_TRUE(rules.has_value());
+#if BUILDFLAG(IS_WIN)
+  EXPECT_TRUE(rules->empty());
+#else
+  EXPECT_EQ(rules->size(), 1u);
+#endif
+
+  rules = PsstRule::ParseRules(kWindowsTraversalInPolicyScript);
+  ASSERT_TRUE(rules.has_value());
+#if BUILDFLAG(IS_WIN)
+  EXPECT_TRUE(rules->empty());
+#else
+  EXPECT_EQ(rules->size(), 1u);
+#endif
+}
+
+TEST_F(PsstRuleUnitTest, RejectsPathTraversalInName) {
+  constexpr char kTraversalInName[] = R"([
+        {
+            "name": "../../../../../../../../etc",
+            "include": [
+                "https://a.com/*"
+            ],
+            "version": 1,
+            "user_script": "user.js",
+            "policy_script": "policy.js"
+        }
+    ])";
+
+  auto rules = PsstRule::ParseRules(kTraversalInName);
+  ASSERT_TRUE(rules.has_value());
+  EXPECT_TRUE(rules->empty());
 }
 
 }  // namespace psst
