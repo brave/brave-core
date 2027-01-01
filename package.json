@@ -155,7 +155,7 @@
     "eslint-plugin-promise": "7.2.1",
     "eslint-plugin-react-hooks": "7.0.1",
     "ethereum-blockies": "github:brave/blockies#0880fa9867b7da039e6d6f143b8f6c57b9f9eb3b",
-    "ethereumjs-util": "7.0.9",
+    "ethereumjs-util": "7.1.5",
     "file-loader": "6.2.0",
     "font-awesome": "4.7.0",
     "fork-ts-checker-webpack-plugin": "9.0.2",
