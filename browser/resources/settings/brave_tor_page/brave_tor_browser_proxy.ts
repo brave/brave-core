@@ -12,6 +12,12 @@ export interface BridgesConfig {
   provided_bridges: string[]
 }
 
+// The user's own Tor proxy. An empty address means the bundled Tor.
+export interface CustomProxy {
+  address: string
+  port: number
+}
+
 export interface BridgesCaptcha {
   captcha: string
 }
@@ -27,6 +33,10 @@ export interface BraveTorBrowserProxy {
   setBridgesConfig: (config: BridgesConfig) => Promise<void>
   requestBridgesCaptcha: () => Promise<BridgesCaptcha>
   resolveBridgesCaptcha: (captcha: string) => Promise<BridgesCaptchaResponse>
+  getCustomProxy: () => Promise<CustomProxy>
+  // Rejects, storing nothing, unless the address is '' or an IP address on the
+  // local network with a non-zero port.
+  setCustomProxy: (proxy: CustomProxy) => Promise<void>
   setTorEnabled: (value: boolean) => void
   isTorEnabled: () => Promise<boolean>
   isTorManaged: () => Promise<boolean>
@@ -55,6 +65,14 @@ export class BraveTorBrowserProxyImpl implements BraveTorBrowserProxy {
   resolveBridgesCaptcha(captcha: string) {
     return sendWithPromise<BridgesCaptchaResponse>(
       'brave_tor.resolveBridgesCaptcha', captcha)
+  }
+
+  getCustomProxy() {
+    return sendWithPromise<CustomProxy>('brave_tor.getCustomProxy')
+  }
+
+  setCustomProxy(proxy: CustomProxy) {
+    return sendWithPromise<void>('brave_tor.setCustomProxy', proxy)
   }
 
   setTorEnabled(value: boolean) {

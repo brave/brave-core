@@ -1,7 +1,22 @@
 <style include="settings-shared md-select">
-  #bridgesGroup {
+  #bridgesGroup,
+  #customProxyGroup {
     padding: 0 var(--cr-section-padding) 0 54px;
     box-sizing: border-box;
+  }
+
+  #customProxyGroup {
+    display: flex;
+    gap: 12px;
+    padding-bottom: var(--cr-section-padding);
+  }
+
+  #customProxyAddress {
+    flex: 1;
+  }
+
+  #customProxyPort {
+    width: 120px;
   }
 
   #requestedBridges,
@@ -58,9 +73,28 @@
       learn-more-url="https://support.brave.app/hc/en-us/articles/9059440641421" class="cr-row">
     </settings-toggle-button>
   </if>
+  <settings-toggle-button id="useCustomProxy" class="cr-row" label="$i18n{torUseCustomProxyTitle}"
+    sub-label="$i18n{torUseCustomProxyDesc}" checked="[[isUsingCustomProxy_]]" disabled="[[!torEnabled_]]"
+    on-settings-boolean-control-change="onUseCustomProxyChange_">
+    <template is="dom-if" if="[[isCustomProxyChanged_]]">
+      <cr-button id="applyCustomProxy" on-click="setCustomProxy_" slot="more-actions">
+        $i18n{torApplyChangesButton}
+      </cr-button>
+    </template>
+  </settings-toggle-button>
+  <div id="customProxyGroup" hidden="[[!shouldShowCustomProxy_]]">
+    <cr-input id="customProxyAddress" value="{{customProxyAddress_}}" placeholder="192.168.1.2"
+      label="$i18n{torCustomProxyLabel}" invalid="[[isCustomProxyInvalid_]]"
+      error-message="$i18n{torInvalidCustomProxyError}" on-input="onCustomProxyInput_" spellcheck="false">
+    </cr-input>
+    <cr-input id="customProxyPort" type="number" min="1" max="65535" value="{{customProxyPort_}}"
+      placeholder="9050" label="$i18n{torCustomProxyPortLabel}" invalid="[[isCustomProxyInvalid_]]"
+      on-input="onCustomProxyInput_">
+    </cr-input>
+  </div>
   <settings-toggle-button id="useBridges" class="cr-row" label="$i18n{torUseBridgesTitle}"
     sub-label="$i18n{torUseBridgesDesc}" learn-more-url="https://support.brave.app/hc/en-us/articles/7816553516045"
-    checked="[[isUsingBridges_]]" disabled="[[!torEnabled_]]"
+    checked="[[isUsingBridges_]]" disabled="[[!canUseBridges_]]"
     on-settings-boolean-control-change="onUseBridgesChange_">
     <template is="dom-if" if="[[isConfigChanged_]]">
       <cr-button id="apply" on-click="setBridgesConfig_" slot="more-actions">
