@@ -13,9 +13,14 @@ import { FrameContext, Nav, SlideProps } from './slide_layout'
 import { EmptySlide, IntroSlide } from './intro_slide'
 import { BlockedSlide, DataSlide, TimeSlide } from './stat_slide'
 import { ShareSlide, useShareCard } from './share_slide'
-import { useMediaQuery, usePageHidden } from './hooks'
+import { useFitZoom, useMediaQuery, usePageHidden } from './hooks'
 import cardPattern from '../images/card_pattern.webp'
-import { style } from './app.style'
+import {
+  LANDSCAPE_CARD_HEIGHT,
+  LANDSCAPE_CARD_WIDTH,
+  LANDSCAPE_QUERY,
+  style,
+} from './app.style'
 import '../strings'
 
 // Same-origin so they don't taint the share card canvas.
@@ -162,9 +167,23 @@ function Backgrounds(props: { active: Slide; paused?: boolean }) {
   )
 }
 
+// The wide card keeps its layout and shrinks to fit a small viewport.
+function useCardFit() {
+  return useFitZoom(
+    LANDSCAPE_QUERY,
+    LANDSCAPE_CARD_WIDTH,
+    LANDSCAPE_CARD_HEIGHT,
+  )
+}
+
 function EmptyState() {
+  const fit = useCardFit()
   return (
-    <main className='recap-card slide-empty'>
+    <main
+      className='recap-card slide-empty'
+      ref={fit.ref}
+      style={fit.style}
+    >
       <Backgrounds active='intro' />
       <EmptySlide />
     </main>
@@ -251,6 +270,7 @@ function Recap({
   const pressStart = React.useRef(0)
   const lastPressMs = React.useRef(0)
   const usingKeyboard = React.useRef(false)
+  const fit = useCardFit()
   const { index } = navigation
   const slide = SLIDES[index]
 
@@ -345,10 +365,12 @@ function Recap({
   return (
     <main
       className={`recap-card slide-${slide}`}
+      ref={fit.ref}
       data-holding={holdingContent || undefined}
       style={
         {
           '--recap-hold-delay': `${HOLD_MS}ms`,
+          ...fit.style,
         } as React.CSSProperties
       }
       onPointerDown={(e) => {
