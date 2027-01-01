@@ -13,6 +13,8 @@
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/tabs/features.h"
+#include "chrome/browser/ui/tabs/tab_enums.h"
+#include "chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.h"
 #include "components/prefs/pref_service.h"
 #include "components/tabs/public/tab_interface.h"
 #include "components/vector_icons/vector_icons.h"
@@ -23,6 +25,10 @@ namespace tabs {
 class TabInterface;
 }  // namespace tabs
 
+namespace ui {
+class MouseEvent;
+}  // namespace ui
+
 // Tree tab hooks. Defined in brave/browser/ui/views/tabs/tree_tab_view_utils.cc
 // so that this upstream target doesn't depend on Brave targets.
 namespace tree_tab_view_utils {
@@ -32,15 +38,33 @@ std::u16string GetTreeTabToggleButtonLabel(const tabs::TabInterface* tab);
 void ToggleTreeTabNodeCollapsed(tabs::TabInterface* tab);
 }  // namespace tree_tab_view_utils
 
-namespace ui {
-class MouseEvent;
-}  // namespace ui
-
 // Defined in brave/browser/ui/tabs/pinned_tab_reset_utils.cc.
 namespace pinned_tab_reset {
 bool MaybeResetOnMousePressed(tabs::TabInterface* tab,
                               const ui::MouseEvent& event);
 }  // namespace pinned_tab_reset
+
+// Defined in brave/browser/ui/tabs/tab_double_click_close.cc so that this
+// upstream target doesn't depend on Brave targets.
+bool ShouldCloseTabOnDoubleClick(const ui::MouseEvent& press,
+                                 const PrefService* prefs);
+
+namespace {
+
+// Called by the plaster on TabView::OnMousePressed().
+bool MaybeCloseTabOnDoubleClick(const ui::MouseEvent& event,
+                                const tabs::TabInterface* tab,
+                                TabStripCollectionController* controller) {
+  const auto* browser = tab->GetBrowserWindowInterface();
+  if (!ShouldCloseTabOnDoubleClick(
+          event, browser ? browser->GetProfile()->GetPrefs() : nullptr)) {
+    return false;
+  }
+  controller->CloseTab(tab, CloseTabSource::kFromMouse);
+  return true;
+}
+
+}  // namespace
 
 #include <chrome/browser/ui/views/tabs/common/tab_view.cc>
 
