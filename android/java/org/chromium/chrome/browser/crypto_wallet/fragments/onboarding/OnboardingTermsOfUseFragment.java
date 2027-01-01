@@ -24,7 +24,8 @@ import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.app.helpers.Api33AndPlusBackPressHelper;
 import org.chromium.chrome.browser.crypto_wallet.util.Utils;
-import org.chromium.chrome.browser.util.TabUtils;
+import org.chromium.chrome.browser.tab.TabLaunchType;
+import org.chromium.chrome.browser.tabmodel.document.ChromeAsyncTabLauncher;
 
 /** Onboarding fragment showing terms and conditions to accept before using Brave Wallet. */
 @NullMarked
@@ -76,8 +77,10 @@ public class OnboardingTermsOfUseFragment extends BaseOnboardingWalletFragment
                         requireContext(),
                         R.string.accept_terms_of_use,
                         (v) -> {
-                            TabUtils.openUrlInNewTab(false, Utils.BRAVE_TERMS_OF_USE_URL);
-                            TabUtils.bringChromeTabbedActivityToTheTop(requireActivity());
+                            new ChromeAsyncTabLauncher(/* incognito= */ false, requireActivity())
+                                    .launchUrl(
+                                            Utils.BRAVE_TERMS_OF_USE_URL,
+                                            TabLaunchType.FROM_CHROME_UI);
                         });
         mTermsOfUseCheckBox.setMovementMethod(LinkMovementMethod.getInstance());
         mTermsOfUseCheckBox.setText(termsOfUseSpanned);

@@ -47,8 +47,9 @@ import org.chromium.chrome.browser.crypto_wallet.util.TransactionUtils;
 import org.chromium.chrome.browser.crypto_wallet.util.Utils;
 import org.chromium.chrome.browser.crypto_wallet.util.WalletConstants;
 import org.chromium.chrome.browser.custom_layout.DelayedButton;
+import org.chromium.chrome.browser.tab.TabLaunchType;
+import org.chromium.chrome.browser.tabmodel.document.ChromeAsyncTabLauncher;
 import org.chromium.chrome.browser.util.LiveDataUtil;
-import org.chromium.chrome.browser.util.TabUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -142,8 +143,10 @@ public class SignSolTransactionsFragment extends WalletBottomSheetDialogFragment
         fetchSignRequestData();
         mTxLearnMore.setOnClickListener(
                 v -> {
-                    TabUtils.openUrlInNewTab(false, WalletConstants.URL_SIGN_TRANSACTION_REQUEST);
-                    TabUtils.bringChromeTabbedActivityToTheTop(getActivity());
+                    new ChromeAsyncTabLauncher(/* incognito= */ false, requireActivity())
+                            .launchUrl(
+                                    WalletConstants.URL_SIGN_TRANSACTION_REQUEST,
+                                    TabLaunchType.FROM_CHROME_UI);
                 });
 
         mBtSign.setOnClickListener(v -> processRequest(true));
