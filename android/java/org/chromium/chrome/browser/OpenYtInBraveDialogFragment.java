@@ -14,7 +14,8 @@ import android.widget.TextView;
 
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.preferences.BravePrefServiceBridge;
-import org.chromium.chrome.browser.util.TabUtils;
+import org.chromium.chrome.browser.tab.TabLaunchType;
+import org.chromium.chrome.browser.tabmodel.document.ChromeAsyncTabLauncher;
 
 public class OpenYtInBraveDialogFragment extends BraveDialogFragment
         implements View.OnClickListener {
@@ -40,7 +41,8 @@ public class OpenYtInBraveDialogFragment extends BraveDialogFragment
     public void onClick(View view) {
         if (view.getId() == R.id.btn_done) {
             BravePrefServiceBridge.getInstance().setPlayYTVideoInBrowserEnabled(true);
-            TabUtils.openUrlInSameTab(YOUTUBE_URL);
+            new ChromeAsyncTabLauncher(/* incognito= */ false, requireActivity())
+                    .launchUrl(YOUTUBE_URL, TabLaunchType.FROM_CHROME_UI);
         }
         dismiss();
     }
