@@ -5,9 +5,6 @@
 
 import * as React from 'react'
 
-// Types
-import { WalletCardIds } from '$wallet/constants/types'
-
 // Card Hub keeps the stack mounted and animates cards between three layouts:
 //   1. Hub stack — cards sit in their stacked peek positions.
 //   2. Details — other cards fade out, then the selected card slides into the
@@ -211,17 +208,15 @@ const returnCardsToStack = (
   }
 }
 
-export const useCardHubTransition = (visibleCardIds: WalletCardIds[]) => {
+export const useCardHubTransition = (visibleCardIds: string[]) => {
   // `selectedCardId` stays set for the whole close so the same DOM node
   // can animate from the details slot back into the stack.
-  const [selectedCardId, setSelectedCardId] = React.useState<WalletCardIds>()
+  const [selectedCardId, setSelectedCardId] = React.useState<string>()
   const [isClosingDetails, setIsClosingDetails] = React.useState(false)
   // True while returning from Settings (or any future overlay screen).
   const [isEnteringHub, setIsEnteringHub] = React.useState(false)
 
-  const stackItemRefs = React.useRef<Map<WalletCardIds, HTMLDivElement>>(
-    new Map(),
-  )
+  const stackItemRefs = React.useRef<Map<string, HTMLDivElement>>(new Map())
   // Invisible target in CardDetails; the selected card is measured against it.
   const detailsSlotRef = React.useRef<HTMLDivElement>(null)
   // Hub bounds — shuffle rise is to this bottom, not the viewport, so
@@ -240,7 +235,7 @@ export const useCardHubTransition = (visibleCardIds: WalletCardIds[]) => {
   }, [visibleCardIds])
 
   const setStackItemRef = React.useCallback(
-    (id: WalletCardIds) => (element: HTMLDivElement | null) => {
+    (id: string) => (element: HTMLDivElement | null) => {
       if (element) {
         stackItemRefs.current.set(id, element)
       } else {
@@ -254,7 +249,7 @@ export const useCardHubTransition = (visibleCardIds: WalletCardIds[]) => {
     stackItemRefs.current.forEach(clearCardMotionStyles)
   }, [])
 
-  const onOpenCardDetails = React.useCallback((id: WalletCardIds) => {
+  const onOpenCardDetails = React.useCallback((id: string) => {
     setIsClosingDetails(false)
     setIsEnteringHub(false)
     setSelectedCardId(id)

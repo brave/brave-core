@@ -14,9 +14,6 @@ import { LOCAL_STORAGE_KEYS } from '$wallet/common/constants/local-storage-keys'
 // Utils
 import { getLocale } from '$web-common/locale'
 
-// Types
-import { WalletCardIds } from '$wallet/constants/types'
-
 // Options
 import { WalletCardOptions } from '$wallet/options/wallet-card-options'
 
@@ -26,7 +23,7 @@ import { Row } from '$wallet/components/shared/style'
 import { Button } from '$wallet/card_hub/card_hub.style'
 
 interface Props {
-  card: WalletCardIds | undefined
+  card: string | undefined
   isOpen: boolean
   onClose: () => void
 }
@@ -35,7 +32,7 @@ export const HideCardPopup = (props: Props) => {
   const { card, isOpen, onClose } = props
 
   // Local Storage
-  const [, setFilteredOutWalletCards] = useLocalStorage<WalletCardIds[]>(
+  const [, setFilteredOutWalletCards] = useLocalStorage<string[]>(
     LOCAL_STORAGE_KEYS.FILTERED_OUT_WALLET_CARDS,
     [],
   )
