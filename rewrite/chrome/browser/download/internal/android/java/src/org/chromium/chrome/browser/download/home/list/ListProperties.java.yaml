@@ -1,0 +1,19 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Add the callback for clearing a download from the list.
+    add_after_line:
+      line: 'public interface ListProperties {'
+      code: |2
+            WritableObjectPropertyKey<Callback<OfflineItem>> CALLBACK_CLEAR_FROM_LIST = new WritableObjectPropertyKey<>();
+
+  - description: |-
+      Register the clear from list callback with the list model.
+    add_after_line:
+      line: 'new PropertyKey[] {'
+      code: |2-
+                        CALLBACK_CLEAR_FROM_LIST,

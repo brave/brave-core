@@ -1,0 +1,62 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Import the Brave list actions.
+    add_after_line:
+      line: 'package org.chromium.chrome.browser.download.home.list.holder;'
+      code: |2-
+        import org.chromium.chrome.browser.download.home.list.BraveDownloadListActions;
+
+  - description: |-
+      Add the state for the Clear from list menu entry.
+    add_after_line:
+      line:
+        'class OfflineItemViewHolder extends ListItemViewHolder implements
+        ListMenuDelegate {'
+      code: |2
+            private @Nullable Runnable mClearFromListCallback;
+            private boolean mCanClear;
+
+  - description: |-
+      Decide whether the item menu offers Clear from list.
+
+      Screens that bind this holder with their own model, such as the Custom Tab
+      download interstitial, have no clear callback and never offer it.
+    regex:
+      re_pattern:
+        '(public void bind\(PropertyModel properties, ListItem item\)
+        \{\s+OfflineItem offlineItem = [^\n]+)'
+      replace: |-
+        \1
+                mCanClear = BraveDownloadListActions.canClearFromList(properties, offlineItem);
+
+  - description: |-
+      Bind the Clear from list callback next to the delete callback.
+    regex:
+      re_pattern:
+        '(mDeleteCallback =\s+\(\) ->
+        properties\.get\(ListProperties\.CALLBACK_REMOVE\)\.onResult\(offlineItem\);)'
+      replace: |-
+        \1
+
+                mClearFromListCallback = () -> properties.get(ListProperties.CALLBACK_CLEAR_FROM_LIST).onResult(offlineItem);
+
+  - description: |-
+      Add Clear from list to the item menu.
+    add_after_line:
+      line:
+        'if (mCanRename) listItems.add(buildSimpleMenuItem(R.string.rename));'
+      code: |2-
+                if (mCanClear) listItems.add(buildSimpleMenuItem(R.string.download_clear_from_list));
+
+  - description: |-
+      Run the clear from list callback when its menu entry is chosen.
+    add_after_line:
+      line: 'if (mDeleteCallback != null) mDeleteCallback.run();'
+      code: |2-
+                            } else if (textId == R.string.download_clear_from_list) {
+                                if (mClearFromListCallback != null) mClearFromListCallback.run();

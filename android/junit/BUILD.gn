@@ -125,6 +125,30 @@ if (is_android) {
     ]
   }
 
+  robolectric_library(
+      "brave_junit_tests_org.chromium.chrome.browser.download") {
+    sources = [
+      "src/org/chromium/chrome/browser/download/BraveDownloadDeleteSelectionTest.java",
+      "src/org/chromium/chrome/browser/download/BraveDownloadHiddenStoreTest.java",
+      "src/org/chromium/chrome/browser/download/home/filter/BraveHiddenOfflineItemFilterTest.java",
+      "src/org/chromium/chrome/browser/download/home/list/BraveDownloadListActionsTest.java",
+      "src/org/chromium/chrome/browser/download/home/toolbar/BraveDownloadHomeMenuTest.java",
+    ]
+
+    deps = [
+      "//base:base_java",
+      "//base:base_junit_test_support",
+      "//brave/browser/download/android:java",
+      "//chrome/android/junit:chrome_junit_tests_helper",
+      "//chrome/browser/download/internal/android:java",
+      "//chrome/browser/download/internal/android:java_resources",
+      "//components/offline_items_collection/core:core_java",
+      "//third_party/mockito:mockito_java",
+      "//ui/android:ui_junit_test_support",
+      "//ui/android:ui_no_recycler_view_java",
+    ]
+  }
+
   robolectric_library("brave_junit_tests_org.chromium.chrome.browser.tab") {
     sources = [
       "//chrome/android/java/src/org/chromium/chrome/browser/tab/TabFaviconTest.java",

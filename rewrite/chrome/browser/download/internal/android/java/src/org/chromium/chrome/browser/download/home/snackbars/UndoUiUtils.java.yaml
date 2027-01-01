@@ -1,0 +1,15 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Word the delete snackbar for several downloads like Settings does.
+
+      Deleting several downloads reads "Deleted N files", the same as Delete all
+      downloaded files in Settings. Chromium's string is then unused, which is
+      suppressed in lint-suppressions.xml.
+    regex:
+      pattern: 'R.string.undo_bar_multiple_downloads_delete_message'
+      replace: 'R.string.download_deleted_multiple_message'

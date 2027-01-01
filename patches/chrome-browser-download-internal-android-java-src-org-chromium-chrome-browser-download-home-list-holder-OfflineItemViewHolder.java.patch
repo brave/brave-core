@@ -1,0 +1,56 @@
+diff --git a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/holder/OfflineItemViewHolder.java b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/holder/OfflineItemViewHolder.java
+index 3707884882880e7907687ada28b43d649c0dfebb..1a001c5ceaffc6ec2614a8ae1ab79a2addc7ba4d 100644
+--- a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/holder/OfflineItemViewHolder.java
++++ b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/holder/OfflineItemViewHolder.java
+@@ -3,6 +3,7 @@
+ // found in the LICENSE file.
+ 
+ package org.chromium.chrome.browser.download.home.list.holder;
++import org.chromium.chrome.browser.download.home.list.BraveDownloadListActions;
+ 
+ import static org.chromium.build.NullUtil.assumeNonNull;
+ import static org.chromium.components.browser_ui.widget.ListItemBuilder.buildSimpleMenuItem;
+@@ -40,6 +41,9 @@ import org.chromium.ui.widget.Toast;
+ /** Helper that supports all typical actions for OfflineItems. */
+ @NullMarked
+ class OfflineItemViewHolder extends ListItemViewHolder implements ListMenuDelegate {
++    private @Nullable Runnable mClearFromListCallback;
++    private boolean mCanClear;
++
+     /** The {@link View} that visually represents the selected state of this list item. */
+     protected final SelectionView mSelectionView;
+ 
+@@ -77,6 +81,7 @@ class OfflineItemViewHolder extends ListItemViewHolder implements ListMenuDelega
+     @Override
+     public void bind(PropertyModel properties, ListItem item) {
+         OfflineItem offlineItem = ((ListItem.OfflineItemListItem) item).item;
++        mCanClear = BraveDownloadListActions.canClearFromList(properties, offlineItem);
+         mCanRename = offlineItem.canRename;
+         mCanOpenWith =
+                 offlineItem.mimeType != null
+@@ -185,6 +190,8 @@ class OfflineItemViewHolder extends ListItemViewHolder implements ListMenuDelega
+         mDeleteCallback =
+                 () -> properties.get(ListProperties.CALLBACK_REMOVE).onResult(offlineItem);
+ 
++        mClearFromListCallback = () -> properties.get(ListProperties.CALLBACK_CLEAR_FROM_LIST).onResult(offlineItem);
++
+         mMore.setClickable(!properties.get(ListProperties.SELECTION_MODE_ACTIVE));
+ 
+         SelectableListUtils.setContentDescriptionContext(
+@@ -208,6 +215,7 @@ class OfflineItemViewHolder extends ListItemViewHolder implements ListMenuDelega
+         if (mCanOpenWith) listItems.add(buildSimpleMenuItem(R.string.menu_open_with));
+         if (mCanShare) listItems.add(buildSimpleMenuItem(R.string.share));
+         if (mCanRename) listItems.add(buildSimpleMenuItem(R.string.rename));
++        if (mCanClear) listItems.add(buildSimpleMenuItem(R.string.download_clear_from_list));
+         if (mCanShowWarningBypassDialog) {
+             listItems.add(buildSimpleMenuItem(R.string.download_warning_heed_menu_action_delete));
+             listItems.add(
+@@ -225,6 +233,8 @@ class OfflineItemViewHolder extends ListItemViewHolder implements ListMenuDelega
+                     } else if (textId == R.string.delete
+                             || textId == R.string.download_warning_heed_menu_action_delete) {
+                         if (mDeleteCallback != null) mDeleteCallback.run();
++                    } else if (textId == R.string.download_clear_from_list) {
++                        if (mClearFromListCallback != null) mClearFromListCallback.run();
+                     } else if (textId == R.string.rename) {
+                         if (mRenameCallback != null) mRenameCallback.run();
+                     } else if (textId == R.string.menu_open_with) {

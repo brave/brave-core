@@ -1,0 +1,23 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Import the Brave delete controller.
+    add_after_line:
+      line: 'package org.chromium.chrome.browser.download.home;'
+      code: |2-
+        import org.chromium.chrome.browser.download.home.snackbars.BraveDeleteController;
+
+  - description: |-
+      Wrap the delete controller so clearing can show its snackbar.
+
+      BraveDeleteController passes deletes to the upstream snackbar and shows the
+      Cleared snackbar with Undo when downloads are cleared from the list.
+    regex:
+      pattern: 'mDeleteCoordinator::showSnackbar,'
+      replace:
+        'new BraveDeleteController(snackbarManager,
+        mDeleteCoordinator::showSnackbar),'

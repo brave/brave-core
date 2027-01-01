@@ -450,6 +450,27 @@ This file contains all "about" strings.  It is set to NOT be translated, in tran
       <message name="IDS_DASHED" desc="Dashed when custom filter item last update time is zero." translateable="false">
         -
       </message>
+      <message name="IDS_DOWNLOAD_CLEAR_FROM_LIST" desc="Menu item on a download in the Downloads list that hides it from the list but keeps the downloaded file on the device.">
+        Clear from list
+      </message>
+      <message name="IDS_DOWNLOAD_CLEAR_DOWNLOADS_LIST" desc="Menu item and setting that hides all completed downloads from the Downloads list but keeps the downloaded files on the device.">
+        Clear downloads list
+      </message>
+      <message name="IDS_DOWNLOAD_DELETE_ALL_DOWNLOADS" desc="Menu item in the Downloads page that deletes all completed downloads and their files from the device.">
+        Delete all downloads
+      </message>
+      <message name="IDS_DOWNLOAD_DELETE_ALL_DOWNLOADED_FILES" desc="Setting that deletes all downloaded files from the device.">
+        Delete all downloaded files
+      </message>
+      <message name="IDS_DOWNLOAD_CLEARED_SINGLE_MESSAGE" desc="Message shown when a download was cleared from the Downloads list, with an Undo button. The downloaded file is kept.">
+        Cleared <ph name="ITEM_TITLE">%1$s<ex>photo.png</ex></ph>
+      </message>
+      <message name="IDS_DOWNLOAD_CLEARED_MULTIPLE_MESSAGE" desc="Message shown when several downloads were cleared from the Downloads list, with an Undo button. The downloaded files are kept.">
+        Cleared <ph name="NUMBER_OF_DOWNLOADS">%1$s<ex>10</ex></ph> files
+      </message>
+      <message name="IDS_DOWNLOAD_DELETED_MULTIPLE_MESSAGE" desc="Message shown when several downloaded files were deleted, with an Undo button.">
+        Deleted <ph name="NUMBER_OF_DOWNLOADS">%1$s<ex>10</ex></ph> files
+      </message>
       <message name="IDS_DOWNLOAD_FAILED_CUSTOM_FILTER" desc="Custom filter Download failed.">
         Download failed
       </message>

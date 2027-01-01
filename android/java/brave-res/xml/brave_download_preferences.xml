@@ -23,4 +23,12 @@
         android:title="@string/enable_parallel_downloading_title"
         android:summary="@string/enable_parallel_downloading_text" />
 
+    <org.chromium.components.browser_ui.settings.ChromeBasePreference
+        android:key="clear_downloads_list"
+        android:title="@string/download_clear_downloads_list" />
+
+    <org.chromium.chrome.browser.settings.BraveDestructivePreference
+        android:key="delete_all_downloaded_files"
+        android:title="@string/download_delete_all_downloaded_files" />
+
 </PreferenceScreen>

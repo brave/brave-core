@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/snackbars/UndoUiUtils.java b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/snackbars/UndoUiUtils.java
+index f20c998e25c23a4ca404516531d11cf585f0da71..62f145b362e8b94ea0e996e7500435addf307936 100644
+--- a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/snackbars/UndoUiUtils.java
++++ b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/snackbars/UndoUiUtils.java
+@@ -32,6 +32,6 @@ final class UndoUiUtils {
+         Context context = ContextUtils.getApplicationContext();
+         return items.size() == 1
+                 ? context.getString(R.string.delete_message)
+-                : context.getString(R.string.undo_bar_multiple_downloads_delete_message);
++                : context.getString(R.string.download_deleted_multiple_message);
+     }
+ }

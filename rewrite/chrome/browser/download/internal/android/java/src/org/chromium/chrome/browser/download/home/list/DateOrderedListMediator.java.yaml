@@ -1,0 +1,85 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Import the Brave download record and its list filter.
+    add_after_line:
+      line: 'package org.chromium.chrome.browser.download.home.list;'
+      code: |2-
+        import org.chromium.chrome.browser.download.BraveDownloadHiddenStore;
+        import org.chromium.chrome.browser.download.home.filter.BraveHiddenOfflineItemFilter;
+
+  - description: |-
+      Hold the Brave filter and list actions.
+    add_after_line:
+      line: 'class DateOrderedListMediator implements BackPressHandler {'
+      code: |2
+            private final BraveHiddenOfflineItemFilter mHiddenFilter;
+            private final BraveDownloadListActions mBraveListActions;
+
+            public BraveDownloadListActions getBraveListActions() {
+                return mBraveListActions;
+            }
+
+  - description: |-
+      Hide cleared downloads from the list.
+
+      The hidden filter sits after the invalid state filter and before the delete
+      undo filter, so Undo shows a download again at once.
+    regex:
+      re_pattern:
+        '( +)(mDeleteUndoFilter = new
+        DeleteUndoOfflineItemFilter\()mInvalidStateFilter(\);)'
+      replace: |-
+        \1mHiddenFilter = new BraveHiddenOfflineItemFilter(mInvalidStateFilter);
+        \1\2mHiddenFilter\3
+
+  - description: |-
+      Create the Brave list actions once the filters exist.
+    add_after_line:
+      line: 'mTypeFilter = new TypeOfflineItemFilter(mSearchFilter);'
+      code: |2-
+                mBraveListActions = new BraveDownloadListActions(mHiddenFilter, mSource, mInvalidStateFilter, mTypeFilter, mSelectionDelegate, mDeleteController, this::deleteItemsInternal);
+
+  - description: |-
+      Let list items be cleared from the list.
+    add_after_line:
+      line:
+        'mModel.getProperties().set(ListProperties.CALLBACK_REMOVE,
+        this::onDeleteItem);'
+      code: |2-
+                mModel.getProperties().set(ListProperties.CALLBACK_CLEAR_FROM_LIST, mBraveListActions::clearItemFromList);
+
+  - description: |-
+      Tear down the Brave list actions with the mediator.
+    add_after_line:
+      line: 'public void destroy() {'
+      code: |2-
+                mBraveListActions.destroy();
+
+  - description: |-
+      Keep a download that waits behind an Undo snackbar hidden.
+    add_after_line:
+      line: 'mDeleteUndoFilter.addPendingDeletions(itemsToDelete);'
+      code: |2-
+                BraveDownloadHiddenStore.markPendingDelete(itemsToDelete);
+
+  - description: |-
+      Forget the hidden record of downloads that are being deleted.
+
+      This runs once, before the downloads are removed, so the record and its
+      observers are updated a single time.
+    add_before_line:
+      line: 'for (OfflineItem item : itemsToDelete) {'
+      code: |2-
+                                BraveDownloadHiddenStore.unhide(itemsToDelete);
+
+  - description: |-
+      Let a download that was not deleted show again.
+    add_after_line:
+      line: 'mDeleteUndoFilter.removePendingDeletions(itemsToDelete);'
+      code: |2-
+                                BraveDownloadHiddenStore.cancelPendingDelete(itemsToDelete);

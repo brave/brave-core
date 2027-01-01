@@ -1,0 +1,29 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Import the Brave list actions.
+    add_after_line:
+      line: 'package org.chromium.chrome.browser.download.home.toolbar;'
+      code: |2-
+        import org.chromium.chrome.browser.download.home.list.BraveDownloadListActions;
+
+  - description: |-
+      Let the toolbar delegate hand out the Brave list actions.
+    add_after_line:
+      line: 'public interface ToolbarListActionDelegate {'
+      code: |2
+                BraveDownloadListActions getBraveListActions();
+
+  - description: |-
+      Offer each toolbar menu item to the Brave list actions first.
+
+      The Brave actions handle the more button and the hide icon in selection
+      mode, and leave every other item to upstream.
+    add_after_line:
+      line: 'private boolean onMenuItemClick(MenuItem item) {'
+      code: |2-
+                if (mListActionDelegate.getBraveListActions().onToolbarMenuItem(item, mToolbar)) return true;

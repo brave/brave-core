@@ -1,0 +1,37 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Add the more button before Close.
+
+      It opens the menu with Clear downloads list and Delete all downloads.
+    regex:
+      re_pattern: '( +)<item\s+android:id="@\+id/close_menu_id"'
+      replace: |-
+        \1<item
+        \1    android:id="@+id/more_menu_id"
+        \1    android:icon="@drawable/ic_more_vertical"
+        \1    android:title="@string/quick_delete_dialog_more_options_button_text"
+        \1    app:showAsAction="always"
+        \1    app:iconTint="@color/default_icon_color_secondary_tint_list" />
+        \1<item
+        \1    android:id="@+id/close_menu_id"
+
+  - description: |-
+      Add the hide icon between Share and Delete in selection mode.
+
+      Image tiles have no item menu, so this is how they are cleared from the list.
+    regex:
+      re_pattern: '( +)<item\s+android:id="@\+id/selection_mode_delete_menu_id"'
+      replace: |-
+        \1<item
+        \1    android:id="@+id/selection_mode_clear_from_list_menu_id"
+        \1    android:icon="@drawable/ic_eye_off"
+        \1    android:title="@string/download_clear_from_list"
+        \1    app:showAsAction="ifRoom"
+        \1    app:iconTint="@color/default_icon_color_secondary_tint_list" />
+        \1<item
+        \1    android:id="@+id/selection_mode_delete_menu_id"

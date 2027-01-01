@@ -1,0 +1,75 @@
+diff --git a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/DateOrderedListMediator.java b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/DateOrderedListMediator.java
+index 4a209887893d999f2d37d6389c28132051780188..aea23141de57e5900deafea55fcc7cedd18aa861 100644
+--- a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/DateOrderedListMediator.java
++++ b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/DateOrderedListMediator.java
+@@ -3,6 +3,8 @@
+ // found in the LICENSE file.
+ 
+ package org.chromium.chrome.browser.download.home.list;
++import org.chromium.chrome.browser.download.BraveDownloadHiddenStore;
++import org.chromium.chrome.browser.download.home.filter.BraveHiddenOfflineItemFilter;
+ 
+ import static org.chromium.build.NullUtil.assumeNonNull;
+ 
+@@ -68,6 +70,13 @@ import java.util.Set;
+  */
+ @NullMarked
+ class DateOrderedListMediator implements BackPressHandler {
++    private final BraveHiddenOfflineItemFilter mHiddenFilter;
++    private final BraveDownloadListActions mBraveListActions;
++
++    public BraveDownloadListActions getBraveListActions() {
++        return mBraveListActions;
++    }
++
+     /** Helper interface for handling share requests by the UI. */
+     @FunctionalInterface
+     public interface ShareController {
+@@ -236,9 +245,11 @@ class DateOrderedListMediator implements BackPressHandler {
+                 new OffTheRecordOfflineItemFilter(
+                         OtrProfileId.isOffTheRecord(config.otrProfileId), mDangerousFilter);
+         mInvalidStateFilter = new InvalidStateOfflineItemFilter(config, mOffTheRecordFilter);
+-        mDeleteUndoFilter = new DeleteUndoOfflineItemFilter(mInvalidStateFilter);
++        mHiddenFilter = new BraveHiddenOfflineItemFilter(mInvalidStateFilter);
++        mDeleteUndoFilter = new DeleteUndoOfflineItemFilter(mHiddenFilter);
+         mSearchFilter = new SearchOfflineItemFilter(mDeleteUndoFilter);
+         mTypeFilter = new TypeOfflineItemFilter(mSearchFilter);
++        mBraveListActions = new BraveDownloadListActions(mHiddenFilter, mSource, mInvalidStateFilter, mTypeFilter, mSelectionDelegate, mDeleteController, this::deleteItemsInternal);
+ 
+         JustNowProvider justNowProvider = new JustNowProvider(config);
+         mListMutator = new DateOrderedListMutator(mTypeFilter, mModel, justNowProvider);
+@@ -260,6 +271,7 @@ class DateOrderedListMediator implements BackPressHandler {
+         mModel.getProperties().set(ListProperties.CALLBACK_CANCEL, this::onCancelItem);
+         mModel.getProperties().set(ListProperties.CALLBACK_SHARE, this::onShareItem);
+         mModel.getProperties().set(ListProperties.CALLBACK_REMOVE, this::onDeleteItem);
++        mModel.getProperties().set(ListProperties.CALLBACK_CLEAR_FROM_LIST, mBraveListActions::clearItemFromList);
+         mModel.getProperties().set(ListProperties.PROVIDER_VISUALS, this::getVisuals);
+         mModel.getProperties().set(ListProperties.PROVIDER_FAVICON, this::getFavicon);
+         mModel.getProperties().set(ListProperties.CALLBACK_SELECTION, this::onSelection);
+@@ -283,6 +295,7 @@ class DateOrderedListMediator implements BackPressHandler {
+ 
+     /** Tears down this mediator. */
+     public void destroy() {
++        mBraveListActions.destroy();
+         mSource.destroy();
+         mFaviconProvider.destroy();
+         mThumbnailProvider.destroy();
+@@ -444,15 +457,18 @@ class DateOrderedListMediator implements BackPressHandler {
+                 ItemUtils.findItemsWithSameFilePath(items, mSource.getItems());
+ 
+         mDeleteUndoFilter.addPendingDeletions(itemsToDelete);
++        BraveDownloadHiddenStore.markPendingDelete(itemsToDelete);
+         mDeleteController.canDelete(
+                 items,
+                 delete -> {
+                     if (delete) {
++                        BraveDownloadHiddenStore.unhide(itemsToDelete);
+                         for (OfflineItem item : itemsToDelete) {
+                             mProvider.removeItem(assumeNonNull(item.id));
+                         }
+                     } else {
+                         mDeleteUndoFilter.removePendingDeletions(itemsToDelete);
++                        BraveDownloadHiddenStore.cancelPendingDelete(itemsToDelete);
+                     }
+                 });
+     }

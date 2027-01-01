@@ -36,6 +36,7 @@ public final class BravePreferenceKeys {
             "org.chromium.chrome.browser.downloads.Automatically_Open_When_Possible";
     public static final String BRAVE_DOWNLOADS_DOWNLOAD_PROGRESS_NOTIFICATION_BUBBLE =
             "org.chromium.chrome.browser.downloads.Download_Progress_Notification_Bubble";
+    public static final String BRAVE_DOWNLOADS_HIDDEN_GUIDS = "brave_downloads_hidden_guids";
     public static final String BRAVE_DOUBLE_RESTART =
             "org.chromium.chrome.browser.Brave_Double_Restart";
     public static final String BRAVE_TAB_GROUPS_ENABLED =
