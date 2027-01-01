@@ -36,7 +36,8 @@ enum APIError {
   ContextLimitReached,
   InvalidEndpointURL,
   InvalidAPIKey,
-  ServiceOverloaded
+  ServiceOverloaded,
+  PaymentRequired
 };
 
 // TODO(https://github.com/brave/brave-browser/issues/55518): Add APIError to this struct

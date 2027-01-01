@@ -13,6 +13,7 @@ import ErrorConnection from './error_connection'
 import ErrorConversationEnd from './error_conversation_end'
 import ErrorInvalidAPIKey from './error_invalid_api_key'
 import ErrorInvalidEndpointURL from './error_invalid_endpoint_url'
+import ErrorPaymentRequired from './error_payment_required'
 import ErrorRateLimit from './error_rate_limit'
 import ErrorServiceOverloaded from './error_service_overloaded'
 import LongConversationInfo from './long_conversation_info'
@@ -60,6 +61,7 @@ export const _Alerts = {
           <ErrorConversationEnd />
           <ErrorInvalidAPIKey />
           <ErrorInvalidEndpointURL />
+          <ErrorPaymentRequired />
           <ErrorRateLimit apiError={Mojom.APIError.RateLimitReached} />
           <UntrustedMockContext
             service={{

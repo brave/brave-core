@@ -367,9 +367,10 @@ void ObliviousHttpAPIClient::OnInnerResponse(
   if (inner_response_code < 200 || inner_response_code >= 300) {
     mojom::APIError error = MapResponseCodeToError(
         is_outer_response_code_bad ? outer_response_code : inner_response_code);
-    // Override the API key error with a connection issue to avoid showing the
-    // BYOM API key error in the UI.
-    if (error == mojom::APIError::InvalidAPIKey) {
+    // Override the API key and payment errors with a connection issue to avoid
+    // showing the BYOM errors in the UI.
+    if (error == mojom::APIError::InvalidAPIKey ||
+        error == mojom::APIError::PaymentRequired) {
       error = mojom::APIError::ConnectionIssue;
     }
     std::move(request.completed_callback)

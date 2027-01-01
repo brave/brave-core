@@ -7938,6 +7938,44 @@ TEST_F(ConversationHandlerUnitTest,
             mojom::APIError::ConnectionIssue);
 }
 
+// Sending the same request again can't succeed until the user has paid, so the
+// error is surfaced right away.
+TEST_F(ConversationHandlerUnitTest,
+       SubmitHumanConversationEntry_PaymentRequiredIsNotRetried) {
+  base::test::ScopedFeatureList feature_list;
+  feature_list.InitAndEnableFeatureWithParameters(
+      features::kAIChat, {{"max_connection_issue_retries", "1"}});
+
+  conversation_handler_->associated_content_manager()->ClearContent();
+
+  MockEngineConsumer* engine = static_cast<MockEngineConsumer*>(
+      conversation_handler_->GetEngineForTesting());
+  NiceMock<MockConversationHandlerClient> client(conversation_handler_.get());
+
+  EXPECT_CALL(*engine, RequiresClientSideTitleGeneration())
+      .WillRepeatedly(testing::Return(false));
+
+  base::RunLoop run_loop;
+
+  EXPECT_CALL(*engine, GenerateAssistantResponse)
+      .WillOnce(testing::WithArg<7>(
+          [](EngineConsumer::GenerationCompletedCallback callback) {
+            std::move(callback).Run(
+                base::unexpected(mojom::APIError::PaymentRequired));
+          }));
+
+  EXPECT_CALL(client, OnAPIRequestInProgress(true)).Times(1);
+  EXPECT_CALL(client, OnAPIRequestInProgress(false))
+      .WillOnce(testing::InvokeWithoutArgs(&run_loop, &base::RunLoop::Quit));
+
+  conversation_handler_->SubmitHumanConversationEntry("Test question",
+                                                      std::nullopt);
+  run_loop.Run();
+
+  EXPECT_EQ(conversation_handler_->current_error(),
+            mojom::APIError::PaymentRequired);
+}
+
 TEST_F(ConversationHandlerUnitTest,
        ConnectionIssueRetry_DoesNotRerunResolvedToolCalls) {
   base::test::ScopedFeatureList feature_list;

@@ -370,6 +370,20 @@ TEST_F(ObliviousHttpAPIClientUnitTest,
 }
 
 TEST_F(ObliviousHttpAPIClientUnitTest,
+       PerformRequest_InnerPaymentRequired_ReturnsConnectionIssue) {
+  PerformRequest();
+  CompleteWithInnerResponse(net::HTTP_PAYMENT_REQUIRED, "");
+  auto result = future_.Take();
+  ASSERT_FALSE(result.has_value());
+  // The user doesn't pay the provider for these models, so the BYOM payment
+  // error must not be shown.
+  EXPECT_EQ(mojom::APIError::ConnectionIssue, result.error());
+  ASSERT_TRUE(result.error().details);
+  EXPECT_EQ(net::HTTP_PAYMENT_REQUIRED,
+            result.error().details->inner_status_code);
+}
+
+TEST_F(ObliviousHttpAPIClientUnitTest,
        PerformRequest_Streaming_ToolCallAndNearAIResult) {
   PerformRequest(/*enable_data_received_callback=*/true);
 
@@ -427,6 +441,7 @@ TEST_F(ObliviousHttpAPIClientUnitTest, PerformRequest_BadOuterResponseCode) {
   } kCases[] = {
       {net::HTTP_INTERNAL_SERVER_ERROR, mojom::APIError::ConnectionIssue},
       {net::HTTP_UNAUTHORIZED, mojom::APIError::ConnectionIssue},
+      {net::HTTP_PAYMENT_REQUIRED, mojom::APIError::ConnectionIssue},
       {net::HTTP_TOO_MANY_REQUESTS, mojom::APIError::RateLimitReached},
   };
 
