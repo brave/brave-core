@@ -15,6 +15,18 @@ const captionMinHeight = 30
 const topControlsNarrowBreakpoint = '1075px'
 const topControlsWideBreakpoint = threeColumnBreakpoint
 
+// CSS anchor positioning retains the last successful position option.
+// Switching between these identical fallback rules resets that option
+// without changing layout behavior.
+const captionFallback = `
+  inset-block-end: anchor(start);
+  inset-inline-start: anchor(start);
+  inset-inline-end: unset;
+  margin-block-end: var(--caption-margin-block-end, 16px);
+  margin-inline-start: 0;
+  margin-inline-end: 0;
+`
+
 export const style = scoped.css`
   & {
     --search-transition-duration: 120ms;
@@ -196,17 +208,17 @@ export const style = scoped.css`
       min-width: fit-content;
       min-height: ${captionMinHeight}px;
 
-      position-try-fallbacks: --try-captions-above;
+      position-try-fallbacks:
+        var(--caption-position-fallback, --try-captions-above);
     }
   }
 
   @position-try --try-captions-above {
-    inset-block-end: anchor(start);
-    inset-inline-start: anchor(start);
-    inset-inline-end: unset;
-    margin-block-end: var(--caption-margin-block-end, 16px);
-    margin-inline-start: 0;
-    margin-inline-end: 0;
+    ${captionFallback}
+  }
+
+  @position-try --try-captions-above-alternate {
+    ${captionFallback}
   }
 
   .caption-container:has(.new-tab-takeover-disclosure) {
