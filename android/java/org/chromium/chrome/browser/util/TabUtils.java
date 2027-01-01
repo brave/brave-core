@@ -89,15 +89,6 @@ public class TabUtils {
         braveActivity.getTabCreator(isIncognito).launchNtp(TabLaunchType.FROM_CHROME_UI);
     }
 
-    public static void openUrlInNewTab(boolean isIncognito, String url) {
-        try {
-            BraveActivity braveActivity = BraveActivity.getBraveActivity();
-            braveActivity.getTabCreator(isIncognito).launchUrl(url, TabLaunchType.FROM_CHROME_UI);
-        } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "openUrlInNewTab", e);
-        }
-    }
-
     public static void openUrlInSameTab(String url) {
         try {
             BraveActivity braveActivity = BraveActivity.getBraveActivity();

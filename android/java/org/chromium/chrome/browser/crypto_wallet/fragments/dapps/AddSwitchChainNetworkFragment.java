@@ -47,10 +47,11 @@ import org.chromium.chrome.browser.crypto_wallet.adapters.TwoLineItemRecyclerVie
 import org.chromium.chrome.browser.crypto_wallet.fragments.TwoLineItemFragment;
 import org.chromium.chrome.browser.crypto_wallet.util.NavigationItem;
 import org.chromium.chrome.browser.crypto_wallet.util.Utils;
+import org.chromium.chrome.browser.tab.TabLaunchType;
+import org.chromium.chrome.browser.tabmodel.document.ChromeAsyncTabLauncher;
 import org.chromium.chrome.browser.ui.favicon.FaviconHelper;
 import org.chromium.chrome.browser.ui.favicon.FaviconHelper.DefaultFaviconHelper;
 import org.chromium.chrome.browser.ui.favicon.FaviconHelper.FaviconImageCallback;
-import org.chromium.chrome.browser.util.TabUtils;
 import org.chromium.url.GURL;
 
 import java.util.ArrayList;
@@ -153,8 +154,11 @@ public class AddSwitchChainNetworkFragment extends BaseDAppsFragment {
                             requireContext(),
                             R.string.brave_wallet_allow_add_network_description,
                             (v) -> {
-                                TabUtils.openUrlInNewTab(false, Utils.BRAVE_SUPPORT_URL);
-                                TabUtils.bringChromeTabbedActivityToTheTop(getActivity());
+                                new ChromeAsyncTabLauncher(
+                                                /* incognito= */ false, requireActivity())
+                                        .launchUrl(
+                                                Utils.BRAVE_SUPPORT_URL,
+                                                TabLaunchType.FROM_CHROME_UI);
                             });
             addChainDesc.setMovementMethod(LinkMovementMethod.getInstance());
             addChainDesc.setText(spannedDescriptionText);
