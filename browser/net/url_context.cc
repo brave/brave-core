@@ -134,6 +134,18 @@ void BraveRequestInfo::set_request_initiator(
   request_initiator_ = value;
 }
 
+const url::Origin& BraveRequestInfo::first_party_origin_for_adblock_rules()
+    const {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  return first_party_origin_for_adblock_rules_;
+}
+
+void BraveRequestInfo::set_first_party_origin_for_adblock_rules(
+    const url::Origin& value) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  first_party_origin_for_adblock_rules_ = value;
+}
+
 bool BraveRequestInfo::internal_redirect() const {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   return internal_redirect_;
@@ -460,7 +472,9 @@ std::unique_ptr<brave::BraveRequestInfo> BraveRequestInfo::MakeCTX(
     std::optional<content::ContentBrowserClient::URLLoaderFactoryType>
         url_loader_factory_type,
     base::optional_ref<const url::Origin> factory_request_initiator,
-    base::optional_ref<const net::IsolationInfo> factory_isolation_info) {
+    base::optional_ref<const net::IsolationInfo> factory_isolation_info,
+    base::optional_ref<const brave_shields::ShieldsSettingsOrigin>
+        document_settings_origin) {
   auto ctx = std::make_unique<brave::BraveRequestInfo>();
   ctx->set_request_identifier(request_identifier);
   ctx->set_method(request.method);
@@ -505,6 +519,22 @@ std::unique_ptr<brave::BraveRequestInfo> BraveRequestInfo::MakeCTX(
     ctx->set_tab_origin(
         isolation_info->top_frame_origin().value_or(url::Origin()).GetURL());
   }
+  brave_shields::ShieldsSettingsOrigin settings_origin;
+  if (document_settings_origin) {
+    settings_origin = *document_settings_origin;
+  } else if (url_loader_factory_type ==
+             content::ContentBrowserClient::URLLoaderFactoryType::kNavigation) {
+    // The factory is for an outermost main frame's navigations, whose hops
+    // each use their destination.
+    settings_origin =
+        brave_shields::ShieldsSettingsOrigin::ForMainFrameNavigationRequest(
+            request);
+  } else {
+    settings_origin = brave_shields::ShieldsSettingsOrigin::ForFramelessRequest(
+        isolation_info);
+  }
+  ctx->set_first_party_origin_for_adblock_rules(
+      url::Origin::Create(settings_origin.GetURL()));
   // TODO(iefremov): We still need this for WebSockets, currently
   // |AddChannelRequest| provides only old-fashioned |site_for_cookies|.
   // (See |BraveProxyingWebSocket|).
