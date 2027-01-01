@@ -20,11 +20,13 @@
 #include "base/containers/fixed_flat_map.h"
 #include "base/containers/map_util.h"
 #include "base/functional/bind.h"
+#include "base/location.h"
 #include "base/no_destructor.h"
 #include "base/notreached.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/types/optional_util.h"
 #include "brave/components/brave_wallet/browser/blockchain_registry.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_constants.h"
@@ -2252,6 +2254,68 @@ void JsonRpcService::OnEthGetLogs(EthGetLogsCallback callback,
                           mojom::ProviderError::kSuccess, "");
 }
 
+void JsonRpcService::EthSimulateV1(const std::string& chain_id,
+                                   base::DictValue block_state_call,
+                                   EthSimulateV1Callback callback) {
+  auto network_url = GetNetworkURL(chain_id, mojom::CoinType::ETH);
+  if (!network_url.is_valid()) {
+    std::move(callback).Run(
+        {}, mojom::ProviderError::kInternalError,
+        l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
+    return;
+  }
+
+  if (auto it = eth_simulate_v1_unsupported_times_.find(network_url);
+      it != eth_simulate_v1_unsupported_times_.end()) {
+    if (base::TimeTicks::Now() - it->second <
+        kEthSimulateV1UnsupportedRetryDelay) {
+      // Posted, so that the callback runs later as it does after a request.
+      base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+          FROM_HERE,
+          base::BindOnce(
+              std::move(callback), std::vector<EthSimulateV1CallResult>(),
+              mojom::ProviderError::kMethodNotFound,
+              l10n_util::GetStringUTF8(IDS_WALLET_METHOD_NOT_SUPPORTED_ERROR)));
+      return;
+    }
+    eth_simulate_v1_unsupported_times_.erase(it);
+  }
+
+  auto internal_callback = base::BindOnce(&JsonRpcService::OnEthSimulateV1,
+                                          weak_ptr_factory_.GetWeakPtr(),
+                                          network_url, std::move(callback));
+  RequestInternal(eth::GetSimulateV1Payload(std::move(block_state_call)), true,
+                  network_url, std::move(internal_callback));
+}
+
+void JsonRpcService::OnEthSimulateV1(const GURL& network_url,
+                                     EthSimulateV1Callback callback,
+                                     APIRequestResult api_request_result) {
+  if (auto results = eth::ParseEthSimulateV1(api_request_result.value_body())) {
+    std::move(callback).Run(std::move(*results), mojom::ProviderError::kSuccess,
+                            "");
+    return;
+  }
+
+  // Some RPCs report unknown methods with a non-2xx status, so the error body
+  // is parsed regardless of status.
+  mojom::ProviderError error;
+  std::string error_message;
+  ParseErrorResult<mojom::ProviderError>(api_request_result.value_body(),
+                                         &error, &error_message);
+  if (error == mojom::ProviderError::kMethodNotFound ||
+      error == mojom::ProviderError::kMethodNotSupported) {
+    eth_simulate_v1_unsupported_times_.insert_or_assign(network_url,
+                                                        base::TimeTicks::Now());
+    error = mojom::ProviderError::kMethodNotFound;
+  } else if (!api_request_result.Is2XXResponseCode() &&
+             error == mojom::ProviderError::kParsingError) {
+    error = mojom::ProviderError::kInternalError;
+    error_message = l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR);
+  }
+  std::move(callback).Run({}, error, error_message);
+}
+
 void JsonRpcService::GetSupportsInterface(
     const std::string& contract_address,
     std::string_view interface_id,
@@ -2682,6 +2746,7 @@ void JsonRpcService::Reset() {
   ClearJsonRpcServiceProfilePrefs(prefs_);
 
   add_chain_pending_requests_.clear();
+  eth_simulate_v1_unsupported_times_.clear();
 
   base::Value formed_response = GetProviderErrorDictionary(
       mojom::ProviderError::kUserRejectedRequest,

@@ -5,15 +5,23 @@
 
 #include "brave/components/brave_wallet/browser/simulation_response_parser.h"
 
+#include <algorithm>
+#include <map>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
+#include "base/numerics/checked_math.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
+#include "brave/components/brave_wallet/browser/eth_abi_decoder.h"
 #include "brave/components/brave_wallet/browser/simulation_responses.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
+#include "brave/components/brave_wallet/common/eth_abi_utils.h"
+#include "brave/components/brave_wallet/common/eth_address.h"
+#include "brave/components/brave_wallet/common/hex_utils.h"
 
 namespace brave_wallet {
 
@@ -704,6 +712,543 @@ mojom::EVMSimulationResponsePtr ParseSimulationResponse(
   }
 
   return simulation_response;
+}
+
+namespace {
+
+// Transfer(address,address,uint256). ERC-20 has 3 topics, ERC-721 has 4.
+// eth_simulateV1 also emits it for native transfers, from a native transfer
+// log address.
+constexpr char kTransferTopic[] =
+    "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+// Approval(address,address,uint256). ERC-20 has 3 topics, ERC-721 has 4.
+constexpr char kApprovalTopic[] =
+    "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925";
+// ApprovalForAll(address,address,bool)
+constexpr char kApprovalForAllTopic[] =
+    "0x17307eab39ab6107e8899845ad3d59bd9653f200f220920489ca2b5937696c31";
+// TransferSingle(address,address,address,uint256,uint256)
+constexpr char kTransferSingleTopic[] =
+    "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62";
+// TransferBatch(address,address,address,uint256[],uint256[])
+constexpr char kTransferBatchTopic[] =
+    "0x4a39dc06d4c0dbc64b70af90fd698a233a518aa5d07e595d983b8c0526c8f7fb";
+// WETH9 Deposit(address,uint256)
+constexpr char kDepositTopic[] =
+    "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c";
+// WETH9 Withdrawal(address,uint256)
+constexpr char kWithdrawalTopic[] =
+    "0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65";
+
+// Native transfer log addresses. traceTransfers logs native transfers from
+// the first. Once EIP-7708 (Amsterdam) is active, the protocol logs them from
+// the second instead, and traceTransfers adds none.
+constexpr char kTraceTransfersLogAddress[] =
+    "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+constexpr char kEip7708TransferLogAddress[] =
+    "0xfffffffffffffffffffffffffffffffffffffffe";
+
+// "0x" followed by a 32 byte word.
+constexpr size_t kWordLength = 66;
+
+using AssetKind = mojom::EvmSimulationAssetKind;
+using ApprovalKind = mojom::EvmSimulationApprovalKind;
+
+// (kind, contract, spender, token id)
+using ApprovalKey =
+    std::tuple<ApprovalKind, std::string, std::string, uint256_t>;
+using Approvals = std::map<ApprovalKey, mojom::EvmSimulationApprovalPtr>;
+
+bool IsNativeTransferLog(const Log& log) {
+  return base::EqualsCaseInsensitiveASCII(log.address,
+                                          kTraceTransfersLogAddress) ||
+         base::EqualsCaseInsensitiveASCII(log.address,
+                                          kEip7708TransferLogAddress);
+}
+
+// Whether `log` is the event `topic` with `topic_count` topics.
+bool IsEvent(const Log& log, std::string_view topic, size_t topic_count) {
+  return !log.topics.empty() && log.topics.size() == topic_count &&
+         base::EqualsCaseInsensitiveASCII(log.topics[0], topic);
+}
+
+// Decodes an address from a 32 byte word, such as a log topic.
+std::optional<std::string> WordToAddress(std::string_view word) {
+  auto bytes = PrefixedHexStringToBytes(word);
+  auto address = bytes ? eth_abi::ExtractAddress(*bytes) : std::nullopt;
+  return address ? std::optional(address->ToHex()) : std::nullopt;
+}
+
+// Converts a decoded uint256, or array of them, to a list.
+std::optional<std::vector<uint256_t>> ToUint256List(const base::Value& value) {
+  auto parse = [](const base::Value& item) {
+    auto number = item.GetIfStr();
+    return number ? HexValueToUint256(*number) : std::nullopt;
+  };
+  const auto* list = value.GetIfList();
+  if (!list) {
+    auto parsed = parse(value);
+    return parsed ? std::optional(std::vector<uint256_t>{*parsed})
+                  : std::nullopt;
+  }
+  std::vector<uint256_t> result;
+  for (const auto& item : *list) {
+    auto parsed = parse(item);
+    if (!parsed) {
+      return std::nullopt;
+    }
+    result.push_back(*parsed);
+  }
+  return result;
+}
+
+// Decodes the ids of an ERC-1155 TransferSingle or TransferBatch event.
+std::optional<std::vector<uint256_t>> DecodeErc1155TransferIds(
+    std::string_view data,
+    bool batch) {
+  auto bytes = PrefixedHexStringToBytes(data);
+  if (!bytes) {
+    return std::nullopt;
+  }
+  auto element_type = [batch] {
+    return batch ? eth_abi::Array().SetArrayType(eth_abi::Uint(256)).build()
+                 : eth_abi::Uint(256);
+  };
+  auto decoded = ABIDecode(eth_abi::Tuple()
+                               .AddTupleType(element_type())
+                               .AddTupleType(element_type())
+                               .build(),
+                           *bytes);
+  if (!decoded || decoded->size() != 2) {
+    return std::nullopt;
+  }
+  auto ids = ToUint256List((*decoded)[0]);
+  auto values = ToUint256List((*decoded)[1]);
+  if (!ids || !values || ids->size() != values->size()) {
+    return std::nullopt;
+  }
+  return ids;
+}
+
+// Decoded log events. Each FromLog() returns nullopt if `log` is another event
+// or is malformed.
+
+// A native transfer, which eth_simulateV1 logs as Transfer(from, to, value)
+// from a native transfer log address. The node makes those logs, so contracts
+// can't forge them.
+struct NativeTransferEvent {
+  static std::optional<NativeTransferEvent> FromLog(const Log& log) {
+    if (!IsNativeTransferLog(log) || !IsEvent(log, kTransferTopic, 3)) {
+      return std::nullopt;
+    }
+    auto from = WordToAddress(log.topics[1]);
+    auto to = WordToAddress(log.topics[2]);
+    auto value = HexValueToUint256(log.data);
+    if (!from || !to || !value) {
+      return std::nullopt;
+    }
+    return NativeTransferEvent{std::move(*from), std::move(*to), *value};
+  }
+
+  std::string from;
+  std::string to;
+  uint256_t value = 0;
+};
+
+// ERC-20 Transfer(from, to, value). The value is left out, since token
+// balances are read instead.
+struct Erc20TransferEvent {
+  static std::optional<Erc20TransferEvent> FromLog(const Log& log) {
+    if (IsNativeTransferLog(log) || !IsEvent(log, kTransferTopic, 3)) {
+      return std::nullopt;
+    }
+    auto from = WordToAddress(log.topics[1]);
+    auto to = WordToAddress(log.topics[2]);
+    if (!from || !to) {
+      return std::nullopt;
+    }
+    return Erc20TransferEvent{std::move(*from), std::move(*to)};
+  }
+
+  std::string from;
+  std::string to;
+};
+
+// ERC-721 Transfer(from, to, token_id).
+struct Erc721TransferEvent {
+  static std::optional<Erc721TransferEvent> FromLog(const Log& log) {
+    if (!IsEvent(log, kTransferTopic, 4)) {
+      return std::nullopt;
+    }
+    auto from = WordToAddress(log.topics[1]);
+    auto to = WordToAddress(log.topics[2]);
+    auto token_id = HexValueToUint256(log.topics[3]);
+    if (!from || !to || !token_id) {
+      return std::nullopt;
+    }
+    return Erc721TransferEvent{std::move(*from), std::move(*to), *token_id};
+  }
+
+  std::string from;
+  std::string to;
+  uint256_t token_id = 0;
+};
+
+// ERC-1155 TransferSingle(operator, from, to, id, value) or
+// TransferBatch(operator, from, to, ids, values).
+struct Erc1155TransferEvent {
+  static std::optional<Erc1155TransferEvent> FromLog(const Log& log) {
+    const bool batch = IsEvent(log, kTransferBatchTopic, 4);
+    if (!batch && !IsEvent(log, kTransferSingleTopic, 4)) {
+      return std::nullopt;
+    }
+    auto from = WordToAddress(log.topics[2]);
+    auto to = WordToAddress(log.topics[3]);
+    auto ids = DecodeErc1155TransferIds(log.data, batch);
+    if (!from || !to || !ids) {
+      return std::nullopt;
+    }
+    return Erc1155TransferEvent{std::move(*from), std::move(*to),
+                                std::move(*ids)};
+  }
+
+  std::string from;
+  std::string to;
+  std::vector<uint256_t> ids;
+};
+
+// WETH9 Deposit(to, value) or Withdrawal(from, value). WETH9 mints and burns
+// with these instead of a Transfer.
+struct WethDepositOrWithdrawalEvent {
+  static std::optional<WethDepositOrWithdrawalEvent> FromLog(const Log& log) {
+    if (!IsEvent(log, kDepositTopic, 2) && !IsEvent(log, kWithdrawalTopic, 2)) {
+      return std::nullopt;
+    }
+    auto account = WordToAddress(log.topics[1]);
+    if (!account) {
+      return std::nullopt;
+    }
+    return WethDepositOrWithdrawalEvent{std::move(*account)};
+  }
+
+  std::string account;
+};
+
+// ERC-20 Approval(owner, spender, value). The value is left out, since
+// allowances are read instead.
+struct Erc20ApprovalEvent {
+  static std::optional<Erc20ApprovalEvent> FromLog(const Log& log) {
+    if (!IsEvent(log, kApprovalTopic, 3)) {
+      return std::nullopt;
+    }
+    auto owner = WordToAddress(log.topics[1]);
+    auto spender = WordToAddress(log.topics[2]);
+    if (!owner || !spender) {
+      return std::nullopt;
+    }
+    return Erc20ApprovalEvent{std::move(*owner), std::move(*spender)};
+  }
+
+  std::string owner;
+  std::string spender;
+};
+
+// ERC-721 Approval(owner, approved, token_id).
+struct Erc721ApprovalEvent {
+  static std::optional<Erc721ApprovalEvent> FromLog(const Log& log) {
+    if (!IsEvent(log, kApprovalTopic, 4)) {
+      return std::nullopt;
+    }
+    auto owner = WordToAddress(log.topics[1]);
+    auto approved = WordToAddress(log.topics[2]);
+    auto token_id = HexValueToUint256(log.topics[3]);
+    if (!owner || !approved || !token_id) {
+      return std::nullopt;
+    }
+    return Erc721ApprovalEvent{std::move(*owner), std::move(*approved),
+                               *token_id};
+  }
+
+  std::string owner;
+  std::string approved;
+  uint256_t token_id = 0;
+};
+
+// ApprovalForAll(owner, operator, approved).
+struct ApprovalForAllEvent {
+  static std::optional<ApprovalForAllEvent> FromLog(const Log& log) {
+    if (!IsEvent(log, kApprovalForAllTopic, 3)) {
+      return std::nullopt;
+    }
+    auto owner = WordToAddress(log.topics[1]);
+    auto operator_address = WordToAddress(log.topics[2]);
+    auto approved = HexValueToUint256(log.data);
+    if (!owner || !operator_address || !approved) {
+      return std::nullopt;
+    }
+    return ApprovalForAllEvent{std::move(*owner), std::move(*operator_address),
+                               *approved != 0};
+  }
+
+  std::string owner;
+  std::string operator_address;
+  bool approved = false;
+};
+
+// The change from `before` to `after`, or null if there is none.
+mojom::EvmSimulationBalanceChangePtr MakeBalanceChange(AssetKind kind,
+                                                       std::string contract,
+                                                       std::string token_id,
+                                                       uint256_t before,
+                                                       uint256_t after) {
+  if (before == after) {
+    return nullptr;
+  }
+  const bool is_incoming = after > before;
+  return mojom::EvmSimulationBalanceChange::New(
+      kind, std::move(contract), std::move(token_id),
+      Uint256ValueToHex(is_incoming ? after - before : before - after),
+      is_incoming);
+}
+
+struct NativeTotals {
+  uint256_t incoming = 0;
+  uint256_t outgoing = 0;
+};
+
+// The native amounts the account receives and sends, from the native transfer
+// logs. Returns nullopt if a total overflows, which real amounts can't.
+std::optional<NativeTotals> GetNativeTotals(base::span<const Log> logs,
+                                            const std::string& account) {
+  base::CheckedNumeric<uint256_t> incoming = 0;
+  base::CheckedNumeric<uint256_t> outgoing = 0;
+  for (const auto& log : logs) {
+    auto transfer = NativeTransferEvent::FromLog(log);
+    if (!transfer) {
+      continue;
+    }
+    if (transfer->from == account) {
+      outgoing += transfer->value;
+    }
+    if (transfer->to == account) {
+      incoming += transfer->value;
+    }
+  }
+  if (!incoming.IsValid() || !outgoing.IsValid()) {
+    return std::nullopt;
+  }
+  return NativeTotals{incoming.ValueOrDie(), outgoing.ValueOrDie()};
+}
+
+// The account's balance of `asset` from a balance probe's result. For ERC-721
+// it is 1 if the account owns the token, else 0. Returns nullopt if the token
+// didn't answer.
+std::optional<uint256_t> GetProbedBalance(const EvmSimulationAsset& asset,
+                                          const EthSimulateV1CallResult& probe,
+                                          const std::string& account) {
+  const bool answered =
+      probe.success && probe.return_data.size() >= kWordLength;
+  std::string_view word =
+      answered ? std::string_view(probe.return_data).substr(0, kWordLength)
+               : std::string_view();
+  if (asset.kind == AssetKind::kErc721) {
+    // ownerOf reverts for tokens that don't exist, such as burned ones.
+    return answered && WordToAddress(word) == account ? 1 : 0;
+  }
+  return answered ? HexValueToUint256(word) : std::nullopt;
+}
+
+// An ERC-721 token has one approved address, so its key leaves out the
+// spender.
+ApprovalKey MakeApprovalKey(ApprovalKind kind,
+                            const std::string& contract,
+                            const std::string& spender,
+                            uint256_t token_id) {
+  return {kind, contract, kind == ApprovalKind::kErc721 ? "" : spender,
+          token_id};
+}
+
+void SetApproval(Approvals& approvals,
+                 ApprovalKind kind,
+                 const std::string& contract,
+                 const std::string& spender,
+                 uint256_t token_id,
+                 std::string amount,
+                 bool approved) {
+  approvals.insert_or_assign(
+      MakeApprovalKey(kind, contract, spender, token_id),
+      mojom::EvmSimulationApproval::New(
+          kind, contract, spender,
+          kind == ApprovalKind::kErc721 ? Uint256ValueToHex(token_id) : "",
+          std::move(amount), approved));
+}
+
+// The account's ERC-721 and ApprovalForAll approvals as `logs` leave them.
+// ERC-20 allowances are read instead.
+Approvals GetLoggedApprovals(base::span<const Log> logs,
+                             const std::string& account) {
+  Approvals approvals;
+  for (const auto& log : logs) {
+    const auto contract = base::ToLowerASCII(log.address);
+    if (auto transfer = Erc721TransferEvent::FromLog(log)) {
+      // Transfers clear the token's approval, and not all tokens log that.
+      if (transfer->from == account) {
+        approvals.erase(MakeApprovalKey(ApprovalKind::kErc721, contract, "",
+                                        transfer->token_id));
+      }
+    } else if (auto approval = Erc721ApprovalEvent::FromLog(log)) {
+      if (approval->owner == account) {
+        // Approving the zero address clears the token's approval.
+        if (approval->approved == EthAddress::ZeroAddress().ToHex()) {
+          approvals.erase(MakeApprovalKey(ApprovalKind::kErc721, contract, "",
+                                          approval->token_id));
+        } else {
+          SetApproval(approvals, ApprovalKind::kErc721, contract,
+                      approval->approved, approval->token_id, "", true);
+        }
+      }
+    } else if (auto approval_for_all = ApprovalForAllEvent::FromLog(log)) {
+      if (approval_for_all->owner == account) {
+        SetApproval(approvals, ApprovalKind::kApprovalForAll, contract,
+                    approval_for_all->operator_address, 0, "",
+                    approval_for_all->approved);
+      }
+    }
+  }
+  return approvals;
+}
+
+// Whether the account sends ERC-20 `contract` tokens in `logs`.
+bool SendsErc20(base::span<const Log> logs,
+                const std::string& contract,
+                const std::string& account) {
+  return std::ranges::any_of(logs, [&](const Log& log) {
+    auto transfer = Erc20TransferEvent::FromLog(log);
+    return transfer && transfer->from == account &&
+           base::EqualsCaseInsensitiveASCII(log.address, contract);
+  });
+}
+
+}  // namespace
+
+std::vector<EvmSimulationAsset> GetEthSimulateV1Assets(
+    const EthSimulateV1CallResult& call,
+    std::string_view account_address) {
+  const auto account = base::ToLowerASCII(account_address);
+  auto involves_account = [&account](const auto& transfer) {
+    return transfer.from == account || transfer.to == account;
+  };
+
+  // Each asset once, in the order the logs first name it. The order doesn't
+  // matter as long as the probes follow it.
+  std::vector<EvmSimulationAsset> assets;
+  auto add = [&assets](EvmSimulationAsset asset) {
+    if (!std::ranges::contains(assets, asset)) {
+      assets.push_back(std::move(asset));
+    }
+  };
+  for (const auto& log : call.logs) {
+    const auto contract = base::ToLowerASCII(log.address);
+    if (auto transfer = Erc20TransferEvent::FromLog(log)) {
+      if (involves_account(*transfer)) {
+        add({AssetKind::kErc20, contract});
+      }
+    } else if (auto nft_transfer = Erc721TransferEvent::FromLog(log)) {
+      if (involves_account(*nft_transfer)) {
+        add({AssetKind::kErc721, contract, nft_transfer->token_id});
+      }
+    } else if (auto multi_transfer = Erc1155TransferEvent::FromLog(log)) {
+      if (involves_account(*multi_transfer)) {
+        for (const auto& id : multi_transfer->ids) {
+          add({AssetKind::kErc1155, contract, id});
+        }
+      }
+    } else if (auto weth = WethDepositOrWithdrawalEvent::FromLog(log)) {
+      if (weth->account == account) {
+        add({AssetKind::kErc20, contract});
+      }
+    } else if (auto approval = Erc20ApprovalEvent::FromLog(log)) {
+      // Tokens also emit Approval when an allowance is spent, so the allowance
+      // is read to tell a grant from a spend.
+      if (approval->owner == account) {
+        add({AssetKind::kErc20, contract, 0, std::move(approval->spender)});
+      }
+    }
+  }
+  return assets;
+}
+
+mojom::EvmSimulationResultPtr ParseEthSimulateV1Result(
+    base::span<const EthSimulateV1CallResult> calls,
+    base::span<const EvmSimulationAsset> assets,
+    std::string_view account_address) {
+  // `calls` has 2n + 1 entries, n = assets.size():
+  //   0 .. n-1     before_probes  probes of assets[0 .. n-1], before the tx
+  //   n            tx_call        the transaction
+  //   n+1 .. 2n    after_probes   probes of assets[0 .. n-1], after the tx
+  const size_t asset_count = assets.size();
+  if (calls.size() != 2 * asset_count + 1) {
+    return nullptr;
+  }
+  const auto before_probes = calls.first(asset_count);
+  const auto& tx_call = calls[asset_count];
+  const auto after_probes = calls.last(asset_count);
+  auto result = mojom::EvmSimulationResult::New();
+  if (!tx_call.success) {
+    result->revert_reason = tx_call.revert_reason;
+    return result;
+  }
+  // If the chain moved on since `assets` were found, the transaction can
+  // change others, which would be left out.
+  if (!std::ranges::all_of(GetEthSimulateV1Assets(tx_call, account_address),
+                           [&](const auto& asset) {
+                             return std::ranges::contains(assets, asset);
+                           })) {
+    return nullptr;
+  }
+
+  const auto account = base::ToLowerASCII(account_address);
+  const auto native = GetNativeTotals(tx_call.logs, account);
+  if (!native) {
+    return nullptr;
+  }
+  result->success = true;
+  if (auto change = MakeBalanceChange(AssetKind::kNative, "", "",
+                                      native->outgoing, native->incoming)) {
+    result->balance_changes.push_back(std::move(change));
+  }
+  Approvals approvals = GetLoggedApprovals(tx_call.logs, account);
+  for (size_t i = 0; i < asset_count; ++i) {
+    const auto& asset = assets[i];
+    auto before = GetProbedBalance(asset, before_probes[i], account);
+    auto after = GetProbedBalance(asset, after_probes[i], account);
+    // Real tokens always answer, so one that doesn't is left out.
+    if (!before || !after) {
+      continue;
+    }
+    if (asset.spender) {
+      // Spending lowers an allowance too, so only a raise, or a drop to zero
+      // without the account sending the token, is an approval.
+      if (*after > *before ||
+          (*after == 0 && *before != 0 &&
+           !SendsErc20(tx_call.logs, asset.contract_address, account))) {
+        SetApproval(approvals, ApprovalKind::kErc20, asset.contract_address,
+                    *asset.spender, 0, Uint256ValueToHex(*after), true);
+      }
+      continue;
+    }
+    if (auto change = MakeBalanceChange(asset.kind, asset.contract_address,
+                                        asset.kind == AssetKind::kErc20
+                                            ? ""
+                                            : Uint256ValueToHex(asset.token_id),
+                                        *before, *after)) {
+      result->balance_changes.push_back(std::move(change));
+    }
+  }
+  for (auto& [key, approval] : approvals) {
+    result->approvals.push_back(std::move(approval));
+  }
+  return result;
 }
 
 }  // namespace evm

@@ -7,11 +7,14 @@
 #define BRAVE_COMPONENTS_BRAVE_WALLET_BROWSER_SIMULATION_SERVICE_H_
 
 #include <string>
+#include <vector>
 
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
+#include "base/values.h"
 #include "brave/components/api_request_helper/api_request_helper.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
+#include "brave/components/brave_wallet/common/brave_wallet_types.h"
 #include "mojo/public/cpp/bindings/receiver_set.h"
 #include "url/gurl.h"
 
@@ -45,6 +48,9 @@ class SimulationService : public mojom::SimulationService {
   static GURL GetScanTransactionURL(const std::string& chain_id,
                                     mojom::CoinType coin,
                                     const std::string& language);
+
+  void SimulateEvmTransaction(const std::string& tx_meta_id,
+                              SimulateEvmTransactionCallback callback) override;
 
   void HasTransactionScanSupport(
       mojom::ChainIdPtr chain_id,
@@ -80,6 +86,22 @@ class SimulationService : public mojom::SimulationService {
       mojom::SignSolTransactionsRequestPtr request,
       const std::string& language,
       ScanSignSolTransactionsRequestCallback callback);
+
+  void SimulateEvmTransactionInternal(mojom::TransactionInfoPtr tx_info,
+                                      SimulateEvmTransactionCallback callback);
+  void OnEthSimulateV1Transaction(SimulateEvmTransactionCallback callback,
+                                  const std::string& chain_id,
+                                  const std::string& account_address,
+                                  base::DictValue tx_call,
+                                  std::vector<EthSimulateV1CallResult> calls,
+                                  mojom::ProviderError error,
+                                  const std::string& error_message);
+  void OnEthSimulateV1BalanceProbes(SimulateEvmTransactionCallback callback,
+                                    const std::string& account_address,
+                                    std::vector<EvmSimulationAsset> assets,
+                                    std::vector<EthSimulateV1CallResult> calls,
+                                    mojom::ProviderError error,
+                                    const std::string& error_message);
 
   void OnScanEVMTransaction(ScanEVMTransactionCallback callback,
                             const std::string& user_account,

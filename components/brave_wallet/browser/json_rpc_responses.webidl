@@ -49,6 +49,25 @@ dictionary EthGetLogsResult {
   required sequence<DOMString> topics;
 };
 
+// Logs inside eth_simulateV1 call results. Only the fields needed to decode
+// events are required, since nodes differ in what else they include.
+dictionary EthSimulateV1Log {
+  required DOMString address;
+  required sequence<DOMString> topics;
+  required DOMString data;
+};
+
+dictionary EthSimulateV1CallResult {
+  required DOMString status;
+  DOMString returnData;
+  sequence<EthSimulateV1Log> logs;
+  Error error;
+};
+
+dictionary EthSimulateV1BlockResult {
+  required sequence<EthSimulateV1CallResult> calls;
+};
+
 dictionary AnkrAssetBalance {
   required DOMString blockchain;
   required DOMString tokenName;

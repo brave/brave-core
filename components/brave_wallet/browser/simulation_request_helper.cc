@@ -14,14 +14,47 @@
 #include "base/check.h"
 #include "base/containers/extend.h"
 #include "base/values.h"
+#include "brave/components/brave_wallet/browser/eth_data_builder.h"
 #include "brave/components/brave_wallet/browser/json_rpc_requests_helper.h"
 #include "brave/components/brave_wallet/browser/solana_transaction.h"
+#include "brave/components/brave_wallet/common/eth_address.h"
 #include "brave/components/brave_wallet/common/hex_utils.h"
 #include "brave/components/brave_wallet/common/solana_utils.h"
 
 namespace brave_wallet {
 
 namespace {
+
+// Far more than a token needs to answer, and a cap so that one can't use up
+// the request's gas.
+constexpr char kBalanceProbeGas[] = "0x186a0";  // 100000
+
+// Where eth_simulateV1 places kProbeContractCode, through a state override.
+constexpr char kProbeContractAddress[] =
+    "0x00000000000000000000000000000000005714c0";
+// Called with a 20 byte target address followed by calldata, it STATICCALLs
+// the target and returns or reverts with its result. A target without code
+// returns a zero word. In pseudocode:
+//   target = calldata[0:20]
+//   if (target.code.length == 0) return bytes32(0)
+//   (ok, result) = target.staticcall(calldata[20:])
+//   if (ok) return result else revert(result)
+// The opcodes, in the same order:
+//   PUSH1 0 CALLDATALOAD PUSH1 0x60 SHR      target
+//   DUP1 EXTCODESIZE PUSH1 0x10 JUMPI
+//   PUSH1 0x20 PUSH1 0 RETURN                no code: zero word
+//   JUMPDEST PUSH1 0x14 CALLDATASIZE SUB     calldata length
+//   DUP1 PUSH1 0x14 PUSH1 0 CALLDATACOPY
+//   PUSH1 0 PUSH1 0 DUP3 PUSH1 0 DUP6 GAS STATICCALL
+//   RETURNDATASIZE PUSH1 0 PUSH1 0 RETURNDATACOPY
+//   PUSH1 0x32 JUMPI
+//   RETURNDATASIZE PUSH1 0 REVERT
+//   JUMPDEST RETURNDATASIZE PUSH1 0 RETURN
+constexpr char kProbeContractCode[] =
+    "0x60003560601c803b601057602060"
+    "00f35b60143603806014600037600060"
+    "00826000855afa3d600060003e603257"
+    "3d6000fd5b3d6000f3";
 
 base::DictValue GetMetadata(const mojom::DappOriginInfoPtr& dapp_origin_info) {
   base::DictValue metadata_object;
@@ -36,6 +69,17 @@ base::DictValue GetMetadata(const mojom::DappOriginInfoPtr& dapp_origin_info) {
   }
 
   return metadata_object;
+}
+
+const mojom::TxData* GetEthTxData(const mojom::TransactionInfo& tx_info) {
+  const auto& tx_data_union = *tx_info.tx_data_union;
+  if (tx_data_union.is_eth_tx_data_1559()) {
+    return tx_data_union.get_eth_tx_data_1559()->base_data.get();
+  }
+  if (tx_data_union.is_eth_tx_data()) {
+    return tx_data_union.get_eth_tx_data().get();
+  }
+  return nullptr;
 }
 
 }  // namespace
@@ -120,6 +164,75 @@ std::optional<std::string> EncodeScanTransactionParams(
   params.Set("userAccount", from_address);
 
   return GetJSON(base::Value(std::move(params)));
+}
+
+std::optional<base::DictValue> EncodeSimulateV1Call(
+    const mojom::TransactionInfo& tx_info) {
+  const auto* tx_data = GetEthTxData(tx_info);
+  if (!tx_data) {
+    return std::nullopt;
+  }
+
+  base::DictValue call;
+  call.Set("from", tx_info.from_account_id->address);
+  // Contract deployments have no recipient.
+  if (!tx_data->to.empty() && tx_data->to != "0x") {
+    call.Set("to", tx_data->to);
+  }
+  AddKeyIfNotEmpty(&call, "value", tx_data->value);
+  if (!tx_data->data.empty()) {
+    call.Set("data", ToHex(tx_data->data));
+  }
+  // Without a gas limit the node uses the block gas limit.
+  if (!tx_data->gas_limit.empty() && tx_data->gas_limit != "0x0") {
+    call.Set("gas", tx_data->gas_limit);
+  }
+  return call;
+}
+
+std::optional<base::DictValue> EncodeSimulateV1ProbedBlock(
+    base::DictValue tx_call,
+    base::span<const EvmSimulationAsset> assets,
+    std::string_view account_address) {
+  base::ListValue probes;
+  for (const auto& asset : assets) {
+    std::string data;
+    bool encoded = false;
+    if (asset.kind == mojom::EvmSimulationAssetKind::kErc20) {
+      encoded = asset.spender
+                    ? erc20::Allowance(account_address, *asset.spender, &data)
+                    : erc20::BalanceOf(account_address, &data);
+    } else if (asset.kind == mojom::EvmSimulationAssetKind::kErc721) {
+      encoded = erc721::OwnerOf(asset.token_id, &data);
+    } else if (asset.kind == mojom::EvmSimulationAssetKind::kErc1155) {
+      encoded = erc1155::BalanceOf(account_address, asset.token_id, &data);
+    }
+    const auto contract = EthAddress::From0xHex(asset.contract_address);
+    std::string probe_data;
+    if (!encoded || !contract ||
+        !ConcatHexStrings(contract->ToHex(), data, &probe_data)) {
+      return std::nullopt;
+    }
+    // Sent from the zero address so the account's nonce, and with it the
+    // address of any contract the transaction creates, stays the same.
+    probes.Append(base::DictValue()
+                      .Set("from", EthAddress::ZeroAddress().ToHex())
+                      .Set("to", kProbeContractAddress)
+                      .Set("data", std::move(probe_data))
+                      .Set("gas", kBalanceProbeGas));
+  }
+
+  base::ListValue calls = probes.Clone();
+  calls.Append(std::move(tx_call));
+  for (auto& probe : probes) {
+    calls.Append(std::move(probe));
+  }
+  return base::DictValue()
+      .Set("stateOverrides",
+           base::DictValue().Set(
+               kProbeContractAddress,
+               base::DictValue().Set("code", kProbeContractCode)))
+      .Set("calls", std::move(calls));
 }
 
 }  // namespace evm

@@ -52,6 +52,9 @@ DecodeGetERC20TokenBalancesEthCallResponse(const std::string& data);
 std::optional<std::string> ParseEthEstimateGas(const base::Value& json_value);
 std::optional<std::string> ParseEthGasPrice(const base::Value& json_value);
 bool ParseEthGetLogs(const base::Value& json_value, std::vector<Log>* logs);
+// Returns the results of every simulated call, in order.
+std::optional<std::vector<EthSimulateV1CallResult>> ParseEthSimulateV1(
+    const base::Value& json_value);
 
 std::optional<std::vector<std::string>>
 ParseUnstoppableDomainsProxyReaderGetMany(const base::Value& json_value);
