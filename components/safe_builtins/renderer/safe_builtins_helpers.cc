@@ -13,6 +13,7 @@
 #include "v8/include/v8-context.h"
 #include "v8/include/v8-exception.h"
 #include "v8/include/v8-function.h"
+#include "v8/include/v8-isolate.h"
 #include "v8/include/v8-local-handle.h"
 #include "v8/include/v8-microtask-queue.h"
 #include "v8/include/v8-object.h"
@@ -120,10 +121,24 @@ v8::MaybeLocal<v8::Value> SafeCallFunction(
 
 }  // namespace
 
+void PrepareSafeBuiltins(v8::Local<v8::Context> context) {
+  v8::Isolate* isolate = v8::Isolate::GetCurrent();
+  v8::HandleScope handle_scope(isolate);
+  v8::Context::Scope context_scope(context);
+  v8::MicrotasksScope microtasks(isolate, context->GetMicrotaskQueue(),
+                                 v8::MicrotasksScope::kDoNotRunMicrotasks);
+  // Constructing it is what captures them.
+  SafeBuiltins safe_builtins(context);
+}
+
 v8::MaybeLocal<v8::Value> LoadScriptWithSafeBuiltins(
-    blink::WebLocalFrame* web_frame,
+    v8::Local<v8::Context> context,
     const std::string& script) {
-  v8::Local<v8::Context> context = web_frame->MainWorldScriptContext();
+  blink::WebLocalFrame* web_frame =
+      blink::WebLocalFrame::FrameForContext(context);
+  if (!web_frame) {
+    return v8::MaybeLocal<v8::Value>();
+  }
   v8::Local<v8::String> wrapped_source(
       WrapSource(v8::Isolate::GetCurrent(),
                  gin::StringToV8(v8::Isolate::GetCurrent(), script)));
