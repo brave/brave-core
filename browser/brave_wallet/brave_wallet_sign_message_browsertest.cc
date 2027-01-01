@@ -144,6 +144,22 @@ class BraveWalletSignMessageBrowserTest : public InProcessBrowserTest {
     ASSERT_TRUE(ExecJs(web_contents(), "ethereumEnable()"));
     EXPECT_TRUE(WaitForWalletBubble(web_contents()));
   }
+  // window.ethereum posts its requests to the window, so they reach the
+  // provider after the call returns. Messages are delivered in order, so once
+  // a later one arrives, the requests have been sent to the browser.
+  void WaitForRequestsToBeSent() {
+    ASSERT_TRUE(ExecJs(web_contents(), R"(
+        new Promise((resolve) => {
+          const onMessage = (event) => {
+            if (event.data === 'requests-sent') {
+              window.removeEventListener('message', onMessage);
+              resolve();
+            }
+          };
+          window.addEventListener('message', onMessage);
+          window.postMessage('requests-sent', '/');
+        }))"));
+  }
   std::string GetSIWEMessage(const std::string& account,
                              const std::string& uri = "a.com") {
     return absl::StrFormat(
@@ -361,6 +377,7 @@ IN_PROC_BROWSER_TEST_F(BraveWalletSignMessageBrowserTest, SIWE) {
           absl::StrFormat(
               "%s('%s', '%s')", method, valid_case.api_account,
               ToHex(GetSIWEMessage(valid_case.msg_account, "www.a.com")))));
+      WaitForRequestsToBeSent();
       ASSERT_TRUE(WaitForPendingSignMessageRequest(brave_wallet_service(),
                                                    request_index));
       ASSERT_TRUE(WaitForWalletBubble(web_contents()));

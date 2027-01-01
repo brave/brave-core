@@ -55,7 +55,7 @@ v8::Local<v8::String> WrapSource(v8::Isolate* isolate,
   v8::EscapableHandleScope handle_scope(isolate);
   v8::Local<v8::String> left =
       gin::StringToV8(isolate,
-                      "(function($, $Object, $Function, $Array) {"
+                      "(function($, $Object, $Function, $Array, $JSON) {"
                       "'use strict'; return ");
   v8::Local<v8::String> right = gin::StringToV8(isolate, "\n;})");
   return handle_scope.Escape(v8::Local<v8::String>(v8::String::Concat(
@@ -141,7 +141,8 @@ v8::MaybeLocal<v8::Value> LoadScriptWithSafeBuiltins(
   // These must match the argument order in WrapSource.
   v8::Local<v8::Value> args[] = {
       safe_builtins.GetFunctionOverride(), safe_builtins.GetObjekt(),
-      safe_builtins.GetFunction(), safe_builtins.GetArray()};
+      safe_builtins.GetFunction(), safe_builtins.GetArray(),
+      safe_builtins.GetJSON()};
 
   return SafeCallFunction(web_frame, context, func, std::size(args), args);
 }
