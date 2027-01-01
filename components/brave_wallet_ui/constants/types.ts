@@ -925,6 +925,7 @@ export enum AddressMessageInfoIds {
   zcashInvalidAddressNetworkMismatchError = 14,
   polkadotInvalidPrefixError = 15,
   zcashInvalidRecipientTypeError = 16,
+  ensUnsupportedNetwork = 17,
 }
 
 export type AddressMessageInfo = {

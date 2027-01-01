@@ -9,6 +9,7 @@ import {
   getTokensNetwork,
   getCoinFromTxDataUnion,
   networkSupportsAccount,
+  isEnsSupportedNetwork,
 } from './network-utils'
 import {
   mockBitcoinMainnet,
@@ -140,5 +141,49 @@ describe('getCoinFromTxDataUnion', () => {
         btcTxData: {} as BraveWallet.BtcTxData,
       }),
     ).toEqual(BraveWallet.CoinType.BTC)
+  })
+})
+
+describe('isEnsSupportedNetwork', () => {
+  it('supports EVM chains with ENSIP-11 representable chain IDs', () => {
+    for (const chainId of [
+      BraveWallet.MAINNET_CHAIN_ID,
+      BraveWallet.BASE_MAINNET_CHAIN_ID,
+      BraveWallet.SEPOLIA_CHAIN_ID,
+      '0x7fffffff',
+    ]) {
+      expect(
+        isEnsSupportedNetwork({ coin: BraveWallet.CoinType.ETH, chainId }),
+      ).toBe(true)
+    }
+  })
+
+  it('rejects EVM chains outside ENSIP-11 31-bit bounds or malformed', () => {
+    for (const chainId of [
+      BraveWallet.PALM_CHAIN_ID,
+      '0x80000000',
+      '0x0',
+      '',
+      '2105',
+      '0xzz',
+    ]) {
+      expect(
+        isEnsSupportedNetwork({ coin: BraveWallet.CoinType.ETH, chainId }),
+      ).toBe(false)
+    }
+  })
+
+  it('does not support non-EVM coins yet', () => {
+    const cases: Array<[BraveWallet.CoinType, string]> = [
+      [BraveWallet.CoinType.SOL, BraveWallet.SOLANA_MAINNET],
+      [BraveWallet.CoinType.BTC, BraveWallet.BITCOIN_MAINNET],
+      [BraveWallet.CoinType.ZEC, BraveWallet.Z_CASH_MAINNET],
+      [BraveWallet.CoinType.ADA, BraveWallet.CARDANO_MAINNET],
+      [BraveWallet.CoinType.FIL, BraveWallet.FILECOIN_MAINNET],
+      [BraveWallet.CoinType.DOT, BraveWallet.POLKADOT_MAINNET],
+    ]
+    for (const [coin, chainId] of cases) {
+      expect(isEnsSupportedNetwork({ coin, chainId })).toBe(false)
+    }
   })
 })
