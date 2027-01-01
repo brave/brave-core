@@ -31,14 +31,10 @@ NSURLRequest* WebClient::GetAlternateRequest(web::WebState* web_state,
   return nil;
 }
 
-void WebClient::DidResetConfiguration(web::BrowserState* browser_state,
+void WebClient::DidResetConfiguration(web::WebState* web_state,
                                       WKWebViewConfiguration* configuration) {
   // Called when the underlying WKWebViewConfiguration is reset.
   // Will be handled in BraveWebClient
-}
-
-bool WebClient::UseProfileWebViewConfigurationEnabled() {
-  return false;
 }
 
 }  // namespace web

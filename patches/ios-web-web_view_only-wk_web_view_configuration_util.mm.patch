@@ -1,0 +1,29 @@
+diff --git a/ios/web/web_view_only/wk_web_view_configuration_util.mm b/ios/web/web_view_only/wk_web_view_configuration_util.mm
+index 508ce2c468b5c8ce1954062121c317088f4b2b41..9e10ef477bb09c1ae2c1433774182dff64c5142a 100644
+--- a/ios/web/web_view_only/wk_web_view_configuration_util.mm
++++ b/ios/web/web_view_only/wk_web_view_configuration_util.mm
+@@ -6,6 +6,7 @@
+ 
+ #import <WebKit/WebKit.h>
+ 
++#include "brave/ios/web/web_state/ui/wk_web_view_shared_resources_provider.h"
+ #import "ios/web/public/web_state.h"
+ #import "ios/web/web_state/ui/crw_web_controller.h"
+ #import "ios/web/web_state/ui/wk_web_view_configuration_provider.h"
+@@ -17,11 +18,14 @@ WKWebView* EnsureWebViewCreatedWithConfiguration(
+     WebState* web_state,
+     WKWebViewConfiguration* configuration) {
+   WebStateImpl* impl = WebStateImpl::FromWebState(web_state);
+-  BrowserState* browser_state = impl->GetBrowserState();
+   CRWWebController* web_controller = impl->GetWebController();
+ 
+   WKWebViewConfigurationProvider& provider =
+-      WKWebViewConfigurationProvider::FromBrowserState(browser_state);
++      impl->GetWKWebViewConfigurationProvider();
++  if (configuration) {
++    WKWebViewSharedResourcesProvider::FromBrowserState(impl->GetBrowserState())
++        .SetExternalConfiguration(configuration);
++  }
+   provider.ResetWithWebViewConfiguration(configuration);
+ 
+   // `web_controller` will get the `configuration` from the `provider` to create

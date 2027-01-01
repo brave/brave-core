@@ -1,5 +1,5 @@
 diff --git a/ios/web/web_state/ui/BUILD.gn b/ios/web/web_state/ui/BUILD.gn
-index f3265acef5e0532eb36c7e78d03e2137428faedc..695af4a6a26bf884b111e6999f039c6291e34459 100644
+index f3265acef5e0532eb36c7e78d03e2137428faedc..4dc7a9467dcaaa2bcecd0ad787cbbbc4244ee82c 100644
 --- a/ios/web/web_state/ui/BUILD.gn
 +++ b/ios/web/web_state/ui/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -18,3 +18,9 @@ index f3265acef5e0532eb36c7e78d03e2137428faedc..695af4a6a26bf884b111e6999f039c62
  
    if (!ios_is_app_extension) {
      deps += [ "//ios/web/common:uikit" ]
+@@ -180,4 +182,5 @@ source_set("wk_web_view_configuration_provider") {
+     "wk_content_rule_list_util.mm",
+     "wk_web_view_configuration_provider.mm",
+   ]
++  sources += brave_ios_web_wk_web_view_configuration_provider_sources
+ }
