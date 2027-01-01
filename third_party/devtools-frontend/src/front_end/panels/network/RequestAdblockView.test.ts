@@ -35,7 +35,12 @@ const BLOCKED_INFO = {
   didMatchRule: true,
   didMatchException: false,
   hasMockData: false,
-  filter: { ruleText: '||ads.example^' }
+  filter: {
+    rawLine: '||ads.example^',
+    sourceIndex: 0,
+    lineNumber: 3,
+    sourceTitle: 'Test list'
+  }
 }
 
 async function startRequest(): Promise<{
@@ -71,14 +76,13 @@ async function renderView(
   return view
 }
 
-function rows(view: RequestAdblockView): string[][] {
-  return [...view.contentElement.children].map((row) =>
-    [...row.children].map((cell) => cell.textContent ?? '')
-  )
+function reportText(view: RequestAdblockView): string {
+  const report = view.contentElement.querySelector('devtools-report')
+  return (report?.textContent ?? '').replace(/\s+/g, ' ').trim()
 }
 
 describeWithEnvironment('RequestAdblockView', () => {
-  it("renders a row for each field of the request's Adblock info", async () => {
+  it('renders the verdict, matched filter and request', async () => {
     const { request, dispatcher } = await startRequest()
     dispatcher.requestAdblockInfoReceived({
       requestId: REQUEST_ID,
@@ -86,21 +90,43 @@ describeWithEnvironment('RequestAdblockView', () => {
     })
 
     const view = await renderView(request)
+    const text = reportText(view)
 
-    assert.includeDeepMembers(rows(view), [
-      ['requestUrl', REQUEST_URL],
-      ['blocked', 'true'],
-      ['didMatchException', 'false'],
-      ['filter', JSON.stringify(BLOCKED_INFO.filter)]
-    ])
+    assert.include(text, 'Verdict Blocked')
+    assert.include(text, 'Blocking mode Standard')
+    assert.include(
+      text,
+      'Matched filter Rule ||ads.example^ Filter list Test list (source ID 0) ' +
+        'Line 3'
+    )
+    assert.notInclude(text, 'Matched exception')
+    assert.include(text, `Request URL ${REQUEST_URL}`)
+    assert.include(text, 'Initiator host site.example')
+    assert.notInclude(text, 'Checked URL')
   })
 
-  it('renders nothing for a request without Adblock info', async () => {
+  it('asks for debug mode when a rule matched without rule text', async () => {
+    const { request, dispatcher } = await startRequest()
+    dispatcher.requestAdblockInfoReceived({
+      requestId: REQUEST_ID,
+      info: { ...BLOCKED_INFO, filter: undefined }
+    })
+
+    const view = await renderView(request)
+    const text = reportText(view)
+
+    assert.include(text, 'Verdict Blocked')
+    assert.include(text, 'Matched rule Turn on Debug mode')
+    assert.notInclude(text, 'Matched filter')
+  })
+
+  it('renders an empty state for a request without Adblock info', async () => {
     const { request } = await startRequest()
 
     const view = await renderView(request)
 
-    assert.isEmpty(rows(view))
+    assert.isNull(view.contentElement.querySelector('devtools-report'))
+    assert.exists(view.contentElement.querySelector('devtools-widget'))
   })
 
   it('refreshes when its request finishes loading', async () => {
@@ -118,6 +144,6 @@ describeWithEnvironment('RequestAdblockView', () => {
     } as Protocol.Network.LoadingFinishedEvent)
     await UI.Widget.Widget.allUpdatesComplete
 
-    assert.includeDeepMembers(rows(view), [['blocked', 'true']])
+    assert.include(reportText(view), 'Verdict Blocked')
   })
 })
