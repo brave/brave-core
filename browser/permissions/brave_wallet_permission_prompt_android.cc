@@ -11,6 +11,7 @@
 #include "brave/browser/permissions/brave_dapp_permission_prompt_dialog_controller_android.h"
 #include "brave/components/brave_wallet/browser/permission_utils.h"
 #include "brave/components/permissions/contexts/brave_wallet_permission_context.h"
+#include "brave/components/permissions/contexts/brave_wallet_permission_request.h"
 #include "components/permissions/android/permission_prompt/permission_prompt_android.h"
 #include "components/permissions/permission_request.h"
 #include "components/permissions/request_type.h"
@@ -52,7 +53,8 @@ BraveWalletPermissionPrompt::MaybeCreate(
   if (request_type == permissions::RequestType::kBraveEthereum ||
       request_type == permissions::RequestType::kBraveSolana ||
       request_type == permissions::RequestType::kBraveCardano ||
-      request_type == permissions::RequestType::kBravePolkadot) {
+      request_type == permissions::RequestType::kBravePolkadot ||
+      request_type == permissions::RequestType::kBraveWalletAccount) {
     auto coin_type = brave_wallet::mojom::CoinType::ETH;
     if (request_type == permissions::RequestType::kBraveSolana) {
       coin_type = brave_wallet::mojom::CoinType::SOL;
@@ -62,6 +64,11 @@ BraveWalletPermissionPrompt::MaybeCreate(
     }
     if (request_type == permissions::RequestType::kBravePolkadot) {
       coin_type = brave_wallet::mojom::CoinType::DOT;
+    }
+    if (request_type == permissions::RequestType::kBraveWalletAccount) {
+      coin_type = static_cast<const permissions::BraveWalletPermissionRequest*>(
+                      requests[0])
+                      ->coin();
     }
     auto delegate =
         std::make_unique<BraveWalletPermissionPrompt::Delegate>(prompt);

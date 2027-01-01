@@ -49,6 +49,11 @@ std::optional<url::Origin> GetSubRequestOrigin(
 std::optional<ContentSettingsType> CoinTypeToContentSettingsType(
     mojom::CoinType coin_type);
 
+// Inverse of `CoinTypeToContentSettingsType`. Returns nullopt for types that
+// are not Brave Wallet permissions.
+std::optional<mojom::CoinType> ContentSettingsTypeToCoinType(
+    ContentSettingsType type);
+
 }  // namespace brave_wallet
 
 #endif  // BRAVE_COMPONENTS_BRAVE_WALLET_BROWSER_PERMISSION_UTILS_H_

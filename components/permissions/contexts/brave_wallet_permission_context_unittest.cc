@@ -6,22 +6,33 @@
 #include "brave/components/permissions/contexts/brave_wallet_permission_context.h"
 
 #include <memory>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
 
 #include "base/memory/raw_ptr.h"
+#include "base/test/scoped_feature_list.h"
+#include "brave/components/brave_wallet/browser/brave_wallet_service.h"
 #include "brave/components/brave_wallet/browser/permission_utils.h"
+#include "brave/components/brave_wallet/browser/pref_names.h"
+#include "brave/components/brave_wallet/browser/test_utils.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/brave_wallet/common/common_utils.h"
+#include "brave/components/brave_wallet/common/features.h"
+#include "brave/components/permissions/contexts/brave_wallet_account_permission_context.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
 #include "components/content_settings/core/common/content_settings.h"
 #include "components/content_settings/core/common/content_settings_types.h"
+#include "components/permissions/object_permission_context_base.h"
 #include "components/permissions/permission_manager.h"
 #include "components/permissions/permission_util.h"
 #include "components/permissions/test/test_permissions_client.h"
+#include "components/sync_preferences/testing_pref_service_syncable.h"
 #include "content/public/test/browser_task_environment.h"
 #include "content/public/test/test_browser_context.h"
+#include "services/network/public/cpp/weak_wrapper_shared_url_loader_factory.h"
+#include "services/network/test/test_url_loader_factory.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/blink/public/common/permissions/permission_utils.h"
 #include "url/gurl.h"
@@ -74,6 +85,26 @@ blink::PermissionType GetPermissionType(const AccountIdPtr& account_id) {
       GetContentSettingsType(account_id));
 }
 
+// Serves the account context a test installs, as the profile's factory does
+// for the browser's permissions client.
+class WalletTestPermissionsClient : public TestPermissionsClient {
+ public:
+  void set_account_context(ObjectPermissionContextBase* account_context) {
+    account_context_ = account_context;
+  }
+
+  ObjectPermissionContextBase* GetChooserContext(
+      content::BrowserContext* browser_context,
+      ContentSettingsType type) override {
+    return type == ContentSettingsType::BRAVE_WALLET_ACCOUNTS
+               ? account_context_.get()
+               : nullptr;
+  }
+
+ private:
+  raw_ptr<ObjectPermissionContextBase> account_context_ = nullptr;
+};
+
 }  // namespace
 
 class BraveWalletPermissionContextUnitTest : public testing::Test {
@@ -108,6 +139,7 @@ class BraveWalletPermissionContextUnitTest : public testing::Test {
   }
 
   content::BrowserContext* browser_context() { return &browser_context_; }
+  WalletTestPermissionsClient& client() { return client_; }
   bool Matches(const GURL& url1, const GURL& url2) {
     return (url1.scheme() == url2.scheme()) && (url1.host() == url2.host()) &&
            ((url1.has_port() && url2.has_port()) ? url1.port() == url2.port()
@@ -117,7 +149,7 @@ class BraveWalletPermissionContextUnitTest : public testing::Test {
  private:
   content::BrowserTaskEnvironment browser_task_environment_;
   content::TestBrowserContext browser_context_;
-  TestPermissionsClient client_;
+  WalletTestPermissionsClient client_;
   raw_ptr<PermissionManager> permission_manager_ = nullptr;
 };
 
@@ -290,6 +322,144 @@ TEST_F(BraveWalletPermissionContextUnitTest, ResetWebSitePermission) {
         permissions::BraveWalletPermissionContext::GetWebSitesWithPermission(
             permission, browser_context());
     EXPECT_EQ(web_sites.size(), (uint32_t)0);
+  }
+}
+
+// Flag-on tests: grants are account objects instead of per-account origins. The
+// account context returns grants only for accounts the wallet's keyring knows,
+// so it gets a real wallet.
+class BraveWalletPermissionContextAccountObjectsUnitTest
+    : public BraveWalletPermissionContextUnitTest {
+ public:
+  BraveWalletPermissionContextAccountObjectsUnitTest() {
+    feature_list_.InitWithFeatures(
+        {brave_wallet::features::kBraveWalletAccountObjectPermissions,
+         // The Cardano keyring is off by default on some platforms.
+         brave_wallet::features::kBraveWalletCardanoFeature},
+        {});
+  }
+
+  void SetUp() override {
+    BraveWalletPermissionContextUnitTest::SetUp();
+    brave_wallet::RegisterLocalStatePrefs(local_state_.registry());
+    brave_wallet::RegisterProfilePrefs(prefs_.registry());
+    brave_wallet::RegisterProfilePrefsForMigration(prefs_.registry());
+    wallet_service_ = std::make_unique<brave_wallet::BraveWalletService>(
+        url_loader_factory_.GetSafeWeakWrapper(),
+        brave_wallet::TestBraveWalletServiceDelegate::Create(), &prefs_,
+        &local_state_);
+    account_utils().CreateWallet(brave_wallet::kMnemonicDivideCruise,
+                                 brave_wallet::kTestWalletPassword);
+    account_context_ = std::make_unique<BraveWalletAccountPermissionContext>(
+        map(), wallet_service_.get());
+    client().set_account_context(account_context_.get());
+  }
+
+  void TearDown() override {
+    client().set_account_context(nullptr);
+    account_context_.reset();
+    wallet_service_.reset();
+    BraveWalletPermissionContextUnitTest::TearDown();
+  }
+
+  brave_wallet::AccountUtils account_utils() {
+    return brave_wallet::AccountUtils(wallet_service_->keyring_service());
+  }
+
+  // Two accounts of each coin, which the wallet's keyring knows.
+  std::vector<TestAccounts> AccountCases() {
+    std::vector<TestAccounts> cases;
+    cases.push_back({account_utils().EnsureEthAccount(0)->account_id.Clone(),
+                     account_utils().EnsureEthAccount(1)->account_id.Clone()});
+    cases.push_back({account_utils().EnsureSolAccount(0)->account_id.Clone(),
+                     account_utils().EnsureSolAccount(1)->account_id.Clone()});
+    cases.push_back({account_utils().EnsureAdaAccount(0)->account_id.Clone(),
+                     account_utils().EnsureAdaAccount(1)->account_id.Clone()});
+    return cases;
+  }
+
+ private:
+  base::test::ScopedFeatureList feature_list_;
+  sync_preferences::TestingPrefServiceSyncable prefs_;
+  sync_preferences::TestingPrefServiceSyncable local_state_;
+  network::TestURLLoaderFactory url_loader_factory_;
+  std::unique_ptr<brave_wallet::BraveWalletService> wallet_service_;
+  std::unique_ptr<BraveWalletAccountPermissionContext> account_context_;
+};
+
+TEST_F(BraveWalletPermissionContextAccountObjectsUnitTest,
+       AddHasAndResetByAccountId) {
+  url::Origin origin = url::Origin::Create(GURL("https://www.brave.com/"));
+  for (const auto& [account_id, other_account_id] : AccountCases()) {
+    SCOPED_TRACE(account_id->unique_key);
+    EXPECT_FALSE(BraveWalletPermissionContext::HasPermission(
+        browser_context(), origin, account_id));
+    EXPECT_TRUE(BraveWalletPermissionContext::AddPermission(
+        browser_context(), origin, account_id));
+    EXPECT_TRUE(BraveWalletPermissionContext::HasPermission(
+        browser_context(), origin, account_id));
+
+    // Another account on the same site is not granted.
+    EXPECT_FALSE(BraveWalletPermissionContext::HasPermission(
+        browser_context(), origin, other_account_id));
+
+    EXPECT_TRUE(BraveWalletPermissionContext::ResetPermission(
+        browser_context(), origin, account_id));
+    EXPECT_FALSE(BraveWalletPermissionContext::HasPermission(
+        browser_context(), origin, account_id));
+  }
+}
+
+TEST_F(BraveWalletPermissionContextAccountObjectsUnitTest,
+       FormedWebSitesNameTheAccount) {
+  url::Origin origin = url::Origin::Create(GURL("https://www.brave.com/"));
+  // The cases hold move-only accounts, so keep the vector alive and refer to
+  // its first element.
+  const std::vector<TestAccounts> cases = AccountCases();
+  const auto& [account_id, other_account_id] = cases[0];
+  const blink::PermissionType permission = GetPermissionType(account_id);
+  ASSERT_TRUE(BraveWalletPermissionContext::AddPermission(browser_context(),
+                                                          origin, account_id));
+  ASSERT_TRUE(BraveWalletPermissionContext::AddPermission(
+      browser_context(), origin, other_account_id));
+
+  // Each formed website is the site with the account's unique_key as its ref.
+  std::vector<std::string> web_sites =
+      BraveWalletPermissionContext::GetWebSitesWithPermission(
+          permission, browser_context());
+  ASSERT_EQ(web_sites.size(), 2u);
+  std::set<std::string> refs;
+  for (const std::string& web_site : web_sites) {
+    refs.insert(std::string(GURL(web_site).ref()));
+  }
+  EXPECT_EQ(refs, std::set<std::string>(
+                      {account_id->unique_key, other_account_id->unique_key}));
+
+  // Resetting one formed website revokes only the account it names.
+  EXPECT_TRUE(BraveWalletPermissionContext::ResetWebSitePermission(
+      permission, browser_context(), web_sites[0]));
+  EXPECT_EQ(BraveWalletPermissionContext::GetWebSitesWithPermission(
+                permission, browser_context())
+                .size(),
+            1u);
+}
+
+TEST_F(BraveWalletPermissionContextAccountObjectsUnitTest,
+       ResetAllPermissionsClearsGrants) {
+  url::Origin origin = url::Origin::Create(GURL("https://www.brave.com/"));
+  const std::vector<TestAccounts> cases = AccountCases();
+  for (const auto& [account_id, unused_other_account_id] : cases) {
+    SCOPED_TRACE(account_id->unique_key);
+    ASSERT_TRUE(BraveWalletPermissionContext::AddPermission(
+        browser_context(), origin, account_id));
+  }
+
+  BraveWalletPermissionContext::ResetAllPermissions(browser_context());
+
+  for (const auto& [account_id, unused_other_account_id] : cases) {
+    SCOPED_TRACE(account_id->unique_key);
+    EXPECT_FALSE(BraveWalletPermissionContext::HasPermission(
+        browser_context(), origin, account_id));
   }
 }
 

@@ -216,4 +216,15 @@ TEST(PermissionUtilsUnitTest, CoinTypeToContentSettingsType) {
   EXPECT_FALSE(CoinTypeToContentSettingsType(mojom::CoinType::BTC));
 }
 
+TEST(PermissionUtilsUnitTest, ContentSettingsTypeToCoinType) {
+  // Inverse of CoinTypeToContentSettingsType for the supported coins.
+  for (mojom::CoinType coin : {mojom::CoinType::ETH, mojom::CoinType::SOL,
+                               mojom::CoinType::ADA, mojom::CoinType::DOT}) {
+    auto content_settings_type = CoinTypeToContentSettingsType(coin);
+    ASSERT_TRUE(content_settings_type);
+    EXPECT_EQ(ContentSettingsTypeToCoinType(*content_settings_type), coin);
+  }
+  EXPECT_FALSE(ContentSettingsTypeToCoinType(ContentSettingsType::GEOLOCATION));
+}
+
 }  // namespace brave_wallet

@@ -141,4 +141,20 @@ std::optional<ContentSettingsType> CoinTypeToContentSettingsType(
   }
 }
 
+std::optional<mojom::CoinType> ContentSettingsTypeToCoinType(
+    ContentSettingsType type) {
+  switch (type) {
+    case ContentSettingsType::BRAVE_ETHEREUM:
+      return mojom::CoinType::ETH;
+    case ContentSettingsType::BRAVE_SOLANA:
+      return mojom::CoinType::SOL;
+    case ContentSettingsType::BRAVE_CARDANO:
+      return mojom::CoinType::ADA;
+    case ContentSettingsType::BRAVE_POLKADOT:
+      return mojom::CoinType::DOT;
+    default:
+      return std::nullopt;
+  }
+}
+
 }  // namespace brave_wallet

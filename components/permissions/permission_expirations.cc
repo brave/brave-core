@@ -279,6 +279,10 @@ void PermissionExpirations::ReadExpirationsFromPrefs() {
       key_expirations->RemoveByDottedPath(invalid_content_type_name);
     }
   }
+
+  // TODO(https://github.com/brave/brave-browser/issues/61873): Rewrite
+  // expirations left under the legacy per-account origins once the migration
+  // is implemented.
 }
 
 PermissionExpirations::ExpiringPermissions

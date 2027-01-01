@@ -25,6 +25,8 @@ substitutions:
               return RequestType::kBraveCardano;
             case ContentSettingsType::BRAVE_POLKADOT:
               return RequestType::kBravePolkadot;
+            case ContentSettingsType::BRAVE_WALLET_ACCOUNTS:
+              return RequestType::kBraveWalletAccount;
         #endif
             case ContentSettingsType::BRAVE_GOOGLE_SIGN_IN:
               return RequestType::kBraveGoogleSignInPermission;
@@ -44,6 +46,7 @@ substitutions:
             case RequestType::kBraveSolana:
             case RequestType::kBraveCardano:
             case RequestType::kBravePolkadot:
+            case RequestType::kBraveWalletAccount:
             case RequestType::kBraveGoogleSignInPermission:
             case RequestType::kBraveOnDeviceSpeechModel:
             case RequestType::kBraveOpenAIChat:
@@ -60,6 +63,7 @@ substitutions:
             case RequestType::kBraveSolana:
             case RequestType::kBraveCardano:
             case RequestType::kBravePolkadot:
+            case RequestType::kBraveWalletAccount:
             case RequestType::kBraveGoogleSignInPermission:
             case RequestType::kBraveOnDeviceSpeechModel:
             case RequestType::kBraveOpenAIChat:
@@ -85,6 +89,8 @@ substitutions:
               return ContentSettingsType::BRAVE_CARDANO;
             case RequestType::kBravePolkadot:
               return ContentSettingsType::BRAVE_POLKADOT;
+            case RequestType::kBraveWalletAccount:
+              return ContentSettingsType::BRAVE_WALLET_ACCOUNTS;
         #endif
             case RequestType::kBraveOpenAIChat:
               return ContentSettingsType::BRAVE_OPEN_AI_CHAT;\2
@@ -95,6 +101,7 @@ substitutions:
             case RequestType::kBraveSolana:
             case RequestType::kBraveCardano:
             case RequestType::kBravePolkadot:
+            case RequestType::kBraveWalletAccount:
         #endif\3
 
   - description: 'Brave mappings for `RequestType` to permission key'
@@ -113,6 +120,8 @@ substitutions:
               return "brave_cardano";
             case permissions::RequestType::kBravePolkadot:
               return "brave_polkadot";
+            case permissions::RequestType::kBraveWalletAccount:
+              return "brave_wallet_account";
             case permissions::RequestType::kBraveGoogleSignInPermission:
               return "brave_google_sign_in";
             case permissions::RequestType::kBraveOnDeviceSpeechModel:
