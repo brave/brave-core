@@ -40,6 +40,8 @@
 #include "base/test/scoped_feature_list.h"
 #include "brave/app/brave_command_ids.h"
 #include "brave/components/containers/core/common/features.h"
+#include "brave/grit/brave_generated_resources.h"
+#include "ui/base/l10n/l10n_util.h"
 #endif  // BUILDFLAG(ENABLE_CONTAINERS)
 
 using bookmarks::BookmarkModel;
@@ -249,6 +251,24 @@ TEST_F(BraveBookmarkContextMenuContainersTest,
       controller.IsCommandIdEnabled(IDC_OPEN_IN_CONTAINER_NO_CONTAINER));
   EXPECT_TRUE(
       controller.IsCommandIdVisible(IDC_OPEN_IN_CONTAINER_NO_CONTAINER));
+}
+
+TEST_F(BraveBookmarkContextMenuContainersTest,
+       AddsOpenAllInContainerForFolderWithUrls) {
+  const BookmarkNode* folder =
+      model_->AddFolder(model_->bookmark_bar_node(), 0, u"f");
+  model_->AddNewURL(folder, 0, u"a", GURL("https://a.example/"));
+  model_->AddNewURL(folder, 1, u"b", GURL("https://b.example/"));
+  BraveBookmarkContextMenuController controller(
+      gfx::NativeWindow(), nullptr, nullptr, profile_.get(),
+      BookmarkLaunchLocation::kSidePanelFolder, {folder}, /*can_paste=*/false);
+
+  ASSERT_TRUE(
+      controller.menu_model()->GetIndexOfCommandId(IDC_OPEN_IN_CONTAINER));
+  ASSERT_NE(controller.GetContainersBookmarkSubmenuModel(), nullptr);
+  EXPECT_EQ(controller.GetLabelForCommandId(IDC_OPEN_IN_CONTAINER),
+            l10n_util::GetPluralStringFUTF16(
+                IDS_CXMENU_OPEN_ALL_IN_CONTAINER_COUNT, 2));
 }
 
 TEST_F(BraveBookmarkContextMenuContainersTest,

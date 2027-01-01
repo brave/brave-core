@@ -6,6 +6,7 @@
 #include "brave/browser/ui/toolbar/brave_bookmark_context_menu_controller.h"
 
 #include <memory>
+#include <utility>
 #include <vector>
 
 #include "base/check_is_test.h"
@@ -53,14 +54,23 @@ BraveBookmarkContextMenuController::BraveBookmarkContextMenuController(
   AddShowAllBookmarksButtonMenu();
 #if BUILDFLAG(ENABLE_CONTAINERS)
   if (base::FeatureList::IsEnabled(containers::features::kContainers)) {
-    // Get URL of the selected bookmark.
-    const GURL selection_url = [&]() {
-      if (selection.size() != 1u || !selection[0]->is_url()) {
-        return GURL();
+    // Get URLs to open: the selected URL bookmark, or the URL bookmarks that
+    // are immediate children of the selected folder (same as "Open all", which
+    // doesn't recurse).
+    std::vector<GURL> urls;
+    const bool is_folder = selection.size() == 1u && selection[0]->is_folder();
+    if (selection.size() == 1u) {
+      if (selection[0]->is_url()) {
+        urls.push_back(selection[0]->url());
+      } else if (is_folder) {
+        for (const auto& child : selection[0]->children()) {
+          if (child->is_url()) {
+            urls.push_back(child->url());
+          }
+        }
       }
-      return selection[0]->url();
-    }();
-    MaybeAddContainersBookmarkSubmenu(profile, selection_url);
+    }
+    MaybeAddContainersBookmarkSubmenu(profile, std::move(urls), is_folder);
   }
 #endif
   bookmark_model_ = BookmarkModelFactory::GetForBrowserContext(profile);
@@ -72,10 +82,13 @@ BraveBookmarkContextMenuController::~BraveBookmarkContextMenuController() =
 #if BUILDFLAG(ENABLE_CONTAINERS)
 void BraveBookmarkContextMenuController::MaybeAddContainersBookmarkSubmenu(
     Profile* profile,
-    const GURL& url) {
-  if (!url.is_valid()) {
+    std::vector<GURL> urls,
+    bool is_folder) {
+  std::erase_if(urls, [](const GURL& url) { return !url.is_valid(); });
+  if (urls.empty()) {
     return;
   }
+  const int url_count = static_cast<int>(urls.size());
 
   auto* service = ContainersServiceFactory::GetForProfile(profile);
   if (!service) {
@@ -96,19 +109,23 @@ void BraveBookmarkContextMenuController::MaybeAddContainersBookmarkSubmenu(
 
   containers_bookmark_menu_model_delegate_ =
       std::make_unique<containers::ContainersBookmarkMenuModelDelegate>(
-          browser_, url);
+          browser_, std::move(urls));
   containers_bookmark_submenu_ =
       std::make_unique<containers::ContainersMenuModel>(
           *containers_bookmark_menu_model_delegate_, *service);
+  containers_bookmark_submenu_label_ =
+      is_folder ? l10n_util::GetPluralStringFUTF16(
+                      IDS_CXMENU_OPEN_ALL_IN_CONTAINER_COUNT, url_count)
+                : l10n_util::GetStringUTF16(IDS_CXMENU_OPEN_IN_CONTAINER);
 
   if (first_separator_index.has_value()) {
-    menu_model()->InsertSubMenuWithStringIdAt(
-        *first_separator_index, IDC_OPEN_IN_CONTAINER,
-        IDS_CXMENU_OPEN_IN_CONTAINER, containers_bookmark_submenu_.get());
+    menu_model()->InsertSubMenuAt(*first_separator_index, IDC_OPEN_IN_CONTAINER,
+                                  containers_bookmark_submenu_label_,
+                                  containers_bookmark_submenu_.get());
   } else {
-    menu_model()->AddSubMenuWithStringId(IDC_OPEN_IN_CONTAINER,
-                                         IDS_CXMENU_OPEN_IN_CONTAINER,
-                                         containers_bookmark_submenu_.get());
+    menu_model()->AddSubMenu(IDC_OPEN_IN_CONTAINER,
+                             containers_bookmark_submenu_label_,
+                             containers_bookmark_submenu_.get());
   }
 }
 #endif  // BUILDFLAG(ENABLE_CONTAINERS)
@@ -215,7 +232,7 @@ std::u16string BraveBookmarkContextMenuController::GetLabelForCommandId(
 #if BUILDFLAG(ENABLE_CONTAINERS)
   if (containers_bookmark_submenu_) {
     if (command_id == IDC_OPEN_IN_CONTAINER) {
-      return l10n_util::GetStringUTF16(IDS_CXMENU_OPEN_IN_CONTAINER);
+      return containers_bookmark_submenu_label_;
     }
     if (containers_bookmark_submenu_->GetIndexOfCommandId(command_id)) {
       return containers_bookmark_submenu_->GetLabelForCommandId(command_id);

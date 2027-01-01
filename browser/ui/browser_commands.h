@@ -8,6 +8,7 @@
 
 #include <optional>
 
+#include "base/containers/span.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/commander/common/buildflags/buildflags.h"
 #include "brave/components/containers/buildflags/buildflags.h"
@@ -223,6 +224,11 @@ void CreateTemporaryContainerAndOpenUrl(
     bool is_link = true,
     std::optional<url::Origin> initiator_origin = std::nullopt,
     bool started_from_context_menu = false);
+
+// Creates one new temporary container and opens all |urls| in it. Does nothing
+// (and creates no container) if |urls| is empty.
+void CreateTemporaryContainerAndOpenUrls(BrowserWindowInterface* bwi,
+                                         base::span<const GURL> urls);
 
 // Opens the container menu on the page action view if the active tab is in a
 // container.
