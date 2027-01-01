@@ -43,6 +43,11 @@ content::WebContents* GetSidePanelWebContents(BrowserWindowInterface* browser) {
   return nullptr;
 }
 
+bool FocusOpenConversation(Profile* profile,
+                           std::string_view conversation_uuid) {
+  return false;
+}
+
 void OpenConversationInSidePanel(Profile* profile,
                                  const std::string& conversation_uuid) {
   NOTIMPLEMENTED();

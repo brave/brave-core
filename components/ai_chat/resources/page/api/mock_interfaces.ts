@@ -266,6 +266,9 @@ export function createMockUIHandler(
     openAIChatSettings: () => {},
     openMemorySettings: () => {},
     openConversationFullPage: () => {},
+    // <if expr="is_desktop">
+    reportDisplayedConversation: () => {},
+    // </if>
     associateTab: () => {},
     associateUrlContent: () => {},
     disassociateContent: () => {},

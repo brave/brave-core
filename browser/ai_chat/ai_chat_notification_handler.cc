@@ -11,6 +11,7 @@
 #include "base/strings/string_util.h"
 #include "base/uuid.h"
 #include "brave/browser/ai_chat/ai_chat_notification_helper.h"
+#include "brave/browser/ui/side_panel/ai_chat/ai_chat_side_panel_utils.h"
 #include "brave/components/ai_chat/core/common/ai_chat_urls.h"
 #include "chrome/browser/notifications/notification_display_service.h"
 #include "chrome/browser/notifications/notification_display_service_factory.h"
@@ -40,11 +41,13 @@ void AIChatNotificationHandler::OnClick(
     return;
   }
 
-  NavigateParams params(profile, ConversationUrl(*conversation_uuid),
-                        ui::PAGE_TRANSITION_LINK);
-  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
-  params.window_action = NavigateParams::WindowAction::kShowWindow;
-  Navigate(&params);
+  if (!FocusOpenConversation(profile, *conversation_uuid)) {
+    NavigateParams params(profile, ConversationUrl(*conversation_uuid),
+                          ui::PAGE_TRANSITION_LINK);
+    params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
+    params.window_action = NavigateParams::WindowAction::kShowWindow;
+    Navigate(&params);
+  }
 
   // A toast can survive a restart and no longer be tracked by AIChatService.
   auto* display_service =
