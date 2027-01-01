@@ -120,7 +120,8 @@ v8::MaybeLocal<v8::Value> ExecuteScript(blink::WebLocalFrame* web_frame,
     return v8::MaybeLocal<v8::Value>();
   }
 
-  return brave::LoadScriptWithSafeBuiltins(web_frame, script);
+  return brave::LoadScriptWithSafeBuiltins(web_frame->MainWorldScriptContext(),
+                                           script);
 }
 
 v8::MaybeLocal<v8::Value> ExecuteScript(

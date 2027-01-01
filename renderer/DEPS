@@ -25,6 +25,7 @@ include_rules += [
   "+brave/components/psst/core/common",
   "+brave/components/psst/renderer",
   "+brave/components/safe_builtins/renderer/safe_builtins.h",
+  "+brave/components/safe_builtins/renderer/safe_builtins_render_frame_observer.h",
   "+brave/components/script_injector/renderer",
   "+brave/components/skus/common",
   "+brave/components/skus/renderer",
