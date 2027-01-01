@@ -1,0 +1,73 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: 'Import the Forgetful Browsing cleanup check used below.'
+    add_after_line:
+      line: 'import org.chromium.build.annotations.Nullable;'
+      code: |-
+        import org.chromium.chrome.browser.ephemeral_storage.EphemeralStorageAndroidUtils;
+
+  - description: |-
+      Skip a brand-new synced group's member whose domain is already
+      scheduled for Forgetful Browsing (ephemeral storage) cleanup.
+    add_after_line:
+      line: 'GURL url = assertNonNull(savedTab.url);'
+      code: |2-
+                    if (isScheduledForCleanup(url)) {
+                        continue;
+                    }
+
+  - description: |-
+      Don't create an empty tab group if every member was scheduled for
+      Forgetful Browsing cleanup.
+    add_before_line:
+      line: |-
+        // Create a new tab group and add the tabs just created. Group ID is the ID of the first new
+      code: |2-
+                if (tabs.isEmpty()) {
+                    return;
+                }
+
+  - description: |-
+      Skip reconciling in a new tab for a group member whose domain is
+      already scheduled for Forgetful Browsing (ephemeral storage) cleanup.
+    add_after_line:
+      line: 'assertNonNull(savedTab.url), title, desiredTabModelIndex, parent);'
+      code: |2-
+                        if (localTab == null) {
+                            continue;
+                        }
+
+  - description: |-
+      Return null instead of creating a tab group member whose domain is
+      already scheduled for Forgetful Browsing (ephemeral storage) cleanup.
+    regex:
+      re_pattern: '(private )Tab( createTabAndAddToGroup\([^{]*?\{)'
+      replace: |2-
+        \1@Nullable Tab\2
+                if (isScheduledForCleanup(url)) {
+                    return null;
+                }
+
+  - description: |-
+      Check whether a tab group member's URL is already scheduled for
+      Forgetful Browsing (ephemeral storage) cleanup, so it isn't
+      (re)created.
+    add_before_line:
+      line:
+        'private static ScopedStorageBatch createStorageBatch(@Nullable Profile
+        profile) {'
+      code: |2
+            /**
+             * Returns whether {@code url}'s domain is already scheduled for Forgetful Browsing
+             * (ephemeral storage) cleanup, in which case a tab group member pointing at it should not
+             * be (re)created.
+             */
+            private boolean isScheduledForCleanup(GURL url) {
+                Profile profile = mTabModel.getProfile();
+                return profile != null
+                    && EphemeralStorageAndroidUtils.isScheduledForCleanup(profile, url.getSpec());
+            }

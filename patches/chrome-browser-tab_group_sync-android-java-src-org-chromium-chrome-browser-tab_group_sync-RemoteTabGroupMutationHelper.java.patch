@@ -1,0 +1,63 @@
+diff --git a/chrome/browser/tab_group_sync/android/java/src/org/chromium/chrome/browser/tab_group_sync/RemoteTabGroupMutationHelper.java b/chrome/browser/tab_group_sync/android/java/src/org/chromium/chrome/browser/tab_group_sync/RemoteTabGroupMutationHelper.java
+index b3733365e38693e085b0ecd8e609f3b58d6718a1..b34be055f6ea5b0ff78c5309f0b73cc7703deee6 100644
+--- a/chrome/browser/tab_group_sync/android/java/src/org/chromium/chrome/browser/tab_group_sync/RemoteTabGroupMutationHelper.java
++++ b/chrome/browser/tab_group_sync/android/java/src/org/chromium/chrome/browser/tab_group_sync/RemoteTabGroupMutationHelper.java
+@@ -15,6 +15,8 @@ import org.chromium.base.task.PostTask;
+ import org.chromium.base.task.TaskTraits;
+ import org.chromium.build.annotations.NullMarked;
+ import org.chromium.build.annotations.Nullable;
++import org.chromium.chrome.browser.ephemeral_storage.EphemeralStorageAndroidUtils;
++import org.chromium.chrome.browser.profiles.Profile;
+ import org.chromium.chrome.browser.tab.Tab;
+ import org.chromium.chrome.browser.tabmodel.TabGroupColorUtils;
+ import org.chromium.chrome.browser.tabmodel.TabModel;
+@@ -245,12 +247,18 @@ public class RemoteTabGroupMutationHelper {
+         if (group == null) return;
+ 
+         List<Tab> tabs = mTabModel.getTabsInGroup(localGroupId.tabGroupId);
+-        // We just reconciled local state with sync. The tabs should match.
+-        assert tabs.size() == group.savedTabs.size()
++        // We just reconciled local state with sync. The local count should match, unless some
++        // tabs were intentionally skipped during restore (e.g. scheduled for Forgetful Browsing
++        // cleanup); account for exactly those before asserting.
++        int skippedForCleanup = countTabsSkippedForCleanup(group.savedTabs, tabs.size());
++        assert tabs.size() == group.savedTabs.size() - skippedForCleanup
+                 : "Local tab count doesn't match with remote : local #"
+                         + tabs.size()
+                         + " vs remote #"
+-                        + group.savedTabs.size();
++                        + group.savedTabs.size()
++                        + " (expected "
++                        + skippedForCleanup
++                        + " skipped for cleanup)";
+         for (int i = 0; i < group.savedTabs.size() && i < tabs.size(); i++) {
+             SavedTabGroupTab savedTab = group.savedTabs.get(i);
+             mTabGroupSyncService.updateLocalTabId(
+@@ -436,6 +444,27 @@ public class RemoteTabGroupMutationHelper {
+         return true;
+     }
+ 
++    /**
++     * Returns how many {@code savedTabs} entries past {@code localTabCount} (the ones that would
++     * need a new local tab, matching {@link LocalTabGroupMutationHelper}'s position-based
++     * matching on startup) are scheduled for Forgetful Browsing cleanup, and were therefore
++     * intentionally not restored.
++     */
++    private int countTabsSkippedForCleanup(List<SavedTabGroupTab> savedTabs, int localTabCount) {
++        Profile profile = mTabModel.getProfile();
++        if (profile == null) return 0;
++
++        int count = 0;
++        for (int i = localTabCount; i < savedTabs.size(); i++) {
++            GURL url = savedTabs.get(i).url;
++            if (url != null
++                && EphemeralStorageAndroidUtils.isScheduledForCleanup(profile, url.getSpec())) {
++                count++;
++            }
++        }
++        return count;
++    }
++
+     boolean hasAnyPendingTabGroupClosuresForTesting() {
+         return !mPendingTabGroupClosures.isEmpty(); // IN-TEST
+     }

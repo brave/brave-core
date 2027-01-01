@@ -1,0 +1,14 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/TabPersistentStoreImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/TabPersistentStoreImpl.java
+index ea70647677c3c9db9d060eae3b903cb64ecb52d1..569e3bb5dddef22bf172d1c9cf61f5b5e5af90b4 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/TabPersistentStoreImpl.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/TabPersistentStoreImpl.java
+@@ -871,6 +871,9 @@ public class TabPersistentStoreImpl implements TabPersistentStore {
+             }
+         }
+         TabModel model = mTabModelSelector.getModel(isIncognito);
++        if (BraveTabPersistentStoreUtils.shouldSkipRestoringTab(model, tabToRestore.url)) {
++            return;
++        }
+ 
+         if (model.isIncognito() != isIncognito) {
+             throw new IllegalStateException(
