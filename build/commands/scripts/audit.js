@@ -3,6 +3,9 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+import fs from 'fs'
+import path from 'path'
+
 import config from '../lib/config.ts'
 import util from '../lib/util.ts'
 import branding from '../lib/branding.js'
@@ -24,6 +27,13 @@ program
       args.audit_dev_deps = true
     }
     util.runGnGen(outputDir, args, [], options)
+
+    // The audit_deps GN action declares no inputs, so once its output
+    // exists ninja considers it up to date and never re-runs the audit.
+    // Remove the stale output so every invocation actually audits.
+    fs.rmSync(path.join(outputDir, 'gen', 'brave', 'audit_deps.json'), {
+      force: true,
+    })
 
     let ninjaOpts = [
       '-C',
