@@ -8,6 +8,7 @@ import { showAlert } from '@brave/nala/react/alertCenter'
 import generateReactContext from '$web-common/api/react_api'
 import { getLocale } from '$web-common/locale'
 import {
+  getActiveWorkspaceUrl,
   isFullPageScreenshot,
   isWorkspaceContent,
   attachUploadedFilesWithLimits,
@@ -666,13 +667,11 @@ export function useProvideConversationContext(props: ConversationContextProps) {
       return
     }
     // Find the workspace URL from the associated content
-    const workspaceContent =
-      conversationState.associatedContent?.find(isWorkspaceContent)
-    if (workspaceContent?.url?.url) {
-      setPreviewWorkspaceFile({
-        workspaceUrl: workspaceContent.url.url,
-        filePath,
-      })
+    const workspaceUrl = getActiveWorkspaceUrl(
+      conversationState.associatedContent,
+    )
+    if (workspaceUrl) {
+      setPreviewWorkspaceFile({ workspaceUrl, filePath })
     }
   })
 

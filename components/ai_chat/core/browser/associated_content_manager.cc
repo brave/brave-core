@@ -17,6 +17,7 @@
 #include "base/barrier_callback.h"
 #include "base/barrier_closure.h"
 #include "base/check.h"
+#include "base/containers/adapters.h"
 #include "base/containers/map_util.h"
 #include "base/containers/to_vector.h"
 #include "base/functional/bind.h"
@@ -390,7 +391,8 @@ void AssociatedContentManager::SetToolPermissionForModelToolName(
     std::string_view model_tool_name,
     mojom::ToolPermission permission) {
   auto tool_it = std::ranges::find_if(tools_, [&](const auto& entry) {
-    return entry.tool->Name() == model_tool_name;
+    return entry.tool->Name() == model_tool_name &&
+           !IsOlderWorkspace(entry.origin);
   });
   if (tool_it == tools_.end()) {
     return;
@@ -487,17 +489,27 @@ void AssociatedContentManager::ClearContent() {
   }
 }
 
-void AssociatedContentManager::AssociateUnsentContentWithTurn(
+bool AssociatedContentManager::AssociateUnsentContentWithTurn(
     const mojom::ConversationTurnPtr& turn) {
   CHECK(turn->uuid.has_value());
 
+  bool associated = false;
   for (const auto& content : content_delegates_) {
     if (content_uuid_to_conversation_turns_.contains(content->uuid())) {
       continue;
     }
     content_uuid_to_conversation_turns_[content->uuid()] = {
         .turn_uuid = turn->uuid.value()};
+    associated = true;
   }
+  return associated;
+}
+
+void AssociatedContentManager::DissociateContentFromTurns(
+    const base::flat_set<std::string>& turn_uuids) {
+  base::EraseIf(content_uuid_to_conversation_turns_, [&](const auto& entry) {
+    return turn_uuids.contains(entry.second.turn_uuid);
+  });
 }
 
 bool AssociatedContentManager::AssociateContentWithTurn(
@@ -981,6 +993,23 @@ void AssociatedContentManager::AddToolsForGenerationLoop(
                                 tools_.size() - initial_tool_count);
 }
 
+bool AssociatedContentManager::IsOlderWorkspace(
+    const url::Origin& origin) const {
+  bool is_newest = true;
+  for (const AssociatedContentDelegate* delegate :
+       base::Reversed(content_delegates_)) {
+    if (delegate->cached_page_content().content_type !=
+        mojom::ContentType::Workspace) {
+      continue;
+    }
+    if (delegate->GetOrigin() == origin) {
+      return !is_newest;
+    }
+    is_newest = false;
+  }
+  return false;
+}
+
 size_t AssociatedContentManager::GetLoopToolCount(
     const url::Origin& origin) const {
   return static_cast<size_t>(
@@ -1006,7 +1035,10 @@ std::vector<base::WeakPtr<Tool>> AssociatedContentManager::GetTools() {
   std::vector<base::WeakPtr<Tool>> tool_ptrs;
   tool_ptrs.reserve(tools_.size());
   for (const auto& entry : tools_) {
-    tool_ptrs.push_back(entry.tool->GetWeakPtr());
+    // Checked here so that it applies while a new workspace is still loading.
+    if (!IsOlderWorkspace(entry.origin)) {
+      tool_ptrs.push_back(entry.tool->GetWeakPtr());
+    }
   }
   return tool_ptrs;
 }

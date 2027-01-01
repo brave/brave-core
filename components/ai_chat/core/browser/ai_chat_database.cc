@@ -1020,7 +1020,8 @@ AIChatDatabase::GetArchiveContentsForConversation(
       " FROM associated_content"
       " WHERE conversation_uuid=?"
       " AND (last_contents IS NOT NULL OR content_type = 2)"
-      " ORDER BY uuid ASC";
+      // Keeps the order of workspaces, as Leo uses the newest.
+      " ORDER BY IIF(content_type = 2, rowid, 0) ASC, uuid ASC";
   sql::Statement statement(GetDB().GetCachedStatement(SQL_FROM_HERE, kQuery));
   CHECK(statement.is_valid());
   statement.BindString(0, conversation_uuid);
@@ -1159,12 +1160,31 @@ bool AIChatDatabase::AddOrUpdateAssociatedContent(
 
     sql::Statement insert_or_update_statement;
     bool exists = existing_ids_set.contains(content->uuid);
+    // A page attached to several conversations is only saved with one of them.
+    if (!exists && GetConversationUuidForAssociatedContent(content->uuid)) {
+      continue;
+    }
     // Each new entry saves every content of the conversation again, mostly
     // unchanged, so only a change moves the modified time of the entry that
     // the content belongs to.
     const bool changed =
         !exists ||
         IsAssociatedContentChanged(conversation_uuid, *content, content_text);
+    // Workspaces are restored in the order of their rows, so replace the row to
+    // keep them in the order given.
+    if (exists && content->content_type == mojom::ContentType::Workspace) {
+      static constexpr char kDeleteWorkspaceQuery[] =
+          "DELETE FROM associated_content WHERE uuid=? AND conversation_uuid=?";
+      sql::Statement delete_statement(
+          GetDB().GetCachedStatement(SQL_FROM_HERE, kDeleteWorkspaceQuery));
+      CHECK(delete_statement.is_valid());
+      delete_statement.BindString(0, content->uuid);
+      delete_statement.BindString(1, conversation_uuid);
+      if (!delete_statement.Run()) {
+        return false;
+      }
+      exists = false;
+    }
     if (exists) {
       DVLOG(4) << "Updating associated content for conversation "
                << conversation_uuid << " with id " << content->uuid;

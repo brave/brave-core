@@ -102,7 +102,8 @@ class HistorySearchToolBrowserTest
       const std::string& tool_id,
       base::Location location = base::Location::Current()) {
     SCOPED_TRACE(location.ToString());
-    ASSERT_TRUE(base::test::RunUntil([this]() {
+    mojom::PermissionChallengePtr challenge;
+    ASSERT_TRUE(base::test::RunUntil([&]() {
       for (const auto& turn : conversation_handler_->GetConversationHistory()) {
         if (!turn->events.has_value()) {
           continue;
@@ -110,6 +111,8 @@ class HistorySearchToolBrowserTest
         for (const auto& event : *turn->events) {
           if (event->is_tool_use_event() &&
               event->get_tool_use_event()->permission_challenge) {
+            challenge =
+                event->get_tool_use_event()->permission_challenge.Clone();
             return true;
           }
         }
@@ -117,7 +120,8 @@ class HistorySearchToolBrowserTest
       return false;
     }));
     conversation_handler_->ProcessPermissionChallenge(
-        tool_id, mojom::PermissionChallengeDecision::kAllowOnce);
+        tool_id, std::move(challenge),
+        mojom::PermissionChallengeDecision::kAllowOnce);
   }
 
   base::test::ScopedFeatureList scoped_feature_list_;

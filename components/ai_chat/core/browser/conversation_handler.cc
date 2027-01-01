@@ -1597,6 +1597,7 @@ void ConversationHandler::RespondToToolUseRequest(
 
 void ConversationHandler::ProcessPermissionChallenge(
     const std::string& tool_use_id,
+    mojom::PermissionChallengePtr challenge,
     mojom::PermissionChallengeDecision decision) {
   auto [tool_use, thread_uuid] = FindLatestToolUseEvent(tool_use_id);
   if (!tool_use) {
@@ -1606,6 +1607,11 @@ void ConversationHandler::ProcessPermissionChallenge(
 
   if (!tool_use->permission_challenge) {
     DLOG(ERROR) << "No permission challenge for tool use: " << tool_use_id;
+    return;
+  }
+
+  if (tool_use->permission_challenge != challenge) {
+    DVLOG(1) << "Permission challenge was replaced: " << tool_use_id;
     return;
   }
 
@@ -1642,6 +1648,28 @@ void ConversationHandler::ProcessPermissionChallenge(
     return;
   }
 
+  base::WeakPtr<Tool> tool_ptr;
+  for (auto& tool : GetTools()) {
+    if (tool && tool->Name() == tool_use->tool_name) {
+      tool_ptr = tool;
+      break;
+    }
+  }
+
+  // Ask again if e.g. a newer workspace has changed what's being asked.
+  std::optional<std::string> description =
+      tool_ptr ? tool_ptr->GetPermissionChallengeDescription(*tool_use)
+               : std::nullopt;
+  if (description &&
+      description != tool_use->permission_challenge->description) {
+    tool_use->permission_challenge->description = std::move(description);
+    tool_use->permission_challenge->implications =
+        tool_ptr->GetPermissionChallengeImplications(*tool_use);
+    OnToolUseEventOutput(
+        GetMutableConversationHistory(thread_uuid).back().get(), tool_use);
+    return;
+  }
+
   // A challenge from the server's alignment check is shown however the user
   // answered before, so a client can't record a standing choice against one.
   if (decision == mojom::PermissionChallengeDecision::kAllowSession &&
@@ -1658,24 +1686,14 @@ void ConversationHandler::ProcessPermissionChallenge(
   OnToolUseEventOutput(GetMutableConversationHistory(thread_uuid).back().get(),
                        tool_use);
 
-  // Find the tool and notify it
-  base::WeakPtr<Tool> tool_ptr;
-  for (auto& tool : GetTools()) {
-    if (tool && tool->Name() == tool_use->tool_name) {
-      tool_ptr = tool;
-      break;
-    }
-  }
-
-  if (!tool_ptr) {
-    DLOG(ERROR) << "Tool not found: " << tool_use->tool_name;
-    return;
-  }
-
   // Notify tool that permission was granted, and for which challenge.
-  tool_ptr->UserPermissionGranted(tool_use_id, *answered_challenge);
+  if (tool_ptr) {
+    tool_ptr->UserPermissionGranted(tool_use_id, *answered_challenge);
+  } else {
+    DLOG(ERROR) << "Tool not found: " << tool_use->tool_name;
+  }
 
-  // Continue with tool execution
+  // Continue with tool execution, or tell the model that the tool has gone.
   MaybeRespondToNextToolUseRequest(thread_uuid);
 }
 
@@ -2827,6 +2845,9 @@ void ConversationHandler::OnConversationEntryRemoved(
   if (!entry_uuid.has_value()) {
     return;
   }
+  // The content saved with the entry is removed too, but may still be in use.
+  is_content_different_ = true;
+  removed_entry_uuids_.insert(*entry_uuid);
   for (auto& observer : observers_) {
     observer.OnConversationEntryRemoved(this, entry_uuid.value());
   }
@@ -2834,8 +2855,12 @@ void ConversationHandler::OnConversationEntryRemoved(
 
 void ConversationHandler::OnConversationEntryAdded(
     mojom::ConversationTurnPtr& entry) {
-  if (entry->character_type == mojom::CharacterType::HUMAN) {
-    associated_content_manager_->AssociateUnsentContentWithTurn(entry);
+  removed_entry_uuids_.erase(*entry->uuid);
+  associated_content_manager_->DissociateContentFromTurns(
+      std::exchange(removed_entry_uuids_, {}));
+  if (entry->character_type == mojom::CharacterType::HUMAN &&
+      associated_content_manager_->AssociateUnsentContentWithTurn(entry)) {
+    is_content_different_ = true;
   }
 
   // Only notify about staged entries once we have the first staged entry
