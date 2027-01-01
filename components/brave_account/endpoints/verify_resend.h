@@ -17,7 +17,7 @@ namespace brave_account::endpoints {
 using VerifyResend = endpoint_client::BraveEndpoint<
     "accounts.bsg",
     "/v2/verify/resend",
-    endpoint_client::Post<VerifyResendRequestBody>,
+    endpoint_client::Post<>,
     endpoint_client::Response<VerifyResendSuccessBody, ErrorBody>>;
 
 }  // namespace brave_account::endpoints

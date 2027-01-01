@@ -41,9 +41,6 @@ void ResendVerificationEmail::operator()(
 
   auto request = MakeRequest<WithHeaders<VerifyResend::Request>>();
   SetBearerToken(request, *verification_token);
-  // Server side will determine locale based on the Accept-Language request
-  // header (which is included automatically by upstream).
-  request.body.locale = "";
   request.timeout_duration = kVerifyResendTimeout;
 
   SendFlowOwnedRequest<VerifyResend>(std::move(request),

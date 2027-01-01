@@ -3,11 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-// Schema for the POST /v2/verify/resend request and response.
-dictionary VerifyResendRequestBody {
-  required DOMString locale;
-};
-
+// Schema for the POST /v2/verify/resend response.
 dictionary VerifyResendSuccessBody {};
 
 // The `interface` and `partial interface Browser` below are required by

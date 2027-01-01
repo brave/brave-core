@@ -7,7 +7,6 @@
 dictionary VerifyInitRequestBody {
   required DOMString email;
   required DOMString intent;
-  required DOMString locale;
   required DOMString service;
 };
 

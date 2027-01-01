@@ -46,9 +46,6 @@ void ChangePassword::Step1(
   SetBearerToken(request, *authentication_token);
   request.body.email = email;
   request.body.intent = "change_password";
-  // Server side will determine locale based on the Accept-Language request
-  // header (which is included automatically by upstream).
-  request.body.locale = "";
   request.body.service = kServiceToString.at(mojom::Service::kAccounts);
 
   SendFlowOwnedRequest<VerifyInit>(std::move(request), &ChangePassword::OnStep1,
