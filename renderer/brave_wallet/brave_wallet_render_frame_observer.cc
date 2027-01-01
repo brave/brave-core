@@ -9,13 +9,13 @@
 
 #include "base/check.h"
 #include "base/memory/weak_ptr.h"
-#include "base/notreached.h"
 #include "brave/components/brave_wallet/common/common_utils.h"
 #include "brave/components/brave_wallet/renderer/js_cardano_provider.h"
 #include "brave/components/brave_wallet/renderer/js_ethereum_provider.h"
 #include "brave/components/brave_wallet/renderer/js_polkadot_provider.h"
 #include "brave/components/brave_wallet/renderer/js_solana_provider.h"
 #include "brave/components/brave_wallet/renderer/v8_helper.h"
+#include "content/public/common/isolated_world_ids.h"
 #include "content/public/renderer/render_frame.h"
 #include "third_party/blink/public/platform/scheduler/web_agent_group_scheduler.h"
 #include "third_party/blink/public/web/web_document.h"
@@ -27,8 +27,10 @@ namespace brave_wallet {
 
 BraveWalletRenderFrameObserver::BraveWalletRenderFrameObserver(
     content::RenderFrame* render_frame,
+    int32_t ethereum_isolated_world_id,
     GetDynamicParamsCallback get_dynamic_params_callback)
     : RenderFrameObserver(render_frame),
+      ethereum_isolated_world_id_(ethereum_isolated_world_id),
       get_dynamic_params_callback_(std::move(get_dynamic_params_callback)) {}
 
 BraveWalletRenderFrameObserver::~BraveWalletRenderFrameObserver() = default;
@@ -62,6 +64,31 @@ bool BraveWalletRenderFrameObserver::CanCreateProviders() {
   return true;
 }
 
+void BraveWalletRenderFrameObserver::DidCreateScriptContext(
+    v8::Local<v8::Context> context,
+    int32_t world_id) {
+  if (world_id != content::ISOLATED_WORLD_ID_GLOBAL || !CanCreateProviders()) {
+    return;
+  }
+
+  const brave::mojom::DynamicParams& dynamic_params =
+      get_dynamic_params_callback_.Run();
+  if (!dynamic_params.install_window_brave_ethereum_provider) {
+    CHECK(!dynamic_params.install_window_ethereum_provider);
+    return;
+  }
+  const bool install_ethereum_provider =
+      dynamic_params.install_window_ethereum_provider;
+  const bool allow_overwrite_window_ethereum_provider =
+      dynamic_params.allow_overwrite_window_ethereum_provider;
+
+  // See DidClearWindowObject().
+  RenderFrameLifetimeObserver frame_lifetime_observer(render_frame());
+  JSEthereumProvider::Install(
+      install_ethereum_provider, allow_overwrite_window_ethereum_provider,
+      ethereum_isolated_world_id_, frame_lifetime_observer.GetWeakPtr());
+}
+
 void BraveWalletRenderFrameObserver::DidClearWindowObject() {
   if (!CanCreateProviders()) {
     return;
@@ -80,17 +107,10 @@ void BraveWalletRenderFrameObserver::DidClearWindowObject() {
                                  v8::MicrotasksScope::kDoNotRunMicrotasks);
 
   auto dynamic_params = get_dynamic_params_callback_.Run();
-  if (!dynamic_params.install_window_brave_ethereum_provider &&
-      !dynamic_params.install_window_ethereum_provider &&
-      !dynamic_params.install_window_brave_cardano_provider &&
+  if (!dynamic_params.install_window_brave_cardano_provider &&
       !dynamic_params.install_window_brave_polkadot_provider &&
       !dynamic_params.brave_use_native_solana_wallet) {
     return;
-  }
-
-  if (!dynamic_params.install_window_brave_ethereum_provider &&
-      dynamic_params.install_window_ethereum_provider) {
-    NOTREACHED();
   }
 
   // The installers don't run page script, but if anything removes this frame
@@ -106,13 +126,6 @@ void BraveWalletRenderFrameObserver::DidClearWindowObject() {
 void BraveWalletRenderFrameObserver::InstallProviders(
     base::WeakPtr<content::RenderFrame> weak_render_frame,
     brave::mojom::DynamicParams dynamic_params) {
-  if (dynamic_params.install_window_brave_ethereum_provider) {
-    JSEthereumProvider::Install(
-        dynamic_params.install_window_ethereum_provider,
-        dynamic_params.allow_overwrite_window_ethereum_provider,
-        weak_render_frame);
-  }
-
   if (dynamic_params.brave_use_native_solana_wallet) {
     JSSolanaProvider::Install(
         dynamic_params.allow_overwrite_window_solana_provider,

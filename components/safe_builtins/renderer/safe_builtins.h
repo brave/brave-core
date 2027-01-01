@@ -34,6 +34,9 @@ class SafeBuiltins {
   // This is only used as compatibility of iOS overwrite.
   v8::Local<v8::Object> GetFunctionOverride() const;
   v8::Local<v8::Object> GetArray() const;
+  // parse() and stringify() for plain data. They throw a TypeError instead of
+  // running any JavaScript, such as getters, Proxy traps or toJSON().
+  v8::Local<v8::Object> GetJSON() const;
   // Add more safe builtins if needed.
 
  private:

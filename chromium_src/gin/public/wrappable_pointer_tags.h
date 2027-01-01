@@ -11,7 +11,6 @@
   kTextInputControllerBindings,       \
   kCardanoWalletApi,                  \
   kEthereumProvider,                  \
-  kMetaMask,                          \
   kSolanaProvider,                    \
   kSkusBindings,                      \
   SpeedreaderBindings,                \

@@ -181,7 +181,7 @@ void BraveContentRendererClient::RenderFrameCreated(
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
   if (IsBraveWalletAvailable()) {
     new brave_wallet::BraveWalletRenderFrameObserver(
-        render_frame,
+        render_frame, ISOLATED_WORLD_ID_BRAVE_WALLET,
         base::BindRepeating(&BraveRenderThreadObserver::GetDynamicParams));
   }
 #endif

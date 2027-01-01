@@ -6,6 +6,7 @@
 #include "brave/components/safe_builtins/renderer/safe_builtins.h"
 
 #include <cstddef>
+#include <iterator>
 #include <string>
 #include <tuple>
 
@@ -16,6 +17,7 @@
 #include "v8/include/v8-exception.h"
 #include "v8/include/v8-function.h"
 #include "v8/include/v8-isolate.h"
+#include "v8/include/v8-json.h"
 #include "v8/include/v8-microtask-queue.h"
 #include "v8/include/v8-object.h"
 #include "v8/include/v8-primitive-object.h"
@@ -204,6 +206,75 @@ void Save(const v8::FunctionCallbackInfo<v8::Value>& info) {
            v8::Isolate::GetCurrent()->GetCurrentContext());
 }
 
+void ThrowTypeError(v8::Isolate* isolate, const char* message) {
+  isolate->ThrowException(
+      v8::Exception::TypeError(ToV8StringUnsafe(isolate, message)));
+}
+
+// $JSON.parse() and $JSON.stringify() fail instead of running JavaScript, so
+// the page's getters, Proxy traps and toJSON() functions can't run in them.
+void ParseData(const v8::FunctionCallbackInfo<v8::Value>& info) {
+  v8::Isolate* isolate = info.GetIsolate();
+  if (info.Length() != 1 || !info[0]->IsString()) {
+    ThrowTypeError(isolate, "$JSON.parse() takes a string");
+    return;
+  }
+  v8::Local<v8::Value> result;
+  bool parsed = false;
+  {
+    v8::Isolate::DisallowJavascriptExecutionScope no_script(
+        isolate,
+        v8::Isolate::DisallowJavascriptExecutionScope::THROW_ON_FAILURE);
+    v8::TryCatch try_catch(isolate);
+    parsed =
+        v8::JSON::Parse(isolate->GetCurrentContext(), info[0].As<v8::String>())
+            .ToLocal(&result);
+  }
+  if (!parsed) {
+    ThrowTypeError(isolate, "$JSON.parse() got invalid JSON");
+    return;
+  }
+  info.GetReturnValue().Set(result);
+}
+
+void StringifyData(const v8::FunctionCallbackInfo<v8::Value>& info) {
+  v8::Isolate* isolate = info.GetIsolate();
+  // JSON::Stringify() turns undefined into "undefined", which isn't JSON.
+  if (info.Length() != 1 || info[0]->IsUndefined()) {
+    ThrowTypeError(isolate, "$JSON.stringify() takes a value");
+    return;
+  }
+  v8::Local<v8::String> result;
+  bool stringified = false;
+  {
+    v8::Isolate::DisallowJavascriptExecutionScope no_script(
+        isolate,
+        v8::Isolate::DisallowJavascriptExecutionScope::THROW_ON_FAILURE);
+    v8::TryCatch try_catch(isolate);
+    stringified = v8::JSON::Stringify(isolate->GetCurrentContext(), info[0])
+                      .ToLocal(&result);
+  }
+  if (!stringified) {
+    ThrowTypeError(isolate, "$JSON.stringify() only takes plain data");
+    return;
+  }
+  info.GetReturnValue().Set(result);
+}
+
+void SaveJSON(v8::Local<v8::Context> context) {
+  v8::Isolate* isolate = v8::Isolate::GetCurrent();
+  v8::Local<v8::Name> names[] = {ToV8StringUnsafe(isolate, "parse"),
+                                 ToV8StringUnsafe(isolate, "stringify")};
+  v8::Local<v8::Value> values[] = {
+      v8::Function::New(context, ParseData).ToLocalChecked(),
+      v8::Function::New(context, StringifyData).ToLocalChecked()};
+  v8::Local<v8::Object> json = v8::Object::New(isolate, v8::Null(isolate),
+                                               names, values, std::size(names));
+  CHECK(json->SetIntegrityLevel(context, v8::IntegrityLevel::kFrozen)
+            .FromMaybe(false));
+  SaveImpl("JSON", json, context);
+}
+
 // Compiles and runs |kScript| directly in |context|, the first time a
 // SafeBuiltins is created for it, so that Load() below has something to find.
 void EnsureSetUp(v8::Local<v8::Context> context) {
@@ -214,6 +285,9 @@ void EnsureSetUp(v8::Local<v8::Context> context) {
   v8::Isolate* const isolate = v8::Isolate::GetCurrent();
   v8::Context::Scope context_scope(context);
   v8::TryCatch try_catch(isolate);
+
+  // Before the script, which marks the setup as done.
+  SaveJSON(context);
 
   v8::ScriptCompiler::Source source(ToV8StringUnsafe(isolate, kScript));
   v8::Local<v8::Script> script;
@@ -268,5 +342,9 @@ v8::Local<v8::Object> SafeBuiltins::GetFunctionOverride() const {
 
 v8::Local<v8::Object> SafeBuiltins::GetArray() const {
   return Load("Array", context_);
+}
+
+v8::Local<v8::Object> SafeBuiltins::GetJSON() const {
+  return Load("JSON", context_);
 }
 }  //  namespace brave
