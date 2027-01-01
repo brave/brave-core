@@ -16,7 +16,7 @@ transpile_web_ui("email_aliases_ui") {
         rebase_path("email_aliases.tsx"),
       ] ]
 
-  if (is_android) {
+  if (is_android || is_ios) {
     entry_points += [ [
           "email_aliases_settings",
           rebase_path("email_aliases_settings.ts"),
