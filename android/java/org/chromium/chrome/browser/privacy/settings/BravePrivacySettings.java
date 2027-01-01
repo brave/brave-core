@@ -50,7 +50,6 @@ import org.chromium.chrome.browser.settings.search.ChromeBaseSearchIndexProvider
 import org.chromium.chrome.browser.shields.FilterListServiceFactory;
 import org.chromium.chrome.browser.ssl.HttpsFirstModeSettingsFragment;
 import org.chromium.chrome.browser.theme.BraveDynamicColors;
-import org.chromium.chrome.browser.util.TabUtils;
 import org.chromium.chrome.browser.webcompat_reporter.WebcompatReporterServiceFactory;
 import org.chromium.components.browser_ui.settings.ChromeBasePreference;
 import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
@@ -337,9 +336,10 @@ public class BravePrivacySettings extends PrivacySettings {
                                                     requireContext().getTheme(),
                                                     requireContext().getColor(R.color.brave_link)),
                                             result -> {
-                                                TabUtils.openUrlInCustomTab(
-                                                        requireContext(),
-                                                        BLOCK_ALL_COOKIES_LEARN_MORE_LINK);
+                                                getCustomTabLauncher()
+                                                        .openUrlInCct(
+                                                                requireContext(),
+                                                                BLOCK_ALL_COOKIES_LEARN_MORE_LINK);
                                             })));
             mBlockCrosssiteCookiesLearnMore.setSummary(learnMoreDesc);
         }
@@ -441,8 +441,8 @@ public class BravePrivacySettings extends PrivacySettings {
             mSponsoredAdsLearnMore.setTitle(R.string.sponsored_ads_learn_more);
             mSponsoredAdsLearnMore.setOnPreferenceClickListener(
                     preference -> {
-                        TabUtils.openUrlInCustomTab(
-                                requireContext(), SPONSORED_ADS_LEARN_MORE_LINK);
+                        getCustomTabLauncher()
+                                .openUrlInCct(requireContext(), SPONSORED_ADS_LEARN_MORE_LINK);
                         return true;
                     });
         }

@@ -6,6 +6,7 @@
 package org.chromium.chrome.browser.crypto_wallet.modal;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -33,6 +34,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.view.menu.MenuBuilder;
 import androidx.lifecycle.Observer;
 
+import org.chromium.base.ContextUtils;
 import org.chromium.base.Log;
 import org.chromium.base.SysUtils;
 import org.chromium.brave_wallet.mojom.AccountInfo;
@@ -289,16 +291,17 @@ public class BraveWalletPanel implements DialogInterface {
                 Log.e(TAG, "handleMenuItemClick action_settings", e);
             }
         } else if (item.getItemId() == R.id.action_view_on_block_explorer) {
-            try {
-                BraveActivity activity = BraveActivity.getBraveActivity();
+            Activity activity = ContextUtils.activityFromContext(mContext);
+            if (activity != null) {
                 // TODO(apaymyshev): address might be null for bitcoin?
-                activity.viewOnBlockExplorer(
-                        mSelectedAccount.address,
+                Utils.openAddress(
+                        "/address/" + mSelectedAccount.address,
+                        activity,
                         mSelectedAccount.accountId.coin,
                         mSelectedNetwork);
                 dismiss();
-            } catch (BraveActivity.BraveActivityNotFoundException e) {
-                Log.e(TAG, "handleMenuItemClick action_view_on_block_explorer", e);
+            } else {
+                Log.e(TAG, "handleMenuItemClick action_view_on_block_explorer: no activity");
             }
         } else if (item.getItemId() == R.id.action_help_center) {
             WalletUtils.openWalletHelpCenter(mContext);
