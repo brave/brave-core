@@ -3,7 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import fs from 'fs-extra'
+import fs from 'node:fs'
 import path from 'node:path'
 import ActionGuard from './actionGuard.js'
 
@@ -16,26 +16,30 @@ describe('ActionGuard', () => {
     jest.clearAllMocks()
     files = {}
 
-    fs.existsSync = jest.fn((filePath) => {
-      return files.hasOwnProperty(filePath)
+    jest.spyOn(fs, 'existsSync').mockImplementation((filePath) => {
+      return files.hasOwnProperty(filePath.toString())
     })
 
-    fs.readFileSync = jest.fn((filePath) => {
-      if (!files.hasOwnProperty(filePath)) {
+    jest.spyOn(fs, 'readFileSync').mockImplementation((filePath) => {
+      if (!files.hasOwnProperty(filePath.toString())) {
         throw new Error(`ENOENT: no such file or directory, open '${filePath}'`)
       }
-      return files[filePath]
+      return files[filePath.toString()]
     })
 
-    fs.writeFileSync = jest.fn((filePath, data) => {
-      files[filePath] = data
+    jest.spyOn(fs, 'writeFileSync').mockImplementation((filePath, data) => {
+      files[filePath.toString()] = data
     })
 
-    fs.unlinkSync = jest.fn((filePath) => {
-      delete files[filePath]
+    jest.spyOn(fs, 'unlinkSync').mockImplementation((filePath) => {
+      delete files[filePath.toString()]
     })
 
-    fs.ensureDirSync = jest.fn()
+    jest.spyOn(fs, 'mkdirSync').mockImplementation(() => undefined)
+  })
+
+  afterEach(() => {
+    jest.restoreAllMocks()
   })
 
   it('should simulate fs operations correctly', () => {
@@ -108,7 +112,9 @@ describe('ActionGuard', () => {
     it('should mark the action as started', () => {
       const actionGuard = new ActionGuard(guardFilePath, cleanupClosure)
       actionGuard.markStarted()
-      expect(fs.ensureDirSync).toHaveBeenCalledWith(path.dirname(guardFilePath))
+      expect(fs.mkdirSync).toHaveBeenCalledWith(path.dirname(guardFilePath), {
+        recursive: true,
+      })
       expect(fs.writeFileSync).toHaveBeenCalledWith(
         guardFilePath,
         expect.anything(),
@@ -130,7 +136,9 @@ describe('ActionGuard', () => {
     it('should mark the action as finished', () => {
       const actionGuard = new ActionGuard(guardFilePath, cleanupClosure)
       actionGuard.markStarted()
-      expect(fs.ensureDirSync).toHaveBeenCalledWith(path.dirname(guardFilePath))
+      expect(fs.mkdirSync).toHaveBeenCalledWith(path.dirname(guardFilePath), {
+        recursive: true,
+      })
       expect(fs.writeFileSync).toHaveBeenCalledWith(
         guardFilePath,
         expect.anything(),
@@ -152,7 +160,9 @@ describe('ActionGuard', () => {
       const actionClosure = jest.fn()
       const actionGuard = new ActionGuard(guardFilePath, cleanupClosure)
       actionGuard.run(actionClosure)
-      expect(fs.ensureDirSync).toHaveBeenCalledWith(path.dirname(guardFilePath))
+      expect(fs.mkdirSync).toHaveBeenCalledWith(path.dirname(guardFilePath), {
+        recursive: true,
+      })
       expect(fs.writeFileSync).toHaveBeenCalledWith(
         guardFilePath,
         expect.anything(),

@@ -3,7 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import fs from 'fs-extra'
+import fs from 'node:fs'
 import path from 'node:path'
 import config from './config.ts'
 import l10nUtil from './l10nUtil.ts'
@@ -444,7 +444,7 @@ const update = () => {
         || util.calculateFileChecksum(sourceFile)
           !== util.calculateFileChecksum(destinationFile)
       ) {
-        fs.copySync(sourceFile, destinationFile)
+        fs.cpSync(sourceFile, destinationFile, { force: true })
         Log.detail(sourceFile + ' copied to ' + destinationFile)
       }
     }
@@ -492,7 +492,7 @@ const update = () => {
           isChildOf(untrackedChromiumPath, suspectedDir)
           && !braveOverwrittenFiles.has(untrackedChromiumPath)
         ) {
-          fs.removeSync(untrackedChromiumPath)
+          fs.rmSync(untrackedChromiumPath, { recursive: true, force: true })
           Log.detail(`Deleted not listed file: ${untrackedChromiumPath}`)
         }
       }
@@ -601,7 +601,7 @@ const update = () => {
               || util.calculateFileChecksum(androidSourceFile)
                 !== util.calculateFileChecksum(destinationFile)
             ) {
-              fs.copySync(androidSourceFile, destinationFile)
+              fs.cpSync(androidSourceFile, destinationFile, { force: true })
             }
             braveOverwrittenFiles.add(destinationFile)
           }

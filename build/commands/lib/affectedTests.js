@@ -4,11 +4,10 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import { promisify } from 'node:util'
-import { readFile, writeFile } from 'node:fs/promises'
+import fs from 'node:fs/promises'
 import child_process from 'node:child_process'
 import path from 'node:path'
 import config from './config.ts'
-import fs from 'fs-extra'
 import { randomUUID } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import {
@@ -110,14 +109,14 @@ async function analyzeAffectedTests(
   const tmpDir = await tmpdir()
   const analyzeJson = `${tmpDir}/analyze-${uuid}.json`
   const analyzeOutJson = `${tmpDir}/analyze-out-${uuid}.json`
-  await writeFile(analyzeJson, JSON.stringify(toAnalyze, null, 2), 'utf-8')
+  await fs.writeFile(analyzeJson, JSON.stringify(toAnalyze, null, 2), 'utf-8')
 
   const { env } = config.defaultOptions
   await exec('gn', ['analyze', outDir, analyzeJson, analyzeOutJson], {
     env,
   })
 
-  const output = await readFile(analyzeOutJson, 'utf-8').then(JSON.parse)
+  const output = await fs.readFile(analyzeOutJson, 'utf-8').then(JSON.parse)
 
   await Promise.all([fs.unlink(analyzeJson), fs.unlink(analyzeOutJson)])
 

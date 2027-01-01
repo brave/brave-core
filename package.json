@@ -159,7 +159,6 @@
     "file-loader": "6.2.0",
     "font-awesome": "4.7.0",
     "fork-ts-checker-webpack-plugin": "9.0.2",
-    "fs-extra": "8.1.0",
     "globals": "17.3.0",
     "https-browserify": "1.0.0",
     "identity-obj-proxy": "3.0.0",

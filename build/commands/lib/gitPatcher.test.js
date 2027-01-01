@@ -4,7 +4,7 @@
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
 import path from 'node:path'
-import fs from 'fs-extra'
+import fs from 'node:fs/promises'
 import { GitPatcher, patchApplyReasons } from './gitPatcher.js'
 import util from './util.ts'
 import os from 'node:os'
@@ -14,7 +14,7 @@ const dirPrefixTmp = 'brave-browser-test-git-apply-'
 const file1InitialContent = 'this is a test'
 const file1ModifiedContent = 'this is modified'
 const file1Name = 'file1'
-const writeReadFileOptions = { encoding: 'utf8' }
+const writeReadFileOptions = /** @type {const} */ ({ encoding: 'utf8' })
 
 function runGitAsyncWithErrorLog(repoPath, gitArgs) {
   return util.runGitAsync(repoPath, gitArgs, false, true)
@@ -93,12 +93,12 @@ describe('Apply Patches', function () {
 
   afterEach(async function () {
     try {
-      await fs.remove(repoPath)
+      await fs.rm(repoPath, { recursive: true, force: true })
     } catch (err) {
       console.warn(`Test cleanup: could not remove directory at ${repoPath}`)
     }
     try {
-      await fs.remove(patchPath)
+      await fs.rm(patchPath, { recursive: true, force: true })
     } catch (err) {
       console.warn(`Test cleanup: could not remove directory at ${patchPath}`)
     }

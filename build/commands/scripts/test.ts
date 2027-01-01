@@ -8,7 +8,7 @@ import '../lib/checkEnvironment.js'
 
 import { program } from '../lib/program.ts'
 import * as buildOptions from '../lib/buildOptions.ts'
-import fs from 'fs-extra'
+import fs from 'node:fs'
 import path from 'node:path'
 import config from '../lib/config.ts'
 import * as Log from '../lib/log.ts'

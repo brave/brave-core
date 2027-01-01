@@ -3,8 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import fs from 'fs-extra'
-import { globSync } from 'node:fs'
+import fs from 'node:fs'
 import path from 'node:path'
 import type { Config } from './config.ts'
 
@@ -71,7 +70,8 @@ export function getBraveDevtoolsFrontendTests(config: Config): string[] {
     'devtools-frontend',
     'src',
   )
-  return globSync('front_end/**/*.test.ts', { cwd: braveDevtoolsDir })
+  return fs
+    .globSync('front_end/**/*.test.ts', { cwd: braveDevtoolsDir })
     .map((test) => test.split(path.sep).join('/'))
     .sort()
 }

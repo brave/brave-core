@@ -5,7 +5,7 @@
 
 import { Option } from 'commander'
 import { program } from '../lib/program.ts'
-import fs from 'fs-extra'
+import fs from 'node:fs'
 import path from 'node:path'
 import config from '../lib/config.ts'
 import util from '../lib/util.ts'
@@ -64,7 +64,7 @@ program
     config.update(options)
 
     const currentLink = path.join(config.srcDir, 'out', 'ios_current_link')
-    fs.removeSync(currentLink)
+    fs.rmSync(currentLink, { recursive: true, force: true })
     fs.symlinkSync(config.outputDir, currentLink, 'junction')
   })
 

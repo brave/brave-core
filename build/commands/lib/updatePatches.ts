@@ -4,7 +4,7 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import path from 'node:path'
-import fs from 'fs-extra'
+import fs from 'node:fs/promises'
 import * as Log from './log.ts'
 import rootDir from './rootDir.ts'
 import util from './util.ts'
@@ -111,7 +111,7 @@ async function writePatchFiles(
   // to something longer
 
   if (modifiedPaths.length) {
-    await fs.ensureDir(patchDirPath)
+    await fs.mkdir(patchDirPath, { recursive: true })
   }
 
   const outdatedPlasterPaths: string[] = []
@@ -191,16 +191,6 @@ async function writePatchFiles(
   return { patchFilenames, outdatedPlasterPaths }
 }
 
-const readDirPromise = (pathName: string): Promise<string[]> =>
-  new Promise((resolve, reject) =>
-    fs.readdir(pathName, (err, fileList) => {
-      if (err) {
-        return reject(err)
-      }
-      return resolve(fileList)
-    }),
-  )
-
 async function removeStalePatchFiles(
   patchFilenames: string[],
   patchDirPath: string,
@@ -209,8 +199,8 @@ async function removeStalePatchFiles(
   // grab every existing patch file in the dir (at this point, patchfiles for now-unmodified files live on)
   let existingPathFilenames: string[]
   try {
-    existingPathFilenames = ((await readDirPromise(patchDirPath)) || []).filter(
-      (s) => s.endsWith('.patch'),
+    existingPathFilenames = (await fs.readdir(patchDirPath)).filter((s) =>
+      s.endsWith('.patch'),
     )
   } catch (err) {
     if (err.code === 'ENOENT') {
@@ -230,7 +220,7 @@ async function removeStalePatchFiles(
   let removedProgress = 0
   for (const filename of toRemoveFilenames) {
     const fullPath = path.join(patchDirPath, filename)
-    fs.removeSync(fullPath)
+    await fs.rm(fullPath, { recursive: true, force: true })
     removedProgress++
     Log.detail(
       `updatePatches *REMOVED* ${removedProgress}/${toRemoveFilenames.length}: ${filename}`,

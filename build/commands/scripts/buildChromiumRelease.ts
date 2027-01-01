@@ -16,7 +16,7 @@ import * as buildOptions from '../lib/buildOptions.ts'
 import config from '../lib/config.ts'
 import util from '../lib/util.ts'
 import path from 'node:path'
-import fs from 'fs-extra'
+import fs from 'node:fs'
 import depotTools from '../lib/depotTools.js'
 import * as syncUtil from '../lib/syncUtils.ts'
 import * as Log from '../lib/log.ts'
@@ -70,7 +70,7 @@ const chromiumConfigs: Record<string, PlatformConfig> = {
         }
         return config.targetArch
       })()
-      fs.moveSync(
+      fs.renameSync(
         path.join(
           config.outputDir,
           `chromium-browser-stable_${config.chromeVersion}-1_${debArch}.deb`,
@@ -108,7 +108,7 @@ const chromiumConfigs: Record<string, PlatformConfig> = {
   'android': {
     buildTargets: ['chrome_public_apk'],
     processArtifacts: () => {
-      fs.moveSync(
+      fs.renameSync(
         path.join(config.outputDir, 'apks', 'ChromePublic.apk'),
         path.join(config.outputDir, `${getOutputFilename()}.apk`),
       )
