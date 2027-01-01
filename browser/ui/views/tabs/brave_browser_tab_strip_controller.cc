@@ -6,12 +6,21 @@
 #include "brave/browser/ui/views/tabs/brave_browser_tab_strip_controller.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <memory>
 #include <optional>
 #include <unordered_set>
 #include <utility>
 #include <vector>
 
+#include "base/containers/span.h"
+#include "base/containers/to_vector.h"
+#include "base/feature_list.h"
+#include "base/functional/bind.h"
+#include "base/location.h"
+#include "base/memory/weak_ptr.h"
+#include "base/task/sequenced_task_runner.h"
+#include "base/time/time.h"
 #include "brave/browser/ui/browser_commands.h"
 #include "brave/browser/ui/tabs/brave_tab_menu_model.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
@@ -20,6 +29,7 @@
 #include "brave/browser/ui/tabs/tree_tab_model.h"
 #include "brave/browser/ui/views/tabs/brave_tab.h"
 #include "brave/browser/ui/views/tabs/brave_tab_strip.h"
+#include "brave/browser/ui/views/tabs/duplicate_tab_shimmer_controller.h"
 #include "brave/components/tabs/public/tree_tab_node.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/defaults.h"
@@ -41,10 +51,44 @@
 #include "ui/events/event.h"
 #include "ui/views/view_utils.h"
 
+namespace {
+
+// Plays the highlight on |tab_views| in order, the first one right away.
+void PlayDuplicateShimmers(base::span<BraveTab* const> tab_views) {
+  // Delay between the highlights of several duplicates, so they spread out
+  // from the new page, capped so a long list doesn't trail on.
+  constexpr base::TimeDelta kStagger = base::Milliseconds(50);
+  constexpr size_t kMaxStaggerSteps = 4;
+
+  for (size_t i = 0; i < tab_views.size(); ++i) {
+    const base::TimeDelta delay =
+        kStagger * static_cast<int>(std::min(i, kMaxStaggerSteps));
+    if (delay.is_zero()) {
+      tab_views[i]->PlayDuplicateShimmer();
+      continue;
+    }
+    base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
+        FROM_HERE,
+        base::BindOnce(&BraveTab::PlayDuplicateShimmer,
+                       tab_views[i]->GetWeakPtr()),
+        delay);
+  }
+}
+
+}  // namespace
+
 BraveBrowserTabStripController::BraveBrowserTabStripController(
     TabStripModel* model,
     BrowserView* browser_view)
-    : BrowserTabStripController(model, browser_view) {}
+    : BrowserTabStripController(model, browser_view) {
+  if (base::FeatureList::IsEnabled(tabs::kBraveDuplicateTabShimmer)) {
+    duplicate_tab_shimmer_controller_ =
+        std::make_unique<DuplicateTabShimmerController>(
+            model, base::BindRepeating(
+                       &BraveBrowserTabStripController::ShimmerDuplicateTabs,
+                       base::Unretained(this)));
+  }
+}
 
 BraveBrowserTabStripController::~BraveBrowserTabStripController() = default;
 
@@ -501,4 +545,38 @@ void BraveBrowserTabStripController::ExpandAllCollapsedAncestors(
     auto target_ancestor = *collapsed_ancestor;
     SetTreeTabNodeCollapsed(target_ancestor, false);
   }
+}
+
+void BraveBrowserTabStripController::ShimmerDuplicateTabs(
+    tabs::TabInterface* source,
+    const std::vector<tabs::TabInterface*>& duplicates) {
+  // |tabstrip_| is null while Chromium's vertical tabs are shown in its place.
+  // They don't use BraveTab, so there's nothing to highlight then.
+  if (!tabstrip_ ||
+      !brave_tabs::IsDuplicateTabShimmerEnabled(
+          GetBrowserWindowInterface()->GetProfile()->GetPrefs())) {
+    return;
+  }
+
+  const int source_index = model_->GetIndexOfTab(source);
+  std::vector<std::pair<int, BraveTab*>> duplicate_tabs;
+  for (tabs::TabInterface* tab : duplicates) {
+    const int index = model_->GetIndexOfTab(tab);
+
+    // Skip hidden tabs, e.g. in a collapsed group or scrolled out of view.
+    // Partially clipped tabs still play.
+    auto* tab_view = views::AsViewClass<BraveTab>(tabstrip_->tab_at(index));
+    if (!tab_view || tab_view->closing() || !tab_view->IsDrawn()) {
+      continue;
+    }
+
+    duplicate_tabs.emplace_back(std::abs(index - source_index), tab_view);
+  }
+
+  // Nearest to the `source` first, so the highlight spreads out from it.
+  std::stable_sort(
+      duplicate_tabs.begin(), duplicate_tabs.end(),
+      [](const auto& a, const auto& b) { return a.first < b.first; });
+  PlayDuplicateShimmers(
+      base::ToVector(duplicate_tabs, &std::pair<int, BraveTab*>::second));
 }

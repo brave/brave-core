@@ -113,6 +113,9 @@
     E_CPONLY(kColorBraveVerticalTabNTBTextColor)            \
     E_CPONLY(kColorBraveVerticalTabNTBShortcutTextColor)
 
+#define BRAVE_TAB_COLOR_IDS \
+    E_CPONLY(kColorBraveTabDuplicateShimmer)
+
 #define BRAVE_SHARED_PINNED_TAB_COLOR_IDS                    \
     E_CPONLY(kColorBraveSharedPinnedTabDummyViewBackground)  \
     E_CPONLY(kColorBraveSharedPinnedTabDummyViewTitle)       \
@@ -157,6 +160,7 @@
     BRAVE_SPEEDREADER_COLOR_IDS       \
     BRAVE_VPN_COLOR_IDS               \
     BRAVE_VERTICAL_TAB_COLOR_IDS      \
+    BRAVE_TAB_COLOR_IDS               \
     BRAVE_SHARED_PINNED_TAB_COLOR_IDS \
     BRAVE_SPLIT_VIEW_COLOR_IDS        \
     BRAVE_PLAYLIST_COLOR_IDS          \

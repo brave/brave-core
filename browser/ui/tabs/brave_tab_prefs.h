@@ -60,6 +60,11 @@ inline constexpr char kScrollableHorizontalTabStrip[] =
 inline constexpr char kAlwaysUseMiniAccentIcon[] =
     "brave.tabs.always_use_mini_accent_icon";
 
+// When true (and tabs::kBraveDuplicateTabShimmer is enabled), already open tabs
+// are highlighted when another tab opens or navigates to the same page.
+inline constexpr char kDuplicateTabShimmerEnabled[] =
+    "brave.tabs.duplicate_tab_shimmer_enabled";
+
 // Integer values stored in prefs; stable for migration. kDefault is reserved so
 // the product default can change without migrating explicit user choices.
 enum class TabMinWidthMode {
@@ -95,6 +100,10 @@ bool AreCardPreviewsEnabled(PrefService* prefs);
 // True when the scrollable horizontal tab strip feature flag is enabled and the
 // user pref to use it is on.
 bool IsScrollableHorizontalTabStripEnabled(const PrefService* prefs);
+
+// True when the duplicate tab shimmer feature flag is enabled and the user pref
+// to use it is on.
+bool IsDuplicateTabShimmerEnabled(const PrefService* prefs);
 
 }  // namespace brave_tabs
 
