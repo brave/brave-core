@@ -33,6 +33,9 @@ constexpr char kDohModeAutomatic[] = "automatic";
 constexpr char kDohModeSecure[] = "secure";
 constexpr base::TimeDelta kAutoSecureInitDelay = base::Seconds(6);
 constexpr base::TimeDelta kAutoSecureReportInterval = base::Seconds(20);
+// DNS request counts are accumulated in memory and persisted to local state
+// only this often, to avoid rewriting the local state file on every report.
+constexpr base::TimeDelta kAutoSecureFlushInterval = base::Minutes(10);
 
 const char* GetAutoSecureRequestsHistogramName() {
   std::string histogram_name = kAutoSecureRequestsHistogramName;
@@ -114,6 +117,7 @@ DohMetrics::DohMetrics(PrefService* local_state) : local_state_(local_state) {
 }
 
 DohMetrics::~DohMetrics() {
+  FlushPendingCounts();
   pref_change_registrar_.Remove(prefs::kDnsOverHttpsMode);
 }
 
@@ -144,18 +148,23 @@ void DohMetrics::OnDnsRequestCounts(
   if (!mode.empty() && mode != kDohModeAutomatic) {
     return;
   }
+  // Buffer the counts in memory instead of writing them to local state on
+  // every report. They are persisted by `FlushPendingCounts`.
   if (counts->upgraded_count > 0) {
-    upgraded_request_storage_->AddDelta(counts->upgraded_count);
+    pending_upgraded_count_ += counts->upgraded_count;
   }
   if (counts->total_count > 0) {
-    total_request_storage_->AddDelta(counts->total_count);
+    pending_total_count_ += counts->total_count;
   }
 
   std::string histogram_name = GetAutoSecureRequestsHistogramName();
 
-  double percentage =
-      static_cast<double>(upgraded_request_storage_->GetWeeklySum()) /
-      std::max(total_request_storage_->GetWeeklySum(), uint64_t(1u)) * 100.0;
+  const uint64_t upgraded_sum =
+      upgraded_request_storage_->GetWeeklySum() + pending_upgraded_count_;
+  const uint64_t total_sum =
+      total_request_storage_->GetWeeklySum() + pending_total_count_;
+  double percentage = static_cast<double>(upgraded_sum) /
+                      std::max(total_sum, uint64_t(1u)) * 100.0;
   int percentage_int = 0;
   if (percentage > 0.0) {
     percentage_int = static_cast<int>(percentage);
@@ -178,6 +187,8 @@ void DohMetrics::OnAutoUpgradeInitTimer() {
   content::GetNetworkService()->GetDnsRequestCountsAndReset(base::DoNothing());
   report_interval_timer_.Start(FROM_HERE, kAutoSecureReportInterval, this,
                                &DohMetrics::OnAutoUpgradeReportTimer);
+  flush_timer_.Start(FROM_HERE, kAutoSecureFlushInterval, this,
+                     &DohMetrics::FlushPendingCounts);
 }
 
 void DohMetrics::OnAutoUpgradeReportTimer() {
@@ -185,9 +196,22 @@ void DohMetrics::OnAutoUpgradeReportTimer() {
       &DohMetrics::OnDnsRequestCounts, weak_ptr_factory_.GetWeakPtr()));
 }
 
+void DohMetrics::FlushPendingCounts() {
+  if (pending_upgraded_count_ > 0) {
+    upgraded_request_storage_->AddDelta(pending_upgraded_count_);
+    pending_upgraded_count_ = 0;
+  }
+  if (pending_total_count_ > 0) {
+    total_request_storage_->AddDelta(pending_total_count_);
+    pending_total_count_ = 0;
+  }
+}
+
 void DohMetrics::StopListeningToDnsRequests() {
   init_timer_.Stop();
   report_interval_timer_.Stop();
+  flush_timer_.Stop();
+  FlushPendingCounts();
   base::UmaHistogramExactLinear(GetAutoSecureRequestsHistogramName(),
                                 INT_MAX - 1, 5);
 }

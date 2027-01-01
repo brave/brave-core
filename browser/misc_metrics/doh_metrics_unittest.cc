@@ -7,10 +7,13 @@
 
 #include <memory>
 
+#include "base/test/bind.h"
 #include "base/test/metrics/histogram_tester.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/test/task_environment.h"
+#include "brave/components/misc_metrics/pref_names.h"
 #include "chrome/common/pref_names.h"
+#include "components/prefs/pref_change_registrar.h"
 #include "components/prefs/pref_registry_simple.h"
 #include "components/prefs/testing_pref_service.h"
 #include "net/base/features.h"
@@ -81,6 +84,37 @@ TEST_F(DohMetricsTest, AutoSecureRequests) {
   histogram_tester_.ExpectBucketCount(kAutoSecureRequestsHistogramName,
                                       INT_MAX - 1, 1);
   histogram_tester_.ExpectTotalCount(kAutoSecureRequestsHistogramName, 6);
+}
+
+TEST_F(DohMetricsTest, CountsAreNotWrittenToLocalStateOnEveryReport) {
+  int total_changes = 0;
+  PrefChangeRegistrar registrar;
+  registrar.Init(&local_state_);
+  registrar.Add(kMiscMetricsTotalDnsRequestStorage,
+                base::BindLambdaForTesting([&] { total_changes++; }));
+
+  for (int i = 0; i < 5; i++) {
+    doh_metrics_->OnDnsRequestCounts(
+        network::mojom::DnsRequestCounts::New(10, 6));
+  }
+  // Counts are only buffered in memory.
+  EXPECT_EQ(0, total_changes);
+  // The reported percentage still takes the buffered counts into account.
+  histogram_tester_.ExpectBucketCount(kAutoSecureRequestsHistogramName, 3, 5);
+
+  // Flushing persists all buffered counts with a single write.
+  doh_metrics_->FlushPendingCounts();
+  EXPECT_EQ(1, total_changes);
+}
+
+TEST_F(DohMetricsTest, PendingCountsAreFlushedOnDestruction) {
+  doh_metrics_->OnDnsRequestCounts(
+      network::mojom::DnsRequestCounts::New(10, 6));
+  EXPECT_TRUE(local_state_.GetList(kMiscMetricsTotalDnsRequestStorage).empty());
+
+  doh_metrics_.reset();
+  EXPECT_FALSE(
+      local_state_.GetList(kMiscMetricsTotalDnsRequestStorage).empty());
 }
 
 }  // namespace misc_metrics
