@@ -18,23 +18,26 @@ declare module '../site_settings/site_list.js' {
   }
 }
 
-SiteListElement.prototype.getAllowButtonLabel_ = function(
-    this: SiteListElement) {
+SiteListElement.prototype.getAllowButtonLabel_ = function (
+  this: SiteListElement,
+) {
   if (this.category === ContentSettingsTypes.BRAVE_SHIELDS) {
     return this.i18n('siteSettingsShieldsUp')
   }
   return this.i18n('siteSettingsActionAllow')
 }
 
-SiteListElement.prototype.getBlockButtonLabel_ = function(
-    this: SiteListElement) {
+SiteListElement.prototype.getBlockButtonLabel_ = function (
+  this: SiteListElement,
+) {
   if (this.category === ContentSettingsTypes.BRAVE_SHIELDS) {
     return this.i18n('siteSettingsShieldsDown')
   }
   return this.i18n('siteSettingsActionBlock')
 }
 
-SiteListElement.prototype.getShieldsHeader_ = function() {
+SiteListElement.prototype.getShieldsHeader_ = function () {
   return parseHtmlSubset(
-      loadTimeData.getString('cookieControlledByShieldsHeader'))
+    loadTimeData.getString('cookieControlledByShieldsHeader'),
+  )
 }

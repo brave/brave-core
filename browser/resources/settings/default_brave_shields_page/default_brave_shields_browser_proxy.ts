@@ -3,7 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
-import {sendWithPromise} from 'chrome://resources/js/cr.js'
+import { sendWithPromise } from 'chrome://resources/js/cr.js'
 
 export type ContactInfo = {
   contactInfo: string | null
@@ -45,87 +45,90 @@ export interface DefaultBraveShieldsBrowserProxy {
 }
 
 export class DefaultBraveShieldsBrowserProxyImpl
-implements DefaultBraveShieldsBrowserProxy {
-  isAdControlEnabled () {
+  implements DefaultBraveShieldsBrowserProxy
+{
+  isAdControlEnabled() {
     return sendWithPromise<boolean>('isAdControlEnabled')
   }
 
-  setAdControlType (value: boolean) {
+  setAdControlType(value: boolean) {
     chrome.send('setAdControlType', [value])
   }
 
-  isFirstPartyCosmeticFilteringEnabled () {
+  isFirstPartyCosmeticFilteringEnabled() {
     return sendWithPromise<boolean>('isFirstPartyCosmeticFilteringEnabled')
   }
 
-  setCosmeticFilteringControlType (value: string) {
+  setCosmeticFilteringControlType(value: string) {
     chrome.send('setCosmeticFilteringControlType', [value])
   }
 
-  getCookieControlType () {
+  getCookieControlType() {
     return sendWithPromise<string>('getCookieControlType')
   }
 
-  setCookieControlType (value: string) {
+  setCookieControlType(value: string) {
     chrome.send('setCookieControlType', [value])
   }
 
-  getFingerprintingControlType () {
+  getFingerprintingControlType() {
     return sendWithPromise<string>('getFingerprintingControlType')
   }
 
-  setFingerprintingControlType (value: string) {
+  setFingerprintingControlType(value: string) {
     chrome.send('setFingerprintingControlType', [value])
   }
 
-  getFingerprintingBlockEnabled () {
+  getFingerprintingBlockEnabled() {
     return sendWithPromise<boolean>('getFingerprintingBlockEnabled')
   }
 
-  setFingerprintingBlockEnabled (value: boolean) {
+  setFingerprintingBlockEnabled(value: boolean) {
     chrome.send('setFingerprintingBlockEnabled', [value])
   }
 
-  getHttpsUpgradeControlType () {
+  getHttpsUpgradeControlType() {
     return sendWithPromise<string>('getHttpsUpgradeControlType')
   }
 
-  setHttpsUpgradeControlType (value: string) {
+  setHttpsUpgradeControlType(value: string) {
     chrome.send('setHttpsUpgradeControlType', [value])
   }
 
-  getNoScriptControlType () {
+  getNoScriptControlType() {
     return sendWithPromise<boolean>('getNoScriptControlType')
   }
 
-  setNoScriptControlType (value: boolean) {
+  setNoScriptControlType(value: boolean) {
     chrome.send('setNoScriptControlType', [value])
   }
 
-  getForgetFirstPartyStorageEnabled () {
+  getForgetFirstPartyStorageEnabled() {
     return sendWithPromise<boolean>('getForgetFirstPartyStorageEnabled')
   }
 
-  setForgetFirstPartyStorageEnabled (value: boolean) {
+  setForgetFirstPartyStorageEnabled(value: boolean) {
     chrome.send('setForgetFirstPartyStorageEnabled', [value])
   }
 
-  setContactInfoSaveFlag (value: boolean) {
+  setContactInfoSaveFlag(value: boolean) {
     chrome.send('setContactInfoSaveFlag', [value])
   }
 
-  getContactInfo () {
+  getContactInfo() {
     return sendWithPromise<ContactInfo>('getContactInfo')
   }
 
-  getHideBlockAllCookieTogle () {
+  getHideBlockAllCookieTogle() {
     return sendWithPromise<boolean>('getHideBlockAllCookieTogle')
   }
 
-  getAllowElementBlockerInPrivateModeEnabled () {
-    return sendWithPromise<boolean>('getAllowElementBlockerInPrivateModeEnabled')
+  getAllowElementBlockerInPrivateModeEnabled() {
+    return sendWithPromise<boolean>(
+      'getAllowElementBlockerInPrivateModeEnabled',
+    )
   }
-  setAllowElementBlockerInPrivateModeEnabled (value: boolean) {
+  setAllowElementBlockerInPrivateModeEnabled(value: boolean) {
     chrome.send('setAllowElementBlockerInPrivateModeEnabled', [value])
   }
 
@@ -134,4 +137,4 @@ implements DefaultBraveShieldsBrowserProxy {
   }
 }
 
-let instance: DefaultBraveShieldsBrowserProxy|null = null
+let instance: DefaultBraveShieldsBrowserProxy | null = null

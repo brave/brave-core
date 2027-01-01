@@ -7,23 +7,24 @@ import 'chrome://resources/cr_elements/cr_button/cr_button.js'
 import 'chrome://resources/polymer/v3_0/iron-list/iron-list.js'
 import './add_wallet_network_dialog.js'
 
-import {BraveWalletBrowserProxyImpl} from './brave_wallet_browser_proxy.js'
-import type {NetworkInfo} from './brave_wallet_browser_proxy.js'
+import { BraveWalletBrowserProxyImpl } from './brave_wallet_browser_proxy.js'
+import type { NetworkInfo } from './brave_wallet_browser_proxy.js'
 
-import type {CrActionMenuElement} from 'chrome://resources/cr_elements/cr_action_menu/cr_action_menu.js'
-import type {CrLazyRenderElement} from '../site_settings/cr_lazy_render.js'
-import type {IronListElement} from 'chrome://resources/polymer/v3_0/iron-list/iron-list.js'
+import type { CrActionMenuElement } from 'chrome://resources/cr_elements/cr_action_menu/cr_action_menu.js'
+import type { CrLazyRenderElement } from '../site_settings/cr_lazy_render.js'
+import type { IronListElement } from 'chrome://resources/polymer/v3_0/iron-list/iron-list.js'
 
-import {I18nMixin} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {RouteObserverMixin} from '../router.js'
-import type {Route} from '../router.js'
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
-import {BaseMixin} from '../base_mixin.js'
-import {getTemplate} from './wallet_networks_list.html.js'
-import {loadTimeData} from '../i18n_setup.js'
+import { I18nMixin } from 'chrome://resources/cr_elements/i18n_mixin.js'
+import { RouteObserverMixin } from '../router.js'
+import type { Route } from '../router.js'
+import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import { BaseMixin } from '../base_mixin.js'
+import { getTemplate } from './wallet_networks_list.html.js'
+import { loadTimeData } from '../i18n_setup.js'
 
-const SettingsWalletNetworksListBase =
-  I18nMixin(RouteObserverMixin(BaseMixin(PolymerElement)))
+const SettingsWalletNetworksListBase = I18nMixin(
+  RouteObserverMixin(BaseMixin(PolymerElement)),
+)
 
 class SettingsWalletNetworksList extends SettingsWalletNetworksListBase {
   static get is() {
@@ -38,15 +39,15 @@ class SettingsWalletNetworksList extends SettingsWalletNetworksListBase {
     return {
       addNewAllowed: {
         type: Boolean,
-        value: false
+        value: false,
       },
       coin: {
         type: Number,
-        value: 0
+        value: 0,
       },
       listTitle: {
         type: String,
-        value: ''
+        value: '',
       },
       networks: {
         type: Array,
@@ -78,15 +79,15 @@ class SettingsWalletNetworksList extends SettingsWalletNetworksListBase {
       },
       selectedNetwork: {
         type: Object,
-        value: {}
+        value: {},
       },
       defaultNetwork: {
         type: String,
-        value: ''
+        value: '',
       },
       isDefaultNetwork: {
         type: Boolean,
-        value: true
+        value: true,
       },
       canRemoveNetwork: {
         type: Boolean,
@@ -95,23 +96,23 @@ class SettingsWalletNetworksList extends SettingsWalletNetworksListBase {
       canResetNetwork: {
         type: Boolean,
         value: true,
-      }
+      },
     }
   }
 
-  private declare addNewAllowed: boolean
-  private declare coin: number
-  private declare listTitle: string
-  private declare networks: NetworkInfo[]
-  private declare knownNetworks: string[]
-  private declare customNetworks: string[]
-  private declare hiddenNetworks: string[]
-  private declare showAddWalletNetworkDialog_: boolean
-  private declare selectedNetwork: NetworkInfo | Record<string, never>
-  private declare defaultNetwork: string
-  private declare isDefaultNetwork: boolean
-  private declare canRemoveNetwork: boolean
-  private declare canResetNetwork: boolean
+  declare private addNewAllowed: boolean
+  declare private coin: number
+  declare private listTitle: string
+  declare private networks: NetworkInfo[]
+  declare private knownNetworks: string[]
+  declare private customNetworks: string[]
+  declare private hiddenNetworks: string[]
+  declare private showAddWalletNetworkDialog_: boolean
+  declare private selectedNetwork: NetworkInfo | Record<string, never>
+  declare private defaultNetwork: string
+  declare private isDefaultNetwork: boolean
+  declare private canRemoveNetwork: boolean
+  declare private canResetNetwork: boolean
 
   browserProxy_ = BraveWalletBrowserProxyImpl.getInstance()
 
@@ -148,17 +149,19 @@ class SettingsWalletNetworksList extends SettingsWalletNetworksListBase {
 
   private getNetworkItemClass(item: NetworkInfo) {
     if (this.checkIsDefaultNetwork(item.chainId)) {
-      return "flex cr-padded-text default-network"
+      return 'flex cr-padded-text default-network'
     }
-    return "flex cr-padded-text"
+    return 'flex cr-padded-text'
   }
 
   private getHideButtonClass(hiddenNetworks: string[], item: NetworkInfo) {
-    if (!this.checkIsDefaultNetwork(item.chainId) &&
-        hiddenNetworks.includes(item.chainId)) {
-      return "hide-network-button icon-visibility-off"
+    if (
+      !this.checkIsDefaultNetwork(item.chainId)
+      && hiddenNetworks.includes(item.chainId)
+    ) {
+      return 'hide-network-button icon-visibility-off'
     }
-    return "hide-network-button icon-visibility"
+    return 'hide-network-button icon-visibility'
   }
 
   private getDataTestId(item: NetworkInfo) {
@@ -191,8 +194,8 @@ class SettingsWalletNetworksList extends SettingsWalletNetworksListBase {
 
   private canResetNetwork_(item: NetworkInfo) {
     return (
-      this.knownNetworks.includes(item.chainId) &&
-      this.customNetworks.includes(item.chainId)
+      this.knownNetworks.includes(item.chainId)
+      && this.customNetworks.includes(item.chainId)
     )
   }
 
@@ -201,9 +204,10 @@ class SettingsWalletNetworksList extends SettingsWalletNetworksListBase {
   }
 
   private getItemDescritionText(item: NetworkInfo) {
-    const url = (item.rpcUrls && item.rpcUrls[item.activeRpcEndpointIndex])
-      ? item.rpcUrls[item.activeRpcEndpointIndex]
-      : ''
+    const url =
+      item.rpcUrls && item.rpcUrls[item.activeRpcEndpointIndex]
+        ? item.rpcUrls[item.activeRpcEndpointIndex]
+        : ''
     return item.chainId + ' ' + url
   }
 
@@ -213,8 +217,9 @@ class SettingsWalletNetworksList extends SettingsWalletNetworksListBase {
     }
     const chainId = this.selectedNetwork.chainId
     this.selectedNetwork = {}
-    this.browserProxy_.setDefaultNetwork(chainId, this.coin).
-      then((_success) => {
+    this.browserProxy_
+      .setDefaultNetwork(chainId, this.coin)
+      .then((_success) => {
         this.updateNetworks()
       })
     this.$$<CrActionMenuElement>('cr-action-menu')!.close()
@@ -237,10 +242,9 @@ class SettingsWalletNetworksList extends SettingsWalletNetworksListBase {
       return
     }
 
-    this.browserProxy_.removeChain(chainId, this.coin).
-      then((_success) => {
-        this.updateNetworks()
-      })
+    this.browserProxy_.removeChain(chainId, this.coin).then((_success) => {
+      this.updateNetworks()
+    })
   }
 
   private onResetActionTapped_(_event: Event) {
@@ -250,8 +254,8 @@ class SettingsWalletNetworksList extends SettingsWalletNetworksListBase {
     const chainId = this.selectedNetwork.chainId
     const chainName = this.selectedNetwork.chainName
     this.selectedNetwork = {}
-    this.$$<CrActionMenuElement>("cr-action-menu")!.close()
-    const message = this.i18n("walletResetNetworkConfirmation", chainName)
+    this.$$<CrActionMenuElement>('cr-action-menu')!.close()
+    const message = this.i18n('walletResetNetworkConfirmation', chainName)
     if (!window.confirm(message)) {
       return
     }
@@ -265,7 +269,7 @@ class SettingsWalletNetworksList extends SettingsWalletNetworksListBase {
     this.showAddWalletNetworkDialog_ = true
   }
 
-  private onItemDoubleClick(event: Event&{model: {item: NetworkInfo}}) {
+  private onItemDoubleClick(event: Event & { model: { item: NetworkInfo } }) {
     this.selectedNetwork = event.model.item
     this.showAddWalletNetworkDialog_ = true
   }
@@ -275,7 +279,7 @@ class SettingsWalletNetworksList extends SettingsWalletNetworksListBase {
   }
 
   private updateNetworks() {
-    this.browserProxy_.getNetworksList(this.coin).then(payload => {
+    this.browserProxy_.getNetworksList(this.coin).then((payload) => {
       if (!payload) {
         return
       }
@@ -294,28 +298,36 @@ class SettingsWalletNetworksList extends SettingsWalletNetworksListBase {
     this.updateNetworks()
   }
 
-  private onHideButtonClicked_(event: Event&{model: {item: NetworkInfo}}) {
+  private onHideButtonClicked_(
+    event: Event & { model: { item: NetworkInfo } },
+  ) {
     const chainId = event.model.item.chainId
     if (this.hiddenNetworks.includes(event.model.item.chainId)) {
-      this.browserProxy_.
-        removeHiddenNetwork(chainId, this.coin).then((_success) => {
+      this.browserProxy_
+        .removeHiddenNetwork(chainId, this.coin)
+        .then((_success) => {
           this.updateNetworks()
         })
     } else {
-      this.browserProxy_.
-        addHiddenNetwork(chainId, this.coin).then((_success) => {
+      this.browserProxy_
+        .addHiddenNetwork(chainId, this.coin)
+        .then((_success) => {
           this.updateNetworks()
-      })
+        })
     }
   }
 
-  private onNetworkMenuTapped_(event: Event&{model: {item: NetworkInfo}}) {
+  private onNetworkMenuTapped_(
+    event: Event & { model: { item: NetworkInfo } },
+  ) {
     this.selectedNetwork = event.model.item
-    this.isDefaultNetwork =
-      this.checkIsDefaultNetwork(this.selectedNetwork.chainId)
+    this.isDefaultNetwork = this.checkIsDefaultNetwork(
+      this.selectedNetwork.chainId,
+    )
     this.canRemoveNetwork = this.canRemoveNetwork_(this.selectedNetwork)
     this.canResetNetwork = this.canResetNetwork_(this.selectedNetwork)
-    this.$$<CrLazyRenderElement<CrActionMenuElement>>('#network-menu')!.get()
+    this.$$<CrLazyRenderElement<CrActionMenuElement>>('#network-menu')!
+      .get()
       .showAt(event.target as HTMLElement)
   }
 
@@ -329,5 +341,4 @@ class SettingsWalletNetworksList extends SettingsWalletNetworksListBase {
   }
 }
 
-customElements.define(
-  SettingsWalletNetworksList.is, SettingsWalletNetworksList)
+customElements.define(SettingsWalletNetworksList.is, SettingsWalletNetworksList)

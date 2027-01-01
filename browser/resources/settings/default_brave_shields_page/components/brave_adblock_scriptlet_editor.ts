@@ -17,7 +17,7 @@ import { loadTimeData } from '../../i18n_setup.js'
 import {
   Scriptlet,
   BraveAdblockBrowserProxyImpl,
-  ErrorCode
+  ErrorCode,
 } from '../brave_adblock_browser_proxy.js'
 
 interface AdblockScriptletEditor {
@@ -43,7 +43,7 @@ class AdblockScriptletEditor extends AdblockScriptletEditorBase {
       dialogTitle_: String,
       isScriptletValid_: Boolean,
       scriptletErrorMessage_: String,
-      scriptletName_: String
+      scriptletName_: String,
     }
   }
 
@@ -59,8 +59,8 @@ class AdblockScriptletEditor extends AdblockScriptletEditorBase {
   override ready() {
     super.ready()
     if (loadTimeData.getBoolean('shouldExposeElementsForTesting')) {
-      window.testing = window.testing || {};
-      window.testing[`adblockScriptletEditor`] = this.shadowRoot;
+      window.testing = window.testing || {}
+      window.testing[`adblockScriptletEditor`] = this.shadowRoot
     }
 
     this.originalScriptlet_ = { ...this.scriptlet }
@@ -92,17 +92,17 @@ class AdblockScriptletEditor extends AdblockScriptletEditorBase {
         break
       case ErrorCode.kAlreadyExists:
         this.scriptletErrorMessage_ = this.i18n(
-          'adblockCustomScriptletAlreadyExistsError'
+          'adblockCustomScriptletAlreadyExistsError',
         )
         break
       case ErrorCode.kInvalidName:
         this.scriptletErrorMessage_ = this.i18n(
-          'adblockCustomScriptletInvalidNameError'
+          'adblockCustomScriptletInvalidNameError',
         )
         break
       case ErrorCode.kNotFound:
         this.scriptletErrorMessage_ = this.i18n(
-          'adblockCustomScriptletNotFoundError'
+          'adblockCustomScriptletNotFoundError',
         )
         break
     }

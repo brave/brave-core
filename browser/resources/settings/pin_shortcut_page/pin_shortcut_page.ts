@@ -6,10 +6,10 @@
 import '../settings_shared.css.js'
 import '../settings_vars.css.js'
 
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
-import {WebUiListenerMixin} from '../web_ui_listener_mixin.js'
-import {SettingsPinShortcutPageBrowserProxyImpl} from './pin_shortcut_page_browser_proxy.js'
-import {getTemplate} from './pin_shortcut_page.html.js'
+import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import { WebUiListenerMixin } from '../web_ui_listener_mixin.js'
+import { SettingsPinShortcutPageBrowserProxyImpl } from './pin_shortcut_page_browser_proxy.js'
+import { getTemplate } from './pin_shortcut_page.html.js'
 
 const SettingsPinShortcutPageBase = WebUiListenerMixin(PolymerElement)
 
@@ -26,8 +26,8 @@ class SettingsPinShortcutPage extends SettingsPinShortcutPageBase {
     return {
       pinned_: {
         readOnly: false,
-        type: Boolean
-      }
+        type: Boolean,
+      },
     }
   }
 
@@ -41,8 +41,9 @@ class SettingsPinShortcutPage extends SettingsPinShortcutPageBase {
     this.pinned_ = false
 
     this.browserProxy_.checkShortcutPinState()
-    this.addWebUiListener('shortcut-pin-state-changed',
-      (pinned: boolean) => this.set('pinned_', pinned))
+    this.addWebUiListener('shortcut-pin-state-changed', (pinned: boolean) =>
+      this.set('pinned_', pinned),
+    )
   }
 
   onPinShortcutTap_() {

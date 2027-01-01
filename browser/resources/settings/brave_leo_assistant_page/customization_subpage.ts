@@ -3,34 +3,38 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { I18nMixin, I18nMixinInterface } from
-  'chrome://resources/cr_elements/i18n_mixin.js'
-import { PolymerElement } from
-  'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import {
+  I18nMixin,
+  I18nMixinInterface,
+} from 'chrome://resources/cr_elements/i18n_mixin.js'
+import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
 
-import {PrefServiceObserverMixin, PrefServiceObserverMixinInterface} from
-  '../pref_service_observer_mixin.js'
+import {
+  PrefServiceObserverMixin,
+  PrefServiceObserverMixinInterface,
+} from '../pref_service_observer_mixin.js'
 import { RouteObserverMixin, RouteObserverMixinInterface } from '../router.js'
 import { SettingsViewMixin } from '../settings_page/settings_view_mixin.js'
 import {
   Customizations,
-  CustomizationOperationError
+  CustomizationOperationError,
 } from '../customization_settings.mojom-webui.js'
-import {
-  MAX_MEMORY_RECORD_LENGTH
-} from '../ai_chat.mojom-webui.js'
+import { MAX_MEMORY_RECORD_LENGTH } from '../ai_chat.mojom-webui.js'
 import {
   BraveLeoAssistantBrowserProxy,
-  BraveLeoAssistantBrowserProxyImpl
+  BraveLeoAssistantBrowserProxyImpl,
 } from './brave_leo_assistant_browser_proxy.js'
 import { getTemplate } from './customization_subpage.html.js'
 import './memory_section.js'
 
-const BraveLeoCustomizationSubpageBase =
-    SettingsViewMixin(PrefServiceObserverMixin(I18nMixin(RouteObserverMixin(PolymerElement)))) as {
-      new (): PolymerElement & PrefServiceObserverMixinInterface & I18nMixinInterface &
-        RouteObserverMixinInterface
-    }
+const BraveLeoCustomizationSubpageBase = SettingsViewMixin(
+  PrefServiceObserverMixin(I18nMixin(RouteObserverMixin(PolymerElement))),
+) as {
+  new (): PolymerElement
+    & PrefServiceObserverMixinInterface
+    & I18nMixinInterface
+    & RouteObserverMixinInterface
+}
 
 class BraveLeoCustomizationSubpage extends BraveLeoCustomizationSubpageBase {
   static get is() {
@@ -82,13 +86,16 @@ class BraveLeoCustomizationSubpage extends BraveLeoCustomizationSubpageBase {
   declare otherInput_: string
   declare changesSaved_: boolean
   declare isSaveDisabled_: boolean
-  private declare userCustomizationEnabledPref_:
-    chrome.settingsPrivate.PrefObject<boolean> | undefined
+  declare private userCustomizationEnabledPref_:
+    | chrome.settingsPrivate.PrefObject<boolean>
+    | undefined
 
   override connectedCallback() {
     super.connectedCallback()
-    this.mirrorPref('brave.ai_chat.user_customization_enabled',
-                    'userCustomizationEnabledPref_')
+    this.mirrorPref(
+      'brave.ai_chat.user_customization_enabled',
+      'userCustomizationEnabledPref_',
+    )
   }
 
   override ready() {
@@ -109,14 +116,16 @@ class BraveLeoCustomizationSubpage extends BraveLeoCustomizationSubpageBase {
     callbackRouter.onCustomizationsChanged.addListener(
       (customizations: Customizations) => {
         this.updateInputValues_(customizations)
-      })
+      },
+    )
   }
 
   loadCustomizations_() {
     const handler = this.browserProxy_.getCustomizationSettingsHandler()
 
-    handler.getCustomizations().then(
-      (result: { customizations: Customizations }) => {
+    handler
+      .getCustomizations()
+      .then((result: { customizations: Customizations }) => {
         this.updateInputValues_(result.customizations)
       })
   }
@@ -139,8 +148,9 @@ class BraveLeoCustomizationSubpage extends BraveLeoCustomizationSubpageBase {
       other: this.otherInput_,
     }
 
-    handler.setCustomizations(customizations).then(
-      (result: { error: CustomizationOperationError | null }) => {
+    handler
+      .setCustomizations(customizations)
+      .then((result: { error: CustomizationOperationError | null }) => {
         if (result.error) {
           this.handleCustomizationError_(result.error)
         } else {
@@ -177,7 +187,7 @@ class BraveLeoCustomizationSubpage extends BraveLeoCustomizationSubpageBase {
       this.nameInput_,
       this.jobInput_,
       this.toneInput_,
-      this.otherInput_
+      this.otherInput_,
     )
   }
 
@@ -203,12 +213,14 @@ class BraveLeoCustomizationSubpage extends BraveLeoCustomizationSubpageBase {
     nameInput: string,
     jobInput: string,
     toneInput: string,
-    otherInput: string
+    otherInput: string,
   ): boolean {
-    return this.isTooLong(nameInput) ||
-           this.isTooLong(jobInput) ||
-           this.isTooLong(toneInput) ||
-           this.isTooLong(otherInput)
+    return (
+      this.isTooLong(nameInput)
+      || this.isTooLong(jobInput)
+      || this.isTooLong(toneInput)
+      || this.isTooLong(otherInput)
+    )
   }
 
   private getSaveButtonText_(changesSaved: boolean): string {
@@ -218,5 +230,7 @@ class BraveLeoCustomizationSubpage extends BraveLeoCustomizationSubpageBase {
   }
 }
 
-customElements.define(BraveLeoCustomizationSubpage.is,
-  BraveLeoCustomizationSubpage)
+customElements.define(
+  BraveLeoCustomizationSubpage.is,
+  BraveLeoCustomizationSubpage,
+)

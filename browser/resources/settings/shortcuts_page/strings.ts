@@ -4,7 +4,7 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import '$web-common/strings'
-import { ShortcutsStrings} from 'gen/components/grit/brave_components_webui_strings'
+import { ShortcutsStrings } from 'gen/components/grit/brave_components_webui_strings'
 
 declare global {
   interface Strings {

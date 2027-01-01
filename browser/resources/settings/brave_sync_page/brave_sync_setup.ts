@@ -3,13 +3,16 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
-import './brave_sync_code_dialog.js';
+import './brave_sync_code_dialog.js'
 
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
-import {I18nMixin, I18nMixinInterface} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {BaseMixin} from '../base_mixin.js'
-import {BraveSyncBrowserProxy} from './brave_sync_browser_proxy.js';
-import {getTemplate} from './brave_sync_setup.html.js'
+import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import {
+  I18nMixin,
+  I18nMixinInterface,
+} from 'chrome://resources/cr_elements/i18n_mixin.js'
+import { BaseMixin } from '../base_mixin.js'
+import { BraveSyncBrowserProxy } from './brave_sync_browser_proxy.js'
+import { getTemplate } from './brave_sync_setup.html.js'
 
 /**
  * @fileoverview
@@ -17,10 +20,11 @@ import {getTemplate} from './brave_sync_setup.html.js'
  * settings.
  */
 
-const SettingsBraveSyncSetupElementBase =
-  I18nMixin(BaseMixin(PolymerElement)) as {
-    new(): PolymerElement & I18nMixinInterface
-  }
+const SettingsBraveSyncSetupElementBase = I18nMixin(
+  BaseMixin(PolymerElement),
+) as {
+  new (): PolymerElement & I18nMixinInterface
+}
 
 export class SettingsBraveSyncSetupElement extends SettingsBraveSyncSetupElementBase {
   static get is() {
@@ -35,12 +39,12 @@ export class SettingsBraveSyncSetupElement extends SettingsBraveSyncSetupElement
     return {
       syncCode: {
         type: String,
-        notify: true
+        notify: true,
       },
       /**
-      * Sync code dialog type. Can only have 1 at a time, so use a single property.
-      * 'qr' | 'words' | 'input' | 'choose' | null
-      */
+       * Sync code dialog type. Can only have 1 at a time, so use a single property.
+       * 'qr' | 'words' | 'input' | 'choose' | null
+       */
       syncCodeDialogType: {
         type: String,
         notify: true,
@@ -56,23 +60,23 @@ export class SettingsBraveSyncSetupElement extends SettingsBraveSyncSetupElement
       syncCodeValidationError_: {
         type: String,
         value: '',
-      }
-    };
+      },
+    }
   }
 
-  private declare syncCode: string | undefined;
-  private declare syncCodeDialogType: 'qr' | 'words' | 'input' | 'choose' | null;
-  private declare isSubmittingSyncCode_: boolean;
-  private declare isGettingSyncCode_: boolean;
-  private declare syncCodeValidationError_: string;
+  declare private syncCode: string | undefined
+  declare private syncCodeDialogType: 'qr' | 'words' | 'input' | 'choose' | null
+  declare private isSubmittingSyncCode_: boolean
+  declare private isGettingSyncCode_: boolean
+  declare private syncCodeValidationError_: string
 
-  syncBrowserProxy_: BraveSyncBrowserProxy = BraveSyncBrowserProxy.getInstance();
+  syncBrowserProxy_: BraveSyncBrowserProxy = BraveSyncBrowserProxy.getInstance()
 
   async handleStartSyncChain_() {
     this.isGettingSyncCode_ = true
     const syncCode = await this.syncBrowserProxy_.getSyncCode()
     this.isGettingSyncCode_ = false
-    this.syncCode = syncCode;
+    this.syncCode = syncCode
     this.syncCodeDialogType = 'choose'
   }
 
@@ -100,7 +104,7 @@ export class SettingsBraveSyncSetupElement extends SettingsBraveSyncSetupElement
     try {
       success = await this.syncBrowserProxy_.setSyncCode(syncCodeToSubmit)
     } catch (e: unknown) {
-      this.syncCodeValidationError_ = (e as string)
+      this.syncCodeValidationError_ = e as string
       success = false
     }
     this.isSubmittingSyncCode_ = false
@@ -112,4 +116,6 @@ export class SettingsBraveSyncSetupElement extends SettingsBraveSyncSetupElement
 }
 
 customElements.define(
-  SettingsBraveSyncSetupElement.is, SettingsBraveSyncSetupElement)
+  SettingsBraveSyncSetupElement.is,
+  SettingsBraveSyncSetupElement,
+)

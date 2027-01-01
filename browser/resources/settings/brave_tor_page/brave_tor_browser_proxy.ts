@@ -3,7 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { sendWithPromise } from 'chrome://resources/js/cr.js';
+import { sendWithPromise } from 'chrome://resources/js/cr.js'
 
 export interface BridgesConfig {
   use_bridges: number
@@ -37,7 +37,7 @@ export interface BraveTorBrowserProxy {
 
 export class BraveTorBrowserProxyImpl implements BraveTorBrowserProxy {
   static getInstance() {
-    return instance || (instance = new BraveTorBrowserProxyImpl());
+    return instance || (instance = new BraveTorBrowserProxyImpl())
   }
 
   getBridgesConfig() {
@@ -54,7 +54,9 @@ export class BraveTorBrowserProxyImpl implements BraveTorBrowserProxy {
 
   resolveBridgesCaptcha(captcha: string) {
     return sendWithPromise<BridgesCaptchaResponse>(
-      'brave_tor.resolveBridgesCaptcha', captcha)
+      'brave_tor.resolveBridgesCaptcha',
+      captcha,
+    )
   }
 
   setTorEnabled(value: boolean) {
@@ -78,8 +80,11 @@ export class BraveTorBrowserProxyImpl implements BraveTorBrowserProxy {
   }
 
   enableSnowflakeExtension(enable: boolean) {
-    return sendWithPromise<boolean>('brave_tor.enableSnowflakeExtension', enable)
+    return sendWithPromise<boolean>(
+      'brave_tor.enableSnowflakeExtension',
+      enable,
+    )
   }
 }
 
-let instance: BraveTorBrowserProxy|null = null
+let instance: BraveTorBrowserProxy | null = null

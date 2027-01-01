@@ -9,9 +9,9 @@
 // enabled in the build.
 declare global {
   interface Window {
-    testing: Record<string, unknown>;
-    loadTimeData: unknown;
+    testing: Record<string, unknown>
+    loadTimeData: unknown
   }
 }
 
-export {};
+export {}

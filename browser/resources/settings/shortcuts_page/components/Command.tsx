@@ -52,7 +52,7 @@ const Row = styled.div`
 
 function Accelerator({
   commandId,
-  accelerator
+  accelerator,
 }: {
   commandId: number
   accelerator: CommandsMojo.Accelerator
@@ -60,22 +60,23 @@ function Accelerator({
   return (
     <Row>
       <Keys keys={stringToKeys(accelerator.keys)} />
-      {!accelerator.unmodifiable &&
+      {!accelerator.unmodifiable && (
         <RemoveButton
-          size="small"
-          kind="plain-faint"
+          size='small'
+          kind='plain-faint'
           onClick={() =>
             commandsCache.unassignAccelerator(commandId, accelerator.codes)
           }
         >
-          <Icon name="remove-circle-outline" />
-        </RemoveButton>}
+          <Icon name='remove-circle-outline' />
+        </RemoveButton>
+      )}
     </Row>
   )
 }
 
 export default function Command({
-  command
+  command,
 }: {
   command: CommandsMojo.Command
 }) {
@@ -86,21 +87,25 @@ export default function Command({
       <div>{command.name}</div>
       <Column>
         {command.accelerators.map((a, i) => (
-          <Accelerator key={i} commandId={command.id} accelerator={a} />
+          <Accelerator
+            key={i}
+            commandId={command.id}
+            accelerator={a}
+          />
         ))}
       </Column>
       {command.modified && (
         <Button
-          size="small"
-          kind="plain-faint"
+          size='small'
+          kind='plain-faint'
           onClick={() => commandsCache.reset(command.id)}
         >
           {getLocale(S.SHORTCUTS_PAGE_RESET_COMMAND)}
         </Button>
       )}
       <Button
-        size="small"
-        kind="plain"
+        size='small'
+        kind='plain'
         disabled={adding}
         onClick={() => setAdding(true)}
       >

@@ -3,11 +3,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import {html} from '//resources/lit/v3_0/lit.rollup.js'
-import {loadTimeData} from '//resources/js/load_time_data.js'
+import { html } from '//resources/lit/v3_0/lit.rollup.js'
+import { loadTimeData } from '//resources/js/load_time_data.js'
 
-import {BraveAccountSettingsStrings} from '../brave_components_webui_strings.js'
-import {SettingsBraveAccountPageElement} from './brave_account_page.js'
+import { BraveAccountSettingsStrings } from '../brave_components_webui_strings.js'
+import { SettingsBraveAccountPageElement } from './brave_account_page.js'
 
 export function getHtml(this: SettingsBraveAccountPageElement) {
   return html`<settings-subpage

@@ -3,8 +3,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import {sendWithPromise} from 'chrome://resources/js/cr.js'
-import {loadTimeData} from '../i18n_setup.js';
+import { sendWithPromise } from 'chrome://resources/js/cr.js'
+import { loadTimeData } from '../i18n_setup.js'
 
 export type ExtensionV2 = {
   id: string
@@ -15,7 +15,7 @@ export type ExtensionV2 = {
   enabled: boolean
 }
 
-export interface BraveDefaultExtensionsBrowserProxy  {
+export interface BraveDefaultExtensionsBrowserProxy {
   setWidevineEnabled(value: boolean): void
   setMediaRouterEnabled(value: boolean): void
   isWidevineEnabled(): Promise<boolean>
@@ -27,7 +27,9 @@ export interface BraveDefaultExtensionsBrowserProxy  {
   removeExtensionManifestV2(id: string): Promise<boolean>
 }
 
-export class BraveDefaultExtensionsBrowserProxyImpl implements BraveDefaultExtensionsBrowserProxy {
+export class BraveDefaultExtensionsBrowserProxyImpl
+  implements BraveDefaultExtensionsBrowserProxy
+{
   setMediaRouterEnabled(value: boolean) {
     chrome.send('setMediaRouterEnabled', [value])
   }
@@ -60,7 +62,7 @@ export class BraveDefaultExtensionsBrowserProxyImpl implements BraveDefaultExten
     return sendWithPromise<boolean>('enableExtensionManifestV2', id, enabled)
   }
 
-  removeExtensionManifestV2(id:string) {
+  removeExtensionManifestV2(id: string) {
     return sendWithPromise<boolean>('removeExtensionManifestV2', id)
   }
 
@@ -69,4 +71,4 @@ export class BraveDefaultExtensionsBrowserProxyImpl implements BraveDefaultExten
   }
 }
 
-let instance: BraveDefaultExtensionsBrowserProxy|null = null
+let instance: BraveDefaultExtensionsBrowserProxy | null = null

@@ -3,21 +3,20 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import {html, nothing} from '//resources/lit/v3_0/lit.rollup.js'
-import {loadTimeData} from '//resources/js/load_time_data.js'
+import { html, nothing } from '//resources/lit/v3_0/lit.rollup.js'
+import { loadTimeData } from '//resources/js/load_time_data.js'
 
 import '../brave_account_logged_out_row.js'
 import '../settings_page/settings_section.js'
-import {BraveAccountSettingsStrings} from '../brave_components_webui_strings.js'
-import {isLoggedOutWithoutVerification} from '../brave_account_compact_row.js'
-import {SettingsBraveAccountSectionElement} from './brave_account_section.js'
+import { BraveAccountSettingsStrings } from '../brave_components_webui_strings.js'
+import { isLoggedOutWithoutVerification } from '../brave_account_compact_row.js'
+import { SettingsBraveAccountSectionElement } from './brave_account_section.js'
 
 export function getHtml(this: SettingsBraveAccountSectionElement) {
   return html`${this.accountState_
     ? html`<settings-section
         page-title=${loadTimeData.getString(
-          BraveAccountSettingsStrings
-            .SETTINGS_BRAVE_ACCOUNT_GET_STARTED_SECTION_TITLE,
+          BraveAccountSettingsStrings.SETTINGS_BRAVE_ACCOUNT_GET_STARTED_SECTION_TITLE,
         )}
       >
         ${isLoggedOutWithoutVerification(this.accountState_)

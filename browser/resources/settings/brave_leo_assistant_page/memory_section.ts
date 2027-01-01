@@ -8,29 +8,32 @@ import 'chrome://resources/cr_elements/cr_dialog/cr_dialog.js'
 import 'chrome://resources/cr_elements/cr_input/cr_input.js'
 import 'chrome://resources/cr_elements/icons.html.js'
 
-import { I18nMixin, I18nMixinInterface } from
-  'chrome://resources/cr_elements/i18n_mixin.js'
-import { PolymerElement } from
-  'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import {
+  I18nMixin,
+  I18nMixinInterface,
+} from 'chrome://resources/cr_elements/i18n_mixin.js'
+import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
 
-import {PrefServiceObserverMixin, PrefServiceObserverMixinInterface} from
-  '../pref_service_observer_mixin.js'
+import {
+  PrefServiceObserverMixin,
+  PrefServiceObserverMixinInterface,
+} from '../pref_service_observer_mixin.js'
 import { BaseMixin, BaseMixinInterface } from '../base_mixin.js'
-import {
-  CustomizationOperationError
-} from '../customization_settings.mojom-webui.js'
-import {
-  MAX_MEMORY_RECORD_LENGTH
-} from '../ai_chat.mojom-webui.js'
+import { CustomizationOperationError } from '../customization_settings.mojom-webui.js'
+import { MAX_MEMORY_RECORD_LENGTH } from '../ai_chat.mojom-webui.js'
 import {
   BraveLeoAssistantBrowserProxy,
-  BraveLeoAssistantBrowserProxyImpl
+  BraveLeoAssistantBrowserProxyImpl,
 } from './brave_leo_assistant_browser_proxy.js'
 import { getTemplate } from './memory_section.html.js'
 
-const MemorySectionBase = PrefServiceObserverMixin(I18nMixin(BaseMixin(PolymerElement))) as {
-  new (): PolymerElement & PrefServiceObserverMixinInterface & I18nMixinInterface &
-    BaseMixinInterface
+const MemorySectionBase = PrefServiceObserverMixin(
+  I18nMixin(BaseMixin(PolymerElement)),
+) as {
+  new (): PolymerElement
+    & PrefServiceObserverMixinInterface
+    & I18nMixinInterface
+    & BaseMixinInterface
 }
 
 class MemorySection extends MemorySectionBase {
@@ -46,39 +49,42 @@ class MemorySection extends MemorySectionBase {
     return {
       memoriesList_: {
         type: Array,
-        value: []
+        value: [],
       },
-      editingMemoryItem_: { // holds the memory string being edited, or null
+      editingMemoryItem_: {
+        // holds the memory string being edited, or null
         type: String,
-        value: null
+        value: null,
       },
       showMemoryDialog_: {
         type: Boolean,
-        value: false
+        value: false,
       },
-      editingMemory_: {  // holds the current user input
+      editingMemory_: {
+        // holds the current user input
         type: String,
-        value: ''
+        value: '',
       },
       isMemoryInputValid_: {
         type: Boolean,
-        computed: 'computeMemoryInputValid_(editingMemory_)'
+        computed: 'computeMemoryInputValid_(editingMemory_)',
       },
       showDeleteDialog_: {
         type: Boolean,
-        value: false
+        value: false,
       },
-      deleteMemoryItem_: { // holds the memory string to delete, or null
+      deleteMemoryItem_: {
+        // holds the memory string to delete, or null
         type: String,
-        value: null
+        value: null,
       },
       showDeleteAllDialog_: {
         type: Boolean,
-        value: false
+        value: false,
       },
       searchQuery_: {
         type: String,
-        value: ''
+        value: '',
       },
       userMemoryEnabledPref_: Object,
     }
@@ -95,13 +101,16 @@ class MemorySection extends MemorySectionBase {
   declare deleteMemoryItem_: string | null
   declare showDeleteAllDialog_: boolean
   declare searchQuery_: string
-  private declare userMemoryEnabledPref_:
-    chrome.settingsPrivate.PrefObject<boolean> | undefined
+  declare private userMemoryEnabledPref_:
+    | chrome.settingsPrivate.PrefObject<boolean>
+    | undefined
 
   override connectedCallback() {
     super.connectedCallback()
-    this.mirrorPref('brave.ai_chat.user_memory_enabled',
-                    'userMemoryEnabledPref_')
+    this.mirrorPref(
+      'brave.ai_chat.user_memory_enabled',
+      'userMemoryEnabledPref_',
+    )
   }
 
   override ready() {
@@ -130,16 +139,18 @@ class MemorySection extends MemorySectionBase {
 
     if (!oldItem) {
       // Adding new memory
-      handler.addMemory(memoryItem).then(
-        (result: { error: CustomizationOperationError | null }) => {
+      handler
+        .addMemory(memoryItem)
+        .then((result: { error: CustomizationOperationError | null }) => {
           if (result.error) {
             this.handleMemoryError_(result.error)
           }
         })
     } else {
       // Editing existing memory
-      handler.editMemory(oldItem, memoryItem).then(
-        (result: { error: CustomizationOperationError | null }) => {
+      handler
+        .editMemory(oldItem, memoryItem)
+        .then((result: { error: CustomizationOperationError | null }) => {
           if (result.error) {
             this.handleMemoryError_(result.error)
           }
@@ -158,12 +169,12 @@ class MemorySection extends MemorySectionBase {
       // Should be rare, in theory it might happen if memory changes during
       // edit.
       case CustomizationOperationError.kNotFound:
-        console.error('Can\'t find the target memory to edit')
+        console.error("Can't find the target memory to edit")
         break
     }
   }
 
-  handleDelete_(e: { model: { item: string | null }}) {
+  handleDelete_(e: { model: { item: string | null } }) {
     this.deleteMemoryItem_ = e.model.item
     this.showDeleteDialog_ = true
   }
@@ -182,7 +193,7 @@ class MemorySection extends MemorySectionBase {
     this.deleteMemoryItem_ = null
   }
 
-  handleEdit_(e: { model: { item: string | null }}) {
+  handleEdit_(e: { model: { item: string | null } }) {
     this.editingMemoryItem_ = e.model.item
     this.editingMemory_ = e.model.item || ''
     this.showMemoryDialog_ = true
@@ -194,7 +205,7 @@ class MemorySection extends MemorySectionBase {
     this.showMemoryDialog_ = true
   }
 
-  private isTooLong(text: string) : boolean {
+  private isTooLong(text: string): boolean {
     return text.trim().length > MAX_MEMORY_RECORD_LENGTH
   }
 
@@ -259,9 +270,7 @@ class MemorySection extends MemorySectionBase {
     }
 
     const query = searchQuery.trim().toLowerCase()
-    return memoriesList.filter(memory =>
-      memory.toLowerCase().includes(query)
-    )
+    return memoriesList.filter((memory) => memory.toLowerCase().includes(query))
   }
 
   hasNoSearchResults_(memoriesList: string[], searchQuery: string): boolean {
@@ -281,10 +290,11 @@ class MemorySection extends MemorySectionBase {
 
   shouldShowMemories_(memoriesList: string[], searchQuery: string): boolean {
     // Show memories if we have memories AND we're not in the "no results" state
-    return this.hasMemories_(memoriesList) &&
-           !this.hasNoSearchResults_(memoriesList, searchQuery)
+    return (
+      this.hasMemories_(memoriesList)
+      && !this.hasNoSearchResults_(memoriesList, searchQuery)
+    )
   }
-
 }
 
 customElements.define(MemorySection.is, MemorySection)

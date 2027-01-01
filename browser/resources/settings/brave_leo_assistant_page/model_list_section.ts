@@ -22,11 +22,12 @@ import { OLLAMA_ENDPOINT } from '../ollama.mojom-webui.js'
 import { BraveLeoAssistantBrowserProxyImpl } from './brave_leo_assistant_browser_proxy.js'
 import type {
   BraveLeoAssistantBrowserProxy,
-  Model
+  Model,
 } from './brave_leo_assistant_browser_proxy.js'
 
-const ModelListSectionBase =
-  PrefServiceObserverMixin(I18nMixin(BaseMixin(SettingsViewMixin(PolymerElement))))
+const ModelListSectionBase = PrefServiceObserverMixin(
+  I18nMixin(BaseMixin(SettingsViewMixin(PolymerElement))),
+)
 
 class ModelListSection extends ModelListSectionBase {
   static get is() {
@@ -40,11 +41,11 @@ class ModelListSection extends ModelListSectionBase {
   static get properties() {
     return {
       customModelsList_: {
-        type: Array
+        type: Array,
       },
       isOllamaConnected_: {
         type: Boolean,
-        value: false
+        value: false,
       },
       ollamaFetchEnabledPref_: Object,
     }
@@ -54,13 +55,16 @@ class ModelListSection extends ModelListSectionBase {
     BraveLeoAssistantBrowserProxyImpl.getInstance()
   declare customModelsList_: Model[]
   declare isOllamaConnected_: boolean
-  private declare ollamaFetchEnabledPref_:
-    chrome.settingsPrivate.PrefObject<boolean> | undefined
+  declare private ollamaFetchEnabledPref_:
+    | chrome.settingsPrivate.PrefObject<boolean>
+    | undefined
 
   override connectedCallback() {
     super.connectedCallback()
-    this.mirrorPref('brave.ai_chat.ollama_fetch_enabled',
-                    'ollamaFetchEnabledPref_')
+    this.mirrorPref(
+      'brave.ai_chat.ollama_fetch_enabled',
+      'ollamaFetchEnabledPref_',
+    )
   }
 
   override ready() {
@@ -85,13 +89,13 @@ class ModelListSection extends ModelListSectionBase {
   override getAssociatedControlFor(childViewId: string): HTMLElement {
     switch (childViewId) {
       case 'add-model':
-        return this.shadowRoot!.querySelector('#addNewModel')!;
+        return this.shadowRoot!.querySelector('#addNewModel')!
       default:
         throw new Error(`Unknown child view id: ${childViewId}`)
     }
   }
 
-  handleDelete_(e: Event & {model: {index: number}}) {
+  handleDelete_(e: Event & { model: { index: number } }) {
     const messageText = this.i18n('braveLeoAssistantDeleteModelConfirmation')
     const shouldDeleteModel = confirm(messageText)
 
@@ -102,10 +106,10 @@ class ModelListSection extends ModelListSectionBase {
     this.browserProxy_.getSettingsHelper().deleteCustomModel(e.model.index)
   }
 
-  handleEdit_(e: Event & {model: {index: number}}) {
+  handleEdit_(e: Event & { model: { index: number } }) {
     Router.getInstance().navigateTo(
       routes.BRAVE_LEO_ADD_MODEL,
-      new URLSearchParams({index: String(e.model.index)})
+      new URLSearchParams({ index: String(e.model.index) }),
     )
   }
 
@@ -128,14 +132,16 @@ class ModelListSection extends ModelListSectionBase {
   }
 
   private isOllamaManagedModel_(
-      model: Model, ollamaSyncEnabled: boolean,
-      isOllamaConnected: boolean): boolean {
+    model: Model,
+    ollamaSyncEnabled: boolean,
+    isOllamaConnected: boolean,
+  ): boolean {
     // Only consider it managed if all three:
     // 1. It points to Ollama endpoint
     // 2. Ollama sync preference is enabled
     // 3. Ollama is actually connected
     const isOllamaEndpoint =
-        model.options.customModelOptions?.endpoint === OLLAMA_ENDPOINT
+      model.options.customModelOptions?.endpoint === OLLAMA_ENDPOINT
     return isOllamaEndpoint && ollamaSyncEnabled && isOllamaConnected
   }
 }

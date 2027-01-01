@@ -59,9 +59,6 @@ components/brave_wallet/resources/solana_web3_script.js
 # Ignore generated bots config output.
 /infra/config/generated/**/*.json
 
-# Ignore browser/resources sub folders that still need to be formatted
-/browser/resources/settings/
-
 # Ignore components folders with a lot of formatting issues
 /components/brave_new_tab_ui/
 /components/brave_rewards/resources/shared

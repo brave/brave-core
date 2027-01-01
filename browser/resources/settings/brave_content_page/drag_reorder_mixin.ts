@@ -105,7 +105,7 @@ export const DragReorderMixin = <T extends Constructor<I18nCrLitElement>>(
       return this.draggingId_ === id ? 'dragging' : ''
     }
 
-    dragReorderedItems_<T extends {id: string}>(items: T[]): T[] {
+    dragReorderedItems_<T extends { id: string }>(items: T[]): T[] {
       if (!this.previewOrder_) {
         return items
       }
@@ -155,7 +155,8 @@ export const DragReorderMixin = <T extends Constructor<I18nCrLitElement>>(
       const lastRow = rows[rows.length - 1]
       // Use row midpoints so both halves of a row are useful drop targets;
       // the area after the final row appends the item.
-      const after = !!row
+      const after =
+        !!row
         && e.clientY >= row.getBoundingClientRect().top + row.offsetHeight / 2
       const append =
         !!lastRow
@@ -210,9 +211,7 @@ export const DragReorderMixin = <T extends Constructor<I18nCrLitElement>>(
       const ids = this.previewOrder_ ?? this.getReorderableIds_()
       const draggingIndex = ids.indexOf(this.draggingId_ ?? '')
       const targetIndex = targetId ? ids.indexOf(targetId) : ids.length - 1
-      const insertionIndex = append
-        ? ids.length
-        : targetIndex + (after ? 1 : 0)
+      const insertionIndex = append ? ids.length : targetIndex + (after ? 1 : 0)
       // These positions leave the dragged item where it already is. Avoid
       // rerendering and animating when crossing either side of itself.
       if (
@@ -323,8 +322,7 @@ export const DragReorderMixin = <T extends Constructor<I18nCrLitElement>>(
     }
 
     private onDragHandleKeydown_(e: KeyboardEvent) {
-      const direction =
-        e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0
+      const direction = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0
       if (!direction) {
         return
       }
@@ -404,7 +402,7 @@ export interface DragReorderMixinInterface {
   /** Returns the CSS classes to apply to a row's outer element for drag
    * feedback (dragging / drag-over). */
   dragRowClass_(id: string): string
-  dragReorderedItems_<T extends {id: string}>(items: T[]): T[]
+  dragReorderedItems_<T extends { id: string }>(items: T[]): T[]
 
   /** Renders a row handle that supports pointer drag and arrow-key reordering. */
   dragHandleTemplate_(id: string): TemplateResult

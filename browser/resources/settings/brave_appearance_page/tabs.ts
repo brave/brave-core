@@ -6,23 +6,35 @@
 import '../settings_shared.css.js'
 import '../settings_vars.css.js'
 
-import {PrefServiceObserverMixin, PrefServiceObserverMixinInterface} from '../pref_service_observer_mixin.js';
-import {I18nMixin, I18nMixinInterface} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {WebUiListenerMixin, WebUiListenerMixinInterface} from '../web_ui_listener_mixin.js'
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
-import {OpenWindowProxyImpl} from 'chrome://resources/js/open_window_proxy.js';
-import {sendWithPromise} from 'chrome://resources/js/cr.js'
-import {assert} from 'chrome://resources/js/assert.js'
+import {
+  PrefServiceObserverMixin,
+  PrefServiceObserverMixinInterface,
+} from '../pref_service_observer_mixin.js'
+import {
+  I18nMixin,
+  I18nMixinInterface,
+} from 'chrome://resources/cr_elements/i18n_mixin.js'
+import {
+  WebUiListenerMixin,
+  WebUiListenerMixinInterface,
+} from '../web_ui_listener_mixin.js'
+import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import { OpenWindowProxyImpl } from 'chrome://resources/js/open_window_proxy.js'
+import { sendWithPromise } from 'chrome://resources/js/cr.js'
+import { assert } from 'chrome://resources/js/assert.js'
 
-import {SettingsToggleButtonElement} from '../controls/settings_toggle_button.js'
-import {loadTimeData} from '../i18n_setup.js'
+import { SettingsToggleButtonElement } from '../controls/settings_toggle_button.js'
+import { loadTimeData } from '../i18n_setup.js'
 
-import {getTemplate} from './tabs.html.js'
+import { getTemplate } from './tabs.html.js'
 
-const SettingsBraveAppearanceTabsElementBase =
-    WebUiListenerMixin(PrefServiceObserverMixin(I18nMixin(PolymerElement))) as {
-  new (): PolymerElement & I18nMixinInterface &
-      WebUiListenerMixinInterface & PrefServiceObserverMixinInterface
+const SettingsBraveAppearanceTabsElementBase = WebUiListenerMixin(
+  PrefServiceObserverMixin(I18nMixin(PolymerElement)),
+) as {
+  new (): PolymerElement
+    & I18nMixinInterface
+    & WebUiListenerMixinInterface
+    & PrefServiceObserverMixinInterface
 }
 
 type PrefObject<T> = chrome.settingsPrivate.PrefObject<T>
@@ -49,15 +61,21 @@ export class SettingsBraveAppearanceTabsElement extends SettingsBraveAppearanceT
             },
             {
               value: 1,
-              name: loadTimeData.getString('appearanceSettingsTabMinWidthMinimum'),
+              name: loadTimeData.getString(
+                'appearanceSettingsTabMinWidthMinimum',
+              ),
             },
             {
               value: 2,
-              name: loadTimeData.getString('appearanceSettingsTabMinWidthMedium'),
+              name: loadTimeData.getString(
+                'appearanceSettingsTabMinWidthMedium',
+              ),
             },
             {
               value: 3,
-              name: loadTimeData.getString('appearanceSettingsTabMinWidthLarge'),
+              name: loadTimeData.getString(
+                'appearanceSettingsTabMinWidthLarge',
+              ),
             },
             {
               value: 4,
@@ -73,19 +91,24 @@ export class SettingsBraveAppearanceTabsElement extends SettingsBraveAppearanceT
           return [
             {
               value: 1,
-              name: loadTimeData.getString('appearanceSettingsTabHoverModeCard')
+              name: loadTimeData.getString(
+                'appearanceSettingsTabHoverModeCard',
+              ),
             },
             {
               value: 2,
               name: loadTimeData.getString(
-                'appearanceSettingsTabHoverModeCardWithPreview')
+                'appearanceSettingsTabHoverModeCardWithPreview',
+              ),
             },
             {
               value: 0,
-              name: loadTimeData.getString('appearanceSettingsTabHoverModeTooltip')
-            }
+              name: loadTimeData.getString(
+                'appearanceSettingsTabHoverModeTooltip',
+              ),
+            },
           ]
-        }
+        },
       },
       verticalTabsToggleEnabled_: {
         type: Boolean,
@@ -109,8 +132,8 @@ export class SettingsBraveAppearanceTabsElement extends SettingsBraveAppearanceT
         readOnly: true,
         value() {
           return loadTimeData.getBoolean('isUpstreamVerticalTabsFeatureEnabled')
-              ? 'vertical_tabs.expand_on_hover'
-              : 'brave.tabs.vertical_tabs_floating_enabled'
+            ? 'vertical_tabs.expand_on_hover'
+            : 'brave.tabs.vertical_tabs_floating_enabled'
         },
       },
 
@@ -122,46 +145,56 @@ export class SettingsBraveAppearanceTabsElement extends SettingsBraveAppearanceT
         readOnly: true,
         value() {
           return loadTimeData.getBoolean('isUpstreamVerticalTabsFeatureEnabled')
-              ? 'vertical_tabs.enabled'
-              : 'brave.tabs.vertical_tabs_enabled'
+            ? 'vertical_tabs.enabled'
+            : 'brave.tabs.vertical_tabs_enabled'
         },
       },
     }
   }
 
   declare private tabMinWidthModes_: Array<{
-    value: number,
-    name: string,
-    hidden?: boolean,
+    value: number
+    name: string
+    hidden?: boolean
   }>
-  declare private tabTooltipModes_:
-      Array<{value: number, name: string}>
+  declare private tabTooltipModes_: Array<{ value: number; name: string }>
   declare private verticalTabsToggleEnabled_: boolean
-  declare private verticalTabsEnabledPref_: PrefObject<boolean>|undefined
+  declare private verticalTabsEnabledPref_: PrefObject<boolean> | undefined
   declare private verticalTabsHideCompletelyWhenCollapsedPref_:
-      PrefObject<boolean>|undefined
-  declare private verticalTabsShowToggleButtonPref_: PrefObject<boolean>|undefined
-  declare private scrollableHorizontalTabStripPref_: PrefObject<boolean>|undefined
+    | PrefObject<boolean>
+    | undefined
+  declare private verticalTabsShowToggleButtonPref_:
+    | PrefObject<boolean>
+    | undefined
+  declare private scrollableHorizontalTabStripPref_:
+    | PrefObject<boolean>
+    | undefined
   declare private floatingModePrefKey_: string
   declare private verticalTabsEnabledPrefKey_: string
 
   override connectedCallback() {
     super.connectedCallback()
     sendWithPromise<boolean>('getIsVerticalTabsToggleEnabled').then(
-        (enabled: boolean) => { this.verticalTabsToggleEnabled_ = enabled })
+      (enabled: boolean) => {
+        this.verticalTabsToggleEnabled_ = enabled
+      },
+    )
     this.addWebUiListener(
-        'vertical-tabs-toggle-enabled-changed',
-        (enabled: boolean) => { this.verticalTabsToggleEnabled_ = enabled })
+      'vertical-tabs-toggle-enabled-changed',
+      (enabled: boolean) => {
+        this.verticalTabsToggleEnabled_ = enabled
+      },
+    )
 
     this.mirrorPrefs({
       // Mirror based on which backend is active
       [this.verticalTabsEnabledPrefKey_]: 'verticalTabsEnabledPref_',
       'brave.tabs.vertical_tabs_hide_completely_when_collapsed':
-          'verticalTabsHideCompletelyWhenCollapsedPref_',
+        'verticalTabsHideCompletelyWhenCollapsedPref_',
       'brave.tabs.vertical_tabs_show_toggle_button':
-          'verticalTabsShowToggleButtonPref_',
+        'verticalTabsShowToggleButtonPref_',
       'brave.tabs.scrollable_horizontal_tab_strip':
-          'scrollableHorizontalTabStripPref_',
+        'scrollableHorizontalTabStripPref_',
     })
   }
 
@@ -185,15 +218,16 @@ export class SettingsBraveAppearanceTabsElement extends SettingsBraveAppearanceT
 
   private onDiscardRingTreatmentLearnMoreLinkClick_() {
     OpenWindowProxyImpl.getInstance().openUrl(
-      loadTimeData.getString('discardRingTreatmentLearnMoreUrl'));
+      loadTimeData.getString('discardRingTreatmentLearnMoreUrl'),
+    )
   }
 
   private isTreeTabsFlagEnabled() {
-    return loadTimeData.getBoolean('isTreeTabsFlagEnabled');
+    return loadTimeData.getBoolean('isTreeTabsFlagEnabled')
   }
 
   private isHideVerticalTabCompletelyFlagEnabled() {
-    return loadTimeData.getBoolean('isHideVerticalTabCompletelyFlagEnabled');
+    return loadTimeData.getBoolean('isHideVerticalTabCompletelyFlagEnabled')
   }
 
   private isUpstreamVerticalTabsFeatureEnabled_() {
@@ -205,9 +239,11 @@ export class SettingsBraveAppearanceTabsElement extends SettingsBraveAppearanceT
   // will show toggle button for everything_menu.pinned_to_tabstrip, and it'll
   // show "Show saved tab groups button" item
   private showEverythingMenuToggle_() {
-    return this.isUpstreamVerticalTabsFeatureEnabled_() &&
-        !loadTimeData.getBoolean('showOrganizerPanelEnabled') &&
-        loadTimeData.getBoolean('showEverythingMenuEnabled')
+    return (
+      this.isUpstreamVerticalTabsFeatureEnabled_()
+      && !loadTimeData.getBoolean('showOrganizerPanelEnabled')
+      && loadTimeData.getBoolean('showEverythingMenuEnabled')
+    )
   }
 
   // "Float on mouse over" (auto-expand on hover) is forced on, and its
@@ -216,15 +252,22 @@ export class SettingsBraveAppearanceTabsElement extends SettingsBraveAppearanceT
   // tab strip is fully hidden when collapsed, or because the toggle button
   // used to expand/collapse it is hidden.
   private shouldForceFloatOnMouseOver_(
-      hideCompletelyWhenCollapsed: boolean, showToggleButton: boolean) {
-    return (this.isHideVerticalTabCompletelyFlagEnabled() &&
-            hideCompletelyWhenCollapsed) ||
-        !showToggleButton
+    hideCompletelyWhenCollapsed: boolean,
+    showToggleButton: boolean,
+  ) {
+    return (
+      (this.isHideVerticalTabCompletelyFlagEnabled()
+        && hideCompletelyWhenCollapsed)
+      || !showToggleButton
+    )
   }
 
   private isScrollableHorizontalTabStripFlagEnabled() {
-    return loadTimeData.getBoolean('isScrollableHorizontalTabStripEnabled');
+    return loadTimeData.getBoolean('isScrollableHorizontalTabStripEnabled')
   }
 }
 
-customElements.define(SettingsBraveAppearanceTabsElement.is, SettingsBraveAppearanceTabsElement)
+customElements.define(
+  SettingsBraveAppearanceTabsElement.is,
+  SettingsBraveAppearanceTabsElement,
+)

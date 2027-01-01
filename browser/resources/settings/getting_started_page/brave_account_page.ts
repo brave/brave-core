@@ -3,12 +3,12 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import {CrLitElement} from '//resources/lit/v3_0/lit.rollup.js'
+import { CrLitElement } from '//resources/lit/v3_0/lit.rollup.js'
 
 import '../brave_account_row.js'
 import '../settings_page/settings_section.js'
 import '../settings_page/settings_subpage.js'
-import {getHtml} from './brave_account_page.html.js'
+import { getHtml } from './brave_account_page.html.js'
 
 export class SettingsBraveAccountPageElement extends CrLitElement {
   static get is() {
@@ -27,4 +27,6 @@ declare global {
 }
 
 customElements.define(
-    SettingsBraveAccountPageElement.is, SettingsBraveAccountPageElement)
+  SettingsBraveAccountPageElement.is,
+  SettingsBraveAccountPageElement,
+)

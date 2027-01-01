@@ -16,27 +16,28 @@ import './brave_sync_setup.js'
 
 import {
   StatusAction,
-  SyncBrowserProxyImpl
+  SyncBrowserProxyImpl,
 } from '/shared/settings/people_page/sync_browser_proxy.js'
 
-import {I18nMixin} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {assert} from 'chrome://resources/js/assert.js'
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import { I18nMixin } from 'chrome://resources/cr_elements/i18n_mixin.js'
+import { assert } from 'chrome://resources/js/assert.js'
+import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
 
-import {RouteObserverMixin, Router} from '../router.js'
+import { RouteObserverMixin, Router } from '../router.js'
 
 import {
   BraveSyncBrowserProxy,
-  BraveSyncStatus
+  BraveSyncStatus,
 } from './brave_sync_browser_proxy.js'
-import {SyncPrefs} from '/shared/settings/people_page/sync_browser_proxy.js';
+import { SyncPrefs } from '/shared/settings/people_page/sync_browser_proxy.js'
 
-import {getTemplate} from './brave_sync_subpage.html.js'
+import { getTemplate } from './brave_sync_subpage.html.js'
 
 type PageStatus = 'configure' | 'setup' | 'spinner'
 
-const SettingBraveSyncSubpageBase =
-  I18nMixin(RouteObserverMixin(PolymerElement))
+const SettingBraveSyncSubpageBase = I18nMixin(
+  RouteObserverMixin(PolymerElement),
+)
 
 class SettingBraveSyncSubpage extends SettingBraveSyncSubpageBase {
   static get is() {
@@ -82,13 +83,13 @@ class SettingBraveSyncSubpage extends SettingBraveSyncSubpageBase {
         computed: 'computeSyncDisabledByAdmin_(syncStatus.managed)',
       },
 
-      hasLockedSafeStorage_ : {
+      hasLockedSafeStorage_: {
         type: Boolean,
         value: false,
         computed: 'computeLockedSafeStorage_(syncStatus)',
       },
 
-      hasUnlockedSafeStorageCannotDecryptSeed_ : {
+      hasUnlockedSafeStorageCannotDecryptSeed_: {
         type: Boolean,
         value: false,
         computed: 'computeUnlockedSafeStorageCannotDecryptSeed_(syncStatus)',
@@ -97,23 +98,24 @@ class SettingBraveSyncSubpage extends SettingBraveSyncSubpageBase {
       syncSectionDisabled_: {
         type: Boolean,
         value: false,
-        computed: 'computeSyncSectionDisabled_(' +
-          'syncStatus.disabled, ' +
-          'syncStatus.hasError, syncStatus.statusAction, ' +
-          'syncPrefs.trustedVaultKeysRequired)',
+        computed:
+          'computeSyncSectionDisabled_('
+          + 'syncStatus.disabled, '
+          + 'syncStatus.hasError, syncStatus.statusAction, '
+          + 'syncPrefs.trustedVaultKeysRequired)',
       },
     }
   }
 
-  private declare pageStatus_: PageStatus
-  private declare syncPrefs: SyncPrefs | undefined
-  private declare syncStatus: BraveSyncStatus
-  private declare syncLabel: string
-  private declare syncCodeDialogType: 'qr' | 'words' | 'input' | 'choose' | null
-  private declare syncDisabledByAdmin_: boolean
-  private declare hasLockedSafeStorage_: boolean
-  private declare hasUnlockedSafeStorageCannotDecryptSeed_: boolean
-  private declare syncSectionDisabled_: boolean
+  declare private pageStatus_: PageStatus
+  declare private syncPrefs: SyncPrefs | undefined
+  declare private syncStatus: BraveSyncStatus
+  declare private syncLabel: string
+  declare private syncCodeDialogType: 'qr' | 'words' | 'input' | 'choose' | null
+  declare private syncDisabledByAdmin_: boolean
+  declare private hasLockedSafeStorage_: boolean
+  declare private hasUnlockedSafeStorageCannotDecryptSeed_: boolean
+  declare private syncSectionDisabled_: boolean
 
   private browserProxy_ = SyncBrowserProxyImpl.getInstance()
 
@@ -145,9 +147,7 @@ class SettingBraveSyncSubpage extends SettingBraveSyncSubpageBase {
   private setupSuccessful_: boolean = false
 
   static get observers() {
-    return [
-      'updatePageStatus_(syncStatus.*)'
-    ]
+    return ['updatePageStatus_(syncStatus.*)']
   }
 
   override currentRouteChanged() {
@@ -157,8 +157,9 @@ class SettingBraveSyncSubpage extends SettingBraveSyncSubpageBase {
       return
     }
 
-    if (router.getRoutes().BRAVE_SYNC_SETUP.
-      contains(router.getCurrentRoute())) {
+    if (
+      router.getRoutes().BRAVE_SYNC_SETUP.contains(router.getCurrentRoute())
+    ) {
       return
     }
 
@@ -175,8 +176,9 @@ class SettingBraveSyncSubpage extends SettingBraveSyncSubpageBase {
 
   override disconnectedCallback() {
     const router = Router.getInstance()
-    if (router.getRoutes().BRAVE_SYNC_SETUP.
-      contains(router.getCurrentRoute())) {
+    if (
+      router.getRoutes().BRAVE_SYNC_SETUP.contains(router.getCurrentRoute())
+    ) {
       this.onNavigateAwayFromPage_()
     }
 
@@ -198,14 +200,15 @@ class SettingBraveSyncSubpage extends SettingBraveSyncSubpageBase {
   }
 
   private computeSyncSectionDisabled_(): boolean {
-    return this.syncStatus !== undefined &&
-      (!!this.syncStatus.disabled ||
-       this.syncStatus.hasSyncWordsDecryptionError ||
-       (!!this.syncStatus.hasError &&
-        this.syncStatus.statusAction !==
-          StatusAction.ENTER_PASSPHRASE &&
-        this.syncStatus.statusAction !==
-          StatusAction.RETRIEVE_TRUSTED_VAULT_KEYS))
+    return (
+      this.syncStatus !== undefined
+      && (!!this.syncStatus.disabled
+        || this.syncStatus.hasSyncWordsDecryptionError
+        || (!!this.syncStatus.hasError
+          && this.syncStatus.statusAction !== StatusAction.ENTER_PASSPHRASE
+          && this.syncStatus.statusAction
+            !== StatusAction.RETRIEVE_TRUSTED_VAULT_KEYS))
+    )
   }
 
   private computeSyncDisabledByAdmin_(): boolean {
@@ -213,15 +216,19 @@ class SettingBraveSyncSubpage extends SettingBraveSyncSubpageBase {
   }
 
   private computeLockedSafeStorage_(): boolean {
-      return this.syncStatus &&
-        this.syncStatus.hasSyncWordsDecryptionError &&
-        !this.syncStatus.isOsEncryptionAvailable
+    return (
+      this.syncStatus
+      && this.syncStatus.hasSyncWordsDecryptionError
+      && !this.syncStatus.isOsEncryptionAvailable
+    )
   }
 
   private computeUnlockedSafeStorageCannotDecryptSeed_(): boolean {
-    return this.syncStatus &&
-      this.syncStatus.hasSyncWordsDecryptionError &&
-      this.syncStatus.isOsEncryptionAvailable
+    return (
+      this.syncStatus
+      && this.syncStatus.hasSyncWordsDecryptionError
+      && this.syncStatus.isOsEncryptionAvailable
+    )
   }
 
   private isStatus_(expectedPageStatus: PageStatus): boolean {
@@ -238,7 +245,7 @@ class SettingBraveSyncSubpage extends SettingBraveSyncSubpageBase {
     // Triggers push of prefs to our handler
     this.browserProxy_.didNavigateToSyncPage()
 
-    this.beforeunloadCallback_ = event => {
+    this.beforeunloadCallback_ = (event) => {
       // When the user tries to leave the sync setup, show the 'Leave site'
       // dialog.
       if (this.syncStatus && this.syncStatus.firstSetupInProgress) {
@@ -246,7 +253,8 @@ class SettingBraveSyncSubpage extends SettingBraveSyncSubpageBase {
         event.returnValue = false
 
         chrome.metricsPrivate.recordUserAction(
-          'Signin_Signin_AbortAdvancedSyncSettings')
+          'Signin_Signin_AbortAdvancedSyncSettings',
+        )
       }
     }
     window.addEventListener('beforeunload', this.beforeunloadCallback_)
@@ -305,5 +313,4 @@ class SettingBraveSyncSubpage extends SettingBraveSyncSubpageBase {
   }
 }
 
-customElements.define(
-  SettingBraveSyncSubpage.is, SettingBraveSyncSubpage)
+customElements.define(SettingBraveSyncSubpage.is, SettingBraveSyncSubpage)

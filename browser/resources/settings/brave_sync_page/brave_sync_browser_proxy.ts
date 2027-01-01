@@ -3,8 +3,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
-import {SyncStatus} from '/shared/settings/people_page/sync_browser_proxy.js';
-import {sendWithPromise} from 'chrome://resources/js/cr.js';
+import { SyncStatus } from '/shared/settings/people_page/sync_browser_proxy.js'
+import { sendWithPromise } from 'chrome://resources/js/cr.js'
 
 export type BraveDeviceInfo = {
   name: string
@@ -26,51 +26,51 @@ export interface BraveSyncStatus extends SyncStatus {
 
 export class BraveSyncBrowserProxy {
   getSyncCode(): Promise<string> {
-    return sendWithPromise('SyncSetupGetSyncCode');
+    return sendWithPromise('SyncSetupGetSyncCode')
   }
 
   getPureSyncCode(): Promise<string> {
-    return sendWithPromise('SyncSetupGetPureSyncCode');
+    return sendWithPromise('SyncSetupGetPureSyncCode')
   }
 
   getQRCode(syncCode: string): Promise<string> {
-    return sendWithPromise('SyncGetQRCode', syncCode);
+    return sendWithPromise('SyncGetQRCode', syncCode)
   }
 
   copySyncCodeToClipboard(syncCode: string): Promise<boolean> {
-    return sendWithPromise('SyncCopySyncCodeToClipboard', syncCode);
+    return sendWithPromise('SyncCopySyncCodeToClipboard', syncCode)
   }
 
   getDeviceList(): Promise<BraveDeviceInfo[]> {
-    return sendWithPromise('SyncGetDeviceList');
+    return sendWithPromise('SyncGetDeviceList')
   }
 
   setSyncCode(syncCode: string): Promise<boolean> {
-    return sendWithPromise('SyncSetupSetSyncCode', syncCode);
+    return sendWithPromise('SyncSetupSetSyncCode', syncCode)
   }
 
   resetSyncChain(): Promise<boolean> {
-    return sendWithPromise('SyncSetupReset');
+    return sendWithPromise('SyncSetupReset')
   }
 
   deleteDevice(deviceId: string): Promise<boolean> {
-    return sendWithPromise('SyncDeleteDevice', deviceId);
+    return sendWithPromise('SyncDeleteDevice', deviceId)
   }
 
   getSyncStatus(): Promise<BraveSyncStatus> {
-    return sendWithPromise('SyncSetupGetSyncStatus');
+    return sendWithPromise('SyncSetupGetSyncStatus')
   }
 
   permanentlyDeleteSyncAccount(): Promise<boolean> {
-    return sendWithPromise('SyncPermanentlyDeleteAccount');
+    return sendWithPromise('SyncPermanentlyDeleteAccount')
   }
 
   getWordsCount(syncCode: string): Promise<number> {
-    return sendWithPromise('SyncGetWordsCount', syncCode);
+    return sendWithPromise('SyncGetWordsCount', syncCode)
   }
   static getInstance() {
     return instance || (instance = new BraveSyncBrowserProxy())
   }
 }
 
-let instance: BraveSyncBrowserProxy|null = null
+let instance: BraveSyncBrowserProxy | null = null

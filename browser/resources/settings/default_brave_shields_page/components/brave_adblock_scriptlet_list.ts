@@ -19,13 +19,13 @@ import { loadTimeData } from '../../i18n_setup.js'
 import {
   Scriptlet,
   BraveAdblockBrowserProxyImpl,
-  ErrorCode
+  ErrorCode,
 } from '../brave_adblock_browser_proxy.js'
 
 import './brave_adblock_scriptlet_editor.js'
 
 const AdblockScriptletListBase = PrefServiceObserverMixin(
-  I18nMixin(BaseMixin(PolymerElement))
+  I18nMixin(BaseMixin(PolymerElement)),
 )
 
 class AdblockScriptletList extends AdblockScriptletListBase {
@@ -40,11 +40,11 @@ class AdblockScriptletList extends AdblockScriptletListBase {
   static get properties() {
     return {
       customScriptletsList_: {
-        type: Array
+        type: Array,
       },
       editingScriptlet_: Scriptlet,
       isEditing_: Boolean,
-      developerModePref_: Object
+      developerModePref_: Object,
     }
   }
 
@@ -65,8 +65,8 @@ class AdblockScriptletList extends AdblockScriptletListBase {
     super.ready()
 
     if (loadTimeData.getBoolean('shouldExposeElementsForTesting')) {
-      window.testing = window.testing || {};
-      window.testing[`adblockScriptletList`] = this.shadowRoot;
+      window.testing = window.testing || {}
+      window.testing[`adblockScriptletList`] = this.shadowRoot
     }
 
     this.isEditing_ = false
@@ -89,12 +89,12 @@ class AdblockScriptletList extends AdblockScriptletListBase {
     this.isEditing_ = true
   }
 
-  handleEdit_(e: Event & {model: {index: number}}) {
+  handleEdit_(e: Event & { model: { index: number } }) {
     this.editingScriptlet_ = this.customScriptletsList_[e.model.index]
     this.isEditing_ = true
   }
 
-  handleDelete_(e: Event & {model: {index: number}}) {
+  handleDelete_(e: Event & { model: { index: number } }) {
     if (!loadTimeData.getBoolean('shouldExposeElementsForTesting')) {
       const messageText = this.i18n('adblockCustomScriptletDeleteConfirmation')
       if (!confirm(messageText)) {

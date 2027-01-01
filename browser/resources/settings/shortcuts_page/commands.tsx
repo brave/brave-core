@@ -60,8 +60,9 @@ const SearchBox = styled.input`
   }
 
   &:focus-visible {
-    box-shadow: 0px 0px 0px 1.5px rgba(255, 255, 255, 0.5),
-    0px 0px 4px 2px #423eee;
+    box-shadow:
+      0px 0px 0px 1.5px rgba(255, 255, 255, 0.5),
+      0px 0px 4px 2px #423eee;
   }
 `
 
@@ -95,13 +96,13 @@ function App() {
 
   const filteredCommands = React.useMemo(
     () => Object.values(commands)?.filter((c) => match(filter, c)),
-    [filter, commands]
+    [filter, commands],
   )
   return (
     <Container>
       <CommandsContainer>
         <SearchContainer>
-          <SearchIcon name="search" />
+          <SearchIcon name='search' />
           <SearchBox
             placeholder={getLocale(S.SHORTCUTS_PAGE_SEARCH_PLACEHOLDER)}
             value={filter}
@@ -111,10 +112,16 @@ function App() {
           />
         </SearchContainer>
         {filteredCommands?.map((c) => (
-          <Command key={c.id} command={c} />
+          <Command
+            key={c.id}
+            command={c}
+          />
         ))}
       </CommandsContainer>
-      <Button kind="plain-faint" onClick={() => commandsCache.resetAll()}>
+      <Button
+        kind='plain-faint'
+        onClick={() => commandsCache.resetAll()}
+      >
         {getLocale(S.SHORTCUTS_PAGE_RESET_ALL)}
       </Button>
     </Container>
@@ -127,6 +134,6 @@ export const mount = (at: HTMLElement) => {
       <StyleSheetManager target={at}>
         <App />
       </StyleSheetManager>
-    </StyledComponentsProvider>
+    </StyledComponentsProvider>,
   )
 }

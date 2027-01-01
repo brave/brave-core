@@ -32,9 +32,9 @@ import '../privacy_page/do_not_track_toggle.js'
 const SettingsBravePersonalizationOptionsBase = WebUiListenerMixin(
   PrefServiceObserverMixin(PolymerElement),
 ) as {
-  new (): PolymerElement &
-    WebUiListenerMixinInterface &
-    PrefServiceObserverMixinInterface
+  new (): PolymerElement
+    & WebUiListenerMixinInterface
+    & PrefServiceObserverMixinInterface
 }
 
 export class SettingsBravePersonalizationOptions extends SettingsBravePersonalizationOptionsBase {
@@ -75,7 +75,10 @@ export class SettingsBravePersonalizationOptions extends SettingsBravePersonaliz
         type: Array,
         value: function () {
           return [
-            { value: 1, name: loadTimeData.getString('historyRetentionOneDay') },
+            {
+              value: 1,
+              name: loadTimeData.getString('historyRetentionOneDay'),
+            },
             {
               value: 7,
               name: loadTimeData.getString('historyRetentionOneWeek'),
@@ -151,14 +154,19 @@ export class SettingsBravePersonalizationOptions extends SettingsBravePersonaliz
         type: Array,
         value: function () {
           const options = [
-            { value: 0, name: loadTimeData.getString('onDeviceSpeechModelOff') },
+            {
+              value: 0,
+              name: loadTimeData.getString('onDeviceSpeechModelOff'),
+            },
             {
               value: 1,
               name: loadTimeData.getString('onDeviceSpeechModelEnglish'),
             },
           ]
           if (
-            loadTimeData.getBoolean('isOnDeviceSpeechMultilingualModelAvailable')
+            loadTimeData.getBoolean(
+              'isOnDeviceSpeechMultilingualModelAvailable',
+            )
           ) {
             options.push({
               value: 2,
@@ -229,8 +237,8 @@ export class SettingsBravePersonalizationOptions extends SettingsBravePersonaliz
   // comparing against it survives a reload of this page.
   shouldShowRestartSemanticHistorySearch_(enabled: boolean) {
     return (
-      enabled !=
-      loadTimeData.getBoolean('semanticHistorySearchEnabledAtStartup')
+      enabled
+      != loadTimeData.getBoolean('semanticHistorySearchEnabledAtStartup')
     )
   }
   // </if>

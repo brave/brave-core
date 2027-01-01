@@ -17,8 +17,10 @@ const Kbd = styled.div<{ large?: boolean; square?: boolean }>`
   border: 1px solid ${color.divider.subtle};
   border-radius: ${radius.m};
   padding: 4px 10px;
-  background: linear-gradient(180deg, #F6F7F9 0%, #FFFFFF 100%);
-  box-shadow: 0px 1px 0px rgba(0, 0, 0, 0.05), inset 0px 1px 0px #FFFFFF;
+  background: linear-gradient(180deg, #f6f7f9 0%, #ffffff 100%);
+  box-shadow:
+    0px 1px 0px rgba(0, 0, 0, 0.05),
+    inset 0px 1px 0px #ffffff;
   color: ${color.text.tertiary};
   text-transform: capitalize;
   text-shadow: 0px 1px 0px ${color.white};
@@ -28,27 +30,31 @@ const Kbd = styled.div<{ large?: boolean; square?: boolean }>`
   justify-content: center;
 
   ${(props) =>
-    props.square &&
-    css`
+    props.square
+    && css`
       aspect-ratio: 1;
     `}
 
   ${(props) =>
-    props.large &&
-    css`
+    props.large
+    && css`
       min-width: 32px;
       border-radius: ${radius.l};
       padding: ${spacing.xl};
       font: ${font.heading.h3};
-      box-shadow: 0px 2px 0px rgba(0, 0, 0, 0.05), inset 0px 1px 0px #ffffff;
+      box-shadow:
+        0px 2px 0px rgba(0, 0, 0, 0.05),
+        inset 0px 1px 0px #ffffff;
       background: linear-gradient(180deg, #f4f6f8 0%, #ffffff 100%);
     `}
 
     @media (prefers-color-scheme: dark) {
-      text-shadow: 0px 1px 0px ${color.black};
-      background: linear-gradient(180deg, #0A0D10 0%, #1A1C20 100%);
-      box-shadow: 0px 1px 0px rgba(0, 0, 0, 0.05), inset 0px 1px 0px rgba(255, 255, 255, 0.2);
-    }
+    text-shadow: 0px 1px 0px ${color.black};
+    background: linear-gradient(180deg, #0a0d10 0%, #1a1c20 100%);
+    box-shadow:
+      0px 1px 0px rgba(0, 0, 0, 0.05),
+      inset 0px 1px 0px rgba(255, 255, 255, 0.2);
+  }
 `
 
 const Padded = styled.span`
@@ -61,12 +67,12 @@ const keySymbols = {
   'Alt': <Padded>⌥</Padded>,
   'AltGr': <Padded>⌥</Padded>,
   'Control': <Padded>⌃</Padded>,
-  ' ': 'Space'
+  ' ': 'Space',
 }
 
 export default function Keys({
   keys,
-  large
+  large,
 }: {
   keys: string[]
   large?: boolean
@@ -74,7 +80,11 @@ export default function Keys({
   return (
     <>
       {keys.map((k, i) => (
-        <Kbd key={i} large={large} square={k.length <= 2 && k !== ' '}>
+        <Kbd
+          key={i}
+          large={large}
+          square={k.length <= 2 && k !== ' '}
+        >
           {keySymbols[k as keyof typeof keySymbols]}
           {k}
         </Kbd>

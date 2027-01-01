@@ -3,23 +3,26 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'chrome://resources/cr_elements/cr_view_manager/cr_view_manager.js';
-import '../settings_shared.css.js';
+import 'chrome://resources/cr_elements/cr_view_manager/cr_view_manager.js'
+import '../settings_shared.css.js'
 
-import type { CrViewManagerElement } from 'chrome://resources/cr_elements/cr_view_manager/cr_view_manager.js';
-import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
+import type { CrViewManagerElement } from 'chrome://resources/cr_elements/cr_view_manager/cr_view_manager.js'
+import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
 import { loadTimeData } from '../i18n_setup.js'
 
-import { PerformanceBrowserProxy, PerformanceBrowserProxyImpl } from '../performance_page/performance_browser_proxy.js'
+import {
+  PerformanceBrowserProxy,
+  PerformanceBrowserProxyImpl,
+} from '../performance_page/performance_browser_proxy.js'
 
-import { routes } from '../route.js';
-import { RouteObserverMixin, Router } from '../router.js';
-import type { Route } from '../router.js';
-import type { SettingsPlugin } from '../settings_main/settings_plugin.js';
-import { SearchableViewContainerMixin } from '../settings_page/searchable_view_container_mixin.js';
+import { routes } from '../route.js'
+import { RouteObserverMixin, Router } from '../router.js'
+import type { Route } from '../router.js'
+import type { SettingsPlugin } from '../settings_main/settings_plugin.js'
+import { SearchableViewContainerMixin } from '../settings_page/searchable_view_container_mixin.js'
 import { WebUiListenerMixin } from '../web_ui_listener_mixin.js'
 
-import { getTemplate } from './brave_system_page_index.html.js';
+import { getTemplate } from './brave_system_page_index.html.js'
 import * as BraveOriginMojom from '../brave_origin_settings.mojom-webui.js'
 
 // <if expr="enable_brave_vpn_wireguard">
@@ -30,36 +33,40 @@ import '../shortcuts_page/shortcuts_page.js'
 
 export interface SettingsBraveSystemPageIndexElement {
   $: {
-    viewManager: CrViewManagerElement,
-  };
+    viewManager: CrViewManagerElement
+  }
 }
 
-let initialHasBattery = false;
+let initialHasBattery = false
 const performanceBrowserProxy = PerformanceBrowserProxyImpl.getInstance()
 
 // Try and determine battery status when the file is loaded - if we don't then the first search won't find the battery section.
 performanceBrowserProxy.getDeviceHasBattery().then((hasBattery) => {
-  initialHasBattery = hasBattery;
+  initialHasBattery = hasBattery
 })
 
 const SettingsBraveExtensionsPageIndexElementBase =
-  SearchableViewContainerMixin(RouteObserverMixin(WebUiListenerMixin(PolymerElement)));
+  SearchableViewContainerMixin(
+    RouteObserverMixin(WebUiListenerMixin(PolymerElement)),
+  )
 
-export class SettingsBraveSystemPageIndexElement extends
-  SettingsBraveExtensionsPageIndexElementBase implements SettingsPlugin {
+export class SettingsBraveSystemPageIndexElement
+  extends SettingsBraveExtensionsPageIndexElementBase
+  implements SettingsPlugin
+{
   static get is() {
-    return 'settings-brave-system-page-index';
+    return 'settings-brave-system-page-index'
   }
 
   static get template() {
-    return getTemplate();
+    return getTemplate()
   }
 
   static get properties() {
     return {
       /**
-      * Used to hide battery settings section if the device has no battery
-      */
+       * Used to hide battery settings section if the device has no battery
+       */
       showBatterySettings_: {
         type: Boolean,
         value: false,
@@ -71,71 +78,77 @@ export class SettingsBraveSystemPageIndexElement extends
       // <if expr="enable_brave_vpn_wireguard">
       showVPNPage_: {
         type: Boolean,
-        value: () => loadTimeData.getBoolean('isBraveVPNEnabled')
+        value: () =>
+          loadTimeData.getBoolean('isBraveVPNEnabled')
           // <if expr="is_macosx">
-          && loadTimeData.getBoolean('isBraveVPNWireguardEnabledOnMac')
+          && loadTimeData.getBoolean('isBraveVPNWireguardEnabledOnMac'),
         // </if>
       },
       // </if>
       showOriginOnboarding_: {
         type: Boolean,
-        value: () => loadTimeData.getBoolean('isBraveOriginFeatureEnabled') &&
-                     !loadTimeData.getBoolean('isBraveOriginBrandedBuild'),
+        value: () =>
+          loadTimeData.getBoolean('isBraveOriginFeatureEnabled')
+          && !loadTimeData.getBoolean('isBraveOriginBrandedBuild'),
       },
-    };
+    }
   }
 
-  declare private showBatterySettings_: boolean;
-  declare private showShortcutsPage_: boolean;
-  declare private showOriginOnboarding_: boolean;
+  declare private showBatterySettings_: boolean
+  declare private showShortcutsPage_: boolean
+  declare private showOriginOnboarding_: boolean
 
   // <if expr="enable_brave_vpn_wireguard">
-  declare private showVPNPage_: boolean;
+  declare private showVPNPage_: boolean
   // </if>
 
-  private braveOriginHandler_:
-      BraveOriginMojom.BraveOriginSettingsHandlerRemote | null = null
+  private braveOriginHandler_: BraveOriginMojom.BraveOriginSettingsHandlerRemote | null =
+    null
   private boundOnVisibilityChange_: (() => void) | null = null
 
   constructor() {
-    super();
+    super()
 
-    this.addWebUiListener(
-      'device-has-battery-changed', this.hasBatteryChanged_)
+    this.addWebUiListener('device-has-battery-changed', this.hasBatteryChanged_)
     this.hasBatteryChanged_(initialHasBattery)
 
     // Note: In case the battery status is not known yet, try and fetch it again. This can happen if you load the page on a search for
     // 'battery'.
     if (!initialHasBattery) {
-      performanceBrowserProxy.getDeviceHasBattery().then(this.hasBatteryChanged_)
+      performanceBrowserProxy
+        .getDeviceHasBattery()
+        .then(this.hasBatteryChanged_)
     }
 
     // If Origin onboarding is enabled, check if the user has already purchased
     // and hide it if so.
     if (this.showOriginOnboarding_) {
       this.braveOriginHandler_ =
-          BraveOriginMojom.BraveOriginSettingsHandler.getRemote()
+        BraveOriginMojom.BraveOriginSettingsHandler.getRemote()
       this.checkOriginPurchaseState_()
 
       // Re-check when tab becomes visible (user may return from account page)
       this.boundOnVisibilityChange_ = this.onVisibilityChange_.bind(this)
-      document.addEventListener('visibilitychange',
-          this.boundOnVisibilityChange_)
+      document.addEventListener(
+        'visibilitychange',
+        this.boundOnVisibilityChange_,
+      )
     }
   }
 
   override disconnectedCallback() {
     super.disconnectedCallback()
     if (this.boundOnVisibilityChange_) {
-      document.removeEventListener('visibilitychange',
-          this.boundOnVisibilityChange_)
+      document.removeEventListener(
+        'visibilitychange',
+        this.boundOnVisibilityChange_,
+      )
       this.boundOnVisibilityChange_ = null
     }
   }
 
   private onVisibilityChange_() {
-    if (document.visibilityState === 'visible' &&
-        this.showOriginOnboarding_) {
+    if (document.visibilityState === 'visible' && this.showOriginOnboarding_) {
       this.checkOriginPurchaseState_()
     }
   }
@@ -144,8 +157,8 @@ export class SettingsBraveSystemPageIndexElement extends
     if (!this.braveOriginHandler_) {
       return
     }
-    const {isPurchased} =
-        await this.braveOriginHandler_.refreshPurchaseState()
+    const { isPurchased } =
+      await this.braveOriginHandler_.refreshPurchaseState()
     if (isPurchased && this.showOriginOnboarding_) {
       this.showOriginOnboarding_ = false
       this.showDefaultViews_()
@@ -153,14 +166,14 @@ export class SettingsBraveSystemPageIndexElement extends
   }
 
   private hasBatteryChanged_ = (hasBattery: boolean) => {
-    this.showBatterySettings_ = hasBattery;
+    this.showBatterySettings_ = hasBattery
 
     // If we get informed whether we have a battery while on the system page,
     // show the default views again to show/hide the battery section.
-    const currentRoute = Router.getInstance().currentRoute;
+    const currentRoute = Router.getInstance().currentRoute
     if (currentRoute === routes.SYSTEM || currentRoute === routes.BASIC) {
       queueMicrotask(() => {
-        this.showDefaultViews_();
+        this.showDefaultViews_()
       })
     }
   }
@@ -184,12 +197,12 @@ export class SettingsBraveSystemPageIndexElement extends
     }
 
     queueMicrotask(() => {
-      this.$.viewManager.switchViews(views, 'no-animation', 'no-animation');
-    });
+      this.$.viewManager.switchViews(views, 'no-animation', 'no-animation')
+    })
   }
 
   override currentRouteChanged(newRoute: Route, oldRoute?: Route) {
-    super.currentRouteChanged(newRoute, oldRoute);
+    super.currentRouteChanged(newRoute, oldRoute)
 
     // Need to wait for currentRouteChanged observers on child views to run
     // first, before switching views.
@@ -197,22 +210,27 @@ export class SettingsBraveSystemPageIndexElement extends
       switch (newRoute) {
         case routes.SYSTEM:
         case routes.BASIC:
-          this.showDefaultViews_();
-          break;
+          this.showDefaultViews_()
+          break
         case routes.SHORTCUTS:
           this.$.viewManager.switchView(
-            'shortcuts', 'no-animation', 'no-animation');
-          break;
+            'shortcuts',
+            'no-animation',
+            'no-animation',
+          )
+          break
       }
-    });
+    })
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'settings-brave-system-page-index': SettingsBraveSystemPageIndexElement;
+    'settings-brave-system-page-index': SettingsBraveSystemPageIndexElement
   }
 }
 
 customElements.define(
-  SettingsBraveSystemPageIndexElement.is, SettingsBraveSystemPageIndexElement);
+  SettingsBraveSystemPageIndexElement.is,
+  SettingsBraveSystemPageIndexElement,
+)

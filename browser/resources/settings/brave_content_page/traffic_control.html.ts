@@ -5,7 +5,11 @@
 
 import '//resources/cr_components/localized_link/localized_link.js'
 
-import { html, nothing, repeat } from 'chrome://resources/lit/v3_0/lit.rollup.js'
+import {
+  html,
+  nothing,
+  repeat,
+} from 'chrome://resources/lit/v3_0/lit.rollup.js'
 
 import { TrafficControlStrings } from '../brave_generated_resources_webui_strings.js'
 import { SettingsBraveContentTrafficControlElement } from './traffic_control.js'
@@ -54,7 +58,9 @@ export function getHtml(this: SettingsBraveContentTrafficControlElement) {
                         (item) => item.id,
                         (item) => html`
                           <div
-                            class="rule ${item.enabled ? '' : 'disabled'} ${this.dragRowClass_(item.id)}"
+                            class="rule ${item.enabled
+                              ? ''
+                              : 'disabled'} ${this.dragRowClass_(item.id)}"
                             data-drag-id="${item.id}"
                           >
                             <div class="rule-summary">

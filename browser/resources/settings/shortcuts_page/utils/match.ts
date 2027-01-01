@@ -17,7 +17,7 @@ export const match = (query: string, command: Command) => {
     .filter((k) => k)
   return command.accelerators.some((a) => {
     const acceleratorKeys = new Set(
-      stringToKeys(a.keys).map((k) => k.toUpperCase())
+      stringToKeys(a.keys).map((k) => k.toUpperCase()),
     )
     return keys.every((k) => acceleratorKeys.has(k))
   })

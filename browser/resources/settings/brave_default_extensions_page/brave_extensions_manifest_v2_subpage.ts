@@ -6,18 +6,22 @@
 import 'chrome://resources/cr_elements/cr_button/cr_button.js'
 import 'chrome://resources/cr_elements/icons.html.js'
 
-import {I18nMixin} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {WebUiListenerMixin} from '../web_ui_listener_mixin.js'
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import { I18nMixin } from 'chrome://resources/cr_elements/i18n_mixin.js'
+import { WebUiListenerMixin } from '../web_ui_listener_mixin.js'
+import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
 
-import {BaseMixin} from '../base_mixin.js'
-import {loadTimeData} from '../i18n_setup.js'
+import { BaseMixin } from '../base_mixin.js'
+import { loadTimeData } from '../i18n_setup.js'
 
-import {BraveDefaultExtensionsBrowserProxyImpl, ExtensionV2} from './brave_default_extensions_browser_proxy.js'
-import {getTemplate} from './brave_extensions_manifest_v2_subpage.html.js'
+import {
+  BraveDefaultExtensionsBrowserProxyImpl,
+  ExtensionV2,
+} from './brave_default_extensions_browser_proxy.js'
+import { getTemplate } from './brave_extensions_manifest_v2_subpage.html.js'
 
-const BraveExtensionsV2SubpageBase =
-  WebUiListenerMixin(I18nMixin(BaseMixin(PolymerElement)))
+const BraveExtensionsV2SubpageBase = WebUiListenerMixin(
+  I18nMixin(BaseMixin(PolymerElement)),
+)
 
 class BraveExtensionsV2Subpage extends BraveExtensionsV2SubpageBase {
   static get is() {
@@ -32,7 +36,7 @@ class BraveExtensionsV2Subpage extends BraveExtensionsV2SubpageBase {
     return {
       braveV2Extensions_: {
         type: Array,
-        value: []
+        value: [],
       },
       showErrorToast_: {
         type: Boolean,
@@ -53,16 +57,17 @@ class BraveExtensionsV2Subpage extends BraveExtensionsV2SubpageBase {
     super.ready()
 
     if (!loadTimeData.getBoolean('extensionsManifestV2Feature')) {
-      return;
+      return
     }
 
     if (loadTimeData.getBoolean('shouldExposeElementsForTesting')) {
-      window.testing = window.testing || {};
-      window.testing[`extensionsV2Subpage`] = this.shadowRoot;
+      window.testing = window.testing || {}
+      window.testing[`extensionsV2Subpage`] = this.shadowRoot
     }
 
-    this.addWebUiListener('brave-extension-manifest-v2-changed',
-      () => { this.onExtensionV2Changed_() })
+    this.addWebUiListener('brave-extension-manifest-v2-changed', () => {
+      this.onExtensionV2Changed_()
+    })
     this.getExtensions_()
   }
 
@@ -81,7 +86,7 @@ class BraveExtensionsV2Subpage extends BraveExtensionsV2SubpageBase {
 
     const target = e.target as HTMLInputElement
     this.closeToast_()
-    this.installInProgress_ = target.checked;
+    this.installInProgress_ = target.checked
     this.browserProxy_
       .enableExtensionManifestV2(target.id, target.checked)
       .catch((reason: string) => {

@@ -9,7 +9,7 @@ export class Scriptlet {
   name: string
 
   kind: object = {
-    mime: 'application/javascript'
+    mime: 'application/javascript',
   }
 
   content: string
@@ -55,8 +55,10 @@ export interface BraveAdblockBrowserProxy {
   viewSubscription: (url: string) => void
   getCustomScriptlets: () => Promise<Scriptlet[]>
   addCustomScriptlet: (scriptlet: Scriptlet) => Promise<ErrorCode>
-  updateCustomScriptlet: (name: string, scriptlet: Scriptlet) =>
-    Promise<ErrorCode>
+  updateCustomScriptlet: (
+    name: string,
+    scriptlet: Scriptlet,
+  ) => Promise<ErrorCode>
   removeCustomScriptlet: (name: string) => Promise<ErrorCode>
   addWebUiListener: (eventName: string, callback: Function) => void
 }
@@ -66,51 +68,53 @@ export class BraveAdblockBrowserProxyImpl implements BraveAdblockBrowserProxy {
     return instance || (instance = new BraveAdblockBrowserProxyImpl())
   }
 
-  getRegionalLists () {
+  getRegionalLists() {
     return sendWithPromise<FilterList[]>('brave_adblock.getRegionalLists')
   }
 
-  enableFilterList (uuid: string, enabled: boolean) {
+  enableFilterList(uuid: string, enabled: boolean) {
     chrome.send('brave_adblock.enableFilterList', [uuid, enabled])
   }
 
-  updateFilterLists () {
+  updateFilterLists() {
     return sendWithPromise<boolean>('brave_adblock.updateFilterLists')
   }
 
-  getCustomFilters () {
+  getCustomFilters() {
     return sendWithPromise<string>('brave_adblock.getCustomFilters')
   }
 
-  updateCustomFilters (value: string) {
+  updateCustomFilters(value: string) {
     chrome.send('brave_adblock.updateCustomFilters', [value])
   }
 
-  getListSubscriptions () {
-    return sendWithPromise<SubscriptionInfo[]>('brave_adblock.getListSubscriptions')
+  getListSubscriptions() {
+    return sendWithPromise<SubscriptionInfo[]>(
+      'brave_adblock.getListSubscriptions',
+    )
   }
 
-  setSubscriptionEnabled (url: string, enabled: boolean) {
+  setSubscriptionEnabled(url: string, enabled: boolean) {
     chrome.send('brave_adblock.setSubscriptionEnabled', [url, enabled])
   }
 
-  addSubscription (url: string) {
+  addSubscription(url: string) {
     chrome.send('brave_adblock.addSubscription', [url])
   }
 
-  updateSubscription (url: string) {
+  updateSubscription(url: string) {
     chrome.send('brave_adblock.updateSubscription', [url])
   }
 
-  deleteSubscription (url: string) {
+  deleteSubscription(url: string) {
     chrome.send('brave_adblock.deleteSubscription', [url])
   }
 
-  viewSubscription (url: string) {
+  viewSubscription(url: string) {
     chrome.send('brave_adblock.viewSubscription', [url])
   }
 
-  getCustomScriptlets () {
+  getCustomScriptlets() {
     return sendWithPromise<Scriptlet[]>('brave_adblock.getCustomScriptlets')
       .then((scriptlets) => {
         for (const scriptlet of scriptlets) {
@@ -123,27 +127,35 @@ export class BraveAdblockBrowserProxyImpl implements BraveAdblockBrowserProxy {
       })
   }
 
-  addCustomScriptlet (scriptlet: Scriptlet) {
-    scriptlet.content = this.utf8ToBase64_(scriptlet.content)
-    return sendWithPromise<ErrorCode>('brave_adblock.addCustomScriptlet', scriptlet)
-  }
-
-  updateCustomScriptlet (name: string, scriptlet: Scriptlet) {
+  addCustomScriptlet(scriptlet: Scriptlet) {
     scriptlet.content = this.utf8ToBase64_(scriptlet.content)
     return sendWithPromise<ErrorCode>(
-      'brave_adblock.updateCustomScriptlet', name, scriptlet
+      'brave_adblock.addCustomScriptlet',
+      scriptlet,
     )
   }
 
-  removeCustomScriptlet (name: string) {
-    return sendWithPromise<ErrorCode>('brave_adblock.removeCustomScriptlet', name)
+  updateCustomScriptlet(name: string, scriptlet: Scriptlet) {
+    scriptlet.content = this.utf8ToBase64_(scriptlet.content)
+    return sendWithPromise<ErrorCode>(
+      'brave_adblock.updateCustomScriptlet',
+      name,
+      scriptlet,
+    )
   }
 
-  addWebUiListener (eventName: string, callback: Function) {
+  removeCustomScriptlet(name: string) {
+    return sendWithPromise<ErrorCode>(
+      'brave_adblock.removeCustomScriptlet',
+      name,
+    )
+  }
+
+  addWebUiListener(eventName: string, callback: Function) {
     addWebUiListener(eventName, callback)
   }
 
-  private utf8ToBase64_ (str: string) {
+  private utf8ToBase64_(str: string) {
     const uint8Array = new TextEncoder().encode(str)
     let binaryString = ''
     const chunkSize = 1024
@@ -152,12 +164,12 @@ export class BraveAdblockBrowserProxyImpl implements BraveAdblockBrowserProxy {
       binaryString += String.fromCharCode(...chunk)
     }
     const base64String = btoa(binaryString)
-    // Replace with uint8Array.toBase64() when TypeScript adds support for 
+    // Replace with uint8Array.toBase64() when TypeScript adds support for
     // toBase64 method.
     return base64String
   }
 
-  private base64ToUtf8_ (base64: string) {
+  private base64ToUtf8_(base64: string) {
     const binaryString = atob(base64)
     const bytes = new Uint8Array(binaryString.length)
     for (let i = 0; i < binaryString.length; i++) {
@@ -167,4 +179,4 @@ export class BraveAdblockBrowserProxyImpl implements BraveAdblockBrowserProxy {
   }
 }
 
-let instance: BraveAdblockBrowserProxy|null = null
+let instance: BraveAdblockBrowserProxy | null = null

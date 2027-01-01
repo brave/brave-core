@@ -3,16 +3,25 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'chrome://resources/cr_elements/cr_button/cr_button.js';
-import 'chrome://resources/cr_elements/cr_icon_button/cr_icon_button.js';
+import 'chrome://resources/cr_elements/cr_button/cr_button.js'
+import 'chrome://resources/cr_elements/cr_icon_button/cr_icon_button.js'
 
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
-import {BaseMixin} from '../base_mixin.js'
-import {getTemplate} from './brave_vpn_page.html.js'
-import {WebUiListenerMixin, WebUiListenerMixinInterface} from '../web_ui_listener_mixin.js';
-import {BraveVPNBrowserProxy, BraveVPNBrowserProxyImpl} from './brave_vpn_browser_proxy.js';
-import {I18nMixin, I18nMixinInterface} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {SettingsToggleButtonElement} from '../controls/settings_toggle_button.js'
+import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import { BaseMixin } from '../base_mixin.js'
+import { getTemplate } from './brave_vpn_page.html.js'
+import {
+  WebUiListenerMixin,
+  WebUiListenerMixinInterface,
+} from '../web_ui_listener_mixin.js'
+import {
+  BraveVPNBrowserProxy,
+  BraveVPNBrowserProxyImpl,
+} from './brave_vpn_browser_proxy.js'
+import {
+  I18nMixin,
+  I18nMixinInterface,
+} from 'chrome://resources/cr_elements/i18n_mixin.js'
+import { SettingsToggleButtonElement } from '../controls/settings_toggle_button.js'
 
 export interface SettingsBraveVpnPageElement {
   $: {
@@ -22,21 +31,17 @@ export interface SettingsBraveVpnPageElement {
   }
 }
 
-const SettingsBraveVpnPageElementBase =
-  BaseMixin(I18nMixin(WebUiListenerMixin(
-    PolymerElement))) as {
-    new(): PolymerElement &
-           WebUiListenerMixinInterface &
-           I18nMixinInterface
-  }
+const SettingsBraveVpnPageElementBase = BaseMixin(
+  I18nMixin(WebUiListenerMixin(PolymerElement)),
+) as {
+  new (): PolymerElement & WebUiListenerMixinInterface & I18nMixinInterface
+}
 
 /**
  * 'settings-brave-vpn-page' is the settings page containing
  * brave's vpn features.
  */
-export class SettingsBraveVpnPageElement
-    extends SettingsBraveVpnPageElementBase {
-
+export class SettingsBraveVpnPageElement extends SettingsBraveVpnPageElementBase {
   static get is() {
     return 'settings-brave-vpn-page'
   }
@@ -48,25 +53,28 @@ export class SettingsBraveVpnPageElement
   static get properties() {
     return {
       // <if expr="is_win">
-      showInSystemTray_: Boolean
+      showInSystemTray_: Boolean,
       // </if>
     }
   }
 
-  private toggleWireguardSubLabel_: String;
-  private braveVpnConnected_: Boolean = false;
+  private toggleWireguardSubLabel_: String
+  private braveVpnConnected_: Boolean = false
   // <if expr="is_win">
-  declare showInSystemTray_: boolean;
+  declare showInSystemTray_: boolean
   // </if>
   private vpnBrowserProxy_: BraveVPNBrowserProxy =
-    BraveVPNBrowserProxyImpl.getInstance();
+    BraveVPNBrowserProxyImpl.getInstance()
 
   override ready() {
-    super.ready();
-    this.addWebUiListener('brave-vpn-state-change',
-      this.onVpnStateChange.bind(this))
+    super.ready()
+    this.addWebUiListener(
+      'brave-vpn-state-change',
+      this.onVpnStateChange.bind(this),
+    )
     // <if expr="is_win">
-    this.vpnBrowserProxy_.isBraveVpnConnected()
+    this.vpnBrowserProxy_
+      .isBraveVpnConnected()
       .then(this.onVpnStateChange.bind(this))
     this.vpnBrowserProxy_.showInSystemTray().then((enabled: boolean) => {
       this.showInSystemTray_ = enabled
@@ -80,15 +88,17 @@ export class SettingsBraveVpnPageElement
   }
 
   // <if expr="is_win">
-  onToggleShowInSystemTrayChange_ () {
-    this.vpnBrowserProxy_.
-      setShowInSystemTray(this.$.toggleShowInSystemTray.checked)
+  onToggleShowInSystemTrayChange_() {
+    this.vpnBrowserProxy_.setShowInSystemTray(
+      this.$.toggleShowInSystemTray.checked,
+    )
   }
   // </if>
 
   private updateState() {
-    this.toggleWireguardSubLabel_ = this.braveVpnConnected_ ?
-      this.i18n('sublabelVpnConnected') : ''
+    this.toggleWireguardSubLabel_ = this.braveVpnConnected_
+      ? this.i18n('sublabelVpnConnected')
+      : ''
   }
 }
 
@@ -99,4 +109,6 @@ declare global {
 }
 
 customElements.define(
-  SettingsBraveVpnPageElement.is, SettingsBraveVpnPageElement)
+  SettingsBraveVpnPageElement.is,
+  SettingsBraveVpnPageElement,
+)

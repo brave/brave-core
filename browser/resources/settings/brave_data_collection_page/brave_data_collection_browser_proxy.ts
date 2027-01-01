@@ -3,9 +3,9 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import {sendWithPromise} from 'chrome://resources/js/cr.js'
+import { sendWithPromise } from 'chrome://resources/js/cr.js'
 
-import {MetricsReporting} from '../privacy_page/privacy_page_browser_proxy.js'
+import { MetricsReporting } from '../privacy_page/privacy_page_browser_proxy.js'
 
 export interface BraveDataCollectionBrowserProxy {
   getP3AEnabled: () => Promise<boolean>
@@ -17,7 +17,7 @@ export interface BraveDataCollectionBrowserProxy {
 }
 
 export class BraveDataCollectionBrowserProxyImpl
-implements BraveDataCollectionBrowserProxy
+  implements BraveDataCollectionBrowserProxy
 {
   static getInstance() {
     return instance || (instance = new BraveDataCollectionBrowserProxyImpl())
@@ -48,4 +48,4 @@ implements BraveDataCollectionBrowserProxy
   }
 }
 
-let instance: BraveDataCollectionBrowserProxy|null = null
+let instance: BraveDataCollectionBrowserProxy | null = null

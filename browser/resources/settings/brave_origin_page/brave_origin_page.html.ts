@@ -12,7 +12,9 @@ export function getHtml(this: SettingsBraveOriginPageElement) {
     ${this.isPurchased_
       ? html`
           <div
-            class="${this.getOriginRestartPaddingClass_(this.showRestartToast_)}"
+            class="${this.getOriginRestartPaddingClass_(
+              this.showRestartToast_,
+            )}"
             @policy-value-changed="${this.onPolicyValueChanged_}"
           >
             <settings-section

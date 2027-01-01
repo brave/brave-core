@@ -42,8 +42,9 @@ export class SettingsBraveContentContainersIconElement extends CrLitElement {
 
   static override get properties() {
     return {
-      icon: {type: Number}, backgroundColor: {type: String},
-          selected: {type: Boolean},
+      icon: { type: Number },
+      backgroundColor: { type: String },
+      selected: { type: Boolean },
     }
   }
 

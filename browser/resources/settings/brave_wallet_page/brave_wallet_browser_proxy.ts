@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import {sendWithPromise} from 'chrome://resources/js/cr.js'
+import { sendWithPromise } from 'chrome://resources/js/cr.js'
 
 export type Currency = {
   symbol: string
@@ -68,7 +68,7 @@ export interface BraveWalletBrowserProxy {
 }
 
 export class BraveWalletBrowserProxyImpl implements BraveWalletBrowserProxy {
-  resetWallet () {
+  resetWallet() {
     chrome.send('resetWallet', [])
   }
 
@@ -76,47 +76,47 @@ export class BraveWalletBrowserProxyImpl implements BraveWalletBrowserProxy {
     chrome.send('resetZCashSyncState')
   }
 
-  resetTransactionInfo () {
+  resetTransactionInfo() {
     chrome.send('resetTransactionInfo', [])
   }
 
-  getNetworksList (coin: number) {
+  getNetworksList(coin: number) {
     return sendWithPromise<NetworksList>('getNetworksList', coin)
   }
 
-  getPrepopulatedNetworksList () {
+  getPrepopulatedNetworksList() {
     return sendWithPromise<NetworkInfo[]>('getPrepopulatedNetworksList')
   }
 
-  setDefaultNetwork (chainId: string, coin: number) {
+  setDefaultNetwork(chainId: string, coin: number) {
     return sendWithPromise<boolean>('setDefaultNetwork', chainId, coin)
   }
 
-  removeChain (chainId: string, coin: number) {
+  removeChain(chainId: string, coin: number) {
     return sendWithPromise<boolean>('removeChain', chainId, coin)
   }
 
-  resetChain (chainId: string, coin: number) {
+  resetChain(chainId: string, coin: number) {
     return sendWithPromise<boolean>('resetChain', chainId, coin)
   }
 
-  addChain (payload: NetworkInfo) {
+  addChain(payload: NetworkInfo) {
     return sendWithPromise<[boolean, string]>('addChain', payload)
   }
 
-  addHiddenNetwork (chainId: string, coin: number) {
+  addHiddenNetwork(chainId: string, coin: number) {
     return sendWithPromise<boolean>('addHiddenNetwork', chainId, coin)
   }
 
-  removeHiddenNetwork (chainId: string, coin: number) {
+  removeHiddenNetwork(chainId: string, coin: number) {
     return sendWithPromise<boolean>('removeHiddenNetwork', chainId, coin)
   }
 
-  getWeb3ProviderList () {
+  getWeb3ProviderList() {
     return sendWithPromise<string>('getWeb3ProviderList')
   }
 
-  getAutoLockMinutes () {
+  getAutoLockMinutes() {
     return sendWithPromise<number>('getAutoLockMinutes')
   }
 
@@ -153,7 +153,9 @@ export class BraveWalletBrowserProxyImpl implements BraveWalletBrowserProxy {
   }
 
   getTransactionSimulationOptInStatusOptions() {
-    return sendWithPromise<Option[]>('getTransactionSimulationOptInStatusOptions')
+    return sendWithPromise<Option[]>(
+      'getTransactionSimulationOptInStatusOptions',
+    )
   }
 
   isTransactionSimulationsFeatureEnabled() {
@@ -173,4 +175,4 @@ export class BraveWalletBrowserProxyImpl implements BraveWalletBrowserProxy {
   }
 }
 
-let instance: BraveWalletBrowserProxy|null = null
+let instance: BraveWalletBrowserProxy | null = null

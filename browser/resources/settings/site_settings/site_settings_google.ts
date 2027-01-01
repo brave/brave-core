@@ -3,22 +3,22 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
+import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
 
-import {SettingsViewMixin} from '../settings_page/settings_view_mixin.js';
-import {ContentSettingsTypes} from '../site_settings/constants.js';
+import { SettingsViewMixin } from '../settings_page/settings_view_mixin.js'
+import { ContentSettingsTypes } from '../site_settings/constants.js'
 
-import {getTemplate} from './site_settings_google.html.js';
+import { getTemplate } from './site_settings_google.html.js'
 
-const SiteSettingsGooglePageBase = SettingsViewMixin(PolymerElement);
+const SiteSettingsGooglePageBase = SettingsViewMixin(PolymerElement)
 
 export class SiteSettingsGooglePage extends SiteSettingsGooglePageBase {
   static get is() {
-    return 'site-settings-google-page';
+    return 'site-settings-google-page'
   }
 
   static get template() {
-    return getTemplate();
+    return getTemplate()
   }
 
   static get properties() {
@@ -28,19 +28,19 @@ export class SiteSettingsGooglePage extends SiteSettingsGooglePageBase {
         type: Object,
         value: ContentSettingsTypes,
       },
-    };
+    }
   }
 
   // SettingsViewMixin implementation.
   override focusBackButton() {
-    this.shadowRoot!.querySelector('settings-subpage')!.focusBackButton();
+    this.shadowRoot!.querySelector('settings-subpage')!.focusBackButton()
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'site-settings-google-page': SiteSettingsGooglePage;
+    'site-settings-google-page': SiteSettingsGooglePage
   }
 }
 
-customElements.define(SiteSettingsGooglePage.is, SiteSettingsGooglePage);
+customElements.define(SiteSettingsGooglePage.is, SiteSettingsGooglePage)

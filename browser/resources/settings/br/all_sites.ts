@@ -14,5 +14,5 @@ injectStyle(
     #sort {
       padding-top: var(--leo-spacing-l);
     }
-  `
+  `,
 )

@@ -9,17 +9,22 @@ import type { PropertyValues } from '//resources/lit/v3_0/lit.rollup.js'
 
 import { SettingsAboutPageElement } from '../about_page/about_page.js'
 
-injectStyle(SettingsAboutPageElement, css`
-  #release-notes {
-    display: block;
-    margin-inline-start: unset;
-    text-decoration: none;
-  }
-`)
+injectStyle(
+  SettingsAboutPageElement,
+  css`
+    #release-notes {
+      display: block;
+      margin-inline-start: unset;
+      text-decoration: none;
+    }
+  `,
+)
 
 const extractVersions = (versionElement: Element) => {
-  const [ _, braveVersion, chromiumVersion, build ] = versionElement
-    .textContent?.match(/(\d+\.\d+(?:\.\d+)*)\D+(\d+\.\d+(?:\.\d+)*)(.*)/) ?? []
+  const [_, braveVersion, chromiumVersion, build] =
+    versionElement.textContent?.match(
+      /(\d+\.\d+(?:\.\d+)*)\D+(\d+\.\d+(?:\.\d+)*)(.*)/,
+    ) ?? []
 
   return { braveVersion, build, chromiumVersion }
 }
@@ -37,7 +42,7 @@ const buildBraveVersionLink = (braveVersion: string, build: string) => {
 
 const buildChromiumVersionElement = (chromiumVersion: string) => {
   const chromiumElement = document.createElement('div')
-  chromiumElement.classList.add("secondary")
+  chromiumElement.classList.add('secondary')
   chromiumElement.textContent = `Chromium: ${chromiumVersion}`
 
   return chromiumElement
@@ -45,8 +50,7 @@ const buildChromiumVersionElement = (chromiumVersion: string) => {
 
 const modifyAboutPage = (root: ShadowRoot) => {
   if (!root.querySelector('a#release-notes')) {
-    const version =
-      root.querySelector('#updateStatusMessage ~ .secondary')
+    const version = root.querySelector('#updateStatusMessage ~ .secondary')
     if (!version) {
       console.error('[Settings] Could not find version div')
       return
@@ -74,8 +78,9 @@ const modifyAboutPage = (root: ShadowRoot) => {
   }
 
   // Help link shown if update fails
-  const updateStatusMessageLink =
-    root.querySelector<HTMLAnchorElement>('#updateStatusMessage a')
+  const updateStatusMessageLink = root.querySelector<HTMLAnchorElement>(
+    '#updateStatusMessage a',
+  )
   if (updateStatusMessageLink) {
     // <if expr="is_win">
     updateStatusMessageLink.href =
@@ -83,8 +88,7 @@ const modifyAboutPage = (root: ShadowRoot) => {
     // </if>
 
     // <if expr="not is_win">
-      updateStatusMessageLink.href =
-        'https://community.brave.app?p=update_error'
+    updateStatusMessageLink.href = 'https://community.brave.app?p=update_error'
     // </if>
   }
 }
@@ -95,8 +99,10 @@ const proto = SettingsAboutPageElement.prototype as unknown as {
   firstUpdated?: (changedProperties: PropertyValues) => void
 }
 const originalFirstUpdated = proto.firstUpdated
-proto.firstUpdated = function(
-    this: SettingsAboutPageElement, changedProperties: PropertyValues) {
+proto.firstUpdated = function (
+  this: SettingsAboutPageElement,
+  changedProperties: PropertyValues,
+) {
   originalFirstUpdated?.call(this, changedProperties)
   if (this.shadowRoot) {
     modifyAboutPage(this.shadowRoot)
