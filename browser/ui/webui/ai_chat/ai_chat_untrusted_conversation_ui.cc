@@ -50,12 +50,14 @@
 #include "components/prefs/pref_service.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/global_routing_id.h"
+#include "content/public/browser/page_navigator.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/url_data_source.h"
 #include "content/public/browser/visibility.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui.h"
 #include "content/public/browser/web_ui_data_source.h"
+#include "content/public/common/referrer.h"
 #include "content/public/common/url_constants.h"
 #include "mojo/public/cpp/bindings/message.h"
 #include "mojo/public/cpp/bindings/receiver.h"
@@ -410,19 +412,15 @@ class UIHandler : public ai_chat::mojom::UntrustedUIHandler {
     if (!web_ui_->GetRenderFrameHost()->HasTransientUserActivation()) {
       return;
     }
-    // If AI Chat is a full browser tab, move the live conversation into the
-    // side panel. No-op unless the feature is enabled and AI Chat is a full
-    // tab. This covers the links the conversation asks us to open over Mojo;
-    // links it renders as anchors are opened by the browser itself and move the
-    // conversation via `AIChatFullPageLinkObserver`.
-    ai_chat::MaybeMoveFullPageChatToSidePanel(web_ui_->GetWebContents());
 #if !BUILDFLAG(IS_ANDROID)
-    BrowserWindowInterface* browser =
-        ai_chat::GetBrowserForWebContents(web_ui_->GetWebContents());
-    browser->OpenURL({url, content::Referrer(),
-                      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
-                      ui::PAGE_TRANSITION_LINK, false},
-                     /*navigation_handle_callback=*/{});
+    const content::OpenURLParams params(
+        url, content::Referrer(),
+        ui::mojom::WindowOpenDisposition::kNewForegroundTab,
+        ui::PAGE_TRANSITION_LINK, /*is_renderer_initiated=*/false);
+    auto chat = web_ui_->GetWebContents()->GetWeakPtr();
+    if (chat->OpenURL(params, /*navigation_handle_callback=*/{}) && chat) {
+      ai_chat::MaybeMoveFullPageChatToSidePanel(chat.get());
+    }
 #else
     // We handle open link different on Android as we need to close the chat
     // window because it's always full screen
