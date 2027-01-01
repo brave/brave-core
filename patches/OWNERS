@@ -1,0 +1,4 @@
+file:infra/great_infra:main:/gerrit/owners/PATCH_REVIEWERS_OWNERS
+
+# Java patching
+per-file *.java.patch=file:infra/great_infra:main:/gerrit/owners/JAVA_PATCH_REVIEWERS_OWNERS

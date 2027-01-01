@@ -1,0 +1,4 @@
+# BraveBrowserProcess public interface
+# Global services should use GlobalDesktopFeatures
+# https://chromium.googlesource.com/chromium/src/+/main/docs/chrome_browser_design_principles.md#structure_modularity
+per-file brave_browser_process.h=file:infra/great_infra:main:/gerrit/owners/BRAVE_CORE_OWNERS

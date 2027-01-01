@@ -1,0 +1,2 @@
+# Browser commands available via Brave Education content
+per-file education_urls.*=file:infra/great_infra:main:/gerrit/owners/SEC_TEAM_OWNERS

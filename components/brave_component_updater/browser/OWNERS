@@ -1,0 +1,5 @@
+# BraveComponent is deprecated
+per-file brave_component.h=file:infra/great_infra:main:/gerrit/owners/BRAVE_CORE_OWNERS
+per-file local_data_files_observer.h=file:infra/great_infra:main:/gerrit/owners/BRAVE_CORE_OWNERS
+per-file local_data_files_service.h=file:infra/great_infra:main:/gerrit/owners/BRAVE_CORE_OWNERS
+per-file BUILD.gn=file:infra/great_infra:main:/gerrit/owners/BRAVE_CORE_OWNERS

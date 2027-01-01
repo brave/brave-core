@@ -1,0 +1,5 @@
+# Tor
+per-file brave_tor*.*=file:infra/great_infra:main:/gerrit/owners/TOR_REVIEWERS_OWNERS
+
+# Brave Sync
+per-file brave_sync_handler.*=file:infra/great_infra:main:/gerrit/owners/SYNC_REVIEWERS_OWNERS

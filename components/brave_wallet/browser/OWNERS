@@ -1,0 +1,3 @@
+# Crypto Wallets
+per-file brave_wallet_provider_delegate.h=file:infra/great_infra:main:/gerrit/owners/CRYPTO_WALLETS_CORE_OWNERS
+per-file brave_wallet_provider_delegate.h=file:infra/great_infra:main:/gerrit/owners/IOS_OWNERS

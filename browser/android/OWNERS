@@ -1,0 +1,5 @@
+# Android
+file:infra/great_infra:main:/gerrit/owners/ANDROID_OWNERS
+
+# Brave Sync
+per-file brave_sync_worker.*=file:infra/great_infra:main:/gerrit/owners/SYNC_REVIEWERS_OWNERS

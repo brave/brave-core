@@ -1,0 +1,2 @@
+# Tor
+per-file onion_location_page_action_controller*=file:infra/great_infra:main:/gerrit/owners/TOR_REVIEWERS_OWNERS

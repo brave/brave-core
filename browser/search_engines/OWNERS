@@ -1,0 +1,2 @@
+# Tor
+per-file tor_window_search_engine_provider_service.*=file:infra/great_infra:main:/gerrit/owners/TOR_REVIEWERS_OWNERS
