@@ -209,3 +209,79 @@ is in both `chromium_src` and a plaster, add the includes only in
 | In both                   | The `chromium_src` override only        |
 
 ---
+
+<a id="PLSTR-007"></a>
+
+## ✅ Prefer Plaster Over Bytecode Adapters and Hand-Written Java Patches
+
+**Change upstream Java sources with a plaster (`rewrite/<path>.java.yaml`).
+NEVER add a new bytecode class adapter under `build/android/bytecode/` or a
+hand-written `.java.patch` for a change a plaster can make.** When upstream
+breaks an existing adapter, replace that adapter with a plaster rather than
+patching it up.
+
+A plaster edits the source, so the compiler checks the result:
+
+- The Brave subclass needs no placeholder fields or methods for an adapter to
+  delete, and there are no `BytecodeTest` entries or `apk_for_test.flags` keep
+  rules to maintain.
+- A plaster fails at apply time when its pattern stops matching (`count`
+  defaults to `1`). Adapters match by name and break silently or at runtime:
+  `changeMethodOwner` ignores the method signature, so a new upstream overload
+  with the same name is redirected too, and `redirectConstructor` redirects
+  every constructor overload, so the Brave class must mirror each one and a new
+  upstream constructor can fail only at runtime.
+- It reaches code adapters cannot test, such as anonymous inner classes and
+  package-private types that `BytecodeTest` cannot name.
+- The change is reviewed as source and shows up in the generated patch. Unlike a
+  hand-written patch, a plaster may edit existing upstream lines, because it
+  fails loudly when they change.
+
+```java
+// ❌ WRONG - adapter widens a field; the Brave subclass must declare a shadow
+// copy so it compiles, which the adapter then deletes
+public class BraveManageSyncSettingsClassAdapter extends BraveClassVisitor {
+    BraveManageSyncSettingsClassAdapter(ClassVisitor visitor) {
+        super(visitor);
+        deleteField(sBraveManageSyncSettingsClassName, "mSyncEncryption");
+        makeProtectedField(sManageSyncSettingsClassName, "mSyncEncryption");
+    }
+}
+```
+
+```yaml
+# ✅ CORRECT - plaster on the upstream ManageSyncSettings.java (simplified)
+substitutions:
+  - description: 'Let BraveManageSyncSettings remove the encryption preference.'
+    regex:
+      pattern: 'private Preference mSyncEncryption;'
+      replace: 'protected Preference mSyncEncryption;'
+```
+
+Java plasters have only the generic text rewriters (`regex`, `add_after_line`,
+`add_before_line`, `add_after_copyright_notice`, `add_at_end_of_the_file`).
+Common conversions:
+
+| Adapter call                                                       | Plaster                                                                                                                                                        |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `makeProtectedField`                                               | Change `private` to `protected` on the declaration. Also drop `final` if the subclass assigns the field.                                                       |
+| `makePublicMethod`                                                 | Change the modifier on the method declaration.                                                                                                                 |
+| `deleteField` / `deleteMethod` (shadow copy in the Brave subclass) | Not needed. Delete the shadow copy from the Brave subclass.                                                                                                    |
+| `redirectConstructor(Foo, BraveFoo)`                               | Replace `new Foo(` with `new BraveFoo(`. The adapter rewrites every construction site in every rewritten jar, so find and plaster each one.                    |
+| `changeSuperName(Bar, BraveFoo)`                                   | Replace `extends Foo` with `extends BraveFoo` in `Bar`.                                                                                                        |
+| `makeNonFinalClass`                                                | Drop `final` from the class declaration.                                                                                                                       |
+| `changeMethodOwner` to override one method                         | Insert an early return that calls the Brave helper at the top of that method. This gates the method body, so it also covers callers the adapter never rewrote. |
+
+**A plaster MUST NOT name a Brave class the upstream target cannot see.** An
+adapter rewrites compiled bytecode, so it can point upstream code at any class
+in the APK. A plaster changes source, so `new BraveFoo(`, `extends BraveFoo` and
+calls to Brave helpers only compile when `BraveFoo` is in the same target or one
+of its deps. To add Brave sources to an upstream Java target, add them to the
+target's existing Brave source list (e.g. `brave_java_sources` for
+`chrome_java`), or plaster the target's `BUILD.gn`. NEVER hand-write a
+`BUILD.gn.patch` for this.
+
+**MUST NOT add an adapter or a hand-written `.java.patch` unless a plaster
+cannot express the change**, and explain why in the PR description.
+
+---

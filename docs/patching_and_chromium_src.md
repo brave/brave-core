@@ -203,17 +203,19 @@ union NewGlobalUnion {
 
 ## Patching Android `java` files
 
-Many java patches can be replaced by using asm. In order to use asm properly you
-have to ensure that things compile correctly pre-asm and then make the changes
-in the asm step that will produce the actual calls you want. Examples: Changing
-private methods to public - https://github.com/brave/brave-core/pull/4716/files
-and https://github.com/brave/brave-core/pull/5127/files
+Change upstream Java sources with a plaster (`rewrite/<path>.java.yaml`), for
+example to make a private method or field `protected`, or to construct a Brave
+subclass instead of the upstream class. Do not add new bytecode (asm) class
+adapters under `build/android/bytecode/` or hand-written `.java.patch` files.
+See [Plaster](plaster.md), and [PLSTR-007](best-practices/plaster.md#PLSTR-007)
+for the rules and a table mapping each adapter call to its plaster equivalent.
 
-Try to extend Java class like in that example
-https://github.com/brave/brave-core/blob/master/android/java/org/chromium/chrome/browser/BraveActivity.java
+To change upstream behaviour, extend the Java class like in
+[BraveActivity.java](../android/java/org/chromium/chrome/browser/app/BraveActivity.java)
 or
-https://github.com/brave/brave-core/blob/master/android/java/org/chromium/chrome/browser/toolbar/top/BraveToolbarLayout.java.
-After that just create the new class via `new ...` where the old class created.
+[BraveToolbarLayoutImpl.java](../android/java/org/chromium/chrome/browser/toolbar/top/BraveToolbarLayoutImpl.java),
+then plaster the upstream code to use the Brave class: replace `new Foo(` at
+each construction site, or `extends Foo` in the upstream subclass.
 
 ## Patching Android `xml` files
 
