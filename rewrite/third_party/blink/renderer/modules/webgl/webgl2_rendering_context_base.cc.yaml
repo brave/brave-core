@@ -1,0 +1,48 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Farble or hide WebGL2 limits in `getParameter`.
+
+      Implementation limits such as maximum uniform and varying counts differ
+      between GPUs and drivers, so they help identify the hardware.
+      `MaybeFarbleGetParameter` randomly lowers some of them by one per session
+      at the balanced level, and returns `null` for them (plus the version
+      strings and some buffer bindings) at the maximum level. Every other
+      `pname`, and every case with farbling off, falls through to upstream.
+    preempt_function_impl:
+      function_name: WebGL2RenderingContextBase::getParameter
+      code: |-
+        if (auto value = MaybeFarbleGetParameter(this, script_state, pname)) {
+          return *value;
+        }
+
+  - description: |-
+      Hide framebuffer attachment parameters in
+      `getFramebufferAttachmentParameter`.
+
+      WebGL2 overrides the WebGL1 method, so the WebGL1 check does not apply
+      here. Under strict fingerprinting protection (the maximum farbling level
+      for WebGL2) attachment parameters would help identify the GPU and driver.
+      `null` is what upstream returns for a lost context, so pages already
+      handle it.
+    preempt_function_impl:
+      function_name: WebGL2RenderingContextBase::getFramebufferAttachmentParameter
+      return_if: 'IsStrictFingerprintingEnabledForWebGL2(script_state)'
+      return_value: 'ScriptValue::CreateNull(script_state->GetIsolate())'
+
+  - description: |-
+      Hide texture parameters in `getTexParameter`.
+
+      WebGL2 handles its own `pname`s before falling back to the WebGL1 method,
+      so the check is needed here too. Under strict fingerprinting protection
+      (the maximum farbling level for WebGL2) texture parameters would help
+      identify the GPU and driver. `null` is what upstream returns for a lost
+      context, so pages already handle it.
+    preempt_function_impl:
+      function_name: WebGL2RenderingContextBase::getTexParameter
+      return_if: 'IsStrictFingerprintingEnabledForWebGL2(script_state)'
+      return_value: 'ScriptValue::CreateNull(script_state->GetIsolate())'
