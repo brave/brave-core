@@ -8,15 +8,23 @@
 
 #include "base/memory/raw_ptr.h"
 #include "base/scoped_observation.h"
-#include "brave/components/sidebar/browser/sidebar_service.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "chrome/browser/ui/webui/settings/settings_page_ui_handler.h"
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/components/sidebar/browser/sidebar_service.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 class Profile;
 
 namespace settings {
 
-class BraveLeoAssistantHandler : public settings::SettingsPageUIHandler,
-                                 public sidebar::SidebarService::Observer {
+class BraveLeoAssistantHandler : public settings::SettingsPageUIHandler
+#if BUILDFLAG(ENABLE_SIDEBAR)
+    ,
+                                 public sidebar::SidebarService::Observer
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+{
  public:
   BraveLeoAssistantHandler();
   ~BraveLeoAssistantHandler() override;
@@ -30,9 +38,11 @@ class BraveLeoAssistantHandler : public settings::SettingsPageUIHandler,
   void OnJavascriptAllowed() override;
   void OnJavascriptDisallowed() override;
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
   // sidebar::SidebarService::Observer overrides
   void OnItemAdded(const sidebar::SidebarItem& item, size_t index) override;
   void OnItemRemoved(const sidebar::SidebarItem& item, size_t index) override;
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   void NotifyChatUiChanged(const bool& isLeoVisible);
 
@@ -42,9 +52,11 @@ class BraveLeoAssistantHandler : public settings::SettingsPageUIHandler,
   void HandleResetLeoData(const base::ListValue& args);
 
   raw_ptr<Profile> profile_ = nullptr;
+#if BUILDFLAG(ENABLE_SIDEBAR)
   base::ScopedObservation<sidebar::SidebarService,
                           sidebar::SidebarService::Observer>
       sidebar_service_observer_{this};
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 };
 
 }  // namespace settings

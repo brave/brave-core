@@ -15,6 +15,7 @@ import("//brave/components/email_aliases/buildflags/buildflags.gni")
 import("//brave/components/local_ai/buildflags/buildflags.gni")
 import("//brave/components/playlist/core/common/buildflags/buildflags.gni")
 import("//brave/components/psst/buildflags/buildflags.gni")
+import("//brave/components/sidebar/buildflags/buildflags.gni")
 import("//brave/components/speedreader/common/buildflags/buildflags.gni")
 import("//brave/components/tor/buildflags/buildflags.gni")
 import("//brave/components/traffic_control/buildflags/buildflags.gni")
@@ -167,6 +168,7 @@ source_set("extensions") {
       "//brave/components/playlist/core/common/buildflags",
       "//brave/components/psst/buildflags",
       "//brave/components/request_otr/common",
+      "//brave/components/sidebar/buildflags",
       "//brave/components/speedreader/common/buildflags",
       "//brave/components/tor/buildflags",
       "//brave/components/traffic_control/buildflags",
@@ -200,7 +202,7 @@ source_set("extensions") {
       deps += [ "//brave/components/brave_wayback_machine" ]
     }
 
-    if (toolkit_views) {
+    if (enable_sidebar) {
       deps += [ "//brave/components/sidebar/browser" ]
     }
 

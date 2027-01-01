@@ -8,13 +8,11 @@
 #include "base/test/scoped_feature_list.h"
 #include "brave/app/brave_command_ids.h"
 #include "brave/browser/ui/browser_commands.h"
-#include "brave/browser/ui/sidebar/sidebar_controller.h"
-#include "brave/browser/ui/sidebar/sidebar_model.h"
 #include "brave/components/ai_chat/core/browser/utils.h"
 #include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/ai_chat/core/common/pref_names.h"
 #include "brave/components/constants/webui_url_constants.h"
-#include "brave/components/sidebar/browser/sidebar_item.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "brave/components/speedreader/common/buildflags/buildflags.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/renderer_context_menu/render_view_context_menu_test_util.h"
@@ -39,6 +37,12 @@
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/sidebar/sidebar_controller.h"
+#include "brave/browser/ui/sidebar/sidebar_model.h"
+#include "brave/components/sidebar/browser/sidebar_item.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 namespace policy {
 
@@ -78,9 +82,11 @@ class AIChatPolicyTest : public InProcessBrowserTest,
 
   PrefService* prefs() { return profile()->GetPrefs(); }
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
   sidebar::SidebarModel* sidebar_model() const {
     return sidebar::SidebarController::From(browser())->model();
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   AutocompleteController* GetAutocompleteController() {
     return BrowserWindow::FromBrowser(browser())
@@ -128,6 +134,7 @@ IN_PROC_BROWSER_TEST_P(AIChatPolicyTest, IsAIChatEnabled) {
   }
 }
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
 // Testing if AIChat item exists in sidebar.
 IN_PROC_BROWSER_TEST_P(AIChatPolicyTest, SidebarCheck) {
   bool is_in_sidebar = std::ranges::any_of(
@@ -141,6 +148,7 @@ IN_PROC_BROWSER_TEST_P(AIChatPolicyTest, SidebarCheck) {
     EXPECT_FALSE(is_in_sidebar);
   }
 }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 // Testing if we insert LeoProvider
 IN_PROC_BROWSER_TEST_P(AIChatPolicyTest, Autocomplete) {

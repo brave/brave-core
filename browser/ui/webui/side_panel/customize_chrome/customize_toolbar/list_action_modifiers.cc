@@ -19,6 +19,7 @@
 #include "brave/components/brave_rewards/core/buildflags/buildflags.h"
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "brave/components/speedreader/common/buildflags/buildflags.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/sharing_hub/sharing_hub_features.h"
@@ -256,7 +257,9 @@ std::vector<BraveAction> ListBraveSpecificActions(
     brave_actions.push_back(kShowVerticalTabToggleButtonAction);
   }
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
   brave_actions.push_back(kShowSidePanelAction);
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   // Followings are dynamic actions: anchor to TabSearchButton and append to
   // action list in reverse order.

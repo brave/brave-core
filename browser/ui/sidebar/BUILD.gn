@@ -9,11 +9,11 @@ import("//brave/components/brave_origin/buildflags/buildflags.gni")
 import("//brave/components/brave_talk/buildflags/buildflags.gni")
 import("//brave/components/brave_wallet/common/buildflags/buildflags.gni")
 import("//brave/components/playlist/core/common/buildflags/buildflags.gni")
+import("//brave/components/sidebar/buildflags/buildflags.gni")
 import("//brave/components/tor/buildflags/buildflags.gni")
-import("//build/config/ui.gni")
 import("//extensions/buildflags/buildflags.gni")
 
-assert(toolkit_views)
+assert(enable_sidebar && toolkit_views)
 
 source_set("sidebar") {
   sources = [
@@ -36,6 +36,7 @@ source_set("sidebar") {
     "//brave/components/brave_wallet/common/buildflags",
     "//brave/components/playlist/core/common/buildflags",
     "//brave/components/sidebar/browser",
+    "//brave/components/sidebar/buildflags",
     "//chrome/browser/ui/tabs:tab_strip_model_observer",
     "//chrome/browser/ui/tabs:tabs_public",
     "//components/history/core/browser",

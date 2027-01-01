@@ -14,8 +14,6 @@
 #include "brave/app/brave_command_ids.h"
 #include "brave/browser/ai_chat/ai_chat_service_factory.h"
 #include "brave/browser/ui/side_panel/ai_chat/ai_chat_side_panel_utils.h"
-#include "brave/browser/ui/sidebar/sidebar_controller.h"
-#include "brave/browser/ui/sidebar/sidebar_model.h"
 #include "brave/components/ai_chat/content/browser/ai_chat_tab_helper.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_service.h"
 #include "brave/components/ai_chat/core/browser/conversation_handler.h"
@@ -31,6 +29,7 @@
 #include "chrome/browser/renderer_context_menu/render_view_context_menu.h"
 #include "chrome/browser/renderer_context_menu/render_view_context_menu_test_util.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
+#include "chrome/browser/ui/side_panel/side_panel_entry_id.h"
 #include "chrome/browser/ui/side_panel/side_panel_ui.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/test/base/in_process_browser_test.h"
@@ -170,6 +169,8 @@ class AIChatRenderViewContextMenuBrowserTest : public InProcessBrowserTest {
     https_server_.ServeFilesFromDirectory(test_data_dir.AppendASCII("ai_chat"));
     https_server_.ServeFilesFromDirectory(test_data_dir.AppendASCII("leo"));
     ASSERT_TRUE(https_server_.Start());
+
+    SidePanelUI::From(browser())->DisableAnimationsForTesting();
   }
 
   void SetUpInProcessBrowserTestFixture() override {
@@ -277,17 +278,9 @@ class AIChatRenderViewContextMenuBrowserTest : public InProcessBrowserTest {
     EXPECT_EQ(expected_updated_text, updated_text);
   }
 
-  sidebar::SidebarController* GetSidebarController() {
-    auto* controller = sidebar::SidebarController::From(browser());
-    EXPECT_TRUE(controller);
-    return controller;
-  }
-
-  bool IsAIChatSidebarActive() {
-    auto* sidebar_controller = GetSidebarController();
-    auto index = sidebar_controller->model()->GetIndexOf(
-        sidebar::SidebarItem::BuiltInItemType::kChatUI);
-    return sidebar_controller->IsActiveIndex(index);
+  bool IsAIChatSidePanelActive() {
+    return SidePanelUI::From(browser())->GetCurrentEntryId() ==
+           SidePanelEntryId::kChatUI;
   }
 
   ConversationHandler* GetConversationHandler() {
@@ -382,17 +375,17 @@ IN_PROC_BROWSER_TEST_F(AIChatRenderViewContextMenuBrowserTest, RewriteInPlace) {
 
   // Error case handling tests and verify that the text is not rewritten.
   // 1) Get error in completed callback immediately.
-  EXPECT_FALSE(IsAIChatSidebarActive());
+  EXPECT_FALSE(IsAIChatSidePanelActive());
   TestRewriteInPlace(contents, "textarea", "OK2", {},
                      base::unexpected(mojom::APIError::ConnectionIssue), "OK2");
-  EXPECT_TRUE(IsAIChatSidebarActive());
+  EXPECT_TRUE(IsAIChatSidePanelActive());
   SidePanelUI::From(browser())->Close();
 
-  EXPECT_FALSE(IsAIChatSidebarActive());
+  EXPECT_FALSE(IsAIChatSidePanelActive());
   // 2) Get partial streaming responses then error in completed callback.
   TestRewriteInPlace(contents, "textarea", "OK2", {"N", "O"},
                      base::unexpected(mojom::APIError::ConnectionIssue), "OK2");
-  EXPECT_TRUE(IsAIChatSidebarActive());
+  EXPECT_TRUE(IsAIChatSidePanelActive());
 }
 
 IN_PROC_BROWSER_TEST_F(AIChatRenderViewContextMenuBrowserTest,
@@ -471,7 +464,7 @@ IN_PROC_BROWSER_TEST_F(AIChatRenderViewContextMenuBrowserTest,
   run_loop.Run();
 
   EXPECT_EQ(submitted_text, "This is the way");
-  EXPECT_TRUE(IsAIChatSidebarActive());
+  EXPECT_TRUE(IsAIChatSidePanelActive());
 
   // With the (default) global side panel, the command routes through
   // `ai_chat::OpenConversationInSidePanel()`, so the panel's live WebContents
@@ -516,7 +509,7 @@ IN_PROC_BROWSER_TEST_F(AIChatRenderViewContextMenuBrowserTest,
   run_loop.Run();
 
   EXPECT_EQ(submitted_text, "This is the way");
-  EXPECT_TRUE(IsAIChatSidebarActive());
+  EXPECT_TRUE(IsAIChatSidePanelActive());
 }
 
 // Rewrite commands in PDF would always go through the same path as
@@ -554,7 +547,7 @@ IN_PROC_BROWSER_TEST_F(AIChatRenderViewContextMenuBrowserTest,
   run_loop.Run();
 
   EXPECT_EQ(submitted_text, "This is the way");
-  EXPECT_TRUE(IsAIChatSidebarActive());
+  EXPECT_TRUE(IsAIChatSidePanelActive());
 }
 #endif  // BUILDFLAG(ENABLE_PDF)
 

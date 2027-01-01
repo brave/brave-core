@@ -8,6 +8,7 @@ import("//brave/components/brave_vpn/common/buildflags/buildflags.gni")
 import("//brave/components/containers/buildflags/buildflags.gni")
 import("//brave/components/playlist/core/common/buildflags/buildflags.gni")
 import("//brave/components/request_otr/common/buildflags/buildflags.gni")
+import("//brave/components/sidebar/buildflags/buildflags.gni")
 import("//brave/components/speedreader/common/buildflags/buildflags.gni")
 import("//brave/components/text_recognition/common/buildflags/buildflags.gni")
 import("//brave/components/traffic_control/buildflags/buildflags.gni")
@@ -65,6 +66,7 @@ brave_grit("brave_generated_resources_grit") {
     "enable_pin_shortcut=$enable_pin_shortcut",
     "enable_playlist_webui=$enable_playlist_webui",
     "enable_request_otr=$enable_request_otr",
+    "enable_sidebar=$enable_sidebar",
     "enable_speedreader=$enable_speedreader",
     "enable_text_recognition=$enable_text_recognition",
     "enable_traffic_control=$enable_traffic_control",

@@ -8,7 +8,10 @@
 
 #include <memory>
 
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "chrome/browser/ui/tabs/contents_observing_tab_feature.h"
+
+static_assert(BUILDFLAG(ENABLE_SIDEBAR));
 
 namespace tabs {
 class TabInterface;

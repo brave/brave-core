@@ -8,8 +8,11 @@
 
 #include <string>
 
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "brave/components/sidebar/common/features.h"
 #include "url/gurl.h"
+
+static_assert(BUILDFLAG(ENABLE_SIDEBAR));
 
 namespace sidebar {
 

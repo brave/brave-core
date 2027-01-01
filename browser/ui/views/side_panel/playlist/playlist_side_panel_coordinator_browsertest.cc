@@ -5,7 +5,6 @@
 
 #include "brave/browser/ui/views/side_panel/playlist/playlist_side_panel_coordinator.h"
 
-#include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/components/playlist/core/common/features.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/web_applications/app_browser_controller.h"
@@ -79,7 +78,6 @@ class PlaylistCoordinatorBrowserTest : public web_app::WebAppBrowserTestBase {
 IN_PROC_BROWSER_TEST_F(PlaylistCoordinatorBrowserTest,
                        PlaylistSidePanelCoordinatorCreatedInNormalBrowser) {
   EXPECT_TRUE(PlaylistSidePanelCoordinator::From(browser()));
-  EXPECT_TRUE(sidebar::CanUseSidebar(browser()));
 }
 
 IN_PROC_BROWSER_TEST_F(PlaylistCoordinatorBrowserTest,
@@ -97,7 +95,6 @@ IN_PROC_BROWSER_TEST_F(PlaylistCoordinatorBrowserTest,
   // Popups are not the normal browser view.
   EXPECT_FALSE(popup_view->GetIsNormalType());
   EXPECT_EQ(popup->GetType(), BrowserWindowInterface::Type::TYPE_POPUP);
-  EXPECT_FALSE(sidebar::CanUseSidebar(popup));
   EXPECT_FALSE(PlaylistSidePanelCoordinator::From(popup));
 }
 
@@ -120,6 +117,5 @@ IN_PROC_BROWSER_TEST_F(PlaylistCoordinatorBrowserTest,
 
   EXPECT_FALSE(app_view->GetIsNormalType());
   EXPECT_EQ(app_browser->GetType(), BrowserWindowInterface::Type::TYPE_APP);
-  EXPECT_FALSE(sidebar::CanUseSidebar(app_browser));
   EXPECT_FALSE(PlaylistSidePanelCoordinator::From(app_browser));
 }

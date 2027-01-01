@@ -12,8 +12,11 @@
 #include "base/containers/span.h"
 #include "brave/components/sidebar/browser/sidebar_item.h"
 #include "brave/components/sidebar/browser/sidebar_service.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "components/version_info/channel.h"
 #include "ui/views/bubble/bubble_border.h"
+
+static_assert(BUILDFLAG(ENABLE_SIDEBAR));
 
 class BrowserWindowInterface;
 class GURL;
@@ -85,6 +88,10 @@ SidebarService::ShowSidebarOption GetDefaultShowSidebarOption(
 // Get bubble arrow direction based on sidebar position.
 // Returns RIGHT_TOP if sidebar is on right.
 views::BubbleBorder::Arrow GetBubbleArrowForSidebar(PrefService* prefs);
+
+// Re-evaluates the sidebar's item highlight state for `browser`. Called when
+// the active tab's URL changes, since a built-in sidebar item may track it.
+void UpdateSidebarItemsState(BrowserWindowInterface* browser);
 
 // CloseAllWebPanelsForShutdown() and MaybeCloseWebPanelForShutdown() both skip
 // the page's unload handlers, so the panel's tab is gone before the caller's

@@ -12,10 +12,9 @@
 #include "base/location.h"
 #include "base/path_service.h"
 #include "base/test/run_until.h"
-#include "brave/browser/ui/sidebar/sidebar_controller.h"
-#include "brave/browser/ui/sidebar/sidebar_model.h"
 #include "brave/components/constants/brave_paths.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
+#include "chrome/browser/ui/side_panel/side_panel_entry_id.h"
 #include "chrome/browser/ui/side_panel/side_panel_ui.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/test/base/in_process_browser_test.h"
@@ -66,6 +65,8 @@ class AIChatBraveSearchThrottleBrowserTest : public InProcessBrowserTest {
             GetActiveWebContents());
     prompt_factory_ =
         std::make_unique<permissions::MockPermissionPromptFactory>(manager);
+
+    SidePanelUI::From(browser())->DisableAnimationsForTesting();
   }
 
   void TearDownOnMainThread() override {
@@ -105,11 +106,8 @@ class AIChatBraveSearchThrottleBrowserTest : public InProcessBrowserTest {
   }
 
   bool IsLeoOpened() {
-    sidebar::SidebarController* controller =
-        sidebar::SidebarController::From(browser());
-    auto index = controller->model()->GetIndexOf(
-        sidebar::SidebarItem::BuiltInItemType::kChatUI);
-    return index.has_value() && controller->IsActiveIndex(index);
+    return SidePanelUI::From(browser())->GetCurrentEntryId() ==
+           SidePanelEntryId::kChatUI;
   }
 
   void CloseLeoPanel(const base::Location& location) {

@@ -6,6 +6,7 @@
 import("//brave/components/ai_chat/core/common/buildflags/buildflags.gni")
 import("//brave/components/containers/buildflags/buildflags.gni")
 import("//brave/components/local_ai/buildflags/buildflags.gni")
+import("//brave/components/sidebar/buildflags/buildflags.gni")
 import("//build/buildflag_header.gni")
 import("//pdf/features.gni")
 import("//printing/buildflags/buildflags.gni")
@@ -527,8 +528,6 @@ source_set("browser_tests") {
       "//brave/browser/ui",
       "//brave/browser/ui:browser_commands",
       "//brave/browser/ui/side_panel/ai_chat",
-      "//brave/browser/ui/sidebar",
-      "//brave/browser/ui/sidebar:sidebar_impl",
       "//brave/browser/ui/views/side_panel/ai_chat",
       "//brave/browser/ui/webui/ai_chat",
       "//brave/components/ai_chat/content/browser",
@@ -540,7 +539,7 @@ source_set("browser_tests") {
       "//brave/components/constants",
       "//brave/components/l10n/common:test_support",
       "//brave/components/resources:strings_grit",
-      "//brave/components/sidebar/browser",
+      "//brave/components/sidebar/buildflags",
       "//brave/components/speedreader/common/buildflags",
       "//brave/components/text_recognition/common/buildflags",
       "//brave/components/tor/buildflags",
@@ -608,6 +607,10 @@ source_set("browser_tests") {
         "//chrome/browser/ui/webui/print_preview",
         "//printing:test_support",
       ]
+    }
+
+    if (enable_sidebar) {
+      deps += [ "//brave/browser/ui/sidebar" ]
     }
 
     data = [

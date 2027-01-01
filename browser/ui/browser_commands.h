@@ -82,7 +82,7 @@ void ToggleVerticalTabStripExpanded(BrowserWindowInterface* browser);
 
 void ToggleActiveTabAudioMute(BrowserWindowInterface* browser);
 void ToggleSidebarPosition(BrowserWindowInterface* browser);
-void ToggleSidebar(BrowserWindowInterface* browser);
+void ToggleSidePanel(BrowserWindowInterface* browser);
 
 void ToggleFocusMode(BrowserWindowInterface* browser);
 

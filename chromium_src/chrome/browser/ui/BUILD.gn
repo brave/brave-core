@@ -4,6 +4,7 @@
 # You can obtain one at http://mozilla.org/MPL/2.0/.
 
 import("//brave/components/ai_chat/core/common/buildflags/buildflags.gni")
+import("//brave/components/sidebar/buildflags/buildflags.gni")
 import("//build/config/ui.gni")
 
 group("ui") {
@@ -23,8 +24,11 @@ group("ui") {
       "//brave/browser/ui/darker_theme",
       "//brave/browser/ui/tabs:tabs_public",
       "//brave/components/brave_news/common/buildflags",
-      "//brave/components/sidebar/browser",
     ]
+
+    if (enable_sidebar) {
+      deps += [ "//brave/components/sidebar/browser" ]
+    }
 
     if (enable_ai_chat) {
       deps += [

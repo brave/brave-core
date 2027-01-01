@@ -3,13 +3,17 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "base/check_is_test.h"
-#include "brave/browser/ui/sidebar/sidebar.h"
-#include "brave/browser/ui/sidebar/sidebar_controller.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "content/public/browser/invalidate_type.h"
-#include "content/public/browser/web_contents.h"
+
+#if BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
+
+namespace sidebar {
+void UpdateSidebarItemsState(BrowserWindowInterface* browser);
+}  // namespace sidebar
+
+#endif  // BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 
 namespace {
 
@@ -18,22 +22,14 @@ void MaybeUpdateSidebarForUrlChange(BrowserWindowInterface& browser,
                                     TabStripModel& tab_strip_model,
                                     content::WebContents* source,
                                     unsigned changed_flags) {
+#if BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
   if (!(changed_flags & content::INVALIDATE_TYPE_URL) ||
       source != tab_strip_model.GetActiveWebContents()) {
     return;
   }
 
-  // SidebarController::From() can return a nullptr in unit tests.
-  auto* sidebar_controller = sidebar::SidebarController::From(&browser);
-  if (!sidebar_controller) {
-    return;
-  }
-
-  if (sidebar_controller->sidebar()) {
-    sidebar_controller->sidebar()->UpdateSidebarItemsState();
-  } else {
-    CHECK_IS_TEST();
-  }
+  sidebar::UpdateSidebarItemsState(&browser);
+#endif  // BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 }
 
 }  // namespace

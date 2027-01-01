@@ -17,8 +17,11 @@
 #include "base/observer_list_types.h"
 #include "base/scoped_observation.h"
 #include "brave/components/sidebar/browser/sidebar_service.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "components/history/core/browser/history_service.h"
 #include "components/history/core/browser/history_service_observer.h"
+
+static_assert(BUILDFLAG(ENABLE_SIDEBAR));
 
 namespace base {
 class CancelableTaskTracker;

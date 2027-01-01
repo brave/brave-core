@@ -8,6 +8,7 @@
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/shared_pinned_tab_service.h"
 #include "brave/browser/ui/tabs/shared_pinned_tab_service_factory.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/tabs/features.h"
 #include "components/prefs/pref_service.h"
@@ -38,7 +39,11 @@ namespace sidebar {
 // The web panel is backed by a pinned tab, so it must be closed before the
 // session service and the tab restore service snapshot the window. Otherwise
 // it comes back as an ordinary pinned tab on restore.
+#if BUILDFLAG(ENABLE_SIDEBAR)
 void MaybeCloseWebPanelForShutdown(BrowserWindowInterface* browser);
+#else
+inline void MaybeCloseWebPanelForShutdown(BrowserWindowInterface* browser) {}
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 }  // namespace sidebar
 

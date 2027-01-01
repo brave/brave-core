@@ -26,10 +26,10 @@
 #include "brave/browser/ui/brave_pages.h"
 #include "brave/browser/ui/browser_commands.h"
 #include "brave/browser/ui/browser_dialogs.h"
-#include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/email_aliases/buildflags/buildflags.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "brave/components/speedreader/common/buildflags/buildflags.h"
 #include "brave/components/tor/buildflags/buildflags.h"
 #include "brave/components/vector_icons/vector_icons.h"
@@ -52,6 +52,10 @@
 #include "ui/gfx/image/image_skia.h"
 #include "ui/gfx/paint_vector_icon.h"
 #include "url/origin.h"
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/sidebar/sidebar_utils.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 #if BUILDFLAG(ENABLE_TOR)
 #include "brave/browser/tor/tor_profile_manager.h"
@@ -846,6 +850,7 @@ void RenderViewContextMenu::InitMenu() {
   // before the first separator) when present.
   std::optional<size_t> split_index =
       menu_model_.GetIndexOfCommandId(IDC_CONTENT_CONTEXT_OPENLINKSPLITVIEW);
+#if BUILDFLAG(ENABLE_SIDEBAR)
   // The new split is paired with the active tab, and the sidebar web panel's
   // tab must never join a split.
   if (split_index.has_value() && GetBrowser() &&
@@ -853,6 +858,7 @@ void RenderViewContextMenu::InitMenu() {
     menu_model_.RemoveItemAt(split_index.value());
     split_index.reset();
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
   if (split_index.has_value()) {
     std::optional<size_t> separator_index;
     for (size_t i = 0; i < menu_model_.GetItemCount(); ++i) {

@@ -17,8 +17,11 @@
 #include "brave/components/sidebar/browser/built_in_item_provider.h"
 #include "brave/components/sidebar/browser/sidebar_item.h"
 #include "brave/components/sidebar/browser/sidebar_p3a.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "components/keyed_service/core/keyed_service.h"
 #include "components/prefs/pref_change_registrar.h"
+
+static_assert(BUILDFLAG(ENABLE_SIDEBAR));
 
 class PrefRegistrySimple;
 class PrefService;

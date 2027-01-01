@@ -30,6 +30,7 @@ source_set("customize_chrome") {
     "//brave/components/brave_wallet/common/buildflags",
     "//brave/components/constants",
     "//brave/components/resources:strings_grit",
+    "//brave/components/sidebar/buildflags",
     "//brave/components/speedreader/common/buildflags",
     "//brave/components/vector_icons",
     "//chrome/app/vector_icons",
@@ -85,6 +86,7 @@ source_set("browser_tests") {
   sources = [ "customize_chrome_browsertest.cc" ]
 
   deps = [
+    "//brave/components/sidebar/buildflags",
     "//chrome/browser/ui:browser_actions",
     "//chrome/browser/ui/browser_window",
     "//chrome/browser/ui/customize_chrome",
@@ -119,6 +121,7 @@ source_set("unit_tests") {
     "//brave/components/brave_wallet/common/buildflags",
     "//brave/components/l10n/common:test_support",
     "//brave/components/resources:strings_grit",
+    "//brave/components/sidebar/buildflags",
     "//brave/components/skus/common",
     "//brave/components/speedreader/common/buildflags",
     "//brave/components/vector_icons",

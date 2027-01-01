@@ -8,6 +8,7 @@
 #include <optional>
 
 #include "brave/components/containers/buildflags/buildflags.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "url/gurl.h"
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
@@ -27,8 +28,15 @@ namespace sidebar {
 // next launch reopens it as an ordinary pinned tab. Filtered here so every
 // PinnedTabCodec::WritePinnedTabs() caller is covered, including the OS session
 // end path, which never closes tabs.
+#if BUILDFLAG(ENABLE_SIDEBAR)
 bool IsWebPanelTab(BrowserWindowInterface* browser,
                    const content::WebContents* contents);
+#else
+inline bool IsWebPanelTab(BrowserWindowInterface* browser,
+                          const content::WebContents* contents) {
+  return false;
+}
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 }  // namespace sidebar
 
