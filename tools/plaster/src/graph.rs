@@ -1,0 +1,573 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+//! The graph of every plaster's declarations, and every invariant plaster
+//! enforces, as checks on it.
+//!
+//! Finalising builds the graph from all files' declarations and checks its
+//! structure. Resolving a file against upstream only records facts on it:
+//! the spans each scope node matched, and the edits each node owns. `check`
+//! then validates those facts. Vocabulary code never validates anything.
+
+use crate::span::Span;
+use std::collections::{BTreeMap, HashMap};
+use std::fmt;
+
+use anyhow::Result;
+
+use crate::conflict::Conflict;
+use crate::decl::{Action, CxxKind, Decl, Expect, GnKind, Kind, Origin, Qualifier};
+use crate::diagnostic::{Call, Diagnostic, Diagnostics, Mismatch};
+use crate::language::Language;
+
+/// A node, by its index in `Graph::nodes`.
+pub type NodeId = usize;
+
+/// One of a node's actions, by its index in `Node::actions`: what makes an
+/// edit.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct ActionId {
+    /// The node.
+    pub node: NodeId,
+    /// The action's index among the node's.
+    pub index: usize,
+}
+
+impl ActionId {
+    /// Action `index` of `node`.
+    pub fn new(node: NodeId, index: usize) -> ActionId {
+        ActionId { node, index }
+    }
+}
+
+/// A node's identity: its upstream file and its path of scopes in it.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct Key {
+    /// The upstream file.
+    pub file: String,
+    /// The scopes from the top of the file down to the node, by kind and name.
+    pub path: Vec<(Kind, String)>,
+}
+
+impl fmt::Display for Key {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let path: Vec<String> =
+            self.path.iter().map(|(kind, name)| describe(*kind, name)).collect();
+        write!(f, "{}: {}", self.file, path.join(" > "))
+    }
+}
+
+/// A scope or regex a plaster declares, or one its children imply.
+#[derive(Debug)]
+pub struct Node {
+    /// Its identity.
+    pub key: Key,
+    /// What it matches.
+    pub kind: Kind,
+    /// What it matches it by.
+    pub name: String,
+    /// What it does, in order.
+    pub actions: Vec<Action>,
+    /// The declaring call, or for an implied node, the call that implies it.
+    pub origin: Origin,
+    /// What the declaring call does and why; an implied node has none.
+    pub description: Option<String>,
+    /// The scope it is nested in, if any.
+    pub parent: Option<NodeId>,
+    /// The scopes nested in it, in order.
+    pub children: Vec<NodeId>,
+    /// Whether upstream must hold it.
+    pub presence: Presence,
+    /// For a node no plaster declares, the action that needs it.
+    pub implied_by: Option<&'static str>,
+    /// How many times it must match: once for a scope.
+    pub expect: Expect,
+    /// What tells the scope apart from others of its name.
+    pub qualifier: Option<Qualifier>,
+    /// Which of its matches within its parent the scope is, from 1.
+    pub nth: Option<u32>,
+}
+
+/// Whether upstream must hold a node.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Presence {
+    /// It must match upstream.
+    Required,
+    /// It must match upstream, or an edit of its own must create it.
+    Creatable,
+    /// It need not match: an implied node that only serves as a fallback
+    /// anchor.
+    Optional,
+}
+
+/// A scope's call as a plaster writes it, e.g. `cxx.function("Foo")`.
+fn describe(kind: Kind, name: &str) -> String {
+    match kind {
+        // Named by its access's constant.
+        Kind::Cxx(CxxKind::Section) => format!("cxx.section(cxx.{})", name.to_ascii_uppercase()),
+        Kind::Cxx(CxxKind::Namespace) if name.is_empty() => {
+            "cxx.namespace(cxx.ANONYMOUS)".to_owned()
+        }
+        _ if name.is_empty() => format!("{}()", kind.as_str()),
+        _ => format!("{}({name:?})", kind.as_str()),
+    }
+}
+
+impl Node {
+    /// The node, as its call is written, e.g. `cxx.function("Foo")`.
+    pub fn describe(&self) -> String {
+        describe(self.kind, &self.name)
+    }
+
+    /// The node's call, for a diagnostic.
+    fn call(&self) -> Call {
+        Call { origin: self.origin.clone(), describe: self.describe() }
+    }
+}
+
+/// Every plaster file's declarations, built into one graph.
+#[derive(Debug, Default)]
+pub struct Graph {
+    /// Every node, in the order declared.
+    pub nodes: Vec<Node>,
+    by_key: HashMap<Key, NodeId>,
+    /// Each file's top-level nodes, in declaration order.
+    roots: BTreeMap<String, Vec<NodeId>>,
+}
+
+impl Graph {
+    /// Builds the graph from each file's declarations, and checks its
+    /// structure: one plaster per file, unique keys, valid nesting.
+    pub fn build(files: Vec<(String, String, Vec<Decl>)>) -> Result<Graph> {
+        let mut graph = Graph::default();
+        let mut errors = Diagnostics::default();
+        let mut plasters: HashMap<String, String> = HashMap::new();
+        for (file, plaster, decls) in files {
+            if let Some(first) = plasters.insert(file.clone(), plaster.clone()) {
+                errors.push(Diagnostic::PatchedTwice { file, first, second: plaster });
+                continue;
+            }
+            graph.roots.insert(file.clone(), Vec::new());
+            for decl in &decls {
+                graph.add(&file, None, decl, &mut errors);
+            }
+        }
+        graph.imply_scopes();
+        errors.into_result()?;
+        Ok(graph)
+    }
+
+    fn add(&mut self, file: &str, parent: Option<NodeId>, decl: &Decl, errors: &mut Diagnostics) {
+        let scope =
+            || Call { origin: decl.origin.clone(), describe: describe(decl.kind, &decl.name) };
+        let parent_kind = parent.map(|p| self.nodes[p].kind);
+        if !decl.kind.parents().contains(&parent_kind) {
+            let place = match parent {
+                Some(p) => self.nodes[p].describe(),
+                None => "the top level".to_owned(),
+            };
+            return errors.push(Diagnostic::Misplaced { scope: scope(), place });
+        }
+        if let Some(language) = decl.kind.language()
+            && Language::of(file) != Some(language)
+        {
+            let file = file.to_owned();
+            return errors.push(Diagnostic::WrongLanguage { scope: scope(), file });
+        }
+        // What a plaster changes is reviewed by why it does: a call that
+        // edits says so in a comment directly above it.
+        if !decl.actions.is_empty() && decl.description.is_none() {
+            errors.push(Diagnostic::Undescribed(scope()));
+        }
+        let mut path = parent.map(|p| self.nodes[p].key.path.clone()).unwrap_or_default();
+        // A qualifier tells scopes of one name apart, so it is part of the key.
+        let mut name = match &decl.qualifier {
+            Some(qualifier) => format!("{} ({qualifier})", decl.name),
+            None => decl.name.clone(),
+        };
+        if let Some(nth) = decl.nth {
+            name = format!("{name} #{nth}");
+        }
+        path.push((decl.kind, name));
+        let key = Key { file: file.to_owned(), path };
+        if let Some(&existing) = self.by_key.get(&key) {
+            let (first, second) = (self.nodes[existing].origin.clone(), decl.origin.clone());
+            return errors.push(Diagnostic::DeclaredTwice { key: key.to_string(), first, second });
+        }
+        let id = self.push(Node {
+            key,
+            kind: decl.kind,
+            name: decl.name.clone(),
+            actions: decl.actions.clone(),
+            origin: decl.origin.clone(),
+            description: decl.description.clone(),
+            parent,
+            children: Vec::new(),
+            presence: match (decl.kind, decl.name.as_str()) {
+                // A protected section code is added to, before the private
+                // one, and a condition values are added under.
+                (Kind::Cxx(CxxKind::Section), "protected")
+                    if decl
+                        .actions
+                        .iter()
+                        .any(|a| matches!(a, Action::Prepend(_) | Action::Append(_))) =>
+                {
+                    Presence::Creatable
+                }
+                (Kind::Gn(GnKind::Condition), _) if !decl.actions.is_empty() => Presence::Creatable,
+                _ => Presence::Required,
+            },
+            implied_by: None,
+            expect: decl
+                .actions
+                .iter()
+                .find_map(|a| match a {
+                    Action::Regex { expect, .. }
+                    | Action::SetDefault { expect, .. }
+                    | Action::MakeVirtual { expect }
+                    | Action::ReplaceConstruction { expect, .. }
+                    | Action::SetCondition { expect, .. } => Some(*expect),
+                    _ => None,
+                })
+                .unwrap_or(if matches!(decl.kind, Kind::Cxx(CxxKind::Name) | Kind::Token) {
+                    Expect::AtLeastOne
+                } else {
+                    Expect::Exactly(1)
+                }),
+            qualifier: decl.qualifier.clone(),
+            nth: decl.nth,
+        });
+        match parent {
+            Some(p) => self.nodes[p].children.push(id),
+            None => self.roots.get_mut(file).expect("file is registered").push(id),
+        }
+        for child in &decl.children {
+            self.add(file, Some(id), child, errors);
+        }
+    }
+
+    fn push(&mut self, node: Node) -> NodeId {
+        let id = self.nodes.len();
+        self.by_key.insert(node.key.clone(), id);
+        self.nodes.push(node);
+        id
+    }
+
+    /// Adds the scopes actions depend on. `friend` needs the type's private
+    /// section; adding to a protected section that may not exist needs the
+    /// private section as a fallback anchor.
+    fn imply_scopes(&mut self) {
+        for id in 0..self.nodes.len() {
+            let node = &self.nodes[id];
+            let needs_private = match node.kind {
+                kind if kind.is_type() => node
+                    .actions
+                    .iter()
+                    .find(|a| matches!(a, Action::Friend(_) | Action::FriendTest { .. }))
+                    .map(|_| (id, Presence::Required, "friend")),
+                Kind::Cxx(CxxKind::Section) if node.presence == Presence::Creatable => Some((
+                    node.parent.expect("sections have a type"),
+                    Presence::Optional,
+                    "a new protected section",
+                )),
+                _ => None,
+            };
+            if let Some((type_id, presence, action)) = needs_private {
+                let origin = self.nodes[id].origin.clone();
+                self.imply(
+                    type_id,
+                    Kind::Cxx(CxxKind::Section),
+                    "private",
+                    origin,
+                    presence,
+                    action,
+                );
+            }
+        }
+    }
+
+    fn imply(
+        &mut self,
+        parent: NodeId,
+        kind: Kind,
+        name: &str,
+        origin: Origin,
+        presence: Presence,
+        action: &'static str,
+    ) {
+        let mut key = self.nodes[parent].key.clone();
+        key.path.push((kind, name.to_owned()));
+        if let Some(&existing) = self.by_key.get(&key) {
+            let node = &mut self.nodes[existing];
+            if presence == Presence::Required && node.presence == Presence::Optional {
+                node.presence = Presence::Required;
+                node.origin = origin;
+                node.implied_by = node.implied_by.map(|_| action);
+            }
+            return;
+        }
+        let id = self.push(Node {
+            key,
+            kind,
+            name: name.to_owned(),
+            actions: Vec::new(),
+            origin,
+            description: None,
+            parent: Some(parent),
+            children: Vec::new(),
+            presence,
+            implied_by: Some(action),
+            expect: Expect::Exactly(1),
+            qualifier: None,
+            nth: None,
+        });
+        self.nodes[parent].children.push(id);
+    }
+
+    /// The files the graph plasters.
+    pub fn files(&self) -> impl Iterator<Item = &str> {
+        self.roots.keys().map(String::as_str)
+    }
+
+    /// The nodes of `file`, parents before children.
+    pub fn file_nodes(&self, file: &str) -> Vec<NodeId> {
+        let mut order = Vec::new();
+        let mut pending: Vec<NodeId> =
+            self.roots.get(file).map(|r| r.iter().rev().copied().collect()).unwrap_or_default();
+        while let Some(id) = pending.pop() {
+            order.push(id);
+            pending.extend(self.nodes[id].children.iter().rev());
+        }
+        order
+    }
+
+    /// The child of `parent` of `kind` named `name`, if any.
+    pub fn child(&self, parent: NodeId, kind: Kind, name: &str) -> Option<NodeId> {
+        self.nodes[parent]
+            .children
+            .iter()
+            .copied()
+            .find(|&c| self.nodes[c].kind == kind && self.nodes[c].name == name)
+    }
+
+    /// The node that made `edit`, or the first of them.
+    fn maker(&self, edit: &Edit) -> &Node {
+        &self.nodes[edit.made_by.first().expect("every edit has a maker").node]
+    }
+
+    /// Checks what resolving `file` against `source` recorded.
+    pub fn check(&self, file: &str, resolution: Placed, source: &str) -> Result<Checked> {
+        let mut errors = Diagnostics::default();
+        let bound = |id: NodeId| resolution.bindings.get(&id).map(Vec::as_slice).unwrap_or(&[]);
+        let single = |id: NodeId| match bound(id) {
+            [span] => Some(*span),
+            _ => None,
+        };
+
+        for id in self.file_nodes(file) {
+            let node = &self.nodes[id];
+            let place = match node.parent {
+                Some(p) => self.nodes[p].describe(),
+                None => file.to_owned(),
+            };
+            // Only the outermost unmatched scope is reported; its children
+            // cannot match without it.
+            if node.parent.is_some_and(|p| single(p).is_none()) {
+                continue;
+            }
+            // A conflict says why better than a count would.
+            if resolution.conflicts.iter().any(|(c, _)| *c == id) {
+                continue;
+            }
+            let created = resolution.edits.iter().any(|e| e.creates == Some(id));
+            let count = bound(id).len();
+            let mismatch = match count {
+                _ if node.expect.admits(count) => None,
+                0 if node.presence == Presence::Optional => None,
+                0 if node.presence == Presence::Creatable && created => None,
+                0 if node.presence == Presence::Creatable => Some(Mismatch::NowhereToCreate),
+                0 => Some(Mismatch::Nothing),
+                count => Some(Mismatch::Times {
+                    count,
+                    expected: match node.expect {
+                        Expect::Exactly(1) | Expect::AtLeastOne => None,
+                        Expect::Exactly(expected) => Some(expected),
+                    },
+                }),
+            };
+            if let Some(mismatch) = mismatch {
+                let (scope, needed_by) = (node.call(), node.implied_by);
+                let place = place.clone();
+                errors.push(Diagnostic::Unmatched { scope, place, mismatch, needed_by });
+            }
+            if let Some(outer) = node.parent.and_then(single)
+                && bound(id).iter().any(|&span| !outer.contains(span))
+            {
+                errors.push(Diagnostic::Outside { scope: node.call(), place });
+            }
+        }
+
+        // Two scopes declaring the same upstream construct, e.g. `cxx.type`
+        // and `cxx.struct` of one struct, would each edit it independently.
+        let mut claimed: HashMap<Span, NodeId> = HashMap::new();
+        for id in self.file_nodes(file) {
+            if self.nodes[id].kind == Kind::Regex {
+                continue;
+            }
+            let Some(range) = single(id) else {
+                continue;
+            };
+            if let Some(&other) = claimed.get(&range) {
+                let (scope, other) = (self.nodes[id].call(), self.nodes[other].call());
+                errors.push(Diagnostic::SameConstruct { scope, other });
+            } else {
+                claimed.insert(range, id);
+            }
+        }
+
+        for edit in &resolution.edits {
+            if let Some(within) = edit.within
+                && let Some(outer) = single(within)
+                && !outer.contains(edit.range)
+            {
+                let origin = self.maker(edit).origin.clone();
+                let scope = self.nodes[within].describe();
+                errors.push(Diagnostic::EditOutside { origin, scope });
+            }
+            if !edit.range.is_empty() && source[edit.range] == edit.text {
+                let origin = self.maker(edit).origin.clone();
+                errors.push(Diagnostic::ChangesNothing { origin, text: edit.text.clone() });
+            }
+        }
+        for (id, conflict) in &resolution.conflicts {
+            let (scope, conflict) = (self.nodes[*id].call(), conflict.clone());
+            errors.push(Diagnostic::Conflict { scope, conflict });
+        }
+
+        // An action on a scope that matched must change something; one that
+        // made no edit is a bug in the vocabulary, not in the plaster. Only
+        // checked once everything else holds, since a scope that failed to
+        // match makes no edits by rights.
+        if errors.is_empty() {
+            for id in self.file_nodes(file) {
+                let node = &self.nodes[id];
+                for (index, action) in node.actions.iter().enumerate() {
+                    if !resolution
+                        .edits
+                        .iter()
+                        .any(|e| e.made_by.contains(&ActionId::new(id, index)))
+                    {
+                        let action = format!("{action:?}");
+                        errors.push(Diagnostic::NoEdit { scope: node.call(), action });
+                    }
+                }
+            }
+        }
+
+        for (i, a) in resolution.edits.iter().enumerate() {
+            for b in &resolution.edits[i + 1..] {
+                if a.range.overlaps(b.range) {
+                    let first = self.maker(a).origin.clone();
+                    let second = self.maker(b).origin.clone();
+                    errors.push(Diagnostic::Overlap { first, second });
+                }
+            }
+        }
+        errors.into_result()?;
+        Ok(Checked { edits: resolution.edits })
+    }
+}
+
+/// An edit a node owns: replace `range` (empty for an insertion) with `text`.
+#[derive(Clone, Debug)]
+pub struct Edit {
+    /// The span replaced; empty for an insertion.
+    pub range: Span,
+    /// What takes its place.
+    pub text: String,
+    /// The node whose span the edit must lie within, if any.
+    pub within: Option<NodeId>,
+    /// The node the edit creates, if it creates one.
+    pub creates: Option<NodeId>,
+    /// The nodes, and the indices of their actions, that made the edit;
+    /// never empty.
+    pub made_by: Vec<ActionId>,
+}
+
+impl Edit {
+    /// Replaces `range`, empty for an insertion, with `text`, made by
+    /// `made_by`, which is not empty: bound by no scope and creating none.
+    pub fn new(range: Span, text: String, made_by: Vec<ActionId>) -> Edit {
+        debug_assert!(!made_by.is_empty(), "an edit is made by an action");
+        Edit { range, text, within: None, creates: None, made_by }
+    }
+
+    /// The edit, which must lie within `node`'s span.
+    pub fn within(self, node: NodeId) -> Edit {
+        Edit { within: Some(node), ..self }
+    }
+
+    /// The edit, which creates `node` where upstream lacks it, if any.
+    pub fn creating(self, node: Option<NodeId>) -> Edit {
+        Edit { creates: node, ..self }
+    }
+}
+
+/// What resolving one file against upstream found.
+#[derive(Debug, Default)]
+pub struct Resolution {
+    /// Every span each node matched within its parent's.
+    pub bindings: HashMap<NodeId, Vec<Span>>,
+    /// In declaration order, which orders insertions at the same offset.
+    pub edits: Vec<Edit>,
+    /// What resolution found that keeps a node's action from applying, e.g.
+    /// a header already included.
+    pub conflicts: Vec<(NodeId, Conflict)>,
+    /// Spans moved elsewhere, taking the edits made within them along.
+    pub moves: Vec<Move>,
+}
+
+/// A resolution with its moves placed: each moved span's edits are where
+/// it lands, as edits of their own.
+#[derive(Debug)]
+pub struct Placed {
+    /// Every span each node matched within its parent's.
+    pub bindings: HashMap<NodeId, Vec<Span>>,
+    /// In declaration order, which orders insertions at the same offset.
+    pub edits: Vec<Edit>,
+    /// What keeps a node's action from applying.
+    pub conflicts: Vec<(NodeId, Conflict)>,
+}
+
+/// A file's edits once `Graph::check` has found every invariant holds:
+/// disjoint, each within its scope and changing something. Only checked
+/// edits are applied.
+#[derive(Debug)]
+pub struct Checked {
+    edits: Vec<Edit>,
+}
+
+impl Checked {
+    /// The edits, in declaration order.
+    pub fn edits(&self) -> &[Edit] {
+        &self.edits
+    }
+}
+
+/// A span of upstream moved elsewhere: `range` is cut as `cut` and
+/// inserted, after `lead`, at `to`, with the edits within it applied.
+#[derive(Clone, Debug)]
+pub struct Move {
+    /// The span moved.
+    pub range: Span,
+    /// The span cut, with the blank lines it takes.
+    pub cut: Span,
+    /// Where it goes.
+    pub to: usize,
+    /// What goes ahead of it there.
+    pub lead: String,
+    /// The node and action moving it.
+    pub made_by: ActionId,
+}

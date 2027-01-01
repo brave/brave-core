@@ -1,0 +1,32 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+[package]
+name = "plaster"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+allocative = "0.3"
+anstyle = "1"
+anyhow = "1"
+either = "1"
+fancy-regex = "0.16"
+pulldown-cmark = { version = "0.13", default-features = false }
+regex = "1"
+similar = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+serde-saphyr = "3"
+sha2 = "0.10"
+starlark = "0.14"
+syntect = { version = "5", default-features = false, features = [
+    "parsing",
+    "default-syntaxes",
+    "default-themes",
+    "regex-fancy",
+] }
+tempfile = "3"
