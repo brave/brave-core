@@ -161,8 +161,9 @@ void ZCashDecoder::ParseLightdInfo(const std::string& data,
     return;
   }
 
-  std::move(callback).Run(
-      zcash::mojom::LightdInfo::New(result.consensusbranchid()));
+  std::move(callback).Run(zcash::mojom::LightdInfo::New(
+      result.consensusbranchid(), result.pqtransparentsupport(),
+      result.pqcompactsupport()));
 }
 
 }  // namespace brave_wallet

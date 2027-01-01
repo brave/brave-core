@@ -51,7 +51,7 @@ inline constexpr uint8_t kOrchardSpendingKeySize = 32;
 inline constexpr size_t kOrchardCompleteBlockHashSize = 32u;
 // Block number where Orchard support was added
 inline constexpr size_t kNu5BlockUpdate = 1687104;
-// TODO(cypt4): NU7/Ironwood activation heights are not finalized.
+// TODO(cypt4): Ironwood (NU6.3) activation heights are provisional.
 // Ironwood tree state is supplied only when a batch's last block is at or
 // above these heights.
 inline constexpr uint32_t kIronwoodActivationHeightMainnet = 3428143;
@@ -60,6 +60,48 @@ inline constexpr uint32_t kIronwoodActivationHeightTestnet = 4134000;
 inline uint32_t GetIronwoodActivationHeight(const std::string& chain_id) {
   return chain_id == mojom::kZCashTestnet ? kIronwoodActivationHeightTestnet
                                           : kIronwoodActivationHeightMainnet;
+}
+
+// NU8 (Bonsai post-quantum transparent) consensus parameters (ZIP-0280,
+// ZIP-0273, ZIP-0274, ZIP-0333).
+//
+// Provenance: branch ID and activation heights are taken from the Zafu
+// reference (`rotkonetworks/zafu`: `apps/extension/src/workers/branch-ids.ts`
+// `NU8_BRANCH_HEX = '42e13092'` and `packages/zcash-wasm/BUILD_PROVENANCE.md`,
+// zakura 7.0.0 final). The ZIP drafts are not yet pinned to a revision here;
+// re-verify against the final ZIP text before NU8 activation.
+// `kPqReceiverTypecode = 0x04` is PROVISIONAL (Zafu `docs/src/protocol/bonsai.md`:
+// "Provisional ZIP 316 typecode 0x04"); do not treat it as final in PR 2.
+//
+// These constants are landed ahead of their first use (PR 2 consumes the
+// typecode/HRPs/sizes, PR 4/5 consume the branch ID and activation heights).
+inline constexpr uint32_t kNu8ConsensusBranchId = 0x42e13092u;
+inline constexpr uint32_t kNu8ActivationHeightMainnet = 3685000u;
+inline constexpr uint32_t kNu8ActivationHeightTestnet = 4726000u;
+inline constexpr uint8_t kPqReceiverTypecode = 0x04u;
+inline constexpr size_t kBonsaiPublicKeySize = 40u;
+inline constexpr size_t kBonsaiSignatureSize = 7812u;
+inline constexpr std::string_view kPqTransparentMainnetHRP = "tu";
+inline constexpr std::string_view kPqTransparentTestnetHRP = "tutest";
+
+// Returns the locally pinned NU8 activation height for a known Zcash network,
+// or `std::nullopt` for any other chain ID (regtest, custom networks, typos)
+// instead of silently assuming mainnet.
+//
+// Consensus decisions (branch ID selection, PQ activation) must use these
+// locally pinned parameters plus the locally synced chain height. The
+// `LightdInfo` PQ capability flags and `consensusBranchId` reported by a
+// lightwalletd server are untrusted hints and may only gate optional RPC
+// optimizations.
+inline std::optional<uint32_t> GetNu8ActivationHeight(
+    const std::string& chain_id) {
+  if (chain_id == mojom::kZCashMainnet) {
+    return kNu8ActivationHeightMainnet;
+  }
+  if (chain_id == mojom::kZCashTestnet) {
+    return kNu8ActivationHeightTestnet;
+  }
+  return std::nullopt;
 }
 
 using OrchardFullViewKey = std::array<uint8_t, kOrchardFullViewKeySize>;

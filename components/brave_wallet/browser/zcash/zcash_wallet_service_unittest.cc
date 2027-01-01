@@ -219,7 +219,7 @@ class ZCashWalletServiceUnitTest : public testing::Test {
         .WillByDefault([&](const std::string& chain_id,
                            ZCashRpc::GetLightdInfoCallback callback) {
           EXPECT_EQ(chain_id, mojom::kZCashMainnet);
-          auto response = zcash::mojom::LightdInfo::New("c2d6d0b4");
+          auto response = zcash::mojom::LightdInfo::New("c2d6d0b4", false, false);
           std::move(callback).Run(std::move(response));
         });
 
@@ -3279,7 +3279,7 @@ TEST_F(ZCashWalletServiceUnitTest, MAYBE_ShieldFunds) {
   ON_CALL(zcash_rpc(), GetLightdInfo(_, _))
       .WillByDefault([](const std::string& chain_id,
                         ZCashRpc::GetLightdInfoCallback callback) {
-        std::move(callback).Run(zcash::mojom::LightdInfo::New("37a5165b"));
+        std::move(callback).Run(zcash::mojom::LightdInfo::New("37a5165b", false, false));
       });
 
   ON_CALL(zcash_rpc(), IsKnownAddress(_, _, _, _, _))
@@ -3796,7 +3796,7 @@ TEST_F(ZCashWalletServiceUnitTest, MAYBE_ShieldAllFunds) {
   ON_CALL(zcash_rpc(), GetLightdInfo(_, _))
       .WillByDefault([](const std::string& chain_id,
                         ZCashRpc::GetLightdInfoCallback callback) {
-        std::move(callback).Run(zcash::mojom::LightdInfo::New("37a5165b"));
+        std::move(callback).Run(zcash::mojom::LightdInfo::New("37a5165b", false, false));
       });
 
   ON_CALL(zcash_rpc(), IsKnownAddress(_, _, _, _, _))
@@ -4242,7 +4242,7 @@ TEST_F(ZCashWalletServiceUnitTest, MAYBE_SendShieldedFunds) {
   ON_CALL(zcash_rpc(), GetLightdInfo(_, _))
       .WillByDefault([](const std::string& chain_id,
                         ZCashRpc::GetLightdInfoCallback callback) {
-        std::move(callback).Run(zcash::mojom::LightdInfo::New("37a5165b"));
+        std::move(callback).Run(zcash::mojom::LightdInfo::New("37a5165b", false, false));
       });
 
   ON_CALL(zcash_rpc(), IsKnownAddress(_, _, _, _, _))
@@ -4809,7 +4809,7 @@ TEST_F(ZCashWalletServiceUnitTest, MAYBE_OrchardToIronwood) {
   ON_CALL(zcash_rpc(), GetLightdInfo(_, _))
       .WillByDefault([](const std::string& chain_id,
                         ZCashRpc::GetLightdInfoCallback callback) {
-        std::move(callback).Run(zcash::mojom::LightdInfo::New("37a5165b"));
+        std::move(callback).Run(zcash::mojom::LightdInfo::New("37a5165b", false, false));
       });
 
   ON_CALL(zcash_rpc(), GetLatestBlock(_, _))
@@ -5645,7 +5645,7 @@ TEST_F(ZCashWalletServiceUnitTest, MAYBE_UnshieldFunds) {
   ON_CALL(zcash_rpc(), GetLightdInfo(_, _))
       .WillByDefault([&](const std::string& chain_id,
                          ZCashRpc::GetLightdInfoCallback callback) {
-        auto response = zcash::mojom::LightdInfo::New("37a5165b");
+        auto response = zcash::mojom::LightdInfo::New("37a5165b", false, false);
         std::move(callback).Run(std::move(response));
       });
 
@@ -6394,7 +6394,7 @@ TEST_F(ZCashWalletServiceUnitTest, MAYBE_IronwoodUnshieldFunds) {
   ON_CALL(zcash_rpc(), GetLightdInfo(_, _))
       .WillByDefault([&](const std::string& chain_id,
                          ZCashRpc::GetLightdInfoCallback callback) {
-        auto response = zcash::mojom::LightdInfo::New("37a5165b");
+        auto response = zcash::mojom::LightdInfo::New("37a5165b", false, false);
         std::move(callback).Run(std::move(response));
       });
 

@@ -18,7 +18,7 @@
 
 namespace brave_wallet {
 
-// ZCash v6 (Ironwood / NU7) transaction serialization (ZIP-229 wire format /
+// ZCash v6 (Ironwood / NU6.3) transaction serialization (ZIP-229 wire format /
 // ZIP-246 digests). Only reachable when tx.is_v6(), gated behind
 // IsZCashIronwoodEnabled().
 class ZCashV6Serializer {

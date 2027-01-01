@@ -82,9 +82,13 @@ struct SubtreeRoot {
 
 struct LightdInfo {
   string consensusBranchId;
+  // True if server address RPCs accept PQ lookup addresses (NU8 / ZIP-273).
+  bool pqTransparentSupport = false;
+  // True if server compact RPCs populate CompactTx.pqVin and pqVout.
+  bool pqCompactSupport = false;
 
   // Other fields mentioned in
-  // https://github.com/zcash/lightwalletd/blob/1e63bee7614d8fd2be79c0ee13008f0f4aaaebbd/walletrpc/service.proto#L75C1-L93C1
+  // https://github.com/zcash/lightwallet-protocol/blob/d55cc63862997b30783f5c668c4de3225c0119d9/walletrpc/service.proto
   // are skipped for now.
 };
 

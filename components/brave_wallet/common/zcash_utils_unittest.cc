@@ -944,4 +944,14 @@ TEST(ZCashUtilsUnitTest, ZCashAddressToScriptPubkey) {
             ToHex(*mainnet_script));
 }
 
+TEST(ZCashUtilsUnitTest, GetNu8ActivationHeight) {
+  EXPECT_EQ(GetNu8ActivationHeight(mojom::kZCashMainnet), 3685000u);
+  EXPECT_EQ(GetNu8ActivationHeight(mojom::kZCashTestnet), 4726000u);
+
+  // Unknown chain IDs must not fall back to mainnet.
+  EXPECT_EQ(GetNu8ActivationHeight(""), std::nullopt);
+  EXPECT_EQ(GetNu8ActivationHeight("zcashregtest"), std::nullopt);
+  EXPECT_EQ(GetNu8ActivationHeight("mainnet"), std::nullopt);
+}
+
 }  // namespace brave_wallet

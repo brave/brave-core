@@ -12,6 +12,7 @@
 #include "base/strings/string_number_conversions.h"
 #include "base/test/mock_callback.h"
 #include "base/test/scoped_feature_list.h"
+#include "base/test/test_future.h"
 #include "brave/components/brave_wallet/common/features.h"
 #include "brave/components/brave_wallet/common/test_utils.h"
 #include "brave/components/services/brave_wallet/public/cpp/utils/protobuf_utils.h"
@@ -623,7 +624,8 @@ TEST_F(ZCashDecoderUnitTest, ParseLightdInfo) {
   // Correct input
   {
     base::MockCallback<ZCashDecoder::ParseLightdInfoCallback> callback;
-    EXPECT_CALL(callback, Run(EqualsMojo(zcash::mojom::LightdInfo::New("5"))));
+    EXPECT_CALL(callback,
+                Run(EqualsMojo(zcash::mojom::LightdInfo::New("5", false, false))));
     decoder()->ParseLightdInfo(
         GetPrefixedProtobuf(response.SerializeAsString()), callback.Get());
   }
@@ -658,6 +660,56 @@ TEST_F(ZCashDecoderUnitTest, ParseLightdInfo) {
     base::MockCallback<ZCashDecoder::ParseLightdInfoCallback> callback;
     EXPECT_CALL(callback, Run(EqualsMojo(zcash::mojom::LightdInfoPtr())));
     decoder()->ParseLightdInfo("", callback.Get());
+  }
+}
+
+
+TEST_F(ZCashDecoderUnitTest, ParseLightdInfoPqCapabilities) {
+  struct TestCase {
+    const char* branch_id;
+    bool pq_transparent;
+    bool pq_compact;
+  };
+  constexpr TestCase kCases[] = {
+      {"42e13092", false, false},
+      {"42e13092", true, false},
+      {"42e13092", false, true},
+      {"42e13092", true, true},
+  };
+
+  for (const auto& tc : kCases) {
+    ::zcash::LightdInfo response;
+    response.set_consensusbranchid(tc.branch_id);
+    response.set_pqtransparentsupport(tc.pq_transparent);
+    response.set_pqcompactsupport(tc.pq_compact);
+
+    base::test::TestFuture<zcash::mojom::LightdInfoPtr> future;
+    decoder()->ParseLightdInfo(
+        GetPrefixedProtobuf(response.SerializeAsString()),
+        future.GetCallback());
+    auto info = future.Take();
+    ASSERT_TRUE(info);
+    EXPECT_EQ(info->consensusBranchId, tc.branch_id);
+    EXPECT_EQ(info->pqTransparentSupport, tc.pq_transparent);
+    EXPECT_EQ(info->pqCompactSupport, tc.pq_compact);
+  }
+
+  // Older servers omit fields 19/20 entirely; both flags must default to
+  // false (no PQ support). The branch string is forwarded unchanged even when
+  // it is not a known branch ID: it is a server hint, not a decision.
+  {
+    ::zcash::LightdInfo response;
+    response.set_consensusbranchid("unknown");
+
+    base::test::TestFuture<zcash::mojom::LightdInfoPtr> future;
+    decoder()->ParseLightdInfo(
+        GetPrefixedProtobuf(response.SerializeAsString()),
+        future.GetCallback());
+    auto info = future.Take();
+    ASSERT_TRUE(info);
+    EXPECT_EQ(info->consensusBranchId, "unknown");
+    EXPECT_FALSE(info->pqTransparentSupport);
+    EXPECT_FALSE(info->pqCompactSupport);
   }
 }
 
