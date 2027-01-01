@@ -144,6 +144,13 @@
     checked="[[isForgetFirstPartyStorageEnabled_]]"
     disabled="[[isAdBlockOnlyModeEnabled_]]">
   </settings-toggle-button>
+  <settings-toggle-button id="sameDomainNavigationOnlyControlType"
+    class="cr-row"
+    pref-key="brave.shields.same_domain_navigation_only"
+    label="$i18n{sameDomainNavigationOnlyLabel}"
+    sub-label="$i18n{sameDomainNavigationOnlySubLabel}"
+    disabled="[[isAdBlockOnlyModeEnabled_]]">
+  </settings-toggle-button>
   <settings-toggle-button id="setContactInfoSaveFlagToggle"
       class="cr-row"
       checked="[[isContactInfoSaveFlagEnabled_]]"

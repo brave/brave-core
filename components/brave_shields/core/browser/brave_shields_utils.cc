@@ -26,6 +26,7 @@
 #include "components/content_settings/core/common/pref_names.h"
 #include "components/prefs/pref_service.h"
 #include "net/base/features.h"
+#include "net/base/registry_controlled_domains/registry_controlled_domain.h"
 #include "url/gurl.h"
 #include "url/url_constants.h"
 
@@ -744,6 +745,38 @@ ControlType GetNoScriptControlType(HostContentSettingsMap* map,
   return setting == CONTENT_SETTING_ALLOW ? ControlType::ALLOW
                                           : ControlType::BLOCK;
 }
+
+#if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)
+bool IsSameDomainOrSubdomain(const GURL& source_url, const GURL& target_url) {
+  if (!source_url.SchemeIsHTTPOrHTTPS() || !target_url.SchemeIsHTTPOrHTTPS()) {
+    return true;
+  }
+
+  return net::registry_controlled_domains::SameDomainOrHost(
+      source_url, target_url,
+      net::registry_controlled_domains::INCLUDE_PRIVATE_REGISTRIES);
+}
+
+bool ShouldBlockCrossDomainNavigation(HostContentSettingsMap* map,
+                                      PrefService* pref_service,
+                                      const GURL& source_url,
+                                      const GURL& target_url) {
+  if (!map || !pref_service ||
+      !pref_service->GetBoolean(prefs::kSameDomainNavigationOnlyEnabled)) {
+    return false;
+  }
+
+  if (!source_url.SchemeIsHTTPOrHTTPS() || !target_url.SchemeIsHTTPOrHTTPS()) {
+    return false;
+  }
+
+  if (!IsBraveShieldsEnabled(map, source_url)) {
+    return false;
+  }
+
+  return !IsSameDomainOrSubdomain(source_url, target_url);
+}
+#endif
 
 void ResetShieldsSettingsForSite(HostContentSettingsMap* map,
                                  const GURL& url,

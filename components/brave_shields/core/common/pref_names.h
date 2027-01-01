@@ -51,6 +51,8 @@ inline constexpr char kAllowElementBlockerInPrivateMode[] =
     "brave.allow_element_blocker_in_private_mode";
 inline constexpr char kShredBrowsingHistoryEnabled[] =
     "brave.shields.shred_browsing_history";
+inline constexpr char kSameDomainNavigationOnlyEnabled[] =
+    "brave.shields.same_domain_navigation_only";
 
 inline constexpr char kAdsBlocked[] = "brave.stats.ads_blocked";
 // We no longer update this pref, but we keep it around for now because it's

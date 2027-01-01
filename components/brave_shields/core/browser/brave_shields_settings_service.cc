@@ -448,6 +448,10 @@ void BraveShieldsSettingsService::RegisterProfilePrefs(
                                 true);
   registry->RegisterBooleanPref(
       brave_shields::prefs::kHttpsUpgradeSettingsMigrated, false);
+#if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)
+  registry->RegisterBooleanPref(
+      brave_shields::prefs::kSameDomainNavigationOnlyEnabled, false);
+#endif
 }
 
 base::Token BraveShieldsSettingsService::GetFarblingToken(
