@@ -28,8 +28,9 @@ import com.android.billingclient.api.ProductDetails;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.billing.InAppPurchaseWrapper;
 import org.chromium.chrome.browser.billing.LinkSubscriptionUtils;
+import org.chromium.chrome.browser.tab.TabLaunchType;
+import org.chromium.chrome.browser.tabmodel.document.ChromeAsyncTabLauncher;
 import org.chromium.chrome.browser.util.LiveDataUtil;
-import org.chromium.chrome.browser.util.TabUtils;
 import org.chromium.chrome.browser.vpn.utils.BraveVpnUtils;
 import org.chromium.ui.text.SpanApplier;
 import org.chromium.ui.text.SpanApplier.SpanInfo;
@@ -121,9 +122,11 @@ public class VpnPaywallActivity extends BraveVpnParentActivity {
         TextView refreshCredentialsButton = findViewById(R.id.refresh_credentials_button);
         refreshCredentialsButton.setOnClickListener(
                 v -> {
-                    TabUtils.openURLWithBraveActivity(
-                            LinkSubscriptionUtils.getBraveAccountRecoverUrl(
-                                    InAppPurchaseWrapper.SubscriptionProduct.VPN));
+                    new ChromeAsyncTabLauncher(/* incognito= */ false, VpnPaywallActivity.this)
+                            .launchUrl(
+                                    LinkSubscriptionUtils.getBraveAccountRecoverUrl(
+                                            InAppPurchaseWrapper.SubscriptionProduct.VPN),
+                                    TabLaunchType.FROM_CHROME_UI);
                 });
 
         mBtnVpnPlanAction = findViewById(R.id.vpn_plan_action_button);

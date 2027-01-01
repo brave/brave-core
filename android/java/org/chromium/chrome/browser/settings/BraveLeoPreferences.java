@@ -32,7 +32,8 @@ import org.chromium.chrome.browser.brave_leo.BraveLeoPrefUtils;
 import org.chromium.chrome.browser.brave_leo.BraveLeoUtils;
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
-import org.chromium.chrome.browser.util.TabUtils;
+import org.chromium.chrome.browser.tab.TabLaunchType;
+import org.chromium.chrome.browser.tabmodel.document.ChromeAsyncTabLauncher;
 import org.chromium.components.browser_ui.settings.ChromeBasePreference;
 import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
 import org.chromium.components.browser_ui.settings.SettingsUtils;
@@ -164,9 +165,11 @@ public class BraveLeoPreferences extends BravePreferenceFragment
         notifyPreferencesUpdated();
         linkSubscription.setOnPreferenceClickListener(
                 preference -> {
-                    TabUtils.openURLWithBraveActivity(
-                            LinkSubscriptionUtils.getBraveAccountLinkUrl(
-                                    InAppPurchaseWrapper.SubscriptionProduct.LEO));
+                    new ChromeAsyncTabLauncher(/* incognito= */ false, requireActivity())
+                            .launchUrl(
+                                    LinkSubscriptionUtils.getBraveAccountLinkUrl(
+                                            InAppPurchaseWrapper.SubscriptionProduct.LEO),
+                                    TabLaunchType.FROM_CHROME_UI);
                     return true;
                 });
         manageSubscription.setOnPreferenceClickListener(
