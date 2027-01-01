@@ -1,0 +1,37 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |
+      Run the embedder's PreShutdown() hook before the clipboard shuts down.
+
+      Brave's hook clears browsing data on exit inside a nested run loop.
+      ui::Clipboard::OnPreShutdownForCurrentThread() drops the platform
+      clipboard, so a selection change dispatched during that loop reached
+      ClipboardOzone with a null platform clipboard. Running the hook first
+      keeps the clipboard fully usable for its whole duration.
+    preempt_function_impl:
+      function_name: BrowserMainLoop::PreShutdown
+      code: |-
+        if (parts_) {
+          parts_->PreShutdown();
+        }
+
+  - description: |
+      Include Brave's screen orientation delegate on Android.
+    add_after_includes:
+      code: |-
+        #if BUILDFLAG(IS_ANDROID)
+        #include "brave/content/browser/screen_orientation/brave_screen_orientation_delegate_android.h"
+        #endif
+
+  - description: |
+      Create BraveScreenOrientationDelegateAndroid on Android.
+
+      The Brave delegate derives from the upstream one and extends orientation
+      locking behaviour.
+    rename_class:
+      class_name: ScreenOrientationDelegateAndroid
+      rename: BraveScreenOrientationDelegateAndroid
