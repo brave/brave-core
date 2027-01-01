@@ -9,10 +9,14 @@
 #include "base/check.h"
 #include "base/check_deref.h"
 #include "base/files/file_path.h"
+#include "base/files/file_util.h"
+#include "base/files/scoped_temp_dir.h"
 #include "base/path_service.h"
 #include "base/test/bind.h"
 #include "base/test/mock_callback.h"
+#include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
+#include "base/threading/thread_restrictions.h"
 #include "brave/components/constants/brave_paths.h"
 #include "brave/components/constants/brave_services_key.h"
 #include "brave/components/translate/core/common/brave_translate_features.h"
@@ -29,6 +33,9 @@
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/infobars/content/content_infobar_manager.h"
 #include "components/infobars/core/infobar.h"
+#include "components/language/core/browser/pref_names.h"
+#include "components/on_device_translation/buildflags/buildflags.h"
+#include "components/prefs/pref_service.h"
 #include "components/translate/core/browser/translate_download_manager.h"
 #include "components/translate/core/browser/translate_language_list.h"
 #include "components/translate/core/browser/translate_manager.h"
@@ -44,7 +51,12 @@
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
+#include "third_party/blink/public/common/features_generated.h"
 #include "ui/base/l10n/l10n_util.h"
+
+#if BUILDFLAG(ENABLE_ON_DEVICE_TRANSLATION)
+#include "components/on_device_translation/service/test/test_util.h"
+#endif
 
 using ::testing::_;
 using ::testing::MockFunction;
@@ -141,8 +153,9 @@ class BraveTranslateBrowserTest : public InProcessBrowserTest {
 
     const auto response =
         backend_request_.Call(std::string(request.GetURL().path()));
-    if (std::get<0>(response) == 0)
+    if (std::get<0>(response) == 0) {
       return nullptr;
+    }
 
     http_response->set_code(std::get<0>(response));
     http_response->set_content_type(std::get<1>(response));
@@ -201,8 +214,9 @@ class BraveTranslateBrowserTest : public InProcessBrowserTest {
   ::testing::AssertionResult HasNoBadFlagsInfobar() {
     auto* infobar_manager = infobars::ContentInfoBarManager::FromWebContents(
         browser()->tab_strip_model()->GetActiveWebContents());
-    if (!infobar_manager)
+    if (!infobar_manager) {
       return ::testing::AssertionFailure() << "!infobar_manager";
+    }
 
     const auto it =
         std::ranges::find(infobar_manager->infobars(),
@@ -369,5 +383,110 @@ IN_PROC_BROWSER_TEST_F(BraveTranslateBrowserGoogleRedirectTest,
   EXPECT_CALL(backend_request_, Call(_)).Times(0);
   EXPECT_EQ(false, EvalTranslateJs(load_image));
 }
+
+#if BUILDFLAG(ENABLE_ON_DEVICE_TRANSLATION)
+// With a TranslateKit language pack, the bundled Mozilla script translates on
+// device through the Translator API. Chromium's mock TranslateKit translates
+// to the content of dict.dat followed by the input.
+class BraveTranslateOnDeviceBrowserTest : public BraveTranslateBrowserTest {
+ public:
+  BraveTranslateOnDeviceBrowserTest() {
+    feature_list_.InitAndEnableFeature(blink::features::kTranslationAPI);
+  }
+
+  void SetUpCommandLine(base::CommandLine* command_line) override {
+    BraveTranslateBrowserTest::SetUpCommandLine(command_line);
+    base::ScopedAllowBlockingForTesting allow_blocking;
+    CHECK(packages_dir_.CreateUniqueTempDir());
+    CHECK(base::WriteFile(packages_dir_.GetPath().AppendASCII("dict.dat"),
+                          "es: "));
+    command_line->AppendSwitchPath("translate-kit-binary-path",
+                                   on_device_translation::GetMockLibraryPath());
+    command_line->AppendSwitchASCII(
+        "translate-kit-packages",
+        "en,es," + packages_dir_.GetPath().AsUTF8Unsafe());
+  }
+
+ private:
+  base::test::ScopedFeatureList feature_list_;
+  base::ScopedTempDir packages_dir_;
+};
+
+IN_PROC_BROWSER_TEST_F(BraveTranslateOnDeviceBrowserTest, TranslateOnDevice) {
+  // Chromium hides installed packs for other languages.
+  browser()->GetProfile()->GetPrefs()->SetString(
+      language::prefs::kAcceptLanguages, "en,es");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(),
+      embedded_test_server()->GetURL("/translate/english_page.html")));
+  WaitUntilLanguageDetermined("en");
+
+  // Nothing goes to the translate backend.
+  EXPECT_CALL(backend_request_, Call(_)).Times(0);
+  GetTranslateManager()->TranslatePage("en", "es", true);
+  WaitUntilPageTranslated();
+
+  // The inline elements of a block go in one request and come back in place.
+  content::WebContents* web_contents =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  const auto inner_html = [&](std::string_view id) {
+    return content::EvalJs(
+               web_contents,
+               absl::StrFormat("document.getElementById('%s').innerHTML", id))
+        .ExtractString();
+  };
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    return inner_html("link") ==
+           "es: Click <a href=\"/simple.html\">here</a> to read more.";
+  })) << inner_html("link");
+  EXPECT_TRUE(inner_html("text").starts_with("es: No kidding!"))
+      << inner_html("text");
+  EXPECT_NE(inner_html("text").find("<b>sure</b>"), std::string::npos)
+      << inner_html("text");
+}
+// A page like a Wikipedia article: links, nested inline elements, <br>,
+// &nbsp; and references. Every block is translated on device, no marker
+// shows up as text, and the inline elements stay.
+IN_PROC_BROWSER_TEST_F(BraveTranslateOnDeviceBrowserTest,
+                       TranslateArticleOnDevice) {
+  browser()->GetProfile()->GetPrefs()->SetString(
+      language::prefs::kAcceptLanguages, "en,es");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(),
+      embedded_test_server()->GetURL("/translate/english_article.html")));
+  WaitUntilLanguageDetermined("en");
+  content::WebContents* web_contents =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  constexpr char kCountElements[] =
+      "[...document.querySelectorAll('a[href], b, i, br, sup')]"
+      ".map((e) => e.tagName).join()";
+  const std::string elements =
+      content::EvalJs(web_contents, kCountElements).ExtractString();
+
+  EXPECT_CALL(backend_request_, Call(_)).Times(0);
+  GetTranslateManager()->TranslatePage("en", "es", true);
+  WaitUntilPageTranslated();
+
+  // The mock prefixes each translated block with "es: ".
+  constexpr char kAllTranslated[] =
+      "['title', 'article', 'recent', 'projects'].every((id) =>"
+      "  document.getElementById(id).textContent.trim().startsWith('es: ') ||"
+      "  [...document.getElementById(id).children].every((li) =>"
+      "    li.textContent.trim().startsWith('es: ')))";
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    return content::EvalJs(web_contents, kAllTranslated).ExtractBool();
+  })) << content::EvalJs(web_contents, "document.body.innerHTML");
+  EXPECT_EQ(false, content::EvalJs(web_contents,
+                                   "/[<>]/.test(document.body.innerText)"))
+      << content::EvalJs(web_contents, "document.body.innerText");
+  EXPECT_EQ(elements,
+            content::EvalJs(web_contents, kCountElements).ExtractString());
+  EXPECT_EQ("Brian Eaton",
+            content::EvalJs(web_contents,
+                            "document.querySelector('#article b a')"
+                            ".textContent.replace('es: ', '').trim()"));
+}
+
+#endif  // BUILDFLAG(ENABLE_ON_DEVICE_TRANSLATION)
 
 }  // namespace translate

@@ -1,0 +1,33 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Include the path of the built-in TranslateKit engine.
+    add_include:
+      header:
+        - brave/components/translate/translate_kit/built_in_path.h
+
+  - description: |-
+      The built-in engine is in the browser binary: the service process has no
+      library file to find, load or preload.
+    regex:
+      re_pattern: 'if \(binary_path\.empty\(\) \|\| !binary_path\.IsAbsolute\(\)\) \{'
+      replace: |-
+        if (!brave_translate::IsBuiltInLibraryPath(binary_path) &&
+                (binary_path.empty() || !binary_path.IsAbsolute())) {
+
+  - description: The service process gets no library path switch.
+    regex:
+      re_pattern: 'extra_switches\.push_back\(\s+base::StrCat\(\{kTranslateKitBinaryPath, "=", ToString\(binary_path\)\}\)\);'
+      replace: |-
+        if (!brave_translate::IsBuiltInLibraryPath(binary_path)) {
+              extra_switches.push_back(base::StrCat(
+                  {kTranslateKitBinaryPath, "=", ToString(binary_path)}));
+            }
+
+  - description: Preload no library for the built-in engine (Windows).
+    regex:
+      pattern: '{binary_path},'
+      replace: 'brave_translate::GetLibrariesToPreload(binary_path),'

@@ -1,0 +1,50 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//components/on_device_translation/buildflags/features.gni")
+
+assert(enable_on_device_translation)
+
+# The path that stands for the built-in engine. See README.md.
+source_set("built_in_path") {
+  sources = [ "built_in_path.h" ]
+  public_deps = [ "//base" ]
+}
+
+# The engine, linked into the browser. Chromium's TranslateKitClient gets its
+# functions from here, in place of a library file.
+source_set("translate_kit") {
+  _configs = configs
+  configs = []
+  configs = [ "//third_party/tflite:tflite_shim_config" ] + _configs
+  sources = [
+    "//components/on_device_translation/service/translate_kit_structs.h",
+    "brave_translate_kit.cc",
+    "built_in.h",
+  ]
+  public_deps = [
+    ":built_in_path",
+    "//base",
+  ]
+  deps = [
+    "//components/on_device_translation/service:translate_kit_api_proto",
+    "//third_party/icu",
+    "//third_party/sentencepiece",
+    "//third_party/sentencepiece:sentencepiece_proto",
+    "//third_party/tflite",
+    "//third_party/tflite:tflite_public_headers",
+  ]
+}
+
+# Development only: the engine as a library, for the dlopen path and for
+# tools/benchmarks. Not built by default. Load with --translate-kit-binary-path.
+loadable_module("brave_translate_kit_dev") {
+  sources = [ "brave_translate_kit_dev_lib.cc" ]
+  deps = [
+    ":translate_kit",
+    "//base",
+    "//third_party/icu",
+  ]
+}

@@ -1,0 +1,20 @@
+diff --git a/chrome/browser/component_updater/translate_kit_language_pack_component_installer.cc b/chrome/browser/component_updater/translate_kit_language_pack_component_installer.cc
+index 5a2ab8ea4e37cad3103e081dd628ce4bed2569c3..69caa7356a5759c227bdeedf7f16d5bda0b8b5ee 100644
+--- a/chrome/browser/component_updater/translate_kit_language_pack_component_installer.cc
++++ b/chrome/browser/component_updater/translate_kit_language_pack_component_installer.cc
+@@ -235,6 +235,7 @@ void RegisterTranslateKitLanguagePackComponentsForUpdate(
+     ComponentUpdateService* cus,
+     PrefService* pref_service,
+     bool resume_unfinished_downloads) {
++  if ((true)) return;
+   int installed_pack_count = 0;
+   bool cleared_uninstalled_flag = false;
+   for (const auto& [language_pack_key, config] :
+@@ -315,6 +316,7 @@ void RegisterTranslateKitLanguagePackComponentsForUpdate(
+ void RegisterTranslateKitLanguagePackComponentsForAutoDownload(
+     ComponentUpdateService* cus,
+     PrefService* pref_service) {
++  if ((true)) return;
+   if (!base::FeatureList::IsEnabled(
+           on_device_translation::kAutoDownloadTranslateLanguagePacks)) {
+     return;

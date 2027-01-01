@@ -1,0 +1,25 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Include the Brave page translation state.
+    add_include:
+      header:
+        - brave/browser/translate/page_translation_state.h
+
+  - description: |-
+      Don't mask the availability of the pair the user is translating the page
+      from and to.
+
+      Chromium reports a pair outside the accept languages as downloadable, and
+      Translator.create() then needs a user gesture. Brave's page translation
+      runs without one, and falls back to the remote backend.
+    regex:
+      re_pattern: |-
+        (bool mask_readily_result =\s*!HasInitializedTranslator\(source_language, target_language\) &&\s*!are_source_and_target_accept_or_english)
+      replace: |-
+        \1 &&
+              !brave_translate::IsPageTranslationPending(
+                  process_host_, origin_, source_language, target_language)

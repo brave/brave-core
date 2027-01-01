@@ -1,0 +1,19 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Don't update or auto-download Google's TranslateKit language packs at
+      startup.
+
+      They are for Google's library, which Brave doesn't use.
+    preempt_function_impl:
+      function_name: RegisterTranslateKitLanguagePackComponentsForUpdate
+      return_if: '(true)'
+
+  - description: Same as above.
+    preempt_function_impl:
+      function_name: RegisterTranslateKitLanguagePackComponentsForAutoDownload
+      return_if: '(true)'
