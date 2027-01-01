@@ -51,6 +51,7 @@ public class BraveBottomControlsCoordinator extends BottomControlsCoordinator {
 
     // Own members.
     private @Nullable BottomToolbarCoordinator mBottomToolbarCoordinator;
+    private final Callback<Integer> mOnMenuItemSelected;
     private final OnLongClickListener mTabSwitcherLongclickListener;
     private final ActivityTabProvider mTabProvider;
     private final ThemeColorProvider mThemeColorProvider;
@@ -65,6 +66,7 @@ public class BraveBottomControlsCoordinator extends BottomControlsCoordinator {
 
     public BraveBottomControlsCoordinator(
             OneshotSupplier<LayoutStateProvider> layoutStateProviderSupplier,
+            Callback<Integer> onMenuItemSelected,
             OnLongClickListener tabSwitcherLongclickListener,
             ActivityTabProvider tabProvider,
             Runnable openHomepageAction,
@@ -108,6 +110,7 @@ public class BraveBottomControlsCoordinator extends BottomControlsCoordinator {
                 constraintsSupplier,
                 readAloudRestoringSupplier);
 
+        mOnMenuItemSelected = onMenuItemSelected;
         mTabSwitcherLongclickListener = tabSwitcherLongclickListener;
         mTabProvider = tabProvider;
         mThemeColorProvider = themeColorProvider;
@@ -141,6 +144,7 @@ public class BraveBottomControlsCoordinator extends BottomControlsCoordinator {
                             mRoot,
                             mRoot.findViewById(R.id.bottom_toolbar),
                             mTabProvider,
+                            mOnMenuItemSelected,
                             mTabSwitcherLongclickListener,
                             mThemeColorProvider,
                             mOpenHomepageAction,

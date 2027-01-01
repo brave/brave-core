@@ -31,7 +31,8 @@ import org.chromium.chrome.browser.preferences.BravePref;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.settings.search.ChromeBaseSearchIndexProvider;
-import org.chromium.chrome.browser.util.TabUtils;
+import org.chromium.chrome.browser.tab.TabLaunchType;
+import org.chromium.chrome.browser.tabmodel.document.ChromeAsyncTabLauncher;
 import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
 import org.chromium.components.browser_ui.settings.SettingsUtils;
 import org.chromium.components.browser_ui.settings.search.SettingsIndexData;
@@ -121,13 +122,10 @@ public class BackgroundImagesPreferences extends BravePreferenceFragment
         } else if (mLearnMorePreference != null) {
             mLearnMorePreference.setOnPreferenceClickListener(
                     preference -> {
-                        try {
-                            TabUtils.openUrlInNewTab(false, NEW_TAB_TAKEOVER_LEARN_MORE_LINK_URL);
-                            TabUtils.bringChromeTabbedActivityToTheTop(
-                                    BraveActivity.getBraveActivity());
-                        } catch (BraveActivity.BraveActivityNotFoundException e) {
-                            Log.e(TAG, "sponsored_images_learn_more", e);
-                        }
+                        new ChromeAsyncTabLauncher(/* incognito= */ false, requireActivity())
+                                .launchUrl(
+                                        NEW_TAB_TAKEOVER_LEARN_MORE_LINK_URL,
+                                        TabLaunchType.FROM_CHROME_UI);
                         return true;
                     });
         }

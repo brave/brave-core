@@ -43,7 +43,8 @@ import org.chromium.chrome.browser.crypto_wallet.util.Utils;
 import org.chromium.chrome.browser.crypto_wallet.util.Validations;
 import org.chromium.chrome.browser.crypto_wallet.util.WalletConstants;
 import org.chromium.chrome.browser.custom_layout.DelayedButton;
-import org.chromium.chrome.browser.util.TabUtils;
+import org.chromium.chrome.browser.tab.TabLaunchType;
+import org.chromium.chrome.browser.tabmodel.document.ChromeAsyncTabLauncher;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -107,8 +108,10 @@ public class SignMessageFragment extends WalletBottomSheetDialogFragment {
         TextView warningLearnMore = view.findViewById(R.id.sign_warning_learn_more);
         warningLearnMore.setOnClickListener(
                 v -> {
-                    TabUtils.openUrlInNewTab(false, WalletConstants.URL_SIGN_TRANSACTION_REQUEST);
-                    TabUtils.bringChromeTabbedActivityToTheTop(getActivity());
+                    new ChromeAsyncTabLauncher(/* incognito= */ false, requireActivity())
+                            .launchUrl(
+                                    WalletConstants.URL_SIGN_TRANSACTION_REQUEST,
+                                    TabLaunchType.FROM_CHROME_UI);
                 });
 
         mBtCancel.setOnClickListener(v -> notifySignMessageRequestProcessed(false));

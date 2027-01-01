@@ -14,7 +14,8 @@ import org.jni_zero.CalledByNative;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.settings.BraveLeoPreferences;
 import org.chromium.chrome.browser.settings.SettingsNavigationFactory;
-import org.chromium.chrome.browser.util.TabUtils;
+import org.chromium.chrome.browser.tab.TabLaunchType;
+import org.chromium.chrome.browser.tabmodel.document.ChromeAsyncTabLauncher;
 import org.chromium.components.browser_ui.settings.SettingsNavigation;
 import org.chromium.content_public.browser.WebContents;
 import org.chromium.ui.base.WindowAndroid;
@@ -43,13 +44,11 @@ public class BraveLeoSettingsLauncherHelper {
         if (BraveLeoPrefUtils.getIsSubscriptionActive(Profile.fromWebContents(webContents))) {
             BraveLeoUtils.openManageSubscription();
         } else {
-            TabUtils.openURLWithBraveActivity(ACCOUNT_PAGE_URL);
+            WindowAndroid window = webContents.getTopLevelNativeWindow();
+            Activity activity = window != null ? window.getActivity().get() : null;
+            new ChromeAsyncTabLauncher(/* incognito= */ false, activity)
+                    .launchUrl(ACCOUNT_PAGE_URL, TabLaunchType.FROM_CHROME_UI);
         }
-    }
-
-    @CalledByNative
-    private static void openURL(String url) {
-        TabUtils.openURLWithBraveActivity(url);
     }
 
     @CalledByNative
