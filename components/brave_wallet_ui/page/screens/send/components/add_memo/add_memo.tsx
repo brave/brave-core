@@ -12,6 +12,7 @@ import { MAX_ZCASH_MEMO_LENGTH } from '../../constants/magics'
 
 // Utils
 import { getLocale } from '../../../../../../common/locale'
+import { getUtf8ByteLength } from '../../../../../utils/string-utils'
 
 // Styled Components
 import { Column, Text } from '../../../../../components/shared/style'
@@ -30,8 +31,8 @@ export const AddMemo = (props: Props) => {
     React.useState<boolean>(false)
 
   // Memos
-  const memoTextLength = React.useMemo(() => {
-    return memoText.length
+  const memoByteLength = React.useMemo(() => {
+    return getUtf8ByteLength(memoText)
   }, [memoText])
 
   // Methods
@@ -56,7 +57,7 @@ export const AddMemo = (props: Props) => {
           value={memoText}
           onInput={(e) => onUpdateMemoText(e.value)}
           placeholder={getLocale(S.BRAVE_WALLET_ENTER_A_MESSAGE)}
-          showErrors={memoText.length > MAX_ZCASH_MEMO_LENGTH}
+          showErrors={memoByteLength > MAX_ZCASH_MEMO_LENGTH}
         >
           <Text
             textSize='12px'
@@ -66,7 +67,7 @@ export const AddMemo = (props: Props) => {
             {getLocale(S.BRAVE_WALLET_MESSAGE_OPTIONAL)}
           </Text>
           <span slot='extra'>
-            {memoTextLength}/{MAX_ZCASH_MEMO_LENGTH}
+            {memoByteLength}/{MAX_ZCASH_MEMO_LENGTH}
           </span>
           <Text
             textSize='12px'
