@@ -14,6 +14,7 @@ Table of contents
     - [Considerations before submitting a pull request](#considerations-before-submitting-a-pull-request)
     - [Each pull request should include](#each-pull-request-should-include)
     - [Employees should](#employees-should)
+    - [Bot-authored PR approval policy](#bot-authored-pr-approval-policy)
   - [Closing issues](#closing-issues)
   - [Triage help](#triage-help)
 
@@ -144,6 +145,44 @@ Once you submit a pull request, you should tag reviewers and add labels if neede
 * Ensure the owner is tagged using the `Assignees` field
 * Ensure at least one other employee or contributor is tagged using the `Reviewers` field
 * Go through the checklist that's provided in the pull request template and check the appropriate boxes
+
+#### Bot-authored PR approval policy
+A bot owner may approve a PR created by a bot account they own, provided that `netzenbot-reviewer` has reviewed the PR, all changes fall within one or more of the allowed categories below, and nothing under "Not allowed" applies.
+
+##### Allowed
+
+* Adding, updating or improving automated tests, following the [testing best practices](docs/best_practices.md): no [change detector tests](docs/best-practices/architecture.md#ARCH-062b), and a unit test rather than a browser test wherever a unit test can cover the behaviour
+* Fixing flaky tests
+* Chromium upgrades and related compatibility changes
+* Code health improvements and small refactoring (see the limit below)
+* Bringing existing code in line with established best practices and coding standards, a small number of best practices per PR
+* Removing dead or redundant code
+* Documentation and code comment improvements
+* Mechanical changes, including renaming, formatting and lint fixes
+* Build system and CI maintenance
+* Routine dependency updates
+* Crash fixes
+* Memory leak fixes
+* Sanitiser reports
+* Restoring previously working behaviour following a regression
+
+##### Not allowed
+
+These need the normal independent review and approval process, even when they also fit an allowed category:
+
+* New features or changes to user-visible behaviour
+* Non-trivial refactoring of production code (see [Trivial and non-trivial refactoring](#trivial-and-non-trivial-refactoring))
+* Changes that add significant overhead, such as browser tests where unit tests would cover the behaviour, noticeable CI time, binary size or startup cost, or new third-party dependencies
+* Anything else not named in the allowed categories
+
+##### Trivial and non-trivial refactoring
+
+* Trivial: replacing a deprecated API with its documented replacement, removing an unused include or private parameter, switching a raw pointer to `raw_ptr`, extracting a private helper or splitting a long function within a class
+* Non-trivial: adding a public class, changing a public API (beyond a mechanical rename), moving a responsibility between classes, layers or components, changing ownership or object lifetimes, changing threading or sequencing
+
+If a PR requires CODEOWNER approval, the bot owner must check with the relevant CODEOWNERS and get their explicit agreement before bypassing that requirement.
+
+This policy and the best practices it relies on will be adjusted as we monitor bot-authored PRs. When a bot PR gets something wrong that the rules missed, add a best practice or a review check rather than relying on reviewers to catch it.
 
 ### Closing issues
 
