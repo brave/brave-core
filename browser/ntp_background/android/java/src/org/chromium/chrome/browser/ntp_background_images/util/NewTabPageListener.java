@@ -5,12 +5,16 @@
 
 package org.chromium.chrome.browser.ntp_background_images.util;
 
-import java.util.List;
-
+import org.chromium.build.annotations.NullMarked;
 import org.chromium.chrome.browser.ntp_background_images.model.TopSite;
 
+import java.util.List;
+
+@NullMarked
 public interface NewTabPageListener {
-	void updateInteractableFlag(boolean isFromBottomSheet);
-	void updateNTPImage();
-	void updateTopSites(List<TopSite> topSites);
+    void updateInteractableFlag(boolean isFromBottomSheet);
+
+    void updateNTPImage();
+
+    void updateTopSites(List<TopSite> topSites);
 }

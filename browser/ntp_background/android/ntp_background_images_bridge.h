@@ -15,15 +15,21 @@
 #include "base/memory/weak_ptr.h"
 #include "base/scoped_observation.h"
 #include "brave/components/ntp_background_images/browser/ntp_background_images_service.h"
+#include "brave/components/ntp_background_images/buildflags/buildflags.h"
 #include "components/keyed_service/content/browser_context_keyed_service_factory.h"
 #include "components/keyed_service/core/keyed_service.h"
 
 class Profile;
 
+#if BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
+class CustomBackgroundFileManager;
+#endif  // BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
+
 namespace base {
 template <typename T>
 class NoDestructor;
 class DictValue;
+class FilePath;
 }  // namespace base
 
 namespace ntp_background_images {
@@ -54,12 +60,39 @@ class NTPBackgroundImagesBridge
                            const base::android::JavaRef<jobject>& callback,
                            bool allow_sponsored_content);
 
+#if BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
+  // Background customization (Brave backgrounds / custom image / solid
+  // color), used by the "Customize background images" settings screens.
+  int32_t GetSelectedBackgroundType(JNIEnv* env,
+                                    const base::android::JavaRef<jobject>& obj);
+  base::android::ScopedJavaLocalRef<jstring> GetSelectedColor(
+      JNIEnv* env,
+      const base::android::JavaRef<jobject>& obj);
+  bool ShouldUseRandomColor(JNIEnv* env,
+                            const base::android::JavaRef<jobject>& obj);
+  void SelectBraveBackground(JNIEnv* env,
+                             const base::android::JavaRef<jobject>& obj);
+  void SelectColorBackground(JNIEnv* env,
+                             const base::android::JavaRef<jobject>& obj,
+                             const base::android::JavaRef<jstring>& jcolor,
+                             bool random);
+  void SaveAndSelectCustomImage(
+      JNIEnv* env,
+      const base::android::JavaRef<jobject>& obj,
+      const base::android::JavaRef<jstring>& jsource_file_path,
+      const base::android::JavaRef<jobject>& callback);
+#endif  // BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
+
   base::android::ScopedJavaLocalRef<jobject> GetJavaObject();
 
  private:
   void GetCurrentWallpaperCallback(
       base::android::ScopedJavaGlobalRef<jobject> callback,
       std::optional<base::DictValue> data);
+#if BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
+  void OnCustomImageSaved(base::android::ScopedJavaGlobalRef<jobject> callback,
+                          const base::FilePath& saved_file_path);
+#endif  // BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
   void OnBackgroundImagesDataDidUpdate(
       ntp_background_images::NTPBackgroundImagesData* data) override;
   void DeprecatedOnSponsoredContentDidUpdate(
@@ -78,6 +111,14 @@ class NTPBackgroundImagesBridge
       ntp_background_images::NTPBackgroundImagesService::Observer>
       ntp_background_images_service_observation_{this};
   base::android::ScopedJavaGlobalRef<jobject> java_object_;
+
+#if BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
+  // Owned here, rather than constructed per-call, so its WeakPtrFactory stays
+  // alive across the async save pipeline SaveAndSelectCustomImage() kicks
+  // off - a per-call temporary would be destroyed before any of that work's
+  // ThreadPool continuations run, silently dropping the whole operation.
+  std::unique_ptr<CustomBackgroundFileManager> custom_background_file_manager_;
+#endif  // BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
 
   base::WeakPtrFactory<NTPBackgroundImagesBridge> weak_ptr_factory_{this};
 };

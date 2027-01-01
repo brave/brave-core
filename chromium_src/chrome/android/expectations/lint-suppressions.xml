@@ -115,6 +115,22 @@
 
         <!-- Plastered at ToolbarPhone.java with R.dimen.brave_toolbar_edge_padding_ntp -->
         <ignore regexp="The resource `R.dimen.toolbar_edge_padding_ntp` appears to be unused" />
+
+        <!-- CustomizeBackgroundImagesPreferences and SolidColorsPreferences are only
+             instantiated reflectively via android:fragment="..." in
+             background_images_preferences.xml / customize_background_images_preferences.xml,
+             so lint can't see that they (and everything only reachable through them) are used. -->
+        <ignore regexp="The resource `R.xml.customize_background_images_preferences` appears to be unused" />
+        <ignore regexp="The resource `R.xml.solid_colors_preferences` appears to be unused" />
+        <ignore regexp="The resource `R.layout.brave_checkmark_widget` appears to be unused" />
+        <ignore regexp="The resource `R.drawable.brave_checkmark_background` appears to be unused" />
+        <ignore regexp="The resource `R.layout.brave_solid_color_grid_preference` appears to be unused" />
+        <ignore regexp="The resource `R.drawable.brave_solid_color_selected_ring` appears to be unused" />
+        <ignore regexp="The resource `R.string.brave_backgrounds` appears to be unused" />
+        <ignore regexp="The resource `R.string.upload_an_image` appears to be unused" />
+        <ignore regexp="The resource `R.string.solid_colors` appears to be unused" />
+        <ignore regexp="The resource `R.string.refresh_background_on_every_new_tab` appears to be unused" />
+        <ignore regexp="The resource `R.string.custom_background_image_upload_failed` appears to be unused" />
     </issue>
     <issue id="ImpliedQuantity">
         <ignore regexp="brave/build/android/android_brave_strings_grd"/>

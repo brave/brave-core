@@ -148,6 +148,8 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
     private @Nullable NewTabTakeoverDisclosureTooltipController mDisclosureTooltipController;
     private boolean mShouldAutoDisplayNewTabTakeoverDisclosureTooltip;
     private @Nullable TabObserver mTabObserver;
+    private NTPBackgroundImagesBridge.@Nullable NTPBackgroundImageServiceObserver
+            mBackgroundImagesObserver;
 
     private @Nullable PopupWindowTooltip mTopSitesTooltip;
     private boolean mTopSitesTooltipScrolledAway;
@@ -175,6 +177,9 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
     private boolean mIsDisplayNewsOptin;
     private long mNewsFeedLastViewTime;
     private ViewTreeObserver.@Nullable OnGlobalLayoutListener mBgImageViewOnGlobalLayoutListener;
+    // The image the layout listener below should fetch for, kept up to date on every
+    // setBackgroundImage() call since the listener itself is only ever created once (see there).
+    private @Nullable NTPImage mPendingBackgroundImage;
 
     private @Nullable NewTabTakeoverSafeAreaReporter mSafeAreaReporter;
 
@@ -386,6 +391,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
         }
         getAndShowNTPImage();
         addTabObserver();
+        addBackgroundImagesObserver();
 
         if (OnboardingPrefManager.getInstance().isFromNotification()) {
             ((BraveActivity) mActivity).showOnboardingV2(false);
@@ -981,6 +987,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
             mDisclosureTooltipController.dismiss();
         }
         removeTabObserver();
+        removeBackgroundImagesObserver();
 
         if (mWorkerTask != null && mWorkerTask.getStatus() == AsyncTask.Status.RUNNING) {
             mWorkerTask.cancel(true);
@@ -1511,6 +1518,20 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
     private void setBackgroundImage(NTPImage ntpImage) {
         mBgImageView = (ImageView) findViewById(R.id.bg_image_view);
         mBgImageView.setScaleType(ImageView.ScaleType.MATRIX);
+        // The listener below is only ever created once (it's only needed to catch genuine
+        // layout-size changes, e.g. rotation), so it can't close over |ntpImage| directly - a
+        // later call here with a *different* image (e.g. the user picked a new one in Settings)
+        // would otherwise be silently ignored. Keep it in a field the listener re-reads instead.
+        mPendingBackgroundImage = ntpImage;
+
+        int currentWidth = mBgImageView.getMeasuredWidth();
+        int currentHeight = getWallpaperHeight(mBgImageView);
+        if (currentWidth > 0 && currentHeight > 0) {
+            // Already measured from a previous layout pass - e.g. the background changed after
+            // the initial load - fetch right away instead of waiting for another layout pass
+            // that may never come.
+            fetchWallpaperBitmap(ntpImage, currentWidth, currentHeight);
+        }
 
         if (mBgImageViewOnGlobalLayoutListener == null) {
             mBgImageViewOnGlobalLayoutListener =
@@ -1532,29 +1553,39 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                                 mLastWidth = currentWidth;
                                 mLastHeight = currentHeight;
 
-                                if (mWorkerTask != null) {
-                                    mWorkerTask.cancel(true);
+                                if (mPendingBackgroundImage != null) {
+                                    fetchWallpaperBitmap(
+                                            mPendingBackgroundImage, currentWidth, currentHeight);
                                 }
-
-                                mWorkerTask =
-                                        new FetchWallpaperWorkerTask(
-                                                ntpImage,
-                                                currentWidth,
-                                                currentHeight,
-                                                mWallpaperRetrievedCallback);
-                                mWorkerTask.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
                             }
                         }
                     };
+            mBgImageView
+                    .getViewTreeObserver()
+                    .addOnGlobalLayoutListener(mBgImageViewOnGlobalLayoutListener);
         }
-        ViewTreeObserver observer = mBgImageView.getViewTreeObserver();
-        observer.addOnGlobalLayoutListener(mBgImageViewOnGlobalLayoutListener);
+    }
+
+    private void fetchWallpaperBitmap(NTPImage ntpImage, int width, int height) {
+        if (mWorkerTask != null) {
+            mWorkerTask.cancel(true);
+        }
+        mWorkerTask =
+                new FetchWallpaperWorkerTask(ntpImage, width, height, mWallpaperRetrievedCallback);
+        mWorkerTask.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
     }
 
     private void getAndShowNTPImage() {
         assertNonNull(mSponsoredTab);
+        // Sponsored content (New Tab Takeover ads) only makes sense when the user is seeing
+        // Brave's own default backgrounds - once they've picked a custom image or solid color,
+        // showing a sponsored takeover would silently override their choice.
+        boolean allowSponsoredContent =
+                mNTPBackgroundImagesBridge == null
+                        || mNTPBackgroundImagesBridge.getSelectedBackgroundType()
+                                == NTPBackgroundImagesBridge.BackgroundType.BRAVE;
         mSponsoredTab.getNTPImage(
-                /* allowSponsoredContent= */ true,
+                allowSponsoredContent,
                 ntpImage -> {
                     if (mActivity == null || mActivity.isFinishing() || mActivity.isDestroyed()) {
                         return;
@@ -1565,6 +1596,9 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
     }
 
     private void initilizeSponsoredTab() {
+        if (mNTPBackgroundImagesBridge == null) {
+            return;
+        }
         if (TabAttributes.from(getTab()).get(String.valueOf(getTab().getId())) == null) {
             SponsoredTab sponsoredTab =
                     new SponsoredTab(mNTPBackgroundImagesBridge, /* allowSponsoredContent= */ true);
@@ -1612,6 +1646,35 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
         }
         getTab().removeObserver(mTabObserver);
         mTabObserver = null;
+    }
+
+    // Refreshes this NTP immediately when the user changes the background selection in
+    // Settings, instead of waiting for the next tab-switcher round-trip (this view's
+    // onAttachedToWindow() survives a Settings round-trip since the window itself isn't torn
+    // down, so nothing else would trigger a refetch here).
+    private void addBackgroundImagesObserver() {
+        removeBackgroundImagesObserver();
+        if (mNTPBackgroundImagesBridge == null) {
+            return;
+        }
+        mBackgroundImagesObserver =
+                new NTPBackgroundImagesBridge.NTPBackgroundImageServiceObserver() {
+                    @Override
+                    public void onUpdated() {
+                        getAndShowNTPImage();
+                    }
+                };
+        mNTPBackgroundImagesBridge.addObserver(mBackgroundImagesObserver);
+    }
+
+    private void removeBackgroundImagesObserver() {
+        if (mBackgroundImagesObserver == null) {
+            return;
+        }
+        if (mNTPBackgroundImagesBridge != null) {
+            mNTPBackgroundImagesBridge.removeObserver(mBackgroundImagesObserver);
+        }
+        mBackgroundImagesObserver = null;
     }
 
     public void setTab(Tab tab) {

@@ -5,6 +5,9 @@
 
 package org.chromium.chrome.browser.ntp_background_images.model;
 
+import org.chromium.build.annotations.NullMarked;
+
+@NullMarked
 public class TopSite {
     private final String mName;
     private final String mDestinationUrl;
@@ -20,7 +23,7 @@ public class TopSite {
 
     public String getName() {
         return mName;
-    }        
+    }
 
     public String getDestinationUrl() {
         return mDestinationUrl;

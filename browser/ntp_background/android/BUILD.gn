@@ -3,6 +3,9 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import("//build/config/android/rules.gni")
+import("//third_party/jni_zero/jni_zero.gni")
+
 assert(is_android)
 
 source_set("android") {
@@ -11,11 +14,13 @@ source_set("android") {
     "ntp_background_images_bridge.h",
   ]
 
+  public_deps = [ "//brave/components/ntp_background_images/buildflags" ]
+
   deps = [
+    ":jni_headers",
     "//base",
     "//brave/browser:browser_process",
     "//brave/browser/ntp_background",
-    "//brave/build/android:jni_headers",
     "//brave/components/brave_ads/core/mojom",
     "//brave/components/brave_referrals/browser",
     "//brave/components/brave_stats/browser",
@@ -23,5 +28,77 @@ source_set("android") {
     "//chrome/browser/profiles:profile",
     "//components/keyed_service/content",
     "//content/public/browser",
+  ]
+}
+
+# The Java side of this feature (settings-screen Preference widgets plus the
+# NTPBackgroundImagesBridge JNI bridge and its model/util classes) lives here
+# rather than the legacy android/ tree (see docs/best-practices/android.md,
+# "Place New Java Files in Feature-Local Android Directories"), mirroring the
+# native side above. CustomizeBackgroundImagesPreferences/SolidColorsPreferences
+# can't follow, since they extend BravePreferenceFragment, which isn't itself
+# modularized.
+android_library("java") {
+  sources = [
+    "java/src/org/chromium/chrome/browser/ntp_background_images/NTPBackgroundImagesBridge.java",
+    "java/src/org/chromium/chrome/browser/ntp_background_images/model/BackgroundImage.java",
+    "java/src/org/chromium/chrome/browser/ntp_background_images/model/ImageCredit.java",
+    "java/src/org/chromium/chrome/browser/ntp_background_images/model/NTPImage.java",
+    "java/src/org/chromium/chrome/browser/ntp_background_images/model/SponsoredLogo.java",
+    "java/src/org/chromium/chrome/browser/ntp_background_images/model/SponsoredTab.java",
+    "java/src/org/chromium/chrome/browser/ntp_background_images/model/TopSite.java",
+    "java/src/org/chromium/chrome/browser/ntp_background_images/model/Wallpaper.java",
+    "java/src/org/chromium/chrome/browser/ntp_background_images/util/FetchWallpaperWorkerTask.java",
+    "java/src/org/chromium/chrome/browser/ntp_background_images/util/NTPImageUtil.java",
+    "java/src/org/chromium/chrome/browser/ntp_background_images/util/NewTabPageListener.java",
+    "java/src/org/chromium/chrome/browser/ntp_background_images/util/SponsoredContentUtil.java",
+    "java/src/org/chromium/chrome/browser/settings/BraveSelectableRowPreference.java",
+    "java/src/org/chromium/chrome/browser/settings/BraveSolidColorGridPreference.java",
+    "java/src/org/chromium/chrome/browser/util/ImageUtils.java",
+  ]
+
+  deps = [
+    ":java_resources",
+    "//base:base_java",
+    "//brave/components/brave_ads/core/mojom:mojom_java",
+    "//build/android:build_java",
+    "//chrome/browser/preferences:java",
+    "//chrome/browser/profiles/android:java",
+    "//third_party/androidx:androidx_preference_preference_java",
+    "//third_party/jni_zero:jni_zero_java",
+  ]
+
+  srcjar_deps = [ ":jni_headers" ]
+
+  resources_package = "org.chromium.chrome.browser.settings"
+}
+
+android_resources("java_resources") {
+  sources = [
+    "java/res/drawable-nodpi/dylan_malval_sea_min.webp",
+    "java/res/drawable/brave_solid_color_selected_ring.xml",
+    "java/res/layout/brave_solid_color_grid_preference.xml",
+    "java/res/layout/radio_button_widget.xml",
+    "java/res/values/colors.xml",
+  ]
+}
+
+generate_jni("jni_headers") {
+  sources = [ "java/src/org/chromium/chrome/browser/ntp_background_images/NTPBackgroundImagesBridge.java" ]
+}
+
+robolectric_library("junit") {
+  resources_package = "org.chromium.chrome.browser.settings"
+  sources = [
+    "javatests/src/org/chromium/chrome/browser/ntp_background_images/model/SponsoredTabTest.java",
+    "javatests/src/org/chromium/chrome/browser/settings/BraveSolidColorGridPreferenceTest.java",
+    "javatests/src/org/chromium/chrome/browser/util/ImageUtilsTest.java",
+  ]
+
+  deps = [
+    ":java",
+    ":java_resources",
+    "//base:base_java",
+    "//chrome/android/junit:chrome_junit_tests_helper",
   ]
 }

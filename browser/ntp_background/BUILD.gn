@@ -119,7 +119,9 @@ source_set("unit_tests") {
   }
 }
 
-if (enable_custom_background) {
+if (enable_custom_background && !is_android) {
+  # In-process browser_tests aren't a thing on Android; these are desktop
+  # Views/WebUI browser tests only.
   source_set("browser_tests") {
     testonly = true
 

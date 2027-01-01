@@ -113,6 +113,7 @@
     &features::kBraveAndroidTabGroupsSettings,                                 \
     &features::kBraveAndroidMergeInstallPwaAndCreateShortcut,                  \
     &features::kBraveAndroidExtensions,                                        \
+    &features::kBraveNtpCustomBackgroundAndroid,                               \
     &brave_recap::features::kBraveRecap
 
 // clang-format on

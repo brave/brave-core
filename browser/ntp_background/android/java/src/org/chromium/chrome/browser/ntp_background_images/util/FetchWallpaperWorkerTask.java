@@ -15,13 +15,18 @@ import org.chromium.base.ContextUtils;
 import org.chromium.base.Log;
 import org.chromium.base.ThreadUtils;
 import org.chromium.base.task.AsyncTask;
+import org.chromium.build.annotations.NullMarked;
+import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.browser.ntp_background_images.model.NTPImage;
 import org.chromium.chrome.browser.ntp_background_images.model.Wallpaper;
 
 import java.io.IOException;
 import java.io.InputStream;
 
-public class FetchWallpaperWorkerTask extends AsyncTask<Pair<Bitmap, Bitmap>> {
+@NullMarked
+public class FetchWallpaperWorkerTask extends AsyncTask<Pair<@Nullable Bitmap, @Nullable Bitmap>> {
+    private static final String TAG = "FetchWallpaperTask";
+
     public interface WallpaperRetrievedCallback {
         void bgWallpaperRetrieved(Bitmap bgWallpaper);
 
@@ -49,40 +54,40 @@ public class FetchWallpaperWorkerTask extends AsyncTask<Pair<Bitmap, Bitmap>> {
     }
 
     @Override
-    protected Pair<Bitmap, Bitmap> doInBackground() {
-        Bitmap logoBitmap = null;
+    protected Pair<@Nullable Bitmap, @Nullable Bitmap> doInBackground() {
+        @Nullable Bitmap logoBitmap = null;
         if (mNTPImage instanceof Wallpaper) {
             Wallpaper mWallpaper = (Wallpaper) mNTPImage;
-            if (mWallpaper.getLogoPath() != null ) {
+            if (mWallpaper.getLogoPath() != null) {
                 InputStream inputStream = null;
                 try {
-                    Uri logoFileUri = Uri.parse("file://"+ mWallpaper.getLogoPath());
+                    Uri logoFileUri = Uri.parse("file://" + mWallpaper.getLogoPath());
                     inputStream = mContext.getContentResolver().openInputStream(logoFileUri);
                     logoBitmap = BitmapFactory.decodeStream(inputStream);
-                    inputStream.close();
-                } catch(IOException exc) {
-                    Log.e("NTP", exc.getMessage());
+                    if (inputStream != null) inputStream.close();
+                } catch (IOException exc) {
+                    Log.e(TAG, "doInBackground: IOException", exc);
                 } catch (IllegalArgumentException exc) {
-                    Log.e("NTP", exc.getMessage());
+                    Log.e(TAG, "doInBackground: IllegalArgumentException", exc);
                 } finally {
                     try {
                         if (inputStream != null) {
                             inputStream.close();
                         }
                     } catch (IOException exception) {
-                        Log.e("NTP", exception.getMessage());
+                        Log.e(TAG, "doInBackground: IOException while closing", exception);
                     }
                 }
             }
         }
 
-        return new Pair<Bitmap, Bitmap>(
+        return new Pair<@Nullable Bitmap, @Nullable Bitmap>(
                 NTPImageUtil.getWallpaperBitmap(mNTPImage, mLayoutWidth, mLayoutHeight),
                 logoBitmap);
     }
 
     @Override
-    protected void onPostExecute(Pair<Bitmap, Bitmap> wallpapers) {
+    protected void onPostExecute(Pair<@Nullable Bitmap, @Nullable Bitmap> wallpapers) {
         assert ThreadUtils.runningOnUiThread();
 
         if (isCancelled()) return;

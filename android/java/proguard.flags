@@ -99,6 +99,20 @@
 -keep class com.google.android.play.core.appupdate.** { *; }
 -keep class com.google.android.play.core.install.** { *; }
 
+# These are only instantiated reflectively (android:fragment="..." / a fully-qualified
+# <org.chromium..." /> XML tag in preference XML), which R8 doesn't detect as a
+# reachability root in this build, so they get stripped and crash with
+# ClassNotFoundException at runtime without an explicit keep.
+-keep class org.chromium.chrome.browser.settings.CustomizeBackgroundImagesPreferences {
+    <init>(...);
+}
+-keep class org.chromium.chrome.browser.settings.SolidColorsPreferences {
+    <init>(...);
+}
+-keep class org.chromium.chrome.browser.settings.BraveSolidColorGridPreference {
+    <init>(...);
+}
+
 # Prevent R8 from inlining DeferredContentViewStub.<init> into TabImpl.initWebContents.
 # R8 inlining a constructor that calls super() incorrectly inserts check-cast on an
 # uninitialized reference before invoke-direct <init>, causing a VerifyError on tab

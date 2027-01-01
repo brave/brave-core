@@ -5,12 +5,19 @@
 
 package org.chromium.chrome.browser.ntp_background_images.model;
 
+import org.chromium.build.annotations.NullMarked;
+import org.chromium.build.annotations.Nullable;
+
+@NullMarked
 public class BackgroundImage extends NTPImage {
     private final int mImageDrawable;
     private final int mCenterPointX;
     private final int mCenterPointY;
-    private String mImagePath;
-    private ImageCredit mImageCredit;
+    private @Nullable String mImagePath;
+    private @Nullable ImageCredit mImageCredit;
+    // Set when the user has selected a solid color instead of an image; mutually exclusive
+    // with mImagePath/mImageDrawable. Format is a "#RRGGBB" css hex string.
+    private @Nullable String mColor;
 
     public BackgroundImage(
             int imageDrawable, int centerPointX, int centerPointY, ImageCredit imageCredit) {
@@ -36,11 +43,19 @@ public class BackgroundImage extends NTPImage {
         mCenterPointY = centerPointY;
     }
 
+    /** Creates a flat-color background (no image). */
+    public BackgroundImage(String color) {
+        mImageDrawable = 0;
+        mCenterPointX = 0;
+        mCenterPointY = 0;
+        mColor = color;
+    }
+
     public int getImageDrawable() {
         return mImageDrawable;
     }
 
-    public String getImagePath() {
+    public @Nullable String getImagePath() {
         return mImagePath;
     }
 
@@ -52,7 +67,16 @@ public class BackgroundImage extends NTPImage {
         return mCenterPointY;
     }
 
-    public ImageCredit getImageCredit() {
+    public @Nullable ImageCredit getImageCredit() {
         return mImageCredit;
+    }
+
+    /** Returns the selected solid color as a "#RRGGBB" string, or null if this is an image. */
+    public @Nullable String getColor() {
+        return mColor;
+    }
+
+    public boolean isColor() {
+        return mColor != null;
     }
 }

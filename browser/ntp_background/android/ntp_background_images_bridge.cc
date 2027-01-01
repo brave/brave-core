@@ -21,6 +21,7 @@
 #include "base/no_destructor.h"
 #include "base/values.h"
 #include "brave/browser/brave_browser_process.h"
+#include "brave/browser/ntp_background/android/jni_headers/NTPBackgroundImagesBridge_jni.h"
 #include "brave/browser/ntp_background/view_counter_service_factory.h"
 #include "brave/components/brave_ads/core/mojom/brave_ads.mojom.h"
 #include "brave/components/brave_referrals/browser/brave_referrals_service.h"
@@ -29,11 +30,18 @@
 #include "brave/components/ntp_background_images/browser/sponsored_content/new_tab_takeover/ntp_sponsored_content_data.h"
 #include "brave/components/ntp_background_images/browser/url_constants.h"
 #include "brave/components/ntp_background_images/browser/view_counter_service.h"
-#include "chrome/android/chrome_jni_headers/NTPBackgroundImagesBridge_jni.h"
 #include "chrome/browser/profiles/profile.h"
 #include "components/keyed_service/content/browser_context_dependency_manager.h"
 #include "content/public/browser/browser_context.h"
 #include "content/public/browser/browser_thread.h"
+#include "url/gurl.h"
+
+#if BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
+#include "brave/browser/ntp_background/brave_ntp_custom_background_service_factory.h"
+#include "brave/browser/ntp_background/custom_background_file_manager.h"
+#include "brave/browser/ntp_background/ntp_background_prefs.h"
+#include "brave/components/ntp_background_images/browser/brave_ntp_custom_background_service.h"
+#endif  // BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
 
 using base::android::AttachCurrentThread;
 using base::android::ConvertUTF8ToJavaString;
@@ -91,6 +99,11 @@ NTPBackgroundImagesBridge::NTPBackgroundImagesBridge(Profile* profile)
     ntp_background_images_service_observation_.Observe(
         g_brave_browser_process->ntp_background_images_service());
   }
+
+#if BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
+  custom_background_file_manager_ =
+      std::make_unique<CustomBackgroundFileManager>(profile_);
+#endif  // BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
 }
 
 NTPBackgroundImagesBridge::~NTPBackgroundImagesBridge() {
@@ -131,6 +144,42 @@ void NTPBackgroundImagesBridge::WallpaperLogoClicked(
 base::android::ScopedJavaLocalRef<jobject>
 NTPBackgroundImagesBridge::CreateWallpaper(const base::DictValue& data) {
   JNIEnv* env = AttachCurrentThread();
+
+#if BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
+  // A custom (user-selected) background: either a flat color, or an
+  // uploaded image addressed by a `chrome://custom-wallpaper/<name>` URL
+  // rather than a plain file path.
+  if (auto wallpaper_type =
+          data.FindStr(ntp_background_images::kWallpaperTypeKey)) {
+    if (*wallpaper_type == "color") {
+      // When random, |kWallpaperColorKey| holds a sentinel value (e.g.
+      // "solid"), not a real color - desktop's WebUI picks a random color
+      // itself in that case instead of rendering it directly. Let Java do the
+      // equivalent pick.
+      auto color = data.FindStr(ntp_background_images::kWallpaperColorKey);
+      const bool random =
+          data.FindBool(ntp_background_images::kWallpaperRandomKey)
+              .value_or(false);
+      return Java_NTPBackgroundImagesBridge_createColorWallpaper(
+          env, ConvertUTF8ToJavaString(env, color ? *color : ""), random);
+    }
+
+    if (*wallpaper_type == "image") {
+      std::string image_path;
+      if (auto url = data.FindStr(ntp_background_images::kWallpaperURLKey)) {
+        if (auto* custom_background_service =
+                BraveNTPCustomBackgroundServiceFactory::GetForContext(
+                    profile_)) {
+          image_path = custom_background_service->GetImageFilePath(GURL(*url))
+                           .AsUTF8Unsafe();
+        }
+      }
+      return Java_NTPBackgroundImagesBridge_createWallpaper(
+          env, ConvertUTF8ToJavaString(env, image_path),
+          ConvertUTF8ToJavaString(env, ""), ConvertUTF8ToJavaString(env, ""));
+    }
+  }
+#endif  // BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
 
   auto* image_path =
       data.FindString(ntp_background_images::kWallpaperFilePathKey);
@@ -247,6 +296,86 @@ void NTPBackgroundImagesBridge::GetCurrentWallpaperCallback(
                     : CreateNewTabTakeoverWallpaper(*data);
   base::android::RunObjectCallbackAndroid(callback, wallpaper);
 }
+
+#if BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
+int32_t NTPBackgroundImagesBridge::GetSelectedBackgroundType(
+    JNIEnv* env,
+    const JavaRef<jobject>& obj) {
+  return static_cast<int32_t>(
+      NTPBackgroundPrefs(profile_->GetPrefs()).GetType());
+}
+
+base::android::ScopedJavaLocalRef<jstring>
+NTPBackgroundImagesBridge::GetSelectedColor(JNIEnv* env,
+                                            const JavaRef<jobject>& obj) {
+  NTPBackgroundPrefs prefs(profile_->GetPrefs());
+  if (!prefs.IsColorType() || prefs.ShouldUseRandomValue()) {
+    return ConvertUTF8ToJavaString(env, "");
+  }
+  return ConvertUTF8ToJavaString(env, prefs.GetSelectedValue());
+}
+
+bool NTPBackgroundImagesBridge::ShouldUseRandomColor(
+    JNIEnv* env,
+    const JavaRef<jobject>& obj) {
+  NTPBackgroundPrefs prefs(profile_->GetPrefs());
+  return prefs.IsColorType() && prefs.ShouldUseRandomValue();
+}
+
+void NTPBackgroundImagesBridge::SelectBraveBackground(
+    JNIEnv* env,
+    const JavaRef<jobject>& obj) {
+  NTPBackgroundPrefs(profile_->GetPrefs())
+      .SetType(NTPBackgroundPrefs::Type::kBrave);
+  Java_NTPBackgroundImagesBridge_onUpdated(env, java_object_);
+}
+
+void NTPBackgroundImagesBridge::SelectColorBackground(
+    JNIEnv* env,
+    const JavaRef<jobject>& obj,
+    const JavaRef<jstring>& jcolor,
+    bool random) {
+  NTPBackgroundPrefs prefs(profile_->GetPrefs());
+  prefs.SetType(NTPBackgroundPrefs::Type::kColor);
+  prefs.SetShouldUseRandomValue(random);
+  prefs.SetSelectedValue(
+      random ? "solid" : base::android::ConvertJavaStringToUTF8(env, jcolor));
+  Java_NTPBackgroundImagesBridge_onUpdated(env, java_object_);
+}
+
+void NTPBackgroundImagesBridge::SaveAndSelectCustomImage(
+    JNIEnv* env,
+    const JavaRef<jobject>& obj,
+    const JavaRef<jstring>& jsource_file_path,
+    const JavaRef<jobject>& jcallback) {
+  base::android::ScopedJavaGlobalRef<jobject> callback(jcallback);
+  base::FilePath source_file_path(
+      base::android::ConvertJavaStringToUTF8(env, jsource_file_path));
+  custom_background_file_manager_->SaveImage(
+      source_file_path,
+      base::BindOnce(&NTPBackgroundImagesBridge::OnCustomImageSaved,
+                     weak_ptr_factory_.GetWeakPtr(), std::move(callback)));
+}
+
+void NTPBackgroundImagesBridge::OnCustomImageSaved(
+    base::android::ScopedJavaGlobalRef<jobject> callback,
+    const base::FilePath& saved_file_path) {
+  if (saved_file_path.empty()) {
+    base::android::RunBooleanCallbackAndroid(callback, false);
+    return;
+  }
+
+  NTPBackgroundPrefs prefs(profile_->GetPrefs());
+  const std::string file_name =
+      CustomBackgroundFileManager::Converter(saved_file_path).To<std::string>();
+  prefs.AddCustomImageToList(file_name);
+  prefs.SetType(NTPBackgroundPrefs::Type::kCustomImage);
+  prefs.SetShouldUseRandomValue(false);
+  prefs.SetSelectedValue(file_name);
+  Java_NTPBackgroundImagesBridge_onUpdated(AttachCurrentThread(), java_object_);
+  base::android::RunBooleanCallbackAndroid(callback, true);
+}
+#endif  // BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
 
 void NTPBackgroundImagesBridge::OnBackgroundImagesDataDidUpdate(
     ntp_background_images::NTPBackgroundImagesData* data) {

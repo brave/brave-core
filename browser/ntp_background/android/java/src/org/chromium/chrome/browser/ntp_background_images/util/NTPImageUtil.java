@@ -8,6 +8,7 @@ package org.chromium.chrome.browser.ntp_background_images.util;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.view.View;
@@ -15,6 +16,8 @@ import android.view.View;
 import org.chromium.base.Callback;
 import org.chromium.base.ContextUtils;
 import org.chromium.base.Log;
+import org.chromium.build.annotations.NullMarked;
+import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.browser.ntp_background_images.NTPBackgroundImagesBridge;
 import org.chromium.chrome.browser.ntp_background_images.model.BackgroundImage;
 import org.chromium.chrome.browser.ntp_background_images.model.NTPImage;
@@ -29,6 +32,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Set;
 
+@NullMarked
 public class NTPImageUtil {
     private static final String TAG = "NTPUtil";
 
@@ -37,7 +41,13 @@ public class NTPImageUtil {
     public static HashMap<String, SoftReference<Bitmap>> imageCache =
             new HashMap<String, SoftReference<Bitmap>>();
 
-    public static Bitmap getWallpaperBitmap(NTPImage ntpImage, int layoutWidth, int layoutHeight) {
+    public static @Nullable Bitmap getWallpaperBitmap(
+            NTPImage ntpImage, int layoutWidth, int layoutHeight) {
+        if (ntpImage instanceof BackgroundImage && ((BackgroundImage) ntpImage).isColor()) {
+            return getColorBitmap(
+                    ((BackgroundImage) ntpImage).getColor(), layoutWidth, layoutHeight);
+        }
+
         Context mContext = ContextUtils.getApplicationContext();
 
         BitmapFactory.Options options = new BitmapFactory.Options();
@@ -54,18 +64,25 @@ public class NTPImageUtil {
             imageBitmap = getBitmapFromImagePath(mWallpaper.getImagePath(), options);
             if (imageBitmap == null) return null;
 
-            centerPointX = mWallpaper.getFocalPointX() == 0 ? (imageBitmap.getWidth() / 2)
-                                                            : mWallpaper.getFocalPointX();
-            centerPointY = mWallpaper.getFocalPointY() == 0 ? (imageBitmap.getHeight() / 2)
-                                                            : mWallpaper.getFocalPointY();
+            centerPointX =
+                    mWallpaper.getFocalPointX() == 0
+                            ? (imageBitmap.getWidth() / 2)
+                            : mWallpaper.getFocalPointX();
+            centerPointY =
+                    mWallpaper.getFocalPointY() == 0
+                            ? (imageBitmap.getHeight() / 2)
+                            : mWallpaper.getFocalPointY();
         } else {
             BackgroundImage mBackgroundImage = (BackgroundImage) ntpImage;
             String imagePath = mBackgroundImage.getImagePath();
 
             // Bundled Background Images
             if (imagePath == null) {
-                imageBitmap = BitmapFactory.decodeResource(
-                        mContext.getResources(), mBackgroundImage.getImageDrawable(), options);
+                imageBitmap =
+                        BitmapFactory.decodeResource(
+                                mContext.getResources(),
+                                mBackgroundImage.getImageDrawable(),
+                                options);
 
                 centerPointX = mBackgroundImage.getCenterPointX();
                 centerPointY = mBackgroundImage.getCenterPointY();
@@ -73,19 +90,41 @@ public class NTPImageUtil {
                 imageBitmap = getBitmapFromImagePath(imagePath, options);
                 if (imageBitmap == null) return null;
 
-                centerPointX = mBackgroundImage.getCenterPointX() == 0
-                        ? (imageBitmap.getWidth() / 2)
-                        : mBackgroundImage.getCenterPointX();
-                centerPointY = mBackgroundImage.getCenterPointY() == 0
-                        ? (imageBitmap.getHeight() / 2)
-                        : mBackgroundImage.getCenterPointY();
+                centerPointX =
+                        mBackgroundImage.getCenterPointX() == 0
+                                ? (imageBitmap.getWidth() / 2)
+                                : mBackgroundImage.getCenterPointX();
+                centerPointY =
+                        mBackgroundImage.getCenterPointY() == 0
+                                ? (imageBitmap.getHeight() / 2)
+                                : mBackgroundImage.getCenterPointY();
             }
         }
         return getCalculatedBitmap(
                 imageBitmap, centerPointX, centerPointY, layoutWidth, layoutHeight);
     }
 
-    private static Bitmap getBitmapFromImagePath(String imagePath, BitmapFactory.Options options) {
+    // Flat-fills a bitmap of the target size with |color| and runs it through the same
+    // readability gradient overlay used for photo backgrounds, so UI drawn on top (stats,
+    // search box) stays consistent regardless of background type.
+    private static @Nullable Bitmap getColorBitmap(
+            @Nullable String color, int layoutWidth, int layoutHeight) {
+        Bitmap colorBitmap = null;
+        try {
+            if (color == null) throw new IllegalArgumentException("color is null");
+            colorBitmap = Bitmap.createBitmap(layoutWidth, layoutHeight, Bitmap.Config.ARGB_8888);
+            colorBitmap.eraseColor(Color.parseColor(color));
+            return ImageUtils.addGradient(colorBitmap);
+        } catch (IllegalArgumentException exc) {
+            Log.e(TAG, "getColorBitmap: invalid color " + color, exc);
+            return null;
+        } finally {
+            if (colorBitmap != null && !colorBitmap.isRecycled()) colorBitmap.recycle();
+        }
+    }
+
+    private static @Nullable Bitmap getBitmapFromImagePath(
+            String imagePath, BitmapFactory.Options options) {
         Context mContext = ContextUtils.getApplicationContext();
         Bitmap imageBitmap = null;
         Uri imageFileUri = Uri.parse("file://" + imagePath);
@@ -102,8 +141,12 @@ public class NTPImageUtil {
         return imageBitmap;
     }
 
-    public static Bitmap getCalculatedBitmap(Bitmap imageBitmap, float centerPointX,
-            float centerPointY, int layoutWidth, int layoutHeight) {
+    public static @Nullable Bitmap getCalculatedBitmap(
+            Bitmap imageBitmap,
+            float centerPointX,
+            float centerPointY,
+            int layoutWidth,
+            int layoutHeight) {
         float imageWidth = imageBitmap.getWidth();
         float imageHeight = imageBitmap.getHeight();
 
@@ -160,10 +203,13 @@ public class NTPImageUtil {
             imageBitmap =
                     Bitmap.createScaledBitmap(imageBitmap, newImageWidth, newImageHeight, true);
 
-            newBitmap = Bitmap.createBitmap(imageBitmap,
-                    (startX + layoutWidth) <= imageBitmap.getWidth() ? startX : 0,
-                    (startY + (int) layoutHeight) <= imageBitmap.getHeight() ? startY : 0,
-                    layoutWidth, (int) layoutHeight);
+            newBitmap =
+                    Bitmap.createBitmap(
+                            imageBitmap,
+                            (startX + layoutWidth) <= imageBitmap.getWidth() ? startX : 0,
+                            (startY + (int) layoutHeight) <= imageBitmap.getHeight() ? startY : 0,
+                            layoutWidth,
+                            (int) layoutHeight);
             bitmapWithGradient = ImageUtils.addGradient(newBitmap);
 
             if (imageBitmap != null && !imageBitmap.isRecycled()) imageBitmap.recycle();
@@ -180,7 +226,7 @@ public class NTPImageUtil {
         }
     }
 
-    public static Bitmap getTopSiteBitmap(String iconPath) {
+    public static @Nullable Bitmap getTopSiteBitmap(String iconPath) {
         Context mContext = ContextUtils.getApplicationContext();
         InputStream inputStream = null;
         Bitmap topSiteIcon = null;
@@ -188,7 +234,7 @@ public class NTPImageUtil {
             Uri imageFileUri = Uri.parse("file://" + iconPath);
             inputStream = mContext.getContentResolver().openInputStream(imageFileUri);
             topSiteIcon = BitmapFactory.decodeStream(inputStream);
-            inputStream.close();
+            if (inputStream != null) inputStream.close();
         } catch (IOException exc) {
             exc.printStackTrace();
             Log.e(TAG, "getTopSiteBitmap IOException", exc);

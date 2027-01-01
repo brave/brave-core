@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--* Copyright (c) 2026 The Brave Authors. All rights reserved.
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at https://mozilla.org/MPL/2.0/. -->
+
+<!-- Trailing selection indicator for a settings row that can be the current choice in a
+     single-select list (e.g. the active new tab page background source). A plain themed
+     RadioButton (as used by the Browser lock settings screen) picks up Material You colors
+     automatically. Checked state is toggled in code by BraveSelectableRowPreference - the row's
+     own click listener drives selection, so the control itself stays non-interactive.
+
+     AndroidX Preference ships the equivalent for a checkbox/switch/seekbar
+     (preference_widget_checkbox.xml etc.) but not for a radio button, hence this file. -->
+<RadioButton xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/radio_button"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center_vertical"
+    android:clickable="false"
+    android:focusable="false" />
