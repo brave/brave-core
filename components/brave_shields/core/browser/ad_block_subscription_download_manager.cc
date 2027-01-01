@@ -67,7 +67,7 @@ void AdBlockSubscriptionDownloadManager::StartDownload(const GURL& download_url,
   download_params.guid = base::Uuid::GenerateRandomV4().AsLowercaseString();
   download_params.callback = base::BindRepeating(
       &AdBlockSubscriptionDownloadManager::OnDownloadStarted, AsWeakPtr(),
-      download_url);
+      download_url, from_ui);
   download_params.traffic_annotation = net::MutableNetworkTrafficAnnotationTag(
       kBraveShieldsAdBlockSubscriptionTrafficAnnotation);
   download_params.request_params.url = download_url;
@@ -94,9 +94,7 @@ void AdBlockSubscriptionDownloadManager::StartDownload(const GURL& download_url,
 }
 
 void AdBlockSubscriptionDownloadManager::CancelAllPendingDownloads() {
-  for (const std::pair<std::string, GURL> pending_download :
-       pending_download_guids_) {
-    const std::string& pending_download_guid = pending_download.first;
+  for (const auto& [pending_download_guid, _] : pending_download_guids_) {
     download_service_->CancelDownload(pending_download_guid);
   }
 }
@@ -129,11 +127,12 @@ void AdBlockSubscriptionDownloadManager::OnDownloadServiceUnavailable() {
 
 void AdBlockSubscriptionDownloadManager::OnDownloadStarted(
     const GURL download_url,
+    bool from_ui,
     const std::string& guid,
     download::DownloadParams::StartResult start_result) {
   if (start_result == download::DownloadParams::StartResult::ACCEPTED) {
-    pending_download_guids_.insert(
-        std::pair<std::string, GURL>(guid, download_url));
+    pending_download_guids_.emplace(guid,
+                                    PendingDownload{download_url, from_ui});
   }
 }
 
@@ -143,7 +142,7 @@ void AdBlockSubscriptionDownloadManager::OnDownloadFailed(
   if (it == pending_download_guids_.end()) {
     return;
   }
-  GURL download_url = it->second;
+  GURL download_url = it->second.url;
   pending_download_guids_.erase(guid);
 
   base::UmaHistogramBoolean(
@@ -164,7 +163,7 @@ void AdBlockSubscriptionDownloadManager::OnDownloadSucceeded(
   if (it == pending_download_guids_.end()) {
     return;
   }
-  GURL download_url = it->second;
+  PendingDownload download = it->second;
   pending_download_guids_.erase(guid);
 
   base::UmaHistogramBoolean(
@@ -174,40 +173,40 @@ void AdBlockSubscriptionDownloadManager::OnDownloadSucceeded(
   background_task_runner_->PostTaskAndReplyWithResult(
       FROM_HERE,
       base::BindOnce(&EnsureDirExists,
-                     subscription_path_callback_.Run(download_url)),
+                     subscription_path_callback_.Run(download.url)),
       base::BindOnce(&AdBlockSubscriptionDownloadManager::OnDirCreated,
-                     AsWeakPtr(), downloaded_file, download_url));
+                     AsWeakPtr(), downloaded_file, download));
 }
 
 void AdBlockSubscriptionDownloadManager::OnDirCreated(
     base::FilePath downloaded_file,
-    const GURL& download_url,
+    const PendingDownload& download,
     bool created) {
   if (!created) {
-    on_download_failed_callback_.Run(download_url);
+    on_download_failed_callback_.Run(download.url);
     return;
   }
 
-  base::FilePath list_path = subscription_path_callback_.Run(download_url)
+  base::FilePath list_path = subscription_path_callback_.Run(download.url)
                                  .Append(kCustomSubscriptionListText);
 
   background_task_runner_->PostTaskAndReplyWithResult(
       FROM_HERE,
       base::BindOnce(&base::ReplaceFile, downloaded_file, list_path, nullptr),
       base::BindOnce(&AdBlockSubscriptionDownloadManager::ReplaceFileCallback,
-                     AsWeakPtr(), download_url));
+                     AsWeakPtr(), download));
 }
 
 void AdBlockSubscriptionDownloadManager::ReplaceFileCallback(
-    const GURL& download_url,
+    const PendingDownload& download,
     bool success) {
   if (!success) {
-    on_download_failed_callback_.Run(download_url);
+    on_download_failed_callback_.Run(download.url);
     return;
   }
 
   // this should send the data to subscription manager
-  on_download_succeeded_callback_.Run(download_url);
+  on_download_succeeded_callback_.Run(download.url, download.from_ui);
 }
 
 }  // namespace brave_shields

@@ -12,12 +12,14 @@
 #include <string>
 #include <vector>
 
+#include "base/containers/flat_set.h"
 #include "base/files/file_path.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/observer_list.h"
 #include "base/sequence_checker.h"
 #include "base/time/time.h"
+#include "base/timer/timer.h"
 #include "base/values.h"
 #include "brave/components/brave_shields/core/browser/ad_block_filters_provider_manager.h"
 #include "brave/components/brave_shields/core/browser/ad_block_list_p3a.h"
@@ -44,6 +46,9 @@ class AdBlockServiceTest;
 namespace brave_shields {
 
 inline constexpr uint16_t kSubscriptionDefaultExpiresHours = 7 * 24;
+
+// How long lists from scheduled updates are collected before they are applied.
+inline constexpr base::TimeDelta kApplyListsDelay = base::Seconds(30);
 
 struct SubscriptionInfo {
   SubscriptionInfo();
@@ -107,7 +112,7 @@ class AdBlockSubscriptionServiceManager {
   }
 
   void OnSubscriptionDownloadFailure(const GURL& sub_url);
-  void OnSubscriptionDownloaded(const GURL& sub_url);
+  void OnSubscriptionDownloaded(const GURL& sub_url, bool from_ui);
 
   void AddObserver(AdBlockSubscriptionServiceManagerObserver* observer);
   void RemoveObserver(AdBlockSubscriptionServiceManagerObserver* observer);
@@ -121,6 +126,9 @@ class AdBlockSubscriptionServiceManager {
   void OnUpdateTimer();
 
   void StartDownload(const GURL& sub_url, bool from_ui);
+
+  // Rebuilds the engine once for all lists in `downloaded_lists_`.
+  void ApplyDownloadedLists();
 
   bool initialized_;
   void LoadSubscriptionServices();
@@ -152,6 +160,12 @@ class AdBlockSubscriptionServiceManager {
       subscription_filters_providers_ GUARDED_BY_CONTEXT(sequence_checker_);
   std::unique_ptr<component_updater::TimerUpdateScheduler>
       subscription_update_timer_ GUARDED_BY_CONTEXT(sequence_checker_);
+
+  // Lists that were downloaded, but are not used by the engine yet. Request
+  // checks wait while the engine is rebuilt from all lists, so lists from
+  // scheduled updates are applied together.
+  base::flat_set<GURL> downloaded_lists_ GUARDED_BY_CONTEXT(sequence_checker_);
+  base::OneShotTimer apply_lists_timer_ GUARDED_BY_CONTEXT(sequence_checker_);
 
   raw_ptr<AdBlockListP3A> list_p3a_;
 

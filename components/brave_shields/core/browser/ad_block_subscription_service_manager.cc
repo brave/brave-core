@@ -306,6 +306,7 @@ void AdBlockSubscriptionServiceManager::DeleteSubscription(
   if (it != subscription_filters_providers_.end()) {
     subscription_filters_providers_.erase(it);
   }
+  downloaded_lists_.erase(sub_url);
   ClearSubscriptionPrefs(sub_url);
 
   base::ThreadPool::PostTask(
@@ -497,23 +498,48 @@ void AdBlockSubscriptionServiceManager::ClearSubscriptionPrefs(
 }
 
 void AdBlockSubscriptionServiceManager::OnSubscriptionDownloaded(
-    const GURL& sub_url) {
+    const GURL& sub_url,
+    bool from_ui) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
 
-  std::optional<SubscriptionInfo> info = GetInfo(sub_url);
+  downloaded_lists_.insert(sub_url);
+  if (from_ui) {
+    ApplyDownloadedLists();
+  } else if (!apply_lists_timer_.IsRunning()) {
+    apply_lists_timer_.Start(
+        FROM_HERE, kApplyListsDelay,
+        base::BindOnce(&AdBlockSubscriptionServiceManager::ApplyDownloadedLists,
+                       base::Unretained(this)));
+  }
+}
 
-  if (!info) {
-    return;
+void AdBlockSubscriptionServiceManager::ApplyDownloadedLists() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+
+  apply_lists_timer_.Stop();
+
+  AdBlockSubscriptionFiltersProvider* updated_provider = nullptr;
+  for (const GURL& sub_url : std::exchange(downloaded_lists_, {})) {
+    std::optional<SubscriptionInfo> info = GetInfo(sub_url);
+    if (!info) {
+      continue;
+    }
+
+    // Saved only now, so a list that was not applied before the browser quit is
+    // still due after a restart. The cached DAT does not contain it.
+    info->last_update_attempt = base::Time::Now();
+    info->last_successful_update_attempt = info->last_update_attempt;
+    UpdateSubscriptionPrefs(sub_url, *info);
+
+    if (auto* provider =
+            base::FindPtrOrNull(subscription_filters_providers_, sub_url)) {
+      updated_provider = provider;
+    }
   }
 
-  info->last_update_attempt = base::Time::Now();
-  info->last_successful_update_attempt = info->last_update_attempt;
-  UpdateSubscriptionPrefs(sub_url, *info);
-
-  auto* subscription_filters_provider =
-      base::FindPtrOrNull(subscription_filters_providers_, sub_url);
-  if (subscription_filters_provider) {
-    subscription_filters_provider->OnListAvailable();
+  // One notification reloads the lists of all providers.
+  if (updated_provider) {
+    updated_provider->OnListAvailable();
   }
 
   NotifyObserversOfServiceEvent();
