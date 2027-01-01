@@ -1,0 +1,67 @@
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+// The picker card's interfaces live apart from `cosmetic_filters.mojom` so the
+// generated WebUI bindings stay free of imports that have no WebUI bindings of
+// their own (`tokens.mojom`).
+
+module cosmetic_filters.mojom;
+
+struct ElementPickerLocalization {
+  string create_enabled_text;
+  string create_disabled_text;
+  string manage_text;
+  string show_rules_text;
+  string hide_rules_text;
+  string quit_text;
+};
+
+// An interface from the picker card UI (chrome-untrusted://element-picker).
+// Everything the card can reach is funnelled through here, so the card is
+// never handed a reference to the page it is embedded in.
+interface ElementPickerCardHandler {
+  // Hands the browser a channel back to the card, and returns everything the
+  // card needs to render itself.
+  Init(pending_remote<ElementPickerCard> card) => (
+      bool is_mobile,
+      bool is_portrait,
+      ElementPickerLocalization localization_data);
+
+  GetThemeInfo() => (bool is_dark_mode_enabled, int32 background_color);
+
+  // The specificity slider moved.
+  SetSelectorSpecificity(uint32 specificity);
+
+  // The user edited the rules box.
+  PreviewSelector(string selector);
+
+  // Saves `selector` as a cosmetic filter for the page's site, hides what it
+  // matches, and closes the picker.
+  CreateFilter(string selector);
+
+  // Opens the custom filter section in Shields settings.
+  ManageCustomFilters();
+
+  // Closes the picker.
+  Quit();
+
+  // The card's rendered size changed, in CSS pixels. `width` is 0 when the
+  // card wants the default width for the page's current layout, which only it
+  // knows; `minimized` picks the anchor the frame is placed against.
+  SetCardSize(bool minimized, uint32 width, uint32 height);
+};
+
+// An interface to the picker card UI.
+interface ElementPickerCard {
+  // The element the user is targeting changed. `is_valid` is false when
+  // nothing is targeted, which disables the card's actions.
+  OnTargetSelected(bool is_valid, string selector);
+
+  // Minimizes or restores the card body.
+  SetMinimized(bool minimized);
+
+  // The page's viewport orientation changed.
+  SetPortraitOrientation(bool portrait);
+};

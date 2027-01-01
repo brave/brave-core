@@ -95,6 +95,7 @@
       <!-- WebUI Local AI resources -->
       <include name="IDR_ON_DEVICE_SPEECH_RECOGNITION_WORKER_HTML" file="../local_ai/resources/speech_worker/speech_worker.html" type="BINDATA" />
 
+      <part file="../cosmetic_filters/resources/element_picker_resources.grdp" />
       <part file="../brave_ads/browser/resources/ads_internals_resources.grdp" />
       <part file="../brave_perf_predictor/resources/brave_perf_predictor_resources.grdp" />
       <part file="../misc_metrics/resources/misc_metrics_resources.grdp" />

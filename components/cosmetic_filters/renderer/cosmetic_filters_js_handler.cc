@@ -16,6 +16,7 @@
 #include "base/json/json_writer.h"
 #include "base/metrics/histogram_macros.h"
 #include "base/no_destructor.h"
+#include "base/numerics/safe_conversions.h"
 #include "base/trace_event/trace_event.h"
 #include "base/values.h"
 #include "brave/components/brave_shields/core/common/features.h"
@@ -35,6 +36,8 @@
 #include "third_party/blink/public/platform/web_content_settings_client.h"
 #include "third_party/blink/public/web/web_css_origin.h"
 #include "third_party/blink/public/web/web_document.h"
+#include "third_party/blink/public/web/web_element.h"
+#include "third_party/blink/public/web/web_frame.h"
 #include "third_party/blink/public/web/web_local_frame.h"
 #include "third_party/blink/public/web/web_script_source.h"
 #include "ui/base/resource/resource_bundle.h"
@@ -127,15 +130,15 @@ constexpr char kHideSelectorsInjectScript[] =
           };
         })();)";
 
-constexpr char kIsDarkModeEnabledPropery[] = "isDarkModeEnabled";
-constexpr char kBackgroundColorPropery[] = "bgcolor";
-
-constexpr char kBtnCreateDisabledTextPropery[] = "btnCreateDisabledText";
-constexpr char kBtnCreateEnabledTextPropery[] = "btnCreateEnabledText";
-constexpr char kBtnManageTextPropery[] = "btnManageText";
-constexpr char kBtnShowRulesBoxTextPropery[] = "btnShowRulesBoxText";
-constexpr char kBtnHideRulesBoxTextPropery[] = "btnHideRulesBoxText";
-constexpr char kBtnQuitTextPropery[] = "btnQuitText";
+// Hands a command from the picker card (relayed by the browser) to the page
+// agent. The agent installs the handler on `cf_worker` when it starts up.
+constexpr char kElementPickerCommandScript[] =
+    R"((function() {
+          const onCommand = cf_worker.onElementPickerCommand;
+          if (onCommand) {
+            onCommand(%s);
+          }
+        })();)";
 
 std::string LoadDataResource(const int id) {
   auto& resource_bundle = ui::ResourceBundle::GetSharedInstance();
@@ -210,16 +213,6 @@ MakeCosmeticFiltersHandler(content::RenderFrame* render_frame) {
   return handler;
 }
 
-v8::Maybe<bool> CreateDataProperty(v8::Local<v8::Context> context,
-                                   v8::Local<v8::Object> object,
-                                   std::string_view name,
-                                   v8::Local<v8::Value> value) {
-  const v8::Local<v8::String> name_str =
-      gin::StringToV8(v8::Isolate::GetCurrent(), name);
-
-  return object->CreateDataProperty(context, name_str, value);
-}
-
 }  // namespace
 
 namespace cosmetic_filters {
@@ -263,8 +256,7 @@ CosmeticFiltersJSHandler::CosmeticFiltersJSHandler(
     const int32_t isolated_world_id)
     : render_frame_(render_frame),
       isolated_world_id_(isolated_world_id),
-      enabled_1st_party_cf_(false),
-      v8_value_converter_(content::V8ValueConverter::Create()) {
+      enabled_1st_party_cf_(false) {
   EnsureConnected();
 
   render_frame_->GetAssociatedInterfaceRegistry()
@@ -300,13 +292,40 @@ bool CosmeticFiltersJSHandler::OnIsFirstParty(const std::string& url_string) {
       url, url_, net::registry_controlled_domains::INCLUDE_PRIVATE_REGISTRIES);
 }
 
-void CosmeticFiltersJSHandler::OnAddSiteCosmeticFilter(
-    const std::string& selector) {
-  GetElementPickerRemoteHandler()->AddSiteCosmeticFilter(selector);
+void CosmeticFiltersJSHandler::OnAttachElementPickerCard(
+    v8::Isolate* isolate,
+    v8::Local<v8::Value> frame_element) {
+  const blink::WebElement element =
+      blink::WebElement::FromV8Value(isolate, frame_element);
+  if (element.IsNull()) {
+    return;
+  }
+  // The frame is still the `about:blank` the page agent just created, so it is
+  // local to this process; the browser moves it to the card's own process when
+  // it navigates it.
+  blink::WebFrame* frame = blink::WebFrame::FromFrameOwnerElement(element);
+  if (!frame || !frame->IsWebLocalFrame()) {
+    return;
+  }
+  GetElementPickerRemoteHandler()->AttachElementPickerCard(
+      frame->ToWebLocalFrame()->GetLocalFrameToken());
 }
 
-void CosmeticFiltersJSHandler::OnManageCustomFilters() {
-  GetElementPickerRemoteHandler()->ManageCustomFilters();
+void CosmeticFiltersJSHandler::OnTargetSelected(bool is_valid,
+                                                const std::string& selector) {
+  GetElementPickerRemoteHandler()->OnTargetSelected(is_valid, selector);
+}
+
+void CosmeticFiltersJSHandler::OnSetCardMinimized(bool minimized) {
+  GetElementPickerRemoteHandler()->SetCardMinimized(minimized);
+}
+
+void CosmeticFiltersJSHandler::OnSetCardPortraitOrientation(bool portrait) {
+  GetElementPickerRemoteHandler()->SetCardPortraitOrientation(portrait);
+}
+
+void CosmeticFiltersJSHandler::OnCloseElementPicker() {
+  GetElementPickerRemoteHandler()->CloseElementPicker();
 }
 
 mojo::AssociatedRemote<cosmetic_filters::mojom::CosmeticFiltersHandler>&
@@ -323,124 +342,6 @@ CosmeticFiltersJSHandler::GetElementPickerRemoteHandler() {
 
 void CosmeticFiltersJSHandler::OnElementPickerRemoteHandlerDisconnect() {
   element_picker_actions_handler_.reset();
-}
-
-v8::Local<v8::Promise> CosmeticFiltersJSHandler::GetCosmeticFilterThemeInfo(
-    v8::Isolate* isolate) {
-  v8::MaybeLocal<v8::Promise::Resolver> resolver =
-      v8::Promise::Resolver::New(isolate->GetCurrentContext());
-
-  if (!resolver.IsEmpty()) {
-    auto promise_resolver =
-        std::make_unique<v8::Global<v8::Promise::Resolver>>();
-    promise_resolver->Reset(isolate, resolver.ToLocalChecked());
-    auto context_old = std::make_unique<v8::Global<v8::Context>>(
-        isolate, isolate->GetCurrentContext());
-
-    GetElementPickerRemoteHandler()->GetElementPickerThemeInfo(base::BindOnce(
-        &CosmeticFiltersJSHandler::OnGetCosmeticFilterThemeInfo,
-        weak_ptr_factory_.GetWeakPtr(), std::move(promise_resolver), isolate,
-        std::move(context_old)));
-
-    return resolver.ToLocalChecked()->GetPromise();
-  }
-
-  return v8::Local<v8::Promise>();
-}
-
-void CosmeticFiltersJSHandler::OnGetCosmeticFilterThemeInfo(
-    std::unique_ptr<v8::Global<v8::Promise::Resolver>> promise_resolver,
-    v8::Isolate* isolate,
-    std::unique_ptr<v8::Global<v8::Context>> context_old,
-    bool is_dark_mode_enabled,
-    int32_t background_color) {
-  v8::HandleScope handle_scope(isolate);
-  v8::Local<v8::Context> context = context_old->Get(isolate);
-  v8::Context::Scope context_scope(context);
-  v8::MicrotasksScope microtasks(isolate, context->GetMicrotaskQueue(),
-                                 v8::MicrotasksScope::kDoNotRunMicrotasks);
-
-  v8::Local<v8::Promise::Resolver> resolver = promise_resolver->Get(isolate);
-  v8::Local<v8::Value> result;
-  v8::Local<v8::Object> object = v8::Object::New(isolate);
-  CHECK(CreateDataProperty(context, object, kIsDarkModeEnabledPropery,
-                           v8_value_converter_->ToV8Value(
-                               base::Value(is_dark_mode_enabled), context))
-            .ToChecked());
-  CHECK(CreateDataProperty(context, object, kBackgroundColorPropery,
-                           v8_value_converter_->ToV8Value(
-                               base::Value(background_color), context))
-            .ToChecked());
-  result = object;
-
-  std::ignore = resolver->Resolve(context, result);
-}
-
-v8::Local<v8::Promise> CosmeticFiltersJSHandler::GetLocalizedTexts(
-    v8::Isolate* isolate) {
-  v8::MaybeLocal<v8::Promise::Resolver> resolver =
-      v8::Promise::Resolver::New(isolate->GetCurrentContext());
-
-  if (!resolver.IsEmpty()) {
-    auto promise_resolver =
-        std::make_unique<v8::Global<v8::Promise::Resolver>>();
-    promise_resolver->Reset(isolate, resolver.ToLocalChecked());
-    auto context_old = std::make_unique<v8::Global<v8::Context>>(
-        isolate, isolate->GetCurrentContext());
-
-    GetElementPickerRemoteHandler()->GetElementPickerLocalizedTexts(
-        base::BindOnce(&CosmeticFiltersJSHandler::OnGetLocalizedTexts,
-                       weak_ptr_factory_.GetWeakPtr(),
-                       std::move(promise_resolver), isolate,
-                       std::move(context_old)));
-
-    return resolver.ToLocalChecked()->GetPromise();
-  }
-
-  return v8::Local<v8::Promise>();
-}
-
-void CosmeticFiltersJSHandler::OnGetLocalizedTexts(
-    std::unique_ptr<v8::Global<v8::Promise::Resolver>> promise_resolver,
-    v8::Isolate* isolate,
-    std::unique_ptr<v8::Global<v8::Context>> context_old,
-    mojom::ElementPickerLocalizationPtr loc) {
-  v8::HandleScope handle_scope(isolate);
-  v8::Local<v8::Context> context = context_old->Get(isolate);
-  v8::Context::Scope context_scope(context);
-  v8::MicrotasksScope microtasks(isolate, context->GetMicrotaskQueue(),
-                                 v8::MicrotasksScope::kDoNotRunMicrotasks);
-
-  v8::Local<v8::Promise::Resolver> resolver = promise_resolver->Get(isolate);
-  v8::Local<v8::Value> result;
-  v8::Local<v8::Object> object = v8::Object::New(isolate);
-  CHECK(CreateDataProperty(context, object, kBtnCreateDisabledTextPropery,
-                           v8_value_converter_->ToV8Value(
-                               base::Value(loc->create_disabled_text), context))
-            .ToChecked());
-  CHECK(CreateDataProperty(context, object, kBtnCreateEnabledTextPropery,
-                           v8_value_converter_->ToV8Value(
-                               base::Value(loc->create_enabled_text), context))
-            .ToChecked());
-  CHECK(CreateDataProperty(context, object, kBtnManageTextPropery,
-                           v8_value_converter_->ToV8Value(
-                               base::Value(loc->manage_text), context))
-            .ToChecked());
-  CHECK(CreateDataProperty(context, object, kBtnShowRulesBoxTextPropery,
-                           v8_value_converter_->ToV8Value(
-                               base::Value(loc->show_rules_text), context))
-            .ToChecked());
-  CHECK(CreateDataProperty(context, object, kBtnHideRulesBoxTextPropery,
-                           v8_value_converter_->ToV8Value(
-                               base::Value(loc->hide_rules_text), context))
-            .ToChecked());
-  CHECK(CreateDataProperty(context, object, kBtnQuitTextPropery,
-                           v8_value_converter_->ToV8Value(
-                               base::Value(loc->quit_text), context))
-            .ToChecked());
-  result = object;
-
-  std::ignore = resolver->Resolve(context, result);
 }
 
 v8::Local<v8::Value> CosmeticFiltersJSHandler::GetPlatform(
@@ -518,20 +419,25 @@ void CosmeticFiltersJSHandler::BindFunctionsToObject(
                           base::Unretained(this)));
 
   BindFunctionToObject(
-      isolate, javascript_object, "addSiteCosmeticFilter",
-      base::BindRepeating(&CosmeticFiltersJSHandler::OnAddSiteCosmeticFilter,
+      isolate, javascript_object, "attachElementPickerCard",
+      base::BindRepeating(&CosmeticFiltersJSHandler::OnAttachElementPickerCard,
+                          base::Unretained(this), isolate));
+  BindFunctionToObject(
+      isolate, javascript_object, "onTargetSelected",
+      base::BindRepeating(&CosmeticFiltersJSHandler::OnTargetSelected,
                           base::Unretained(this)));
   BindFunctionToObject(
-      isolate, javascript_object, "manageCustomFilters",
-      base::BindRepeating(&CosmeticFiltersJSHandler::OnManageCustomFilters,
+      isolate, javascript_object, "setCardMinimized",
+      base::BindRepeating(&CosmeticFiltersJSHandler::OnSetCardMinimized,
                           base::Unretained(this)));
   BindFunctionToObject(
-      isolate, javascript_object, "getElementPickerThemeInfo",
-      base::BindRepeating(&CosmeticFiltersJSHandler::GetCosmeticFilterThemeInfo,
-                          base::Unretained(this)));
+      isolate, javascript_object, "setCardPortraitOrientation",
+      base::BindRepeating(
+          &CosmeticFiltersJSHandler::OnSetCardPortraitOrientation,
+          base::Unretained(this)));
   BindFunctionToObject(
-      isolate, javascript_object, "getLocalizedTexts",
-      base::BindRepeating(&CosmeticFiltersJSHandler::GetLocalizedTexts,
+      isolate, javascript_object, "closeElementPicker",
+      base::BindRepeating(&CosmeticFiltersJSHandler::OnCloseElementPicker,
                           base::Unretained(this)));
 
   BindFunctionToObject(
@@ -608,6 +514,58 @@ void CosmeticFiltersJSHandler::LaunchContentPicker() {
       blink::WebScriptSource(blink::WebString::FromUtf8(
           LoadDataResource(IDR_COSMETIC_FILTERS_ELEMENT_PICKER_BUNDLE_JS))),
       blink::BackForwardCacheAware::kAllow);
+}
+
+void CosmeticFiltersJSHandler::SetSelectorSpecificity(uint32_t specificity) {
+  base::DictValue command;
+  command.Set("command", "setSelectorSpecificity");
+  command.Set("specificity", base::saturated_cast<int>(specificity));
+  SendCommandToElementPicker(std::move(command));
+}
+
+void CosmeticFiltersJSHandler::PreviewSelector(const std::string& selector) {
+  base::DictValue command;
+  command.Set("command", "previewSelector");
+  command.Set("selector", selector);
+  SendCommandToElementPicker(std::move(command));
+}
+
+void CosmeticFiltersJSHandler::HideSelectorAndQuit(
+    const std::string& selector) {
+  base::DictValue command;
+  command.Set("command", "hideSelectorAndQuit");
+  command.Set("selector", selector);
+  SendCommandToElementPicker(std::move(command));
+}
+
+void CosmeticFiltersJSHandler::QuitContentPicker() {
+  base::DictValue command;
+  command.Set("command", "quit");
+  SendCommandToElementPicker(std::move(command));
+}
+
+void CosmeticFiltersJSHandler::SetCardFrameSize(bool minimized,
+                                                uint32_t width,
+                                                uint32_t height) {
+  base::DictValue command;
+  command.Set("command", "setCardFrameSize");
+  command.Set("minimized", minimized);
+  command.Set("width", base::saturated_cast<int>(width));
+  command.Set("height", base::saturated_cast<int>(height));
+  SendCommandToElementPicker(std::move(command));
+}
+
+void CosmeticFiltersJSHandler::SendCommandToElementPicker(
+    base::DictValue command) {
+  blink::WebLocalFrame* web_frame = render_frame_->GetWebFrame();
+  if (web_frame->IsProvisional()) {
+    return;
+  }
+  const auto json = base::WriteJson(command);
+  if (!json) {
+    return;
+  }
+  std::ignore = RunJS(absl::StrFormat(kElementPickerCommandScript, *json));
 }
 
 bool CosmeticFiltersJSHandler::ProcessURL(

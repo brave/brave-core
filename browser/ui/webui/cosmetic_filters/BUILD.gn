@@ -1,0 +1,41 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+# `element_picker_ui.*` is built as part of `chrome_browser`, see
+# //brave/browser/cosmetic_filters/sources.gni: it talks to the cosmetic
+# filters tab helper, which lives there too.
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  sources = [ "element_picker_ui_browsertest.cc" ]
+
+  deps = [
+    "//base",
+    "//base/test:test_support",
+    "//brave/components/brave_shields/core/common",
+    "//brave/components/constants",
+    "//chrome/common:constants",
+    "//chrome/test:test_support",
+    "//chrome/test/base:chrome_test_utils",
+    "//chrome/test/base:platform_browser_test",
+    "//content/public/browser",
+    "//content/public/common",
+    "//content/test:test_support",
+    "//net:test_support",
+    "//testing/gtest",
+    "//third_party/blink/public/common",
+    "//ui/base",
+    "//ui/events:dom_keycode_converter",
+    "//ui/events:events_base",
+    "//ui/gfx/geometry",
+    "//url",
+  ]
+
+  if (!is_android) {
+    deps += [ "//chrome/test/base:ui_test_utils" ]
+  }
+}

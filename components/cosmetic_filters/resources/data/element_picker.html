@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- Copyright (c) 2026 The Brave Authors. All rights reserved.
+     This Source Code Form is subject to the terms of the Mozilla Public
+     License, v. 2.0. If a copy of the MPL was not distributed with this file,
+     You can obtain one at https://mozilla.org/MPL/2.0/. -->
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Brave Element Picker</title>
+    <style>
+      /* The frame is sized to the card, so nothing here may add a box of its
+         own around it. */
+      html, body {
+        background: transparent;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        --dynamic-color-rgb: rgb(0, 0, 0);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="element-picker-card"></div>
+    <script src="element_picker_card.bundle.js"></script>
+  </body>
+</html>

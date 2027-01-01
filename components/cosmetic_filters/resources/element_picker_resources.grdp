@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<grit-part>
+  <include name="IDR_COSMETIC_FILTERS_ELEMENT_PICKER_HTML" file="../cosmetic_filters/resources/data/element_picker.html" type="BINDATA" />
+</grit-part>

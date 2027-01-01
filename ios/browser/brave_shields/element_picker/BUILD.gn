@@ -36,23 +36,51 @@ optimize_ts("element_picker_js") {
   sources = [ "resources/element_picker.ts" ]
 
   deps = [
+    ":element_picker_api",
     ":element_picker_api_webkit",
+    ":element_picker_in_page",
     ":element_picker_shared",
   ]
+}
+
+# The in-page picker: iOS renders the overlay and the card together in one
+# shadow root in the page, while Chromium renders the card in a WebUI and
+# drives the page from the browser.
+compile_ts("element_picker_in_page") {
+  sources = [
+    "resources/element_picker_in_page.ts",
+    "resources/element_picker_template.ts",
+  ]
+
+  deps = [
+    ":element_picker_api",
+    ":element_picker_shared",
+  ]
+}
+
+# The contract between the in-page picker and the browser, implemented over
+# WebKit message handlers.
+compile_ts("element_picker_api") {
+  sources = [ "resources/element_picker_api.ts" ]
 }
 
 compile_ts("element_picker_api_webkit") {
   sources = [ "resources/element_picker_api_webkit.ts" ]
 
   deps = [
-    ":element_picker_shared",
+    ":element_picker_api",
     "//brave/ios/web/js_messaging:util_scripts",
     "//ios/web/public/js_messaging:util_scripts",
   ]
 }
 
-# The picker UI itself is shared with the Chromium (webpack) build. Compiled
-# here so the iOS entry point can supply its own `ElementPickerAPI`.
+# The parts of the picker shared with the Chromium (webpack) build: the
+# selector generator, the dimming overlay and the card markup/styles.
+#
+# Sources listed here must not import each other: the rollup resolver run by
+# optimize_ts only accepts src-root absolute ('//'-prefixed) imports, which is
+# not how //brave/components code is written. Only the files under resources/
+# compose, importing these as leaves.
 #
 # These sources live under //brave/components, whose nearest package.json is
 # treated as CommonJS, while //brave/ios sources are ESM (`"type": "module"`).
@@ -62,8 +90,9 @@ compile_ts("element_picker_shared") {
   tsconfig_base = "element_picker.tsconfig.json"
 
   sources = [
-    "//brave/components/cosmetic_filters/resources/data/element_picker.ts",
-    "//brave/components/cosmetic_filters/resources/data/element_picker_api.ts",
-    "//brave/components/cosmetic_filters/resources/data/element_picker_template.ts",
+    "//brave/components/cosmetic_filters/resources/data/element_picker_card_template.ts",
+    "//brave/components/cosmetic_filters/resources/data/element_picker_overlay.ts",
+    "//brave/components/cosmetic_filters/resources/data/element_picker_overlay_template.ts",
+    "//brave/components/cosmetic_filters/resources/data/element_picker_selector.ts",
   ]
 }

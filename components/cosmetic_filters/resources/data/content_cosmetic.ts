@@ -248,7 +248,6 @@ const fetchNewClassIdRules = () => {
     return
   }
   // Callback to c++ renderer process
-  // @ts-expect-error
   cf_worker.hiddenClassIdSelectors(
     JSON.stringify({
       classes: notYetQueriedClasses,
@@ -343,7 +342,6 @@ const onMutations = (
   observer: MutationObserver,
 ) => {
   // Callback to c++ renderer process
-  // @ts-expect-error
   const eventId: number | undefined = cf_worker.onHandleMutationsBegin?.()
   const mutationScore = queueAttrsFromMutations(mutations)
 
@@ -391,7 +389,6 @@ const onMutations = (
 
   if (eventId) {
     // Callback to c++ renderer process
-    // @ts-expect-error
     cf_worker.onHandleMutationsEnd(eventId)
   }
 }
@@ -402,7 +399,6 @@ const isFirstPartyUrl = (url: string): boolean => {
   }
 
   // Callback to c++ renderer process
-  // @ts-expect-error
   return cf_worker.isFirstPartyUrl(url)
 }
 
@@ -733,7 +729,6 @@ const pumpCosmeticFilterQueuesOnIdle = idleize(
 
 const queryAttrsFromDocument = (switchToMutationObserverAtTime?: number) => {
   // Callback to c++ renderer process
-  // @ts-expect-error
   const eventId: number | undefined = cf_worker.onQuerySelectorsBegin?.()
 
   if (!CC.generichide) {
@@ -749,7 +744,6 @@ const queryAttrsFromDocument = (switchToMutationObserverAtTime?: number) => {
 
   if (eventId) {
     // Callback to c++ renderer process
-    // @ts-expect-error
     cf_worker.onQuerySelectorsEnd(eventId)
   }
 
@@ -828,7 +822,6 @@ const executeProceduralActions = (added?: Element[]) => {
       styleAttr = generateRandomAttr()
       styleAttrMap.set(style, styleAttr)
       const css = `[${globalStyleAttr}][${styleAttr}]{${style}}`
-      // @ts-expect-error
       cf_worker.injectStylesheet(css)
     }
     return styleAttr
