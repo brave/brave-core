@@ -1,0 +1,131 @@
+diff --git a/content/browser/security/cpsp/child_process_security_policy_unittest.cc b/content/browser/security/cpsp/child_process_security_policy_unittest.cc
+index 1a04f44870e354afc54c006b5a5b202016b288bc..8a1764a0bd59265f7976c2fb2b7da2249a652bcf 100644
+--- a/content/browser/security/cpsp/child_process_security_policy_unittest.cc
++++ b/content/browser/security/cpsp/child_process_security_policy_unittest.cc
+@@ -463,7 +463,7 @@ TEST_P(ChildProcessSecurityPolicyTest, StandardSchemesTest) {
+   EXPECT_FALSE(p->CanRequestURL(renderer_id,
+                                 GURL("view-source:http://www.google.com/")));
+   EXPECT_TRUE(p->CanRedirectToURL(GURL("file:///etc/passwd")));
+-  EXPECT_TRUE(p->CanRedirectToURL(GetWebUIURL("foo/bar")));
++  EXPECT_FALSE(p->CanRedirectToURL(GetWebUIURL("foo/bar")));
+   EXPECT_FALSE(p->CanRedirectToURL(GURL("view-source:http://www.google.com/")));
+   EXPECT_FALSE(p->CanRedirectToURL(GURL(kUnreachableWebDataURL)));
+ 
+@@ -1465,11 +1465,11 @@ TEST_P(ChildProcessSecurityPolicyTest, CanServiceWebUIBindings) {
+ 
+   EXPECT_FALSE(p->CanRequestURL(renderer_id, url));
+   EXPECT_FALSE(p->CanCommitURL(renderer_id, url));
+-  EXPECT_TRUE(p->CanRedirectToURL(url));
++  EXPECT_FALSE(p->CanRedirectToURL(url));
+ 
+   EXPECT_FALSE(p->CanRequestURL(renderer_id, other_url));
+   EXPECT_FALSE(p->CanCommitURL(renderer_id, other_url));
+-  EXPECT_TRUE(p->CanRedirectToURL(other_url));
++  EXPECT_FALSE(p->CanRedirectToURL(other_url));
+ 
+   p->GrantWebUIBindings(process_id);
+ 
+@@ -1477,21 +1477,21 @@ TEST_P(ChildProcessSecurityPolicyTest, CanServiceWebUIBindings) {
+ 
+   EXPECT_FALSE(p->CanRequestURL(renderer_id, url));
+   EXPECT_FALSE(p->CanCommitURL(renderer_id, url));
+-  EXPECT_TRUE(p->CanRedirectToURL(url));
++  EXPECT_FALSE(p->CanRedirectToURL(url));
+ 
+   EXPECT_FALSE(p->CanRequestURL(renderer_id, other_url));
+   EXPECT_FALSE(p->CanCommitURL(renderer_id, other_url));
+-  EXPECT_TRUE(p->CanRedirectToURL(other_url));
++  EXPECT_FALSE(p->CanRedirectToURL(other_url));
+ 
+   p->GrantCommitOrigin(renderer_id, origin);
+ 
+   EXPECT_TRUE(p->CanRequestURL(renderer_id, url));
+   EXPECT_TRUE(p->CanCommitURL(renderer_id, url));
+-  EXPECT_TRUE(p->CanRedirectToURL(url));
++  EXPECT_FALSE(p->CanRedirectToURL(url));
+ 
+   EXPECT_FALSE(p->CanRequestURL(renderer_id, other_url));
+   EXPECT_FALSE(p->CanCommitURL(renderer_id, other_url));
+-  EXPECT_TRUE(p->CanRedirectToURL(other_url));
++  EXPECT_FALSE(p->CanRedirectToURL(other_url));
+ 
+   // Destroying the process removes it from ChildProcessSecurityPolicy.
+   process.reset();
+@@ -2369,9 +2369,9 @@ TEST_P(ChildProcessSecurityPolicyTest, OriginGranting) {
+   EXPECT_FALSE(p->CanRequestURL(renderer_id, url_foo1));
+   EXPECT_FALSE(p->CanRequestURL(renderer_id, url_foo2));
+   EXPECT_FALSE(p->CanRequestURL(renderer_id, url_bar));
+-  EXPECT_TRUE(p->CanRedirectToURL(url_foo1));
+-  EXPECT_TRUE(p->CanRedirectToURL(url_foo2));
+-  EXPECT_TRUE(p->CanRedirectToURL(url_bar));
++  EXPECT_FALSE(p->CanRedirectToURL(url_foo1));
++  EXPECT_FALSE(p->CanRedirectToURL(url_foo2));
++  EXPECT_FALSE(p->CanRedirectToURL(url_bar));
+   EXPECT_FALSE(p->CanCommitURL(renderer_id, url_foo1));
+   EXPECT_FALSE(p->CanCommitURL(renderer_id, url_foo2));
+   EXPECT_FALSE(p->CanCommitURL(renderer_id, url_bar));
+@@ -2381,9 +2381,9 @@ TEST_P(ChildProcessSecurityPolicyTest, OriginGranting) {
+   EXPECT_TRUE(p->CanRequestURL(renderer_id, url_foo1));
+   EXPECT_TRUE(p->CanRequestURL(renderer_id, url_foo2));
+   EXPECT_FALSE(p->CanRequestURL(renderer_id, url_bar));
+-  EXPECT_TRUE(p->CanRedirectToURL(url_foo1));
+-  EXPECT_TRUE(p->CanRedirectToURL(url_foo2));
+-  EXPECT_TRUE(p->CanRedirectToURL(url_bar));
++  EXPECT_FALSE(p->CanRedirectToURL(url_foo1));
++  EXPECT_FALSE(p->CanRedirectToURL(url_foo2));
++  EXPECT_FALSE(p->CanRedirectToURL(url_bar));
+   EXPECT_FALSE(p->CanCommitURL(renderer_id, url_foo1));
+   EXPECT_FALSE(p->CanCommitURL(renderer_id, url_foo2));
+   EXPECT_FALSE(p->CanCommitURL(renderer_id, url_bar));
+@@ -2393,9 +2393,9 @@ TEST_P(ChildProcessSecurityPolicyTest, OriginGranting) {
+   EXPECT_TRUE(p->CanRequestURL(renderer_id, url_foo1));
+   EXPECT_TRUE(p->CanRequestURL(renderer_id, url_foo2));
+   EXPECT_FALSE(p->CanRequestURL(renderer_id, url_bar));
+-  EXPECT_TRUE(p->CanRedirectToURL(url_foo1));
+-  EXPECT_TRUE(p->CanRedirectToURL(url_foo2));
+-  EXPECT_TRUE(p->CanRedirectToURL(url_bar));
++  EXPECT_FALSE(p->CanRedirectToURL(url_foo1));
++  EXPECT_FALSE(p->CanRedirectToURL(url_foo2));
++  EXPECT_FALSE(p->CanRedirectToURL(url_bar));
+   EXPECT_TRUE(p->CanCommitURL(renderer_id, url_foo1));
+   EXPECT_TRUE(p->CanCommitURL(renderer_id, url_foo2));
+   EXPECT_FALSE(p->CanCommitURL(renderer_id, url_bar));
+@@ -2406,9 +2406,9 @@ TEST_P(ChildProcessSecurityPolicyTest, OriginGranting) {
+   EXPECT_TRUE(p->CanRequestURL(renderer_id, url_foo1));
+   EXPECT_TRUE(p->CanRequestURL(renderer_id, url_foo2));
+   EXPECT_FALSE(p->CanRequestURL(renderer_id, url_bar));
+-  EXPECT_TRUE(p->CanRedirectToURL(url_foo1));
+-  EXPECT_TRUE(p->CanRedirectToURL(url_foo2));
+-  EXPECT_TRUE(p->CanRedirectToURL(url_bar));
++  EXPECT_FALSE(p->CanRedirectToURL(url_foo1));
++  EXPECT_FALSE(p->CanRedirectToURL(url_foo2));
++  EXPECT_FALSE(p->CanRedirectToURL(url_bar));
+   EXPECT_TRUE(p->CanCommitURL(renderer_id, url_foo1));
+   EXPECT_TRUE(p->CanCommitURL(renderer_id, url_foo2));
+   EXPECT_FALSE(p->CanCommitURL(renderer_id, url_bar));
+@@ -2424,9 +2424,9 @@ TEST_P(ChildProcessSecurityPolicyTest, OriginGranting) {
+   EXPECT_TRUE(p->CanRequestURL(renderer_id, url_foo1));
+   EXPECT_TRUE(p->CanRequestURL(renderer_id, url_foo1));
+   EXPECT_FALSE(p->CanRequestURL(renderer_id, url_bar));
+-  EXPECT_TRUE(p->CanRedirectToURL(url_foo1));
+-  EXPECT_TRUE(p->CanRedirectToURL(url_foo2));
+-  EXPECT_TRUE(p->CanRedirectToURL(url_bar));
++  EXPECT_FALSE(p->CanRedirectToURL(url_foo1));
++  EXPECT_FALSE(p->CanRedirectToURL(url_foo2));
++  EXPECT_FALSE(p->CanRedirectToURL(url_bar));
+   EXPECT_FALSE(p->CanCommitURL(renderer_id, url_foo1));
+   EXPECT_FALSE(p->CanCommitURL(renderer_id, url_foo2));
+   EXPECT_FALSE(p->CanCommitURL(renderer_id, url_bar));
+@@ -2436,9 +2436,9 @@ TEST_P(ChildProcessSecurityPolicyTest, OriginGranting) {
+   EXPECT_FALSE(p->CanRequestURL(renderer_id, url_foo1));
+   EXPECT_FALSE(p->CanRequestURL(renderer_id, url_foo1));
+   EXPECT_FALSE(p->CanRequestURL(renderer_id, url_bar));
+-  EXPECT_TRUE(p->CanRedirectToURL(url_foo1));
+-  EXPECT_TRUE(p->CanRedirectToURL(url_foo2));
+-  EXPECT_TRUE(p->CanRedirectToURL(url_bar));
++  EXPECT_FALSE(p->CanRedirectToURL(url_foo1));
++  EXPECT_FALSE(p->CanRedirectToURL(url_foo2));
++  EXPECT_FALSE(p->CanRedirectToURL(url_bar));
+   EXPECT_FALSE(p->CanCommitURL(renderer_id, url_foo1));
+   EXPECT_FALSE(p->CanCommitURL(renderer_id, url_foo2));
+   EXPECT_FALSE(p->CanCommitURL(renderer_id, url_bar));

@@ -1,0 +1,32 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Refuse every redirect to a WebUI URL, whoever made it.
+
+      IsSafeRedirectTarget() rejects these too, but a navigation can skip that
+      check, e.g. for a redirect an extension made. Upstream then still fails to
+      load the page, because nothing serves WebUI after a redirect. Brave can: a
+      chrome-untrusted:// host may be served by its service worker, with its
+      data source as the fallback (see brave/docs/webui_service_workers.md).
+      Every navigation redirect is checked here before any loader or
+      interceptor sees the new URL, so a WebUI page only ever loads at the URL
+      its navigation started at, as upstream.
+    preempt_function_impl:
+      function_name: ChildProcessSecurityPolicyImpl::CanRedirectToURL
+      code: |-
+        if (HasWebUIScheme(url)) {
+          return false;
+        }
+
+  - description: |-
+      Include HasWebUIScheme()
+
+      It's called from the code added to
+      `ChildProcessSecurityPolicyImpl::CanRedirectToURL()`.
+    add_include:
+      header:
+        - content/public/common/url_utils.h

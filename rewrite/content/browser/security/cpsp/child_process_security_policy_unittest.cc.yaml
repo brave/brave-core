@@ -1,0 +1,47 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+# Brave's ChildProcessSecurityPolicyImpl::CanRedirectToURL() refuses every
+# WebUI URL (see the rewrite of child_process_security_policy_impl.cc). These
+# substitutions flip the upstream tests' expectations for WebUI URLs only, so
+# the tests keep checking everything else.
+
+substitutions:
+  - description: |-
+      StandardSchemesTest: expect a redirect to chrome:// to be refused
+    regex:
+      pattern: 'EXPECT_TRUE(p->CanRedirectToURL(GetWebUIURL("foo/bar")));'
+      replace: 'EXPECT_FALSE(p->CanRedirectToURL(GetWebUIURL("foo/bar")));'
+
+  - description: |-
+      CanServiceWebUIBindings: expect redirects to its chrome:// `other_url` to
+      be refused
+    count: 3
+    regex:
+      re_pattern: 'EXPECT_TRUE(\(p->CanRedirectToURL\(other_url\)\))'
+      replace: 'EXPECT_FALSE\1'
+
+  - description: |-
+      CanServiceWebUIBindings: expect redirects to its chrome:// `url` to be
+      refused
+
+      Each check of `url` is followed by checks of `other_url`. Anchoring on
+      those keeps the match off the file:// `url` in RemoveRace.
+    count: 3
+    regex:
+      re_pattern:
+        'EXPECT_TRUE(\(p->CanRedirectToURL\(url\)\);)(?=\n\n  EXPECT_FALSE\(p->CanRequestURL\(renderer_id,
+        other_url\)\))'
+      replace: 'EXPECT_FALSE\1'
+
+  - description: |-
+      OriginGranting: expect redirects to chrome:// to be refused
+
+      `url_foo1`, `url_foo2` and `url_bar` are chrome:// URLs, checked six
+      times each.
+    count: 18
+    regex:
+      re_pattern: 'EXPECT_TRUE(\(p->CanRedirectToURL\(url_(?:foo1|foo2|bar)\)\))'
+      replace: 'EXPECT_FALSE\1'
