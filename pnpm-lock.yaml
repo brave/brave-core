@@ -13,9 +13,9 @@ catalogs:
 overrides:
   '@brave/brave-ui>styled-components': 6.4.3
   '@types/react': 19.2.17
-  '@types/react-dom': 19.2.3
+  '@types/react-dom': 19.3.0
   react: 19.2.7
-  react-dom: 19.2.7
+  react-dom: 19.3.1
   axios: 1.22.0
   body-parser: 1.20.9
   glob: 14.0.6
@@ -61,7 +61,7 @@ importers:
     dependencies:
       '@brave/brave-ui':
         specifier: 0.40.6
-        version: 0.40.6(react@19.2.7)(styled-components@6.4.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7))
+        version: 0.40.6(react@19.2.7)(styled-components@6.4.3(react-dom@19.3.1(react@19.2.7))(react@19.2.7))
       '@brave/nala':
         specifier: 6.0.0
         version: 6.0.0(react@19.2.7)(svelte@5.57.1(@typescript-eslint/types@8.65.0))(tailwindcss@3.4.19(tsx@4.19.2))(typescript@5.9.3)
@@ -70,10 +70,10 @@ importers:
         version: 0.0.16(bufferutil@4.1.0)(typescript@5.9.3)
       '@dnd-kit/core':
         specifier: 6.3.1
-        version: 6.3.1(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+        version: 6.3.1(react-dom@19.3.1(react@19.2.7))(react@19.2.7)
       '@dnd-kit/sortable':
         specifier: 7.0.1
-        version: 7.0.1(@dnd-kit/core@6.3.1(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7)
+        version: 7.0.1(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.2.7))(react@19.2.7))(react@19.2.7)
       '@emotion/is-prop-valid':
         specifier: 1.4.0
         version: 1.4.0
@@ -100,7 +100,7 @@ importers:
         version: 17.0.1
       '@reduxjs/toolkit':
         specifier: 1.9.0
-        version: 1.9.0(react-redux@8.1.3(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(redux@4.1.0))(react@19.2.7)
+        version: 1.9.0(react-redux@8.1.3(@types/react-dom@19.3.0(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.3.1(react@19.2.7))(react@19.2.7)(redux@4.1.0))(react@19.2.7)
       '@solana/web3.js':
         specifier: 1.98.2
         version: 1.98.2(bufferutil@4.1.0)(typescript@5.9.3)
@@ -178,10 +178,10 @@ importers:
         version: 15.5.0(react@19.2.7)
       react-virtualized-auto-sizer:
         specifier: 1.0.24
-        version: 1.0.24(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+        version: 1.0.24(react-dom@19.3.1(react@19.2.7))(react@19.2.7)
       react-window:
         specifier: 1.8.10
-        version: 1.8.10(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+        version: 1.8.10(react-dom@19.3.1(react@19.2.7))(react@19.2.7)
       redux-act:
         specifier: 1.8.0
         version: 1.8.0
@@ -224,7 +224,7 @@ importers:
         version: 8.6.14(@types/react@19.2.17)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))
       '@storybook/addon-knobs':
         specifier: 8.0.1
-        version: 8.0.1(@storybook/components@8.6.14(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1)))(@storybook/core-events@8.5.2(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1)))(@storybook/manager-api@8.6.14(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1)))(@storybook/theming@8.6.14(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1)))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(supports-color@8.1.1)
+        version: 8.0.1(@storybook/components@8.6.14(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1)))(@storybook/core-events@8.5.2(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1)))(@storybook/manager-api@8.6.14(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1)))(@storybook/theming@8.6.14(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1)))(@types/react@19.2.17)(react-dom@19.3.1(react@19.2.7))(react@19.2.7)(supports-color@8.1.1)
       '@storybook/csf-tools':
         specifier: 8.6.14
         version: 8.6.14(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))
@@ -233,10 +233,10 @@ importers:
         version: 8.6.14(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))
       '@storybook/react':
         specifier: 8.6.14
-        version: 8.6.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))(typescript@5.9.3)
+        version: 8.6.14(react-dom@19.3.1(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))(typescript@5.9.3)
       '@storybook/react-webpack5':
         specifier: 8.6.14
-        version: 8.6.14(esbuild@0.28.1)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))(supports-color@8.1.1)(tslib@2.8.1)(typescript@5.9.3)(uglify-js@3.19.3)(webpack-cli@5.1.4)
+        version: 8.6.14(esbuild@0.28.1)(react-dom@19.3.1(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))(supports-color@8.1.1)(tslib@2.8.1)(typescript@5.9.3)(uglify-js@3.19.3)(webpack-cli@5.1.4)
       '@storybook/theming':
         specifier: 8.6.14
         version: 8.6.14(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))
@@ -248,7 +248,7 @@ importers:
         version: 6.9.1
       '@testing-library/react':
         specifier: 16.3.2
-        version: 16.3.2(@testing-library/dom@10.4.0)(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+        version: 16.3.2(@testing-library/dom@10.4.0)(@types/react-dom@19.3.0(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.3.1(react@19.2.7))(react@19.2.7)
       '@testing-library/user-event':
         specifier: 14.6.8
         version: 14.6.8(@testing-library/dom@10.4.0)
@@ -289,8 +289,8 @@ importers:
         specifier: 19.2.17
         version: 19.2.17
       '@types/react-dom':
-        specifier: 19.2.3
-        version: 19.2.3(@types/react@19.2.17)
+        specifier: 19.3.0
+        version: 19.3.0(@types/react@19.2.17)
       '@types/react-router':
         specifier: 5.1.20
         version: 5.1.20
@@ -454,14 +454,14 @@ importers:
         specifier: 19.2.7
         version: 19.2.7
       react-dom:
-        specifier: 19.2.7
-        version: 19.2.7(react@19.2.7)
+        specifier: 19.3.1
+        version: 19.3.1(react@19.2.7)
       react-redux:
         specifier: 8.1.3
-        version: 8.1.3(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(redux@4.1.0)
+        version: 8.1.3(@types/react-dom@19.3.0(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.3.1(react@19.2.7))(react@19.2.7)(redux@4.1.0)
       recharts:
         specifier: 3.6.0
-        version: 3.6.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react-is@19.2.8)(react@19.2.7)(redux@4.1.0)
+        version: 3.6.0(@types/react-dom@19.3.0(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.3.1(react@19.2.7))(react-is@19.2.8)(react@19.2.7)(redux@4.1.0)
       redux:
         specifier: 4.1.0
         version: 4.1.0
@@ -485,7 +485,7 @@ importers:
         version: 2.0.0(webpack@5.105.0)
       styled-components:
         specifier: 'catalog:'
-        version: 6.4.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+        version: 6.4.3(react-dom@19.3.1(react@19.2.7))(react@19.2.7)
       teamcity-service-messages:
         specifier: 0.1.14
         version: 0.1.14
@@ -800,7 +800,7 @@ packages:
     resolution: {integrity: sha512-xkGBRQQab4RLwgXxoqETICr6S5JlogafbhNsidmrkVv2YRs5MLwpjoF2qpiGjQt8S9AoxtIV603s0GIUpY5eYQ==}
     peerDependencies:
       react: 19.2.7
-      react-dom: 19.2.7
+      react-dom: 19.3.1
 
   '@dnd-kit/sortable@7.0.1':
     resolution: {integrity: sha512-n77qAzJQtMMywu25sJzhz3gsHnDOUlEjTtnRl8A87rWIhnu32zuP+7zmFjwGgvqfXmRufqiHOSlH7JPC/tnJ8Q==}
@@ -2191,7 +2191,7 @@ packages:
       '@storybook/manager-api': ^8.0.0
       '@storybook/theming': ^8.0.0
       react: 19.2.7
-      react-dom: 19.2.7
+      react-dom: 19.3.1
     peerDependenciesMeta:
       react:
         optional: true
@@ -2222,7 +2222,7 @@ packages:
     resolution: {integrity: sha512-rBMHAfA39AGHgkrDze4RmsnQTMw1ND5fGWobr9pDcJdnDKWQWNRD7Nrlxj0gFlN3n4D9lEZhWGdFrCbku7FVAQ==}
     peerDependencies:
       react: 19.2.7
-      react-dom: 19.2.7
+      react-dom: 19.3.1
       storybook: ^8.6.14
     peerDependenciesMeta:
       react:
@@ -2280,7 +2280,7 @@ packages:
     engines: {node: '>=14.0.0'}
     peerDependencies:
       react: 19.2.7
-      react-dom: 19.2.7
+      react-dom: 19.3.1
 
   '@storybook/manager-api@8.6.14':
     resolution: {integrity: sha512-ez0Zihuy17udLbfHZQXkGqwtep0mSGgHcNzGN7iZrMP1m+VmNo+7aGCJJdvXi7+iU3yq8weXSQFWg5DqWgLS7g==}
@@ -2292,7 +2292,7 @@ packages:
     engines: {node: '>=18.0.0'}
     peerDependencies:
       react: 19.2.7
-      react-dom: 19.2.7
+      react-dom: 19.3.1
       storybook: ^8.6.14
       typescript: '*'
     peerDependenciesMeta:
@@ -2314,7 +2314,7 @@ packages:
     resolution: {integrity: sha512-0hixr3dOy3f3M+HBofp3jtMQMS+sqzjKNgl7Arfuj3fvjmyXOks/yGjDImySR4imPtEllvPZfhiQNlejheaInw==}
     peerDependencies:
       react: 19.2.7
-      react-dom: 19.2.7
+      react-dom: 19.3.1
       storybook: ^8.6.14
 
   '@storybook/react-webpack5@8.6.14':
@@ -2322,7 +2322,7 @@ packages:
     engines: {node: '>=18.0.0'}
     peerDependencies:
       react: 19.2.7
-      react-dom: 19.2.7
+      react-dom: 19.3.1
       storybook: ^8.6.14
       typescript: '>= 4.2.x'
     peerDependenciesMeta:
@@ -2335,7 +2335,7 @@ packages:
     peerDependencies:
       '@storybook/test': 8.6.14
       react: 19.2.7
-      react-dom: 19.2.7
+      react-dom: 19.3.1
       storybook: ^8.6.14
       typescript: '>= 4.2.x'
     peerDependenciesMeta:
@@ -2392,9 +2392,9 @@ packages:
     peerDependencies:
       '@testing-library/dom': ^10.0.0
       '@types/react': 19.2.17
-      '@types/react-dom': 19.2.3
+      '@types/react-dom': 19.3.0
       react: 19.2.7
-      react-dom: 19.2.7
+      react-dom: 19.3.1
     peerDependenciesMeta:
       '@types/react':
         optional: true
@@ -2730,8 +2730,8 @@ packages:
   '@types/range-parser@1.2.7':
     resolution: {integrity: sha512-hKormJbkJqzQGhziax5PItDUTMAM9uE2XXQmM37dyd4hVM+5aVl7oVxMVUiVQn2oCQFN/LKCZdvSM0pFRqbSmQ==}
 
-  '@types/react-dom@19.2.3':
-    resolution: {integrity: sha512-jp2L/eY6fn+KgVVQAOqYItbF0VY/YApe5Mz2F0aykSO8gx31bYCZyvSeYxCHKvzHG5eZjc+zyaS5BrBWya2+kQ==}
+  '@types/react-dom@19.3.0':
+    resolution: {integrity: sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==}
     peerDependencies:
       '@types/react': 19.2.17
 
@@ -6617,7 +6617,7 @@ packages:
     resolution: {integrity: sha512-Wy9OzPfjSN9bF12OB8N7UQvlsZ0I+7wHxpN+bV5BjNQGxOj6IiwkRjevJK9yOBjJWGQvAaf1OXtn8rUeEatAng==}
     peerDependencies:
       react: 19.2.7
-      react-dom: 19.2.7
+      react-dom: 19.3.1
 
   react-docgen-typescript@2.4.0:
     resolution: {integrity: sha512-ZtAp5XTO5HRzQctjPU0ybY0RRCQO19X/8fxn3w7y2VVTUbGHDKULPTL4ky3vB05euSgG5NpALhEhDPvQ56wvXg==}
@@ -6628,8 +6628,8 @@ packages:
     resolution: {integrity: sha512-hlSJDQ2synMPKFZOsKo9Hi8WWZTC7POR8EmWvTSjow+VDgKzkmjQvFm2fk0tmRw+f0vTOIYKlarR0iL4996pdg==}
     engines: {node: '>=16.14.0'}
 
-  react-dom@19.2.7:
-    resolution: {integrity: sha512-t0BRVXvbiE/o20Hfw669rLbMCDWtYZLvmJigy2f0MxsXF+71pxhR3xOkspmsO8h3ZlNzyibAmtCa3l4lYKk6gQ==}
+  react-dom@19.3.1:
+    resolution: {integrity: sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==}
     peerDependencies:
       react: 19.2.7
 
@@ -6664,9 +6664,9 @@ packages:
     resolution: {integrity: sha512-n0ZrutD7DaX/j9VscF+uTALI3oUPa/pO4Z3soOBIjuRn/FzVu6aehhysxZCLi6y7duMf52WNZGMl7CtuK5EnRw==}
     peerDependencies:
       '@types/react': 19.2.17
-      '@types/react-dom': 19.2.3
+      '@types/react-dom': 19.3.0
       react: 19.2.7
-      react-dom: 19.2.7
+      react-dom: 19.3.1
       react-native: '>=0.59'
       redux: ^4 || ^5.0.0-beta.0
     peerDependenciesMeta:
@@ -6695,7 +6695,7 @@ packages:
     resolution: {integrity: sha512-Z33nHdEFWq9tfnfVXaiM12rbJmk+QjFEztWLtmXqQhz6Al4UZZ9xc0wiatmGtUOCCnHN0WizL3tCMYRENX4rVQ==}
     peerDependencies:
       react: 19.2.7
-      react-dom: 19.2.7
+      react-dom: 19.3.1
 
   react-syntax-highlighter@15.5.0:
     resolution: {integrity: sha512-+zq2myprEnQmH5yw6Gqc8lD55QHnpKaU8TOcFeC/Lg/MQSs8UknEA0JC4nTZGFAXC2J2Hyj/ijJ7NlabyPi2gg==}
@@ -6706,20 +6706,20 @@ packages:
     resolution: {integrity: sha512-pZcd1MCJoiKiBR2NRxeCRg13uCXbydPnmB4EOeRrY7480qNWO8IIgQG6zlDkm6uRMsURXPuKq0GWtiM59a5Q6g==}
     peerDependencies:
       react: 19.2.7
-      react-dom: 19.2.7
+      react-dom: 19.3.1
 
   react-virtualized-auto-sizer@1.0.24:
     resolution: {integrity: sha512-3kCn7N9NEb3FlvJrSHWGQ4iVl+ydQObq2fHMn12i5wbtm74zHOPhz/i64OL3c1S1vi9i2GXtZqNqUJTQ+BnNfg==}
     peerDependencies:
       react: 19.2.7
-      react-dom: 19.2.7
+      react-dom: 19.3.1
 
   react-window@1.8.10:
     resolution: {integrity: sha512-Y0Cx+dnU6NLa5/EvoHukUD0BklJ8qITCtVEPY1C/nL8wwoZ0b5aEw8Ff1dOVHw7fCzMt55XfJDd8S8W8LCaUCg==}
     engines: {node: '>8.0.0'}
     peerDependencies:
       react: 19.2.7
-      react-dom: 19.2.7
+      react-dom: 19.3.1
 
   react@19.2.7:
     resolution: {integrity: sha512-HNe9WslTbXmFK8o8cmwgAeJFSBvt1bPdHCVKtaaV+WlAN36mpT4hcRpwbf3fY56ar2oIXzsBpOAiIRHAdY0OlQ==}
@@ -6752,7 +6752,7 @@ packages:
     engines: {node: '>=18'}
     peerDependencies:
       react: 19.2.7
-      react-dom: 19.2.7
+      react-dom: 19.3.1
       react-is: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
   rechoir@0.8.0:
@@ -6989,8 +6989,8 @@ packages:
     resolution: {integrity: sha512-xAg7SOnEhrm5zI3puOOKyy1OMcMlIJZYNJY7xLBwSze0UjhPLnWfj2GF2EpT0jmzaJKIWKHLsaSSajf35bcYnA==}
     engines: {node: '>=v12.22.7'}
 
-  scheduler@0.27.0:
-    resolution: {integrity: sha512-eNv+WrVbKu1f3vbYJT/xtiF5syA5HPIMtf9IgY/nKg0sWqzAUEvqY/xm7OcZc/qafLx/iO9FgOmeSAp4v5ti/Q==}
+  scheduler@0.28.0:
+    resolution: {integrity: sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==}
 
   schema-utils@3.3.0:
     resolution: {integrity: sha512-pN/yOAvcC+5rQ5nERGuwrjLlYvLTbCibnZ1I7B1LaiAz9BRBlE9GMgE/eqV30P7aJQUf7Ddimy/RsbYO/GrVGg==}
@@ -7306,7 +7306,7 @@ packages:
     peerDependencies:
       css-to-react-native: '>= 3.2.0'
       react: 19.2.7
-      react-dom: 19.2.7
+      react-dom: 19.3.1
       react-native: '>= 0.68.0'
     peerDependenciesMeta:
       css-to-react-native:
@@ -8251,12 +8251,12 @@ snapshots:
 
   '@bcoe/v8-coverage@0.2.3': {}
 
-  '@brave/brave-ui@0.40.6(react@19.2.7)(styled-components@6.4.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7))':
+  '@brave/brave-ui@0.40.6(react@19.2.7)(styled-components@6.4.3(react-dom@19.3.1(react@19.2.7))(react@19.2.7))':
     dependencies:
       '@ctrl/tinycolor': 2.6.1
       emptykit.css: 1.0.1
       react: 19.2.7
-      styled-components: 6.4.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      styled-components: 6.4.3(react-dom@19.3.1(react@19.2.7))(react@19.2.7)
 
   '@brave/nala@6.0.0(react@19.2.7)(svelte@5.57.1(@typescript-eslint/types@8.65.0))(tailwindcss@3.4.19(tsx@4.19.2))(typescript@5.9.3)':
     optionalDependencies:
@@ -8313,17 +8313,17 @@ snapshots:
       react: 19.2.7
       tslib: 2.8.1
 
-  '@dnd-kit/core@6.3.1(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+  '@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.2.7))(react@19.2.7)':
     dependencies:
       '@dnd-kit/accessibility': 3.1.1(react@19.2.7)
       '@dnd-kit/utilities': 3.2.2(react@19.2.7)
       react: 19.2.7
-      react-dom: 19.2.7(react@19.2.7)
+      react-dom: 19.3.1(react@19.2.7)
       tslib: 2.8.1
 
-  '@dnd-kit/sortable@7.0.1(@dnd-kit/core@6.3.1(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7)':
+  '@dnd-kit/sortable@7.0.1(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.2.7))(react@19.2.7))(react@19.2.7)':
     dependencies:
-      '@dnd-kit/core': 6.3.1(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.2.7))(react@19.2.7)
       '@dnd-kit/utilities': 3.2.2(react@19.2.7)
       react: 19.2.7
       tslib: 2.8.1
@@ -9193,7 +9193,7 @@ snapshots:
       axios: 1.22.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       eip55: 2.1.1
       react: 19.2.7
-      react-dom: 19.2.7(react@19.2.7)
+      react-dom: 19.3.1(react@19.2.7)
     transitivePeerDependencies:
       - debug
       - supports-color
@@ -9665,7 +9665,7 @@ snapshots:
 
   '@protobufjs/utf8@1.1.2': {}
 
-  '@reduxjs/toolkit@1.9.0(react-redux@8.1.3(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(redux@4.1.0))(react@19.2.7)':
+  '@reduxjs/toolkit@1.9.0(react-redux@8.1.3(@types/react-dom@19.3.0(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.3.1(react@19.2.7))(react@19.2.7)(redux@4.1.0))(react@19.2.7)':
     dependencies:
       immer: 9.0.21
       redux: 4.2.1
@@ -9673,7 +9673,7 @@ snapshots:
       reselect: 4.1.8
     optionalDependencies:
       react: 19.2.7
-      react-redux: 8.1.3(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(redux@4.1.0)
+      react-redux: 8.1.3(@types/react-dom@19.3.0(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.3.1(react@19.2.7))(react@19.2.7)(redux@4.1.0)
 
   '@rollup/rollup-linux-x64-gnu@4.60.2':
     optional: true
@@ -10178,11 +10178,11 @@ snapshots:
   '@storybook/addon-docs@8.6.14(@types/react@19.2.17)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))':
     dependencies:
       '@mdx-js/react': 3.1.1(@types/react@19.2.17)(react@19.2.7)
-      '@storybook/blocks': 8.6.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))
+      '@storybook/blocks': 8.6.14(react-dom@19.3.1(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))
       '@storybook/csf-plugin': 8.6.14(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))
-      '@storybook/react-dom-shim': 8.6.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))
+      '@storybook/react-dom-shim': 8.6.14(react-dom@19.3.1(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))
       react: 19.2.7
-      react-dom: 19.2.7(react@19.2.7)
+      react-dom: 19.3.1(react@19.2.7)
       storybook: 8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1)
       ts-dedent: 2.3.0
     transitivePeerDependencies:
@@ -10209,7 +10209,7 @@ snapshots:
       '@storybook/global': 5.0.0
       storybook: 8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1)
 
-  '@storybook/addon-knobs@8.0.1(@storybook/components@8.6.14(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1)))(@storybook/core-events@8.5.2(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1)))(@storybook/manager-api@8.6.14(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1)))(@storybook/theming@8.6.14(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1)))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(supports-color@8.1.1)':
+  '@storybook/addon-knobs@8.0.1(@storybook/components@8.6.14(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1)))(@storybook/core-events@8.5.2(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1)))(@storybook/manager-api@8.6.14(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1)))(@storybook/theming@8.6.14(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1)))(@types/react@19.2.17)(react-dom@19.3.1(react@19.2.7))(react@19.2.7)(supports-color@8.1.1)':
     dependencies:
       '@storybook/components': 8.6.14(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))
       '@storybook/core-events': 8.5.2(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))
@@ -10223,12 +10223,12 @@ snapshots:
       lodash: 4.18.1
       prop-types: 15.8.1
       qs: 6.16.0
-      react-colorful: 5.8.0(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      react-colorful: 5.8.0(react-dom@19.3.1(react@19.2.7))(react@19.2.7)
       react-lifecycles-compat: 3.0.4
-      react-select: 5.10.2(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(supports-color@8.1.1)
+      react-select: 5.10.2(@types/react@19.2.17)(react-dom@19.3.1(react@19.2.7))(react@19.2.7)(supports-color@8.1.1)
     optionalDependencies:
       react: 19.2.7
-      react-dom: 19.2.7(react@19.2.7)
+      react-dom: 19.3.1(react@19.2.7)
     transitivePeerDependencies:
       - '@types/react'
       - supports-color
@@ -10254,14 +10254,14 @@ snapshots:
       memoizerific: 1.11.3
       storybook: 8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1)
 
-  '@storybook/blocks@8.6.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))':
+  '@storybook/blocks@8.6.14(react-dom@19.3.1(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))':
     dependencies:
-      '@storybook/icons': 1.6.0(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@storybook/icons': 1.6.0(react-dom@19.3.1(react@19.2.7))(react@19.2.7)
       storybook: 8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1)
       ts-dedent: 2.3.0
     optionalDependencies:
       react: 19.2.7
-      react-dom: 19.2.7(react@19.2.7)
+      react-dom: 19.3.1(react@19.2.7)
 
   '@storybook/builder-webpack5@8.6.14(esbuild@0.28.1)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))(tslib@2.8.1)(typescript@5.9.3)(uglify-js@3.19.3)(webpack-cli@5.1.4)':
     dependencies:
@@ -10345,26 +10345,26 @@ snapshots:
 
   '@storybook/global@5.0.0': {}
 
-  '@storybook/icons@1.6.0(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+  '@storybook/icons@1.6.0(react-dom@19.3.1(react@19.2.7))(react@19.2.7)':
     dependencies:
       react: 19.2.7
-      react-dom: 19.2.7(react@19.2.7)
+      react-dom: 19.3.1(react@19.2.7)
 
   '@storybook/manager-api@8.6.14(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))':
     dependencies:
       storybook: 8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1)
 
-  '@storybook/preset-react-webpack@8.6.14(esbuild@0.28.1)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3)(uglify-js@3.19.3)(webpack-cli@5.1.4)':
+  '@storybook/preset-react-webpack@8.6.14(esbuild@0.28.1)(react-dom@19.3.1(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3)(uglify-js@3.19.3)(webpack-cli@5.1.4)':
     dependencies:
       '@storybook/core-webpack': 8.6.14(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))
-      '@storybook/react': 8.6.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))(typescript@5.9.3)
+      '@storybook/react': 8.6.14(react-dom@19.3.1(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))(typescript@5.9.3)
       '@storybook/react-docgen-typescript-plugin': 1.0.6--canary.9.0c3f3b7.0(supports-color@8.1.1)(typescript@5.9.3)(webpack@5.105.0)
       '@types/semver': 7.8.0
       find-up: 5.0.0
       magic-string: 0.30.21
       react: 19.2.7
       react-docgen: 7.1.1(supports-color@8.1.1)
-      react-dom: 19.2.7(react@19.2.7)
+      react-dom: 19.3.1(react@19.2.7)
       resolve: 1.22.12
       semver: 7.6.2
       storybook: 8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1)
@@ -10398,19 +10398,19 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@storybook/react-dom-shim@8.6.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))':
+  '@storybook/react-dom-shim@8.6.14(react-dom@19.3.1(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))':
     dependencies:
       react: 19.2.7
-      react-dom: 19.2.7(react@19.2.7)
+      react-dom: 19.3.1(react@19.2.7)
       storybook: 8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1)
 
-  '@storybook/react-webpack5@8.6.14(esbuild@0.28.1)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))(supports-color@8.1.1)(tslib@2.8.1)(typescript@5.9.3)(uglify-js@3.19.3)(webpack-cli@5.1.4)':
+  '@storybook/react-webpack5@8.6.14(esbuild@0.28.1)(react-dom@19.3.1(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))(supports-color@8.1.1)(tslib@2.8.1)(typescript@5.9.3)(uglify-js@3.19.3)(webpack-cli@5.1.4)':
     dependencies:
       '@storybook/builder-webpack5': 8.6.14(esbuild@0.28.1)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))(tslib@2.8.1)(typescript@5.9.3)(uglify-js@3.19.3)(webpack-cli@5.1.4)
-      '@storybook/preset-react-webpack': 8.6.14(esbuild@0.28.1)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3)(uglify-js@3.19.3)(webpack-cli@5.1.4)
-      '@storybook/react': 8.6.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))(typescript@5.9.3)
+      '@storybook/preset-react-webpack': 8.6.14(esbuild@0.28.1)(react-dom@19.3.1(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3)(uglify-js@3.19.3)(webpack-cli@5.1.4)
+      '@storybook/react': 8.6.14(react-dom@19.3.1(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))(typescript@5.9.3)
       react: 19.2.7
-      react-dom: 19.2.7(react@19.2.7)
+      react-dom: 19.3.1(react@19.2.7)
       storybook: 8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1)
     optionalDependencies:
       typescript: 5.9.3
@@ -10424,16 +10424,16 @@ snapshots:
       - uglify-js
       - webpack-cli
 
-  '@storybook/react@8.6.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))(typescript@5.9.3)':
+  '@storybook/react@8.6.14(react-dom@19.3.1(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))(typescript@5.9.3)':
     dependencies:
       '@storybook/components': 8.6.14(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))
       '@storybook/global': 5.0.0
       '@storybook/manager-api': 8.6.14(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))
       '@storybook/preview-api': 8.6.14(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))
-      '@storybook/react-dom-shim': 8.6.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))
+      '@storybook/react-dom-shim': 8.6.14(react-dom@19.3.1(react@19.2.7))(react@19.2.7)(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))
       '@storybook/theming': 8.6.14(storybook@8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1))
       react: 19.2.7
-      react-dom: 19.2.7(react@19.2.7)
+      react-dom: 19.3.1(react@19.2.7)
       storybook: 8.6.19(bufferutil@4.1.0)(prettier@3.5.3)(supports-color@8.1.1)
     optionalDependencies:
       typescript: 5.9.3
@@ -10488,15 +10488,15 @@ snapshots:
       picocolors: 1.1.1
       redent: 3.0.0
 
-  '@testing-library/react@16.3.2(@testing-library/dom@10.4.0)(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+  '@testing-library/react@16.3.2(@testing-library/dom@10.4.0)(@types/react-dom@19.3.0(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.3.1(react@19.2.7))(react@19.2.7)':
     dependencies:
       '@babel/runtime': 7.29.7
       '@testing-library/dom': 10.4.0
       react: 19.2.7
-      react-dom: 19.2.7(react@19.2.7)
+      react-dom: 19.3.1(react@19.2.7)
     optionalDependencies:
       '@types/react': 19.2.17
-      '@types/react-dom': 19.2.3(@types/react@19.2.17)
+      '@types/react-dom': 19.3.0(@types/react@19.2.17)
 
   '@testing-library/user-event@14.6.8(@testing-library/dom@10.4.0)':
     dependencies:
@@ -10977,7 +10977,7 @@ snapshots:
 
   '@types/range-parser@1.2.7': {}
 
-  '@types/react-dom@19.2.3(@types/react@19.2.17)':
+  '@types/react-dom@19.3.0(@types/react@19.2.17)':
     dependencies:
       '@types/react': 19.2.17
 
@@ -15708,10 +15708,10 @@ snapshots:
       iconv-lite: 0.4.24
       unpipe: 1.0.0
 
-  react-colorful@5.8.0(react-dom@19.2.7(react@19.2.7))(react@19.2.7):
+  react-colorful@5.8.0(react-dom@19.3.1(react@19.2.7))(react@19.2.7):
     dependencies:
       react: 19.2.7
-      react-dom: 19.2.7(react@19.2.7)
+      react-dom: 19.3.1(react@19.2.7)
 
   react-docgen-typescript@2.4.0(typescript@5.9.3):
     dependencies:
@@ -15732,10 +15732,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  react-dom@19.2.7(react@19.2.7):
+  react-dom@19.3.1(react@19.2.7):
     dependencies:
       react: 19.2.7
-      scheduler: 0.27.0
+      scheduler: 0.28.0
 
   react-is@16.13.1: {}
 
@@ -15768,7 +15768,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  react-redux@8.1.3(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(redux@4.1.0):
+  react-redux@8.1.3(@types/react-dom@19.3.0(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.3.1(react@19.2.7))(react@19.2.7)(redux@4.1.0):
     dependencies:
       '@babel/runtime': 7.29.7
       '@types/hoist-non-react-statics': 3.3.7(@types/react@19.2.17)
@@ -15779,8 +15779,8 @@ snapshots:
       use-sync-external-store: 1.6.0(react@19.2.7)
     optionalDependencies:
       '@types/react': 19.2.17
-      '@types/react-dom': 19.2.3(@types/react@19.2.17)
-      react-dom: 19.2.7(react@19.2.7)
+      '@types/react-dom': 19.3.0(@types/react@19.2.17)
+      react-dom: 19.3.1(react@19.2.7)
       redux: 4.1.0
 
   react-router-dom@5.3.4(react@19.2.7):
@@ -15807,7 +15807,7 @@ snapshots:
       tiny-invariant: 1.3.3
       tiny-warning: 1.0.3
 
-  react-select@5.10.2(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(supports-color@8.1.1):
+  react-select@5.10.2(@types/react@19.2.17)(react-dom@19.3.1(react@19.2.7))(react@19.2.7)(supports-color@8.1.1):
     dependencies:
       '@babel/runtime': 7.29.7
       '@emotion/cache': 11.14.0
@@ -15817,8 +15817,8 @@ snapshots:
       memoize-one: 6.0.0
       prop-types: 15.8.1
       react: 19.2.7
-      react-dom: 19.2.7(react@19.2.7)
-      react-transition-group: 4.4.5(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      react-dom: 19.3.1(react@19.2.7)
+      react-transition-group: 4.4.5(react-dom@19.3.1(react@19.2.7))(react@19.2.7)
       use-isomorphic-layout-effect: 1.2.1(@types/react@19.2.17)(react@19.2.7)
     transitivePeerDependencies:
       - '@types/react'
@@ -15833,26 +15833,26 @@ snapshots:
       react: 19.2.7
       refractor: 3.6.0
 
-  react-transition-group@4.4.5(react-dom@19.2.7(react@19.2.7))(react@19.2.7):
+  react-transition-group@4.4.5(react-dom@19.3.1(react@19.2.7))(react@19.2.7):
     dependencies:
       '@babel/runtime': 7.29.7
       dom-helpers: 5.2.1
       loose-envify: 1.4.0
       prop-types: 15.8.1
       react: 19.2.7
-      react-dom: 19.2.7(react@19.2.7)
+      react-dom: 19.3.1(react@19.2.7)
 
-  react-virtualized-auto-sizer@1.0.24(react-dom@19.2.7(react@19.2.7))(react@19.2.7):
+  react-virtualized-auto-sizer@1.0.24(react-dom@19.3.1(react@19.2.7))(react@19.2.7):
     dependencies:
       react: 19.2.7
-      react-dom: 19.2.7(react@19.2.7)
+      react-dom: 19.3.1(react@19.2.7)
 
-  react-window@1.8.10(react-dom@19.2.7(react@19.2.7))(react@19.2.7):
+  react-window@1.8.10(react-dom@19.3.1(react@19.2.7))(react@19.2.7):
     dependencies:
       '@babel/runtime': 7.29.7
       memoize-one: 5.2.1
       react: 19.2.7
-      react-dom: 19.2.7(react@19.2.7)
+      react-dom: 19.3.1(react@19.2.7)
 
   react@19.2.7: {}
 
@@ -15891,18 +15891,18 @@ snapshots:
       tiny-invariant: 1.3.3
       tslib: 2.8.1
 
-  recharts@3.6.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react-is@19.2.8)(react@19.2.7)(redux@4.1.0):
+  recharts@3.6.0(@types/react-dom@19.3.0(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.3.1(react@19.2.7))(react-is@19.2.8)(react@19.2.7)(redux@4.1.0):
     dependencies:
-      '@reduxjs/toolkit': 1.9.0(react-redux@8.1.3(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(redux@4.1.0))(react@19.2.7)
+      '@reduxjs/toolkit': 1.9.0(react-redux@8.1.3(@types/react-dom@19.3.0(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.3.1(react@19.2.7))(react@19.2.7)(redux@4.1.0))(react@19.2.7)
       clsx: 2.1.1
       decimal.js-light: 2.5.1
       es-toolkit: 1.53.1
       eventemitter3: 5.0.4
       immer: 10.2.0
       react: 19.2.7
-      react-dom: 19.2.7(react@19.2.7)
+      react-dom: 19.3.1(react@19.2.7)
       react-is: 19.2.8
-      react-redux: 8.1.3(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(redux@4.1.0)
+      react-redux: 8.1.3(@types/react-dom@19.3.0(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.3.1(react@19.2.7))(react@19.2.7)(redux@4.1.0)
       reselect: 5.1.1
       tiny-invariant: 1.3.3
       use-sync-external-store: 1.6.0(react@19.2.7)
@@ -16207,7 +16207,7 @@ snapshots:
     dependencies:
       xmlchars: 2.2.0
 
-  scheduler@0.27.0: {}
+  scheduler@0.28.0: {}
 
   schema-utils@3.3.0:
     dependencies:
@@ -16582,7 +16582,7 @@ snapshots:
     dependencies:
       inline-style-parser: 0.2.7
 
-  styled-components@6.4.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7):
+  styled-components@6.4.3(react-dom@19.3.1(react@19.2.7))(react@19.2.7):
     dependencies:
       '@emotion/is-prop-valid': 1.4.0
       css-to-react-native: 3.2.0
@@ -16590,7 +16590,7 @@ snapshots:
       react: 19.2.7
       stylis: 4.3.6
     optionalDependencies:
-      react-dom: 19.2.7(react@19.2.7)
+      react-dom: 19.3.1(react@19.2.7)
 
   stylis@4.2.0: {}
 

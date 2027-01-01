@@ -36,9 +36,9 @@ allowBuilds:
 
 catalog:
   '@types/react': '19.2.17'
-  '@types/react-dom': '19.2.3'
+  '@types/react-dom': '19.3.0'
   'react': '19.2.7'
-  'react-dom': '19.2.7'
+  'react-dom': '19.3.1'
   'styled-components': '6.4.3'
 
 # HTTP fetch timeout in milliseconds (5 minutes).
