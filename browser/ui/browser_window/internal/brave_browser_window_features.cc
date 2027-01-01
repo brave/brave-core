@@ -76,11 +76,11 @@
 #include "brave/components/playlist/core/browser/utils.h"
 #endif
 
-#if BUILDFLAG(ENABLE_SIDEBAR)
+#if BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 #include "brave/browser/ui/sidebar/sidebar_controller.h"
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/browser/ui/views/animations/web_panel_animations.h"
-#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
 #include "brave/browser/ai_chat/ai_chat_service_factory.h"
@@ -148,7 +148,7 @@ void BraveBrowserWindowFeatures::Init() {
 
   // Created before the window, as `BraveBrowserView` hands the sidebar its view
   // and the side panel registers the Playlist entry while they are built.
-#if BUILDFLAG(ENABLE_SIDEBAR)
+#if BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
   if (sidebar::CanUseSidebar(base::to_address(browser_))) {
     if (sidebar::IsWebPanelFeatureEnabled()) {
       BrowserAnimationController::From(base::to_address(browser_))
@@ -159,7 +159,7 @@ void BraveBrowserWindowFeatures::Init() {
         GetUserDataFactory().CreateInstance<sidebar::SidebarController>(
             *browser_, base::to_address(browser_), profile);
   }
-#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 
 #if BUILDFLAG(ENABLE_PLAYLIST)
   if (browser_->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL &&
@@ -290,11 +290,11 @@ void BraveBrowserWindowFeatures::TearDownPreBrowserWindowDestruction() {
   email_aliases_controller_.reset();
 #endif
 
-#if BUILDFLAG(ENABLE_SIDEBAR)
+#if BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
   if (sidebar_controller_) {
     sidebar_controller_->TearDownPreBrowserWindowDestruction();
   }
-#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 
 #if BUILDFLAG(ENABLE_PLAYLIST)
   playlist_side_panel_coordinator_.reset();

@@ -320,7 +320,7 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
   EXPECT_TRUE(
       command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_WEBCOMPAT_REPORTER));
 
-#if BUILDFLAG(ENABLE_SIDEBAR)
+#if BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
   EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_TOGGLE_SIDEBAR));
 #endif
 

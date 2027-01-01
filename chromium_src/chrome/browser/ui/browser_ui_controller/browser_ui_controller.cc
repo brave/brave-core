@@ -7,13 +7,13 @@
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "content/public/browser/invalidate_type.h"
 
-#if BUILDFLAG(ENABLE_SIDEBAR)
+#if BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 
 namespace sidebar {
 void UpdateSidebarItemsState(BrowserWindowInterface* browser);
 }  // namespace sidebar
 
-#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 
 namespace {
 
@@ -22,14 +22,14 @@ void MaybeUpdateSidebarForUrlChange(BrowserWindowInterface& browser,
                                     TabStripModel& tab_strip_model,
                                     content::WebContents* source,
                                     unsigned changed_flags) {
-#if BUILDFLAG(ENABLE_SIDEBAR)
+#if BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
   if (!(changed_flags & content::INVALIDATE_TYPE_URL) ||
       source != tab_strip_model.GetActiveWebContents()) {
     return;
   }
 
   sidebar::UpdateSidebarItemsState(&browser);
-#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 }
 
 }  // namespace

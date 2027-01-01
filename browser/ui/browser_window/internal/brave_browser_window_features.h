@@ -72,9 +72,9 @@ class BraveBrowserWindowFeatures {
 
   const raw_ref<BrowserWindowInterface> browser_;
 
-#if BUILDFLAG(ENABLE_SIDEBAR)
+#if BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
   std::unique_ptr<sidebar::SidebarController> sidebar_controller_;
-#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
   std::unique_ptr<BraveVPNController> brave_vpn_controller_;

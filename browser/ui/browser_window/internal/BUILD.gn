@@ -57,7 +57,7 @@ source_set("internal") {
     deps += [ "//brave/browser/ui/views/side_panel/playlist" ]
   }
 
-  if (enable_sidebar) {
+  if (enable_sidebar && toolkit_views) {
     deps += [ "//brave/browser/ui/sidebar" ]
   }
 

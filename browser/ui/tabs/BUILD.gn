@@ -150,7 +150,7 @@ if (!is_android) {
       "//ui/base",
     ]
 
-    if (enable_sidebar) {
+    if (enable_sidebar && toolkit_views) {
       deps += [ "//brave/browser/ui/sidebar" ]
     }
 

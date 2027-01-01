@@ -106,9 +106,9 @@
 #include "brave/components/brave_news/common/pref_names.h"
 #endif
 
-#if BUILDFLAG(ENABLE_SIDEBAR)
+#if BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
-#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 
 #if BUILDFLAG(ENABLE_BRAVE_REWARDS)
 #include "brave/components/brave_rewards/core/pref_names.h"
@@ -284,12 +284,12 @@ bool BraveBrowserCommandController::ExecuteCommandWithDispositionAndContext(
   // join a split. Refuse here rather than disabling the command: its enabled
   // state is owned by upstream, which re-enables it from tab strip
   // notifications Brave doesn't all observe, so the disable would go stale.
-#if BUILDFLAG(ENABLE_SIDEBAR)
+#if BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
   if (id == IDC_NEW_SPLIT_TAB &&
       sidebar::IsWebPanelTabActive(base::to_address(browser_))) {
     return true;
   }
-#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 
   return IsBraveCommands(id) || IsBraveOverrideCommands(
                                     id, *browser_->GetProfile()->GetPrefs())
@@ -606,9 +606,9 @@ void BraveBrowserCommandController::UpdateCommandForTor() {
 void BraveBrowserCommandController::UpdateCommandForSidebar() {
   bool enabled = false;
 
-#if BUILDFLAG(ENABLE_SIDEBAR)
+#if BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
   enabled = sidebar::CanUseSidebar(&*browser_);
-#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 
   UpdateCommandEnabled(IDC_SIDEBAR_SHOW_OPTION_MENU, enabled);
   UpdateCommandEnabled(IDC_SIDEBAR_TOGGLE_POSITION, enabled);

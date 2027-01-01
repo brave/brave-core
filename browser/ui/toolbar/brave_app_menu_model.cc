@@ -35,10 +35,10 @@
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #endif
 
-#if BUILDFLAG(ENABLE_SIDEBAR)
+#if BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 #include "brave/browser/ui/sidebar/sidebar_service_factory.h"
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
-#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
 #include "brave/browser/ui/toolbar/brave_vpn_menu_model.h"
@@ -217,7 +217,7 @@ void BraveAppMenuModel::BuildBraveProductsSection() {
   }
 #endif
 
-#if BUILDFLAG(ENABLE_SIDEBAR)
+#if BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
   if (sidebar::CanUseSidebar(browser())) {
     auto index = GetNextIndexOfBraveProductsSection();
     // Remove above separator as sidebar will add its top & bottom
@@ -254,7 +254,7 @@ void BraveAppMenuModel::BuildBraveProductsSection() {
     InsertSeparatorAt(index++, ui::UPPER_SEPARATOR);
     InsertSeparatorAt(index, ui::SPACING_SEPARATOR);
   }
-#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 
   if (need_separator) {
     InsertSeparatorAt(GetNextIndexOfBraveProductsSection(),
@@ -489,7 +489,7 @@ void BraveAppMenuModel::RemoveUpstreamMenus() {
 }
 
 void BraveAppMenuModel::ExecuteCommand(int id, int event_flags) {
-#if BUILDFLAG(ENABLE_SIDEBAR)
+#if BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
   if (id == IDC_SIDEBAR_SHOW_OPTION_ALWAYS ||
       id == IDC_SIDEBAR_SHOW_OPTION_MOUSEOVER ||
       id == IDC_SIDEBAR_SHOW_OPTION_NEVER) {
@@ -498,19 +498,19 @@ void BraveAppMenuModel::ExecuteCommand(int id, int event_flags) {
     service->SetSidebarShowOption(ConvertIDCToSidebarShowOptions(id));
     return;
   }
-#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 
   return AppMenuModel::ExecuteCommand(id, event_flags);
 }
 
 bool BraveAppMenuModel::IsCommandIdEnabled(int id) const {
-#if BUILDFLAG(ENABLE_SIDEBAR)
+#if BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
   if (id == IDC_SIDEBAR_SHOW_OPTION_ALWAYS ||
       id == IDC_SIDEBAR_SHOW_OPTION_MOUSEOVER ||
       id == IDC_SIDEBAR_SHOW_OPTION_NEVER) {
     return sidebar::CanUseSidebar(browser());
   }
-#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 
   return AppMenuModel::IsCommandIdEnabled(id);
 }

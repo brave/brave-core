@@ -4,6 +4,7 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import("//brave/components/sidebar/buildflags/buildflags.gni")
+import("//build/config/ui.gni")
 
 source_set("impl") {
   visibility = [
@@ -105,7 +106,7 @@ source_set("browser_tests") {
     "//url",
   ]
 
-  if (enable_sidebar) {
+  if (enable_sidebar && toolkit_views) {
     deps += [
       "//brave/browser/ui/sidebar",
       "//brave/components/sidebar/browser",

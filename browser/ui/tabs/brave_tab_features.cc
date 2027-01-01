@@ -56,9 +56,9 @@
 #include "brave/browser/brave_rewards/rewards_tab_helper.h"
 #endif
 
-#if BUILDFLAG(ENABLE_SIDEBAR)
+#if BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 #include "brave/browser/ui/sidebar/sidebar_tab_helper.h"
-#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
 #include "brave/browser/brave_wallet/brave_wallet_tab_helper.h"
@@ -336,9 +336,9 @@ void BraveTabFeatures::Init(TabInterface& tab, Profile* profile) {
   page_metrics_tab_helper_ =
       std::make_unique<misc_metrics::PageMetricsTabHelper>(tab);
 
-#if BUILDFLAG(ENABLE_SIDEBAR)
+#if BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
   sidebar_tab_helper_ = sidebar::SidebarTabHelper::MaybeCreate(tab);
-#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
   onboarding_tab_helper_ = OnboardingTabHelper::MaybeCreate(tab);
   serp_metrics_tab_helper_ =
       serp_metrics::SerpMetricsTabHelper::MaybeCreate(tab);

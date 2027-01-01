@@ -138,10 +138,10 @@ class BraveTabFeatures : public TabFeatures {
   std::unique_ptr<ContentsObservingTabFeature> request_otr_tab_helper_;
 #endif  // BUILDFLAG(ENABLE_REQUEST_OTR)
 
-#if BUILDFLAG(ENABLE_SIDEBAR)
+#if BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
   // Opens the Leo panel once for users in the sidebar test.
   std::unique_ptr<ContentsObservingTabFeature> sidebar_tab_helper_;
-#endif  //  BUILDFLAG(ENABLE_SIDEBAR)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 
   // Highlights the Brave Shields icon once for new users.
   std::unique_ptr<ContentsObservingTabFeature> onboarding_tab_helper_;

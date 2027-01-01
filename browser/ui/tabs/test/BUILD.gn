@@ -92,7 +92,7 @@ source_set("browser_tests") {
       "//url",
     ]
 
-    if (enable_sidebar) {
+    if (enable_sidebar && toolkit_views) {
       deps += [
         "//brave/browser/ui/sidebar",
         "//brave/components/sidebar/browser",

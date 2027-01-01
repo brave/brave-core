@@ -90,7 +90,7 @@ source_set("ui") {
     "//chrome/browser/ui/webui:configs",
   ]
 
-  if (enable_sidebar) {
+  if (enable_sidebar && toolkit_views) {
     visibility += [
       "//brave/browser/ui/sidebar:browser_tests",
       "//brave/browser/ui/sidebar:interactive_ui_tests",
@@ -565,7 +565,7 @@ source_set("ui") {
       "//url",
     ]
 
-    if (enable_sidebar) {
+    if (enable_sidebar && toolkit_views) {
       deps += [
         "//brave/browser/ui/sidebar:sidebar_impl",
         "//brave/components/sidebar/browser",
@@ -1644,7 +1644,7 @@ source_set("browser_tests") {
       "//url",
     ]
 
-    if (enable_sidebar) {
+    if (enable_sidebar && toolkit_views) {
       deps += [
         "//brave/browser/ui/sidebar",
         "//brave/components/sidebar/browser",
