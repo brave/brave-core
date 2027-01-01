@@ -27,17 +27,20 @@
 #include "mojo/public/cpp/bindings/receiver.h"
 #include "mojo/public/cpp/bindings/remote.h"
 #include "mojo/public/cpp/system/data_pipe.h"
+#include "net/base/auth.h"
 #include "net/base/ip_address.h"
 #include "net/base/ip_endpoint.h"
 #include "net/base/net_errors.h"
 #include "net/cert/cert_status_flags.h"
 #include "net/http/http_request_headers.h"
+#include "net/http/http_response_headers.h"
 #include "services/network/public/cpp/resource_request.h"
 #include "services/network/public/mojom/network_context.mojom.h"
 #include "services/network/public/mojom/url_response_head.mojom.h"
 #include "services/network/public/mojom/websocket.mojom.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
+#include "url/scheme_host_port.h"
 
 namespace {
 
@@ -87,6 +90,21 @@ class TestHandshakeClient : public network::mojom::WebSocketHandshakeClient {
   mojo::Receiver<network::mojom::WebSocketHandshakeClient> receiver_{this};
   network::mojom::WebSocketHandshakeResponsePtr response_;
   bool connection_established_ = false;
+};
+
+class TestAuthHandler : public network::mojom::WebSocketAuthenticationHandler {
+ public:
+  void OnAuthRequired(const net::AuthChallengeInfo& auth_info,
+                      const scoped_refptr<net::HttpResponseHeaders>& headers,
+                      const net::IPEndPoint& remote_endpoint,
+                      OnAuthRequiredCallback callback) override {
+    EXPECT_TRUE(auth_info.is_proxy);
+    EXPECT_EQ("proxy.test", auth_info.challenger.host());
+    EXPECT_EQ(407, headers->response_code());
+    EXPECT_EQ(net::IPEndPoint(net::IPAddress::IPv4Localhost(), 89),
+              remote_endpoint);
+    std::move(callback).Run(net::AuthCredentials(u"user", u"password"));
+  }
 };
 
 class TestTrustedHeaderClient : public network::mojom::TrustedHeaderClient {
@@ -139,6 +157,42 @@ class BraveProxyingWebSocketTest : public testing::Test {
         *request_handler_, base::DoNothing());
   }
 
+  std::optional<net::AuthCredentials> RunProxyAuthChallenge(
+      mojo::PendingRemote<network::mojom::WebSocketAuthenticationHandler>
+          downstream_auth_handler) {
+    TestHandshakeClient downstream_handshake_client;
+    mojo::Remote<network::mojom::WebSocketAuthenticationHandler> auth_handler;
+    auto proxy = CreateProxy(base::BindLambdaForTesting(
+        [&](const GURL& url,
+            std::vector<network::mojom::HttpHeaderPtr> additional_headers,
+            mojo::PendingRemote<network::mojom::WebSocketHandshakeClient>
+                handshake_client,
+            mojo::PendingRemote<network::mojom::WebSocketAuthenticationHandler>
+                handler,
+            mojo::PendingRemote<network::mojom::TrustedHeaderClient>
+                trusted_header_client) {
+          proxy_handshake_client_.Bind(std::move(handshake_client));
+          auth_handler.Bind(std::move(handler));
+        }));
+    proxy->CreateWebSocketFactory().Run(
+        GURL("wss://example.test/socket"), /*additional_headers=*/{},
+        downstream_handshake_client.CreateRemote(),
+        std::move(downstream_auth_handler), mojo::NullRemote());
+
+    net::AuthChallengeInfo auth_info;
+    auth_info.is_proxy = true;
+    auth_info.challenger = url::SchemeHostPort("https", "proxy.test", 89);
+    base::test::TestFuture<const std::optional<net::AuthCredentials>&> result;
+    auth_handler->OnAuthRequired(
+        auth_info,
+        net::HttpResponseHeaders::TryToCreate(
+            "HTTP/1.1 407 Proxy Authentication Required\r\n"
+            "Proxy-Authenticate: Basic realm=\"test\"\r\n\r\n"),
+        net::IPEndPoint(net::IPAddress::IPv4Localhost(), 89),
+        result.GetCallback());
+    return result.Take();
+  }
+
   content::BrowserTaskEnvironment task_environment_;
   std::unique_ptr<FakeBraveRequestHandler<std::shared_ptr>> request_handler_;
   std::unique_ptr<TestingProfile> profile_;
@@ -146,6 +200,26 @@ class BraveProxyingWebSocketTest : public testing::Test {
   mojo::Remote<network::mojom::WebSocketHandshakeClient>
       proxy_handshake_client_;
 };
+
+TEST_F(BraveProxyingWebSocketTest, CancelsProxyAuthWithoutHandler) {
+  EXPECT_FALSE(RunProxyAuthChallenge(mojo::NullRemote()));
+}
+
+TEST_F(BraveProxyingWebSocketTest, CancelsProxyAuthOnDisconnect) {
+  mojo::PendingRemote<network::mojom::WebSocketAuthenticationHandler> handler;
+  handler.InitWithNewPipeAndPassReceiver().reset();
+  EXPECT_FALSE(RunProxyAuthChallenge(std::move(handler)));
+}
+
+TEST_F(BraveProxyingWebSocketTest, ForwardsProxyAuthToHandler) {
+  TestAuthHandler handler;
+  mojo::Receiver<network::mojom::WebSocketAuthenticationHandler> receiver(
+      &handler);
+  auto credentials = RunProxyAuthChallenge(receiver.BindNewPipeAndPassRemote());
+  ASSERT_TRUE(credentials);
+  EXPECT_EQ(u"user", credentials->username());
+  EXPECT_EQ(u"password", credentials->password());
+}
 
 TEST_F(BraveProxyingWebSocketTest,
        ReconstructsResponseHeadersWithoutTrustedHeaderClient) {
