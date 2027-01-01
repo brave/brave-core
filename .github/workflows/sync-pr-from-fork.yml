@@ -14,12 +14,14 @@ permissions:
   contents: write
   issues: write
   pull-requests: write
+  statuses: write
 
 jobs:
   sync-pr-from-fork:
     runs-on: ubuntu-slim
     steps:
       - name: Sync PR from fork
+        id: sync
         env:
           GITHUB_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -35,6 +37,7 @@ jobs:
 
           pr_number="${PR_NUMBER:-"$(gh pr list --search "$COMMIT_HASH" --json number -q '.[].number')"}"
           gh_pr_view=$(gh pr view "${pr_number:?}" --json baseRefName,headRefName,headRepositoryOwner,isCrossRepository,labels)
+          echo "pr_number=$pr_number" >> "$GITHUB_OUTPUT"
 
           JQ="jq -e -r"
           baseRefName=$($JQ ".baseRefName" <<<"$gh_pr_view")
@@ -93,3 +96,69 @@ jobs:
 
           gh api --method PUT "repos/${GITHUB_REPOSITORY}/issues/${ci_pr_number:?}/labels" \
             --input - <<<"$labelsPayload"
+
+      # Syncing the same commit again doesn't move the copy's branch, so the copy doesn't run
+      # netzenbot-reviewer-approval.yml. Post its status here too, so a re-sync picks up a review
+      # that landed on the fork pull request after the last sync.
+      - name: Copy netzenbot-reviewer's latest review into the netzenbot-reviewer-approval commit status
+        env:
+          # The workflow's own token, so the status comes from GitHub Actions, the source the
+          # required check accepts. A status posted with the personal access token wouldn't count.
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.sync.outputs.pr_number }}
+          COMMIT_HASH: ${{ inputs.COMMIT_HASH }}
+          REVIEWER: netzenbot-reviewer
+          CONTEXT: netzenbot-reviewer-approval
+        run: |
+          shopt -s inherit_errexit
+          set -eEo pipefail
+
+          head_sha="${COMMIT_HASH,,}"
+          head="${head_sha:0:7}"
+          post() {
+              gh api --method POST "repos/${GITHUB_REPOSITORY}/statuses/${head_sha}" \
+                  -f state="${1:?}" -f context="$CONTEXT" -f description="${2:?}" -f target_url="${3:?}" >/dev/null
+          }
+
+          # Replace any earlier verdict first, so a run that fails below leaves the commit pending
+          # instead of keeping an approval that a later review took back.
+          post pending "Checking the latest review from $REVIEWER" \
+              "${GITHUB_SERVER_URL:?}/${GITHUB_REPOSITORY:?}/actions/runs/${GITHUB_RUN_ID:?}"
+
+          # netzenbot-reviewer's latest review that isn't only a comment, as in
+          # netzenbot-reviewer-approval.yml.
+          latest="$(gh api graphql -F number="${PR_NUMBER:?}" -f owner="${GITHUB_REPOSITORY%/*}" -f name="${GITHUB_REPOSITORY#*/}" \
+              -f reviewer="$REVIEWER" -f query='
+                query($owner: String!, $name: String!, $number: Int!, $reviewer: String!) {
+                  repository(owner: $owner, name: $name) {
+                    pullRequest(number: $number) {
+                      url
+                      reviews(author: $reviewer, last: 1, states: [APPROVED, CHANGES_REQUESTED, DISMISSED]) {
+                        nodes { state commit { oid } url }
+                      }
+                    }
+                  }
+                }' \
+              -q '.data.repository.pullRequest|(.reviews.nodes[0] // {}) as $r
+                  |"\(.url) \($r.state // "-") \($r.commit.oid // "-") \($r.url // .url)"')"
+          read -r pr_url state commit_id review_url <<<"$latest"
+          [[ "$state" != - ]] || state=""
+
+          # The same verdicts and descriptions as netzenbot-reviewer-approval.yml.
+          if [[ "$commit_id" == - ]]; then reviewed="a commit no longer in the pull request"; else reviewed="${commit_id:0:7}"; fi
+          if [[ -z "$state" ]]; then
+              result=pending description="Waiting for a review from $REVIEWER"
+          elif [[ "$state" == DISMISSED ]]; then
+              result=pending description="The review from $REVIEWER was dismissed. Waiting for a new review of $head"
+          elif [[ "$commit_id" != "$head_sha" && "$state" == APPROVED ]]; then
+              result=pending description="$REVIEWER approved $reviewed, not the latest commit $head. The new commits need its review"
+          elif [[ "$commit_id" != "$head_sha" ]]; then
+              result=pending description="$REVIEWER requested changes on $reviewed. Waiting for its review of the latest commit $head"
+          elif [[ "$state" == APPROVED ]]; then
+              result=success description="Approved by $REVIEWER at $head"
+          else
+              result=failure description="$REVIEWER requested changes on $head"
+          fi
+
+          echo "::notice::#${PR_NUMBER}: ${result}: ${description}"
+          post "$result" "$description" "${review_url:-$pr_url}"
