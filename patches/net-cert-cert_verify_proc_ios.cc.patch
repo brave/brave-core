@@ -1,0 +1,36 @@
+diff --git a/net/cert/cert_verify_proc_ios.cc b/net/cert/cert_verify_proc_ios.cc
+index b8247ace23b83cd5e8a4f486a9dddbad30543b16..e7290dcff9dd533b74a6b865ae6823422d4943d0 100644
+--- a/net/cert/cert_verify_proc_ios.cc
++++ b/net/cert/cert_verify_proc_ios.cc
+@@ -21,7 +21,6 @@
+ #include "net/cert/cert_verify_result.h"
+ #include "net/cert/crl_set.h"
+ #include "net/cert/ct_serialization.h"
+-#include "net/cert/known_roots.h"
+ #include "net/cert/test_root_certs.h"
+ #include "net/cert/x509_certificate.h"
+ #include "net/cert/x509_util.h"
+@@ -333,17 +332,12 @@ int CertVerifyProcIOS::VerifyInternal(X509Certificate* cert,
+   }
+   GetCertChainInfo(final_chain.get(), verify_result);
+ 
+-  // While iOS lacks the ability to distinguish system-trusted versus
+-  // user-installed roots, the set of roots that are expected to comply with
+-  // the Baseline Requirements can be determined by
+-  // GetNetTrustAnchorHistogramForSPKI() - a non-zero value means that it is
+-  // known as a publicly trusted, and therefore subject to the BRs, cert.
+-  for (auto it = verify_result->public_key_hashes.rbegin();
+-       it != verify_result->public_key_hashes.rend() &&
+-       !verify_result->is_issued_by_known_root;
+-       ++it) {
+-    verify_result->is_issued_by_known_root =
+-        GetNetTrustAnchorHistogramIdForSPKI(*it) != 0;
++  // SecTrust reports kSecTrustResultUnspecified for anchors from the system
++  // store, and kSecTrustResultProceed for user- or MDM-installed anchors.
++  SecTrustResultType trust_result = kSecTrustResultInvalid;
++  OSStatus status = SecTrustGetTrustResult(trust_ref.get(), &trust_result);
++  if (status == errSecSuccess && trust_result == kSecTrustResultUnspecified) {
++    verify_result->is_issued_by_known_root = true;
+   }
+ 
+   if (IsCertStatusError(verify_result->cert_status))

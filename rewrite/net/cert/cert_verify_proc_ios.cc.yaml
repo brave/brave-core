@@ -1,0 +1,36 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Drop the known_roots.h include.
+
+      It is only needed for GetNetTrustAnchorHistogramIdForSPKI, which the
+      substitution below removes.
+    regex:
+      re_pattern: '#include "net/cert/known_roots\.h"\n'
+      replace: ''
+
+  - description: |-
+      Decide is_issued_by_known_root with SecTrustGetTrustResult.
+
+      Upstream looks up the chain's SPKIs in a stale table of public roots, so
+      public roots missing from it are treated as locally installed and bypass
+      key pinning. SecTrust reports system-store anchors as
+      kSecTrustResultUnspecified, and user- or MDM-installed anchors as
+      kSecTrustResultProceed.
+    regex:
+      re_pattern:
+        '(?:[ \t]*//[^\n]*\n)*[ \t]*for
+        \([^{]*\{\s*verify_result->is_issued_by_known_root
+        =\s*GetNetTrustAnchorHistogramIdForSPKI\(\*it\) != 0;\s*\}'
+      replace: |2-
+          // SecTrust reports kSecTrustResultUnspecified for anchors from the system
+          // store, and kSecTrustResultProceed for user- or MDM-installed anchors.
+          SecTrustResultType trust_result = kSecTrustResultInvalid;
+          OSStatus status = SecTrustGetTrustResult(trust_ref.get(), &trust_result);
+          if (status == errSecSuccess && trust_result == kSecTrustResultUnspecified) {
+            verify_result->is_issued_by_known_root = true;
+          }
