@@ -199,10 +199,7 @@
 
   <!-- Autofill and passwords section. -->
   <message name="IDS_SETTINGS_TAG_PASSWORD_MANAGER" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Brave Password Manager') that users might type in the Settings search bar to find the setting to manage and autofill saved passwords, passkeys, and sign-in credentials. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
-    credentials, sign-in, passkey, lock, vault, keys
-  </message>
-  <message name="IDS_SETTINGS_TAG_PASSWORDS" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Passwords') that users might type in the Settings search bar to find the setting to manage saved website usernames and passwords stored in Brave Password Manager. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
-    credentials, passkey, sign-in
+    credentials, sign in, passkey, lock, vault, keys
   </message>
   <message name="IDS_SETTINGS_TAG_PASSKEYS" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Passkeys') that users might type in the Settings search bar to find the setting to manage cryptographic passkeys saved on this device for passwordless sign-in. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
     face, fingerprint, sign-in, unlock
@@ -211,22 +208,13 @@
     credit cards, debit, purchase, billing, money, visa, mastercard, wallet, security, pay
   </message>
   <message name="IDS_SETTINGS_TAG_PAYMENTS" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Payments') that users might type in the Settings search bar to find the setting to configure payment methods, credit cards, IBANs, and loyalty cards for checkout. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
-    cards, credit, ibans, methods, wallet
-  </message>
-  <message name="IDS_SETTINGS_TAG_CREDIT_AND_DEBIT_CARDS" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Credit &amp; debit cards') that users might type in the Settings search bar to find the setting to add, edit, or remove saved credit and debit cards used for checkout autofill. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
-    mastercard, methods, payment, visa, debit, credit
-  </message>
-  <message name="IDS_SETTINGS_TAG_IBANS" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'IBANs') that users might type in the Settings search bar to find the setting to save and autofill International Bank Account Numbers (IBANs) for bank payments. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
-    account, bank, payment, transfer
+    cards, credit card, ibans, methods, wallet
   </message>
   <message name="IDS_SETTINGS_TAG_LOYALTY_CARDS" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Loyalty cards') that users might type in the Settings search bar to find the setting to manage loyalty and rewards cards linked from Google Wallet for online shopping. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
     membership, rewards, store
   </message>
   <message name="IDS_SETTINGS_TAG_CONTACT_INFO" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Contact info') that users might type in the Settings search bar to find the subpage to manage saved contact details including names, phone numbers, email addresses, and street addresses. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
-    addresses, email, phone, profile, street, zip
-  </message>
-  <message name="IDS_SETTINGS_TAG_ADDRESSES_AND_MORE" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Addresses and more') that users might type in the Settings search bar to find the subpage to autofill street addresses, phone numbers, and email addresses on forms. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
-    autofill, shipping, home, address, work, checkout, post, code, zip, phone, number
+    addresses, email, phone, profile, street, zip code
   </message>
   <message name="IDS_SETTINGS_TAG_ADDRESSES" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Addresses') that users might type in the Settings search bar to find the setting to save and edit street addresses, zip codes, and locations for automatic form filling. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
     address, billing, home, location, shipping, work, zip
@@ -234,23 +222,8 @@
   <message name="IDS_SETTINGS_TAG_IDENTITY_DOCS" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Identity docs') that users might type in the Settings search bar to find the subpage to store and autofill official identity documents such as passports and driver's licenses. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
     document, drivers, id, license, passport
   </message>
-  <message name="IDS_SETTINGS_TAG_DRIVERS_LICENSES" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Driver's licenses') that users might type in the Settings search bar to find the setting to save driver's license details for autofill on verification and travel forms. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
-    document, driving, permit, id
-  </message>
-  <message name="IDS_SETTINGS_TAG_IDENTITY_CARDS" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Identity cards') that users might type in the Settings search bar to find the setting to manage national and state identity card numbers for form autofill. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
-    document, id
-  </message>
-  <message name="IDS_SETTINGS_TAG_PASSPORTS" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Passports') that users might type in the Settings search bar to find the setting to save passport numbers and expiration dates for airline check-in and travel bookings. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
-    document, identity, travel
-  </message>
   <message name="IDS_SETTINGS_TAG_TRAVEL" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Travel') that users might type in the Settings search bar to find the subpage to manage saved travel preferences, flight details, and vehicle information for autofill. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
     boarding, flights, hotel, info, pass, vehicles
-  </message>
-  <message name="IDS_SETTINGS_TAG_TRAVEL_INFO" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Travel info') that users might type in the Settings search bar to find the setting to manage saved flight, hotel, and reservation details for travel autofill. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
-    booking, documents, flights, hotel
-  </message>
-  <message name="IDS_SETTINGS_TAG_VEHICLES" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Vehicles') that users might type in the Settings search bar to find the setting to save vehicle make, model, license plate, and registration details for forms. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
-    car, license, plate, registration, vin
   </message>
   <message name="IDS_SETTINGS_TAG_AUTOFILL_SETTINGS" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Autofill settings') that users might type in the Settings search bar to find the section to configure general autofill behavior and enhanced form-filling suggestions. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
     behavior, fill, forms, toggle, suggestions
@@ -295,16 +268,27 @@
   <message name="IDS_SETTINGS_TAG_AI_CONTROLS" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'AI controls') that users might type in the Settings search bar to find the AI controls settings page to manage AI-powered features in Brave. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
     gemini, spark, assistant, artificial, intelligence, smart, models, innovations, experimental, labs, features
   </message>
+  <message name="IDS_SETTINGS_TAG_GEMINI" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the titles 'Gemini in Brave' or 'Gemini Enterprise in Brave') that users might type in the Settings search bar to find the Gemini or Gemini Enterprise settings subpage. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
+    artificial intelligence, ai, assistant, chat, chatbot
+  </message>
   <message name="IDS_SETTINGS_TAG_HELP_ME_WRITE" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Help me write') that users might type in the Settings search bar to find the setting that enables AI writing assistance for drafting and refining text on the web. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
     compose, draft, rewrite, grammar, tone, text, ai
   </message>
   <message name="IDS_SETTINGS_TAG_HISTORY_SEARCH" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'History search, powered by AI') that users might type in the Settings search bar to find the setting that enables conversational AI search across browsing history. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
     semantic, recall, past, memory, visited, journeys
   </message>
+  <if expr="_google_chrome">
+    <message name="IDS_SETTINGS_TAG_ON_DEVICE_AI" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'On-device AI') that users might type in the Settings search bar to find the On-device AI settings control and subpage. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
+      spark, artificial, intelligence, local, security, privacy, protection, scam, detection, system, model, models, offline, hardware
+    </message>
+  </if>
 
   <!-- Search engine, Default browser, and On startup sections. -->
   <message name="IDS_SETTINGS_TAG_SEARCH_ENGINE" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Search engine') that users might type in the Settings search bar to find the Search engine settings page to choose the default search provider and site search shortcuts. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
     address, bar, browser, default, manage, query, shortcuts
+  </message>
+  <message name="IDS_SETTINGS_TAG_MANAGE_SEARCH_ENGINES" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Manage search engines and site search') that users might type in the Settings search bar to find the subpage to configure custom site search shortcuts and keyboard triggers for the address bar. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
+    keywords, shortcuts, custom, url, query, omnibox
   </message>
   <message name="IDS_SETTINGS_TAG_DEFAULT_BROWSER" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Default browser') that users might type in the Settings search bar to find the Default browser settings page to make Brave the default application for web links. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
     web, links, browser, primary, protocols, default, startup
@@ -325,13 +309,42 @@
   </message>
 
   <!-- Downloads, System, and Reset sections. -->
-  <message name="IDS_SETTINGS_TAG_DOWNLOADS" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Downloads') that users might type in the Settings search bar to find the Downloads settings page to configure the default download folder and download prompts. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
-    folder, location, save, settings
+  <message name="IDS_SETTINGS_TAG_GENERAL" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'General') that users might type in the Settings search bar to find the General settings page (on startup, downloads, system, and reset settings). Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
+    system, startup, launch, downloads, reset, restore, defaults, hardware, acceleration, proxy, background
   </message>
-  <message name="IDS_SETTINGS_TAG_SYSTEM" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'System') that users might type in the Settings search bar to find the System settings page to configure background apps, hardware acceleration, and proxy settings. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
-    acceleration, apps, background, graphics, hardware, proxy, settings, general, startup, downloads, reset, restore, launch
+  <message name="IDS_SETTINGS_TAG_DOWNLOAD_LOCATION" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Location') that users might type in the Settings search bar to find the setting to choose the default download folder. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
+    downloads, folder, directory, path, save
   </message>
-  <message name="IDS_SETTINGS_TAG_RESET_SETTINGS" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Reset settings') that users might type in the Settings search bar to find the Reset settings page to restore Brave settings to their original defaults. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
+  <message name="IDS_SETTINGS_TAG_PROMPT_FOR_DOWNLOAD" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Ask where to save each file before downloading') that users might type in the Settings search bar to find the toggle that prompts for a save location before each download. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
+    choose, folder, location
+  </message>
+  <if expr="not is_chromeos">
+    <message name="IDS_SETTINGS_TAG_SHOW_DOWNLOADS_WHEN_FINISHED" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Show downloads when they're done') that users might type in the Settings search bar to find the toggle that automatically shows downloads when they finish. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
+      complete, finished
+    </message>
+    <if expr="not is_macosx">
+      <message name="IDS_SETTINGS_TAG_BACKGROUND_APPS" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Continue running background apps when Brave is closed') that users might type in the Settings search bar to find the toggle that allows apps and extensions to keep running in the background after Brave is closed. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
+        tray, notifications, quit, memory, battery, extensions
+      </message>
+    </if>
+    <message name="IDS_SETTINGS_TAG_HARDWARE_ACCELERATION" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Use graphics acceleration when available') that users might type in the Settings search bar to find the toggle that enables GPU hardware acceleration. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
+      gpu, hardware, performance, rendering, speed
+    </message>
+    <if expr="is_win">
+      <message name="IDS_SETTINGS_TAG_PROCESS_ISOLATION" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Isolate Brave from other apps') that users might type in the Settings search bar to find the Windows toggle that isolates Brave processes from other applications. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
+        process isolation, security, sandbox
+      </message>
+    </if>
+    <message name="IDS_SETTINGS_TAG_PROXY_SETTINGS" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Open your computer's proxy settings') that users might type in the Settings search bar to find the setting that opens the operating system's network proxy settings. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
+      network, vpn, firewall, socks, ip, connection, tunnel
+    </message>
+  </if>
+  <if expr="is_macosx">
+    <message name="IDS_SETTINGS_TAG_WARN_BEFORE_QUITTING" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Show warning before quitting with ⌘Q') that users might type in the Settings search bar to find the macOS toggle that requires holding Command-Q to quit Brave. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
+      macos, command, exit, close, hold, accidental, confirm, prevent
+    </message>
+  </if>
+  <message name="IDS_SETTINGS_TAG_RESET_SETTINGS" is_accessibility_with_no_ui="true" desc="Comma-separated list of search terms (other than the title 'Reset all settings') that users might type in the Settings search bar to find the Reset all settings control on the General page to restore Brave settings to their original defaults. Do not translate the list 1:1; list the terms users typing in the target language might search for, delimited by commas." translateable="false">
     clean, defaults, factory, restore, slate
   </message>
 
