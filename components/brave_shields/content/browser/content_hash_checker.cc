@@ -45,6 +45,18 @@ ToAdblockFilterRuleInfo(const adblock::FilterRuleInfo* info) {
   return result;
 }
 
+bool DecodeRedirect(const adblock::BlockerResult& result,
+                    std::string* replacement) {
+  std::string mime_type, charset, data;
+  if (!result.redirect.has_value ||
+      !net::DataURL::Parse(GURL(std::string(result.redirect.value)), &mime_type,
+                           &charset, &data)) {
+    return false;
+  }
+  *replacement = std::move(data);
+  return true;
+}
+
 // Runs on the adblock engine's sequence.
 ContentHashChecker::Result CheckOnEngineSequence(
     ContentHashChecker::Request request,
@@ -65,27 +77,20 @@ ContentHashChecker::Result CheckOnEngineSequence(
         /*previously_matched_important=*/false);
   };
 
-  GURL checked_url = canonical_url;
-  adblock::BlockerResult result = query(canonical_url);
+  auto canonical = query(canonical_url);
   // An exception on the URL the copy was fetched from (often a site fix)
   // still applies unless the canonical URL has an $important rule.
-  if (!result.important) {
-    adblock::BlockerResult original = query(request.url);
-    if (original.has_exception) {
-      checked_url = request.url;
-      result = std::move(original);
-    }
-  }
+  auto original =
+      canonical.important ? adblock::BlockerResult{} : query(request.url);
+  const bool original_exception = original.has_exception;
+  auto& result = original_exception ? original : canonical;
 
   ContentHashChecker::Result out;
   out.canonical_url = canonical_url;
   if (result.important || (result.matched && !result.has_exception)) {
-    std::string mime_type, charset;
     if (force_block) {
       out.action = Action::kBlock;
-    } else if (result.redirect.has_value &&
-               net::DataURL::Parse(GURL(std::string(result.redirect.value)),
-                                   &mime_type, &charset, &out.replacement)) {
+    } else if (DecodeRedirect(result, &out.replacement)) {
       out.action = Action::kReplace;
     } else if (request.kind == ContentHashResourceKind::kServiceWorker) {
       out.action = Action::kReplace;
@@ -95,12 +100,33 @@ ContentHashChecker::Result CheckOnEngineSequence(
     }
   }
 
+  // Swapping hosts can lose a $1p redirect. Only look for a stub for a
+  // copy we'd otherwise hard-block. Keep the fetched origin and query.
+  if (out.action == Action::kBlock && !force_block && !result.important &&
+      !original.important &&
+      (canonical_url.host() != request.url.host() ||
+       canonical_url.port() != request.url.port())) {
+    GURL::Replacements replacements;
+    replacements.SetPathStr(canonical_url.path());
+    replacements.ClearRef();
+    GURL path_url = request.url.ReplaceComponents(replacements);
+    auto fallback =
+        path_url == request.url ? std::move(original) : query(path_url);
+    // Redirects can accompany an exception or an $important match.
+    if (fallback.matched && !fallback.important && !fallback.has_exception &&
+        DecodeRedirect(fallback, &out.replacement)) {
+      out.action = Action::kReplace;
+      out.canonical_url = std::move(path_url);
+      result = std::move(fallback);
+    }
+  }
+
   if (request.want_devtools_info) {
     // Same shape as network-level reports; `checked_url` plays the role it
     // does for CNAME uncloaking.
     content::devtools_instrumentation::AdblockInfo info;
     info.request_url = request.url;
-    info.checked_url = checked_url;
+    info.checked_url = original_exception ? request.url : out.canonical_url;
     info.source_host = request.initiator.host();
     info.resource_type = blink::mojom::ResourceType::kScript;
     info.aggressive = true;

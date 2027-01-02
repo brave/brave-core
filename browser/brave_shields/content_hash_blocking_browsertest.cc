@@ -15,12 +15,15 @@
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/test/scoped_feature_list.h"
+#include "base/test/test_future.h"
 #include "brave/browser/brave_browser_process.h"
 #include "brave/browser/brave_shields/ad_block_service_browsertest.h"
+#include "brave/components/brave_shields/content/browser/content_hash_checker.h"
 #include "brave/components/brave_shields/core/browser/ad_block_service.h"
 #include "brave/components/brave_shields/core/browser/content_hash_list.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/brave_shields/core/common/pref_names.h"
+#include "chrome/browser/content_settings/cookie_settings_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "components/metrics/content/subprocess_metrics_provider.h"
 #include "components/prefs/pref_service.h"
@@ -31,6 +34,7 @@
 #include "net/test/embedded_test_server/http_request.h"
 #include "net/test/embedded_test_server/http_response.h"
 #include "url/gurl.h"
+#include "url/origin.h"
 
 namespace {
 
@@ -43,11 +47,14 @@ constexpr char kCanonicalHostPath[] = "cdn.tracker.com/tracker/fp.js";
 // Like Brave's stub rules for well-known trackers.
 constexpr char kHostAnchoredRedirectRule[] =
     "||tracker.com/tracker/fp.js$script,redirect=carb-stub.js";
+constexpr char kFirstPartyRedirectRule[] =
+    "/tracker/fp.js$script,1p,redirect=carb-stub.js";
 
 // Same size, so the unlisted body is hashed rather than skipped on size.
 constexpr char kListedScript[] = "window.carbResult = 'original';";
 constexpr char kUnlistedScript[] = "window.carbResult = 'unlisted';";
 constexpr char kStubScript[] = "window.carbResult = 'stub';";
+constexpr char kHostStubScript[] = "window.carbResult = 'host stub';";
 
 // Worker main scripts. Each body's side effect names itself; listed and
 // unlisted bodies have the same size, so unlisted ones are hashed too.
@@ -212,6 +219,21 @@ class ContentHashBlockingTestBase : public AdBlockServiceTest {
   void LoadWorkerContentHashList() {
     LoadContentHashList({{kListedServiceWorker, kCanonicalPath},
                          {kListedWorker, kCanonicalPath}});
+  }
+
+  void SetUpHostPathScript(const std::string& rules) {
+    UpdateAdBlockResources(base::StrCat({
+        R"([{"name":"carb-stub.js","kind":{"mime":"application/javascript"},
+             "content":")",
+        base::Base64Encode(kStubScript),
+        R"("},{"name":"carb-host.js","kind":{"mime":"application/javascript"},
+             "content":")",
+        base::Base64Encode(kHostStubScript),
+        R"("},{"name":"carb-invalid.js","kind":{"mime":"application/javascript"},
+             "content":"!!!"}])"}));
+    UpdateAdBlockInstanceWithRules(rules);
+    LoadContentHashList({{kListedScript, kCanonicalHostPath}});
+    NavigateToURL(PageURL());
   }
 
   GURL HttpsPageURL() { return https_server_.GetURL("a.com", "/simple.html"); }
@@ -399,6 +421,118 @@ IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest,
   ExpectContentHashResult(ContentHashResult::kReplaced);
 }
 
+// On a.com the fetched copy is first-party, but cdn.tracker.com isn't.
+IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest,
+                       HostPathRecoversFirstPartyStub) {
+  SetUpHostPathScript(kFirstPartyRedirectRule);
+
+  EXPECT_EQ("stub", LoadScript("a.com", kListedScriptPath));
+  EXPECT_EQ(1ULL, AdsBlocked());
+  ExpectContentHashResult(ContentHashResult::kReplaced);
+}
+
+IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest, HostRedirectTakesPriority) {
+  SetUpHostPathScript(base::StrCat(
+      {kFirstPartyRedirectRule,
+       "\n||tracker.com/tracker/fp.js$script,redirect=carb-host.js"}));
+
+  EXPECT_EQ("host stub", LoadScript("a.com", kListedScriptPath));
+  ExpectContentHashResult(ContentHashResult::kReplaced);
+}
+
+IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest, MissingHostResourceFallsBack) {
+  SetUpHostPathScript(
+      "||tracker.com/tracker/fp.js$script,redirect=missing.js\n"
+      "/tracker/fp.js$script,1p,redirect-rule=carb-stub.js");
+
+  EXPECT_EQ("stub", LoadScript("a.com", kListedScriptPath));
+  ExpectContentHashResult(ContentHashResult::kReplaced);
+}
+
+IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest, InvalidFallbackResourceBlocks) {
+  // The resource store drops the invalid base64, leaving no usable redirect.
+  SetUpHostPathScript("/tracker/fp.js$script,1p,redirect=carb-invalid.js");
+
+  EXPECT_EQ("error", LoadScript("a.com", kListedScriptPath));
+  EXPECT_EQ(1ULL, AdsBlocked());
+  ExpectContentHashResult(ContentHashResult::kBlocked);
+}
+
+IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest, HostExceptionPreventsFallback) {
+  SetUpHostPathScript(base::StrCat(
+      {kFirstPartyRedirectRule, "\n@@||tracker.com/tracker/fp.js$script"}));
+
+  EXPECT_EQ("original", LoadScript("a.com", kListedScriptPath));
+  EXPECT_EQ(0ULL, AdsBlocked());
+  ExpectContentHashResult(ContentHashResult::kAllowed);
+}
+
+IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest,
+                       OriginalExceptionPreventsFallback) {
+  SetUpHostPathScript(base::StrCat(
+      {kFirstPartyRedirectRule, "\n@@", kListedScriptPath, "$script"}));
+
+  EXPECT_EQ("original", LoadScript("a.com", kListedScriptPath));
+  EXPECT_EQ(0ULL, AdsBlocked());
+  ExpectContentHashResult(ContentHashResult::kAllowed);
+}
+
+IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest, ImportantHostPreventsFallback) {
+  SetUpHostPathScript(
+      base::StrCat({kFirstPartyRedirectRule,
+                    "\n||tracker.com/tracker/fp.js$script,important", "\n@@",
+                    kListedScriptPath, "$script"}));
+
+  EXPECT_EQ("error", LoadScript("a.com", kListedScriptPath));
+  ExpectContentHashResult(ContentHashResult::kBlocked);
+}
+
+IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest, FallbackExceptionKeepsBlock) {
+  SetUpHostPathScript(
+      base::StrCat({kFirstPartyRedirectRule, "\n@@/tracker/fp.js$script,1p"}));
+
+  EXPECT_EQ("error", LoadScript("a.com", kListedScriptPath));
+  ExpectContentHashResult(ContentHashResult::kBlocked);
+}
+
+IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest, ImportantFallbackKeepsBlock) {
+  SetUpHostPathScript(base::StrCat(
+      {kFirstPartyRedirectRule, "\n/tracker/fp.js$script,1p,important"}));
+
+  EXPECT_EQ("error", LoadScript("a.com", kListedScriptPath));
+  ExpectContentHashResult(ContentHashResult::kBlocked);
+}
+
+IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest, ReportsFallbackUrl) {
+  SetUpHostPathScript(kFirstPartyRedirectRule);
+  using brave_shields::ContentHashChecker;
+  ContentHashChecker checker(g_brave_browser_process->ad_block_service(),
+                             brave_shields::ContentHashList::GetInstance(),
+                             content_settings(),
+                             CookieSettingsFactory::GetForProfile(profile()));
+  ContentHashChecker::Request request;
+  request.url = PageURL().Resolve("/GT7h68ox.js?v=2#fragment");
+  request.sha256 = crypto::hash::Sha256(kListedScript);
+  request.size = std::string_view(kListedScript).size();
+  request.top_frame_url = PageURL();
+  request.initiator = url::Origin::Create(PageURL());
+  request.want_devtools_info = true;
+  base::test::TestFuture<ContentHashChecker::Result> future;
+  checker.Check(request, future.GetCallback());
+
+  const auto& result = future.Get();
+  EXPECT_EQ(kStubScript, result.replacement);
+  EXPECT_EQ(PageURL().Resolve("/tracker/fp.js?v=2"), result.canonical_url);
+  ASSERT_TRUE(result.devtools_info);
+  const auto& info = *result.devtools_info;
+  EXPECT_EQ(request.url, info.request_url);
+  EXPECT_EQ(result.canonical_url, info.checked_url);
+  EXPECT_TRUE(info.blocked);
+  EXPECT_TRUE(info.has_mock_data);
+  EXPECT_FALSE(info.did_match_exception);
+  EXPECT_FALSE(info.did_match_important_rule);
+}
+
 // A path-only entry keeps the copy's host, so the host-anchored $redirect
 // doesn't match; list membership still blocks the copy.
 IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest,
@@ -453,6 +587,20 @@ IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest, ServiceWorkerReplacedWithNoOp) {
   EXPECT_EQ("none", RegisterServiceWorker(kListedServiceWorkerPath));
   // No frame to attribute it to.
   EXPECT_EQ(0ULL, AdsBlocked());
+  ExpectWorkerResult(ContentHashResult::kReplaced);
+}
+
+IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest, ServiceWorkerKeepsNoOp) {
+  UpdateAdBlockResources(
+      base::StrCat({R"([{"name": "carb-sw-stub.js", "aliases": [],
+            "kind": {"mime": "application/javascript"}, "content": ")",
+                    base::Base64Encode(kStubServiceWorker), R"("}])"}));
+  UpdateAdBlockInstanceWithRules(
+      "/tracker/fp.js$script,1p,redirect=carb-sw-stub.js");
+  LoadContentHashList({{kListedServiceWorker, kCanonicalHostPath}});
+  NavigateToURL(HttpsPageURL());
+
+  EXPECT_EQ("none", RegisterServiceWorker(kListedServiceWorkerPath));
   ExpectWorkerResult(ContentHashResult::kReplaced);
 }
 
@@ -514,6 +662,25 @@ IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest, DedicatedWorkerBlocked) {
 
   EXPECT_EQ("error", StartWorker(kListedWorkerPath));
   ExpectWorkerResult(ContentHashResult::kBlocked);
+}
+
+class ContentHashForceBlockTest : public ContentHashBlockingTestBase {
+ public:
+  ContentHashForceBlockTest() {
+    feature_list_.InitAndEnableFeatureWithParameters(
+        brave_shields::features::kBraveAdblockContentHashBlocking,
+        {{"force_block", "true"}});
+  }
+
+ private:
+  base::test::ScopedFeatureList feature_list_;
+};
+
+IN_PROC_BROWSER_TEST_F(ContentHashForceBlockTest, SkipsFallback) {
+  SetUpHostPathScript(kFirstPartyRedirectRule);
+
+  EXPECT_EQ("error", LoadScript("a.com", kListedScriptPath));
+  ExpectContentHashResult(ContentHashResult::kBlocked);
 }
 
 class ContentHashBlockingDisabledTest : public ContentHashBlockingTestBase {
