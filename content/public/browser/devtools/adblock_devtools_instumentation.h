@@ -53,6 +53,9 @@ struct CONTENT_EXPORT AdblockInfo {
   std::optional<std::string> rewritten_url;
   std::optional<AdblockFilterRuleInfo> filter;
   std::optional<AdblockFilterRuleInfo> exception;
+  // Set when matched by content hash (CARB); `checked_url` is then the
+  // canonical URL for that content.
+  std::optional<std::string> content_hash;
 };
 
 CONTENT_EXPORT void SendAdblockInfo(

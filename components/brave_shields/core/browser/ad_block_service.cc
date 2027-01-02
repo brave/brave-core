@@ -328,6 +328,7 @@ void AdBlockService::OnDATLoaded(bool is_default_engine, bool success) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   if (is_default_engine) {
     default_dat_loaded_for_testing_ = true;
+    default_engine_loaded_ |= success;
   } else {
     additional_dat_loaded_for_testing_ = true;
   }
@@ -353,6 +354,7 @@ void AdBlockService::OnEngineLoaded(
   if (load_result != FilterListLoadResult::kResourcesOnly) {
     if (is_default_engine) {
       default_filter_list_loaded_for_testing_ = true;
+      default_engine_loaded_ |= load_result == FilterListLoadResult::kLoaded;
     } else {
       additional_filter_list_loaded_for_testing_ = true;
     }
@@ -437,6 +439,11 @@ void AdBlockService::SetupDiscardPolicy(
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   engine_wrapper_.AsyncCall(&AdBlockEngineWrapper::SetupDiscardPolicy)
       .WithArgs(policy);
+}
+
+bool AdBlockService::IsDefaultEngineLoaded() const {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  return default_engine_loaded_;
 }
 
 bool AdBlockService::IsDebugMode() const {
