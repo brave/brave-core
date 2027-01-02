@@ -826,6 +826,42 @@ nthChild:
             },
         },
 
+        # Count overload signatures as well as implementations so the caller
+        # can reject an ambiguous name before removing anything.
+        "ts.find_method": {
+            "template": """\
+any:
+  - kind: method_definition
+  - kind: method_signature
+  - kind: abstract_method_signature
+has:
+  field: name
+  regex: {method_name}
+inside:
+  kind: class_body
+  inside:
+    any:
+      - kind: class_declaration
+      - kind: abstract_class_declaration
+    has:
+      field: name
+      regex: {class_name}
+""",
+            "result": {"node": "method_definition"},
+        },
+
+        # In the TypeScript grammar, these are siblings of a class member.
+        "ts.find_member_prefix": {
+            "template": """\
+any:
+  - kind: comment
+  - kind: decorator
+inside:
+  kind: class_body
+""",
+            "result": {"node": "comment"},
+        },
+
         # The statement registering `class_name` as a custom element, i.e. the
         # `customElements.define(<tag>, {class_name})` call WebUI sources end
         # with. The match is the whole expression_statement, so the trailing
@@ -1462,6 +1498,18 @@ has:
             "result": {
                 "node": "primary_expression",
             },
+        },
+
+        "ts.drop_method": {
+            "matcher": "ts.find_method",
+            "inputs": ["class_name", "method_name", "before", "after"],
+            "replace": {
+                "consume_before": "{before}",
+                "consume_after": "{after}",
+                "re_pattern": "(?s)^.+$",
+                "replace": "",
+            },
+            "result": {"node": "method_definition"},
         },
 
         # The custom element registration removed outright, so the tag name it

@@ -4420,6 +4420,118 @@ class TsAddImportRewriter(_AstGrepRewriter):
         )
 
 
+class TsDropMethodRewriter(_AstGrepRewriter):
+    """Remove one TypeScript class method and its attached metadata."""
+
+    NAME: Final = 'drop_method'
+    OP_ID: Final = 'ts.drop_method'
+    SUMMARY: Final = 'Remove a method from a TypeScript class.'
+    HELP: Final = r"""
+        Removes the method named by `method_name` from `class_name`, including
+        its leading comments and decorators. The name must identify exactly
+        one method. Overloads are ambiguous.
+
+        ```yaml
+        substitutions:
+          - description: Drop the unused extensions link handler.
+            drop_method:
+              class_name: SettingsMenuElement
+              method_name: onExtensionsLinkClick_
+        ```
+    """
+
+    @classmethod
+    def declared_inputs(cls) -> frozenset[str]:
+        return super().declared_inputs() - {'before', 'after'}
+
+    @classmethod
+    def validate_count(cls, count: int, description: str) -> None:
+        if count != 1:
+            raise ValueError(
+                f'{cls.NAME} does not accept a count other than 1 '
+                f'(in "{description}")'
+            )
+
+    def apply(
+        self,
+        contents: str,
+        *,
+        count: int,
+        description: str,
+        blank_for_parse: BlankForParseOptions = BlankForParseOptions(),
+    ) -> tuple[str, list[str]]:
+        engine = AstRewriter(RewritersEval.load(), contents)
+        # Match literal names, including '$', in the YAML rule's regex fields.
+        names = {
+            key: json.dumps(f'^{re.escape(value)}$')
+            for key, value in self._inputs.items()
+        }
+        methods = engine.matches(Operation(self.OP_ID, names))
+        if len(methods) != 1:
+            name = (
+                self._inputs['class_name'] + '.' + self._inputs['method_name']
+            )
+            return contents, [
+                f'{self.NAME} expected one {name}, found {len(methods)} '
+                f'(in "{description}")'
+            ]
+
+        method = methods[0]
+        source = contents.encode('utf-8')
+        start, end = self._span(
+            source, method, engine.query('ts.find_member_prefix', {})
+        )
+        op = Operation(
+            self.OP_ID,
+            {
+                **names,
+                'before': source[start : method.start].decode('utf-8'),
+                'after': source[method.end : end].decode('utf-8'),
+            },
+        )
+        error = op.expectation.error_for(engine.run(op))
+        return engine.content, [error] if error else []
+
+    @staticmethod
+    def _span(
+        source: bytes, method: AstMatch, prefixes: list[AstMatch]
+    ) -> tuple[int, int]:
+        """Include attached comments, decorators and one separator line."""
+        start = method.start
+        for node in reversed(prefixes):
+            if node.end > start:
+                continue
+            gap = source[node.end : start]
+            if gap.strip():
+                break
+            # Keep a separated comment or a previous member's trailing one.
+            # Decorators belong to their member even across a blank line.
+            if source.startswith(b'/', node.start):
+                line = source.rfind(b'\n', 0, node.start) + 1
+                if gap.count(b'\n') > 1 or source[line : node.start].strip():
+                    break
+            start = node.start
+
+        # A signature's semicolon is outside the matched node.
+        end = method.end
+        if source.startswith(b';', end):
+            end += 1
+
+        line = source.rfind(b'\n', 0, start) + 1
+        tail = re.match(rb'[ \t]*\r?\n(?:[ \t]*\r?\n)?', source[end:])
+        if source[line:start].strip() or not tail:
+            # Inline method. Leave the other code on this line in place.
+            return start, end
+
+        end += tail.end()
+        if source[end:].lstrip(b' \t').startswith(b'}'):
+            # For the last member the separator usually precedes it.
+            previous = source.rfind(b'\n', 0, line - 1) + 1
+            if not source[previous:line].strip():
+                line = previous
+        return line, end
+
+
 class TsDropCustomElementRegistrationRewriter(_AstGrepRewriter):
     """Remove a WebUI element's `customElements.define` call."""
 
@@ -4633,6 +4745,7 @@ _DECLARED_REWRITERS: Final = (
     GnAddImportRewriter,
     GnAppendToTargetRewriter,
     TsAddImportRewriter,
+    TsDropMethodRewriter,
     TsDropCustomElementRegistrationRewriter,
     PyInlineChromiumSrcOverrideRewriter,
 )
@@ -5791,7 +5904,7 @@ class AstRewriter:
     ):
         self._rewriters = rewriters
         self._source = content
-        # None when no pass is enabled, so `_locate` has nothing to run.
+        # None when no pass is enabled, so `query` has nothing to run.
         self._macros_eraser = (
             CxxMacrosEraser(blank_for_parse) if blank_for_parse else None
         )
@@ -5801,12 +5914,11 @@ class AstRewriter:
         """The current file contents, reflecting every applied rewrite."""
         return self._source
 
-    def _locate(self, op: Operation) -> list[AstMatch]:
-        """Every match for `op`'s matcher, in source order."""
-        rewriter = self._rewriters.rewriter(op.op_id)
-        matcher = self._rewriters.matcher(rewriter['matcher'])
-        language = self._rewriters.language_of(op.op_id)
-        rule_body = matcher['template'].format(**op.inputs)
+    def query(self, matcher_id: str, inputs: dict[str, str]) -> list[AstMatch]:
+        """Run a matcher without requiring an edit operation."""
+        matcher = self._rewriters.matcher(matcher_id)
+        language = self._rewriters.language_of(matcher_id)
+        rule_body = matcher['template'].format(**inputs)
 
         source_for_parse = self._source
         if self._macros_eraser is not None:
@@ -5824,7 +5936,8 @@ class AstRewriter:
         For a caller that has to know how many nodes an op would rewrite
         before it runs, rather than reading the count back afterwards.
         """
-        return self._locate(op)
+        rewriter = self._rewriters.rewriter(op.op_id)
+        return self.query(rewriter['matcher'], op.inputs)
 
     def first_match(self, op: Operation) -> AstMatch | None:
         """The first match for `op`'s matcher, or None. Does not mutate content.
@@ -5988,7 +6101,7 @@ class AstRewriter:
         """
         rewriter = self._rewriters.rewriter(op.op_id)
         matcher = self._rewriters.matcher(rewriter['matcher'])
-        matches = self._locate(op)
+        matches = self.matches(op)
         if rewriter.get('first_match'):
             matches = matches[:1]
         elif rewriter.get('last_match'):

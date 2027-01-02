@@ -5,14 +5,16 @@
 
 substitutions:
   - description: |-
-      Drop the discard ring toggle's handlers.
+      Drop the discard ring toggle's change handler.
 
       Brave's mangler removes the toggle, and
       `@webui-eslint/lit-member-visibility` rejects protected methods the
       template doesn't reference.
-    regex:
-      re_pattern:
-        '\n  protected onDiscardRingChange_\(\) \{\n.*?\n  \}\n\n  protected
-        onDiscardRingTreatmentSubLabelLinkClicked_\(\) \{\n.*?\n  \}\n'
-      re_flags: [DOTALL]
-      replace: ''
+    drop_method:
+      class_name: SettingsPerformancePageElement
+      method_name: onDiscardRingChange_
+
+  - description: Drop the removed toggle's learn-more link handler.
+    drop_method:
+      class_name: SettingsPerformancePageElement
+      method_name: onDiscardRingTreatmentSubLabelLinkClicked_
