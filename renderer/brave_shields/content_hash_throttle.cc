@@ -13,7 +13,9 @@
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "base/logging.h"
+#include "base/metrics/field_trial_params.h"
 #include "base/task/sequenced_task_runner.h"
+#include "base/task/single_thread_task_runner.h"
 #include "brave/components/body_sniffer/body_sniffer_throttle.h"
 #include "brave/components/brave_shields/content/common/content_hash_body_handler.h"
 #include "brave/components/brave_shields/core/common/content_hash_checker.mojom.h"
@@ -27,6 +29,7 @@
 #include "services/network/public/cpp/resource_request.h"
 #include "third_party/blink/public/common/loader/url_loader_throttle.h"
 #include "third_party/blink/public/platform/browser_interface_broker_proxy.h"
+#include "third_party/blink/public/platform/task_type.h"
 #include "third_party/blink/public/web/web_document.h"
 #include "third_party/blink/public/web/web_local_frame.h"
 
@@ -111,8 +114,22 @@ std::unique_ptr<blink::URLLoaderThrottle> MaybeCreateContentHashThrottle(
     document_token = document.Token();
   }
 
-  auto throttle = std::make_unique<body_sniffer::BodySnifferThrottle>(
-      base::SequencedTaskRunner::GetCurrentDefault());
+  const auto& feature = features::kBraveAdblockContentHashBlocking;
+  const bool measure = base::GetFieldTrialParamByFeatureAsBool(
+      feature, "measure_delivery", false);
+  const bool network_queue = measure && base::GetFieldTrialParamByFeatureAsBool(
+                                            feature, "network_queue", false);
+  auto runner = base::SequencedTaskRunner::GetCurrentDefault();
+  if (network_queue) {
+    runner = web_frame->GetTaskRunner(blink::TaskType::kNetworkingUnfreezable);
+  }
+  auto throttle = std::make_unique<body_sniffer::BodySnifferThrottle>(runner);
+  if (measure) {
+    throttle->SetDeliveryOptions(
+        {.prefill =
+             base::GetFieldTrialParamByFeatureAsBool(feature, "prefill", false),
+         .network_queue = network_queue});
+  }
   throttle->AddHandler(std::make_unique<ContentHashBodyHandler>(
       throttle->GetWeakPtr(),
       base::BindRepeating(&CheckInBrowser, local_frame_token.value(),

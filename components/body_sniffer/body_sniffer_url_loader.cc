@@ -12,7 +12,9 @@
 #include "base/check.h"
 #include "base/check_op.h"
 #include "base/functional/bind.h"
+#include "base/logging.h"
 #include "base/notreached.h"
+#include "base/time/time.h"
 #include "brave/components/body_sniffer/body_sniffer_throttle.h"
 #include "mojo/public/cpp/bindings/self_owned_receiver.h"
 #include "net/url_request/redirect_info.h"
@@ -23,6 +25,61 @@
 namespace body_sniffer {
 
 constexpr uint32_t kReadBufferSize = 64 * 1024;
+
+struct BodySnifferURLLoader::DeliveryStats {
+  bool network_queue = false;
+  base::TimeTicks start = base::TimeTicks::Now();
+  base::TimeTicks first_read;
+  base::TimeTicks ready;
+  base::TimeTicks first_write;
+  base::TimeTicks drained;
+  base::TimeTicks sent;
+  base::TimeTicks received;
+  size_t bytes = 0;
+  size_t writes = 0;
+  size_t callbacks = 0;
+  size_t stalls = 0;
+};
+
+void BodySnifferURLLoader::ConfigureDelivery(bool prefill, bool network_queue) {
+  prefill_ = prefill;
+  if (VLOG_IS_ON(1)) {
+    delivery_ = std::make_unique<DeliveryStats>();
+    delivery_->network_queue = network_queue;
+  }
+}
+
+void BodySnifferURLLoader::RecordWrite(size_t bytes) {
+  if (!delivery_) {
+    return;
+  }
+  if (delivery_->first_write.is_null()) {
+    delivery_->first_write = base::TimeTicks::Now();
+  }
+  delivery_->bytes += bytes;
+  ++delivery_->writes;
+}
+
+void BodySnifferURLLoader::ReportDelivery(
+    const network::URLLoaderCompletionStatus& status) {
+  if (!delivery_) {
+    return;
+  }
+  const auto& d = *delivery_;
+  const auto us = [&d](base::TimeTicks t) {
+    return t.is_null() ? int64_t{-1} : (t - d.start).InMicroseconds();
+  };
+  // Relative milestones only. No URL, script digest or request identifier.
+  VLOG(1) << "BodyDelivery: prefill=" << prefill_
+          << " queue=" << d.network_queue
+          << " head=" << us(response_head_->response_start)
+          << " first=" << us(d.first_read) << " ready=" << us(d.ready)
+          << " write=" << us(d.first_write) << " drain=" << us(d.drained)
+          << " sent=" << us(d.sent) << " network=" << us(status.completion_time)
+          << " received=" << us(d.received) << " bytes=" << d.bytes
+          << " writes=" << d.writes << " callbacks=" << d.callbacks
+          << " stalls=" << d.stalls << " error=" << status.error_code;
+}
 
 // static
 std::tuple<mojo::PendingRemote<network::mojom::URLLoader>,
@@ -152,6 +209,9 @@ void BodySnifferURLLoader::OnTransferSizeUpdated(int32_t transfer_size_diff) {
 void BodySnifferURLLoader::OnComplete(
     const network::URLLoaderCompletionStatus& status) {
   DCHECK(!complete_status_.has_value());
+  if (delivery_) {
+    delivery_->received = base::TimeTicks::Now();
+  }
   switch (state_) {
     case State::kWaitForBody:
       // An error occured before receiving any data.
@@ -170,6 +230,7 @@ void BodySnifferURLLoader::OnComplete(
       complete_status_ = status;
       return;
     case State::kCompleted:
+      ReportDelivery(status);
       destination_url_loader_client_->OnComplete(status);
       return;
     case State::kAborted:
@@ -194,6 +255,9 @@ void BodySnifferURLLoader::SetPriority(net::RequestPriority priority,
 }
 
 void BodySnifferURLLoader::OnBodyReadable(MojoResult) {
+  if (delivery_) {
+    ++delivery_->callbacks;
+  }
   if (state_ == State::kSending) {
     // The pipe becoming readable when kSending means all buffered body has
     // already been sent.
@@ -213,8 +277,12 @@ void BodySnifferURLLoader::OnBodyReadable(MojoResult) {
   switch (result) {
     case MOJO_RESULT_OK:
       buffered_body_.resize(start_size + read_bytes);
+      if (delivery_ && delivery_->first_read.is_null()) {
+        delivery_->first_read = base::TimeTicks::Now();
+      }
       break;
     case MOJO_RESULT_FAILED_PRECONDITION:
+      source_eof_ = true;
       buffered_body_.resize(start_size);
       break;
     case MOJO_RESULT_SHOULD_WAIT:
@@ -287,6 +355,9 @@ void BodySnifferURLLoader::OnBodyReadable(MojoResult) {
 
 void BodySnifferURLLoader::OnBodyWritable(MojoResult) {
   DCHECK_EQ(State::kSending, state_);
+  if (delivery_) {
+    ++delivery_->callbacks;
+  }
   if (bytes_remaining_in_buffer_ > 0) {
     SendReceivedBodyToClient();
   } else {
@@ -332,7 +403,28 @@ void BodySnifferURLLoader::CompleteSniffing(bool remove_first,
   for (auto& handler : complete_handlers_) {
     handler->OnBeforeSending();
   }
+  if (delivery_) {
+    delivery_->ready = base::TimeTicks::Now();
+  }
+  // All transforms have finished. Make approved bytes readable synchronously
+  // in Resume(), without waiting for capacity or exposing a pending original.
+  if (prefill_ && bytes_remaining_in_buffer_) {
+    size_t written = 0;
+    const MojoResult result = body_producer_handle_->WriteData(
+        base::as_byte_span(buffered_body_), MOJO_WRITE_DATA_FLAG_NONE, written);
+    if (result == MOJO_RESULT_OK) {
+      RecordWrite(written);
+      bytes_remaining_in_buffer_ -= written;
+      if (delivery_ && !bytes_remaining_in_buffer_) {
+        delivery_->drained = base::TimeTicks::Now();
+      }
+    }
+  }
+  auto weak = weak_factory_.GetWeakPtr();
   throttle_->Resume();
+  if (!weak) {
+    return;
+  }
   // Set up the watcher for the producer handle.
   body_producer_watcher_.Watch(
       body_producer_handle_.get(),
@@ -345,15 +437,24 @@ void BodySnifferURLLoader::CompleteSniffing(bool remove_first,
     return;
   }
 
+  if (prefill_ && !source_eof_) {
+    ForwardBodyToClient();
+    return;
+  }
+
   CompleteSending();
 }
 
 void BodySnifferURLLoader::CompleteSending() {
   DCHECK_EQ(State::kSending, state_);
   state_ = State::kCompleted;
+  if (delivery_) {
+    delivery_->sent = base::TimeTicks::Now();
+  }
   // Call client's OnComplete() if |this|'s OnComplete() has already been
   // called.
   if (complete_status_.has_value()) {
+    ReportDelivery(complete_status_.value());
     destination_url_loader_client_->OnComplete(complete_status_.value());
   }
 
@@ -390,16 +491,44 @@ void BodySnifferURLLoader::SendReceivedBodyToClient() {
       Abort();
       return;
     case MOJO_RESULT_SHOULD_WAIT:
+      if (delivery_) {
+        ++delivery_->stalls;
+      }
       body_producer_watcher_.ArmOrNotify();
       return;
     default:
       NOTREACHED();
   }
   bytes_remaining_in_buffer_ -= actually_sent_bytes;
+  RecordWrite(actually_sent_bytes);
+  if (!bytes_remaining_in_buffer_) {
+    if (delivery_) {
+      delivery_->drained = base::TimeTicks::Now();
+    }
+    if (prefill_) {
+      if (source_eof_) {
+        CompleteSending();
+      } else {
+        ForwardBodyToClient();
+      }
+      return;
+    }
+  }
   body_producer_watcher_.ArmOrNotify();
 }
 
 void BodySnifferURLLoader::ForwardBodyToClient() {
+  // Bound work on the renderer sequence even when both ends stay ready.
+  const int budget = prefill_ ? 4 : 1;
+  for (int i = 0; i < budget; ++i) {
+    if (!ForwardChunk()) {
+      return;
+    }
+  }
+  body_consumer_watcher_.ArmOrNotify();
+}
+
+bool BodySnifferURLLoader::ForwardChunk() {
   DCHECK_EQ(0u, bytes_remaining_in_buffer_);
   // Send the body from the consumer to the producer.
   base::span<const uint8_t> buffer;
@@ -413,11 +542,11 @@ void BodySnifferURLLoader::ForwardBodyToClient() {
       break;
     case MOJO_RESULT_SHOULD_WAIT:
       body_consumer_watcher_.ArmOrNotify();
-      return;
+      return false;
     case MOJO_RESULT_FAILED_PRECONDITION:
       // All data has been sent.
       CompleteSending();
-      return;
+      return false;
     default:
       NOTREACHED();
   }
@@ -431,18 +560,23 @@ void BodySnifferURLLoader::ForwardBodyToClient() {
     case MOJO_RESULT_FAILED_PRECONDITION:
       // The pipe is closed unexpectedly. |this| should be deleted once
       // URLLoader on the destination is released.
+      body_consumer_handle_->EndReadData(0);
       Abort();
-      return;
+      return false;
     case MOJO_RESULT_SHOULD_WAIT:
+      if (delivery_) {
+        ++delivery_->stalls;
+      }
       body_consumer_handle_->EndReadData(0);
       body_producer_watcher_.ArmOrNotify();
-      return;
+      return false;
     default:
       NOTREACHED();
   }
 
   body_consumer_handle_->EndReadData(actually_written_bytes);
-  body_consumer_watcher_.ArmOrNotify();
+  RecordWrite(actually_written_bytes);
+  return true;
 }
 
 void BodySnifferURLLoader::Cancel() {

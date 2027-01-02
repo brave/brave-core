@@ -7,6 +7,7 @@
 #define BRAVE_COMPONENTS_BODY_SNIFFER_BODY_SNIFFER_THROTTLE_H_
 
 #include <memory>
+#include <optional>
 #include <vector>
 
 #include "base/memory/weak_ptr.h"
@@ -35,6 +36,13 @@ class BodySnifferThrottle final : public blink::URLLoaderThrottle {
   void SetBodyProducer(std::unique_ptr<BodyProducer> producer);
   void AddHandler(std::unique_ptr<BodyHandler> handler);
 
+  // Local frame-script experiment. Other consumers keep the normal relay.
+  struct DeliveryOptions {
+    bool prefill;
+    bool network_queue;
+  };
+  void SetDeliveryOptions(DeliveryOptions options) { delivery_ = options; }
+
   void Cancel();
   // Lets a handler fail the request with a specific error, e.g. from an async
   // Transform().
@@ -61,6 +69,7 @@ class BodySnifferThrottle final : public blink::URLLoaderThrottle {
   scoped_refptr<base::SequencedTaskRunner> task_runner_;
   std::unique_ptr<BodyProducer> producer_;
   std::vector<std::unique_ptr<BodyHandler>> body_handlers_;
+  std::optional<DeliveryOptions> delivery_;
 
   base::WeakPtrFactory<BodySnifferThrottle> weak_factory_{this};
 };

@@ -112,6 +112,9 @@ void BodySnifferThrottle::WillProcessResponse(
       BodySnifferURLLoader::CreateLoader(weak_factory_.GetWeakPtr(),
                                          response_head->Clone(),
                                          std::move(handler), task_runner_);
+  if (delivery_) {
+    url_loader->ConfigureDelivery(delivery_->prefill, delivery_->network_queue);
+  }
   InterceptAndStartLoader(std::move(new_remote), std::move(new_receiver),
                           url_loader, std::move(body));
 }

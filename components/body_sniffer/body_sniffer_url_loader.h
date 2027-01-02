@@ -140,6 +140,8 @@ class BodySnifferURLLoader : public network::mojom::URLLoaderClient,
   BodySnifferURLLoader& operator=(const BodySnifferURLLoader&) = delete;
   ~BodySnifferURLLoader() override;
 
+  void ConfigureDelivery(bool prefill, bool network_queue);
+
   // Start waiting for the body.
   void Start(
       mojo::PendingRemote<network::mojom::URLLoader> source_url_loader_remote,
@@ -196,6 +198,9 @@ class BodySnifferURLLoader : public network::mojom::URLLoaderClient,
   void CompleteSending();
   void SendReceivedBodyToClient();
   void ForwardBodyToClient();
+  bool ForwardChunk();
+  void RecordWrite(size_t bytes);
+  void ReportDelivery(const network::URLLoaderCompletionStatus& status);
   void Cancel();
   void Abort();
 
@@ -220,6 +225,10 @@ class BodySnifferURLLoader : public network::mojom::URLLoaderClient,
 
   std::string buffered_body_;
   size_t bytes_remaining_in_buffer_;
+  bool source_eof_ = false;
+  bool prefill_ = false;
+  struct DeliveryStats;
+  std::unique_ptr<DeliveryStats> delivery_;
 
   scoped_refptr<base::SequencedTaskRunner> task_runner_;
 

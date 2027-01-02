@@ -305,7 +305,7 @@ class ContentHashBlockingTestBase : public AdBlockServiceTest {
   }
 };
 
-class ContentHashFrameOnlyTest : public ContentHashBlockingTestBase {
+class ContentHashPrefixTestBase : public ContentHashBlockingTestBase {
  protected:
   void LoadVerifiedFixture() {
     const auto body = LargeScript('a');
@@ -325,19 +325,15 @@ class ContentHashFrameOnlyTest : public ContentHashBlockingTestBase {
         base::test::RunUntil([&]() { return list->Find(digest) != nullptr; }));
   }
 
- private:
-  base::test::ScopedFeatureList feature_list_{
-      brave_shields::features::kBraveAdblockContentHashBlocking};
-};
-
-IN_PROC_BROWSER_TEST_F(ContentHashFrameOnlyTest, PrefixMissPreservesAllBytes) {
-  ASSERT_NO_FATAL_FAILURE(LoadVerifiedFixture());
-  NavigateToURL(PageURL());
-  // SRI checks the buffered prefix and every byte streamed through afterwards.
-  const auto integrity = base::StrCat(
-      {"sha256-", base::Base64Encode(crypto::hash::Sha256(LargeScript('x')))});
-  EXPECT_EQ("unlisted",
-            content::EvalJs(web_contents(), content::JsReplace(R"(
+  void CheckLargeMiss(ContentHashResult outcome) {
+    NavigateToURL(PageURL());
+    // SRI checks the buffered prefix and every byte streamed through
+    // afterwards.
+    const auto integrity = base::StrCat(
+        {"sha256-",
+         base::Base64Encode(crypto::hash::Sha256(LargeScript('x')))});
+    EXPECT_EQ("unlisted",
+              content::EvalJs(web_contents(), content::JsReplace(R"(
     new Promise(resolve => {
       const script = document.createElement('script');
       script.src = '/prefix.js';
@@ -346,8 +342,20 @@ IN_PROC_BROWSER_TEST_F(ContentHashFrameOnlyTest, PrefixMissPreservesAllBytes) {
       script.onerror = () => resolve('error');
       document.head.appendChild(script);
     }))",
-                                                               integrity)));
-  ExpectContentHashResult(ContentHashResult::kPrefixMismatch);
+                                                                 integrity)));
+    ExpectContentHashResult(outcome);
+  }
+};
+
+class ContentHashFrameOnlyTest : public ContentHashPrefixTestBase {
+ private:
+  base::test::ScopedFeatureList feature_list_{
+      brave_shields::features::kBraveAdblockContentHashBlocking};
+};
+
+IN_PROC_BROWSER_TEST_F(ContentHashFrameOnlyTest, PrefixMissPreservesAllBytes) {
+  ASSERT_NO_FATAL_FAILURE(LoadVerifiedFixture());
+  CheckLargeMiss(ContentHashResult::kPrefixMismatch);
 }
 
 IN_PROC_BROWSER_TEST_F(ContentHashFrameOnlyTest, PrefixHitStillBlocks) {
@@ -372,6 +380,53 @@ IN_PROC_BROWSER_TEST_F(ContentHashFrameOnlyTest, WorkersSkippedByDefault) {
   ASSERT_EQ("listed", RegisterServiceWorker(kListedServiceWorkerPath));
   EXPECT_EQ("unchanged", UpdateServiceWorker(kListedServiceWorkerPath));
   ExpectWorkerResult(std::nullopt);
+}
+
+class ContentHashDeliveryTest : public ContentHashPrefixTestBase {
+ public:
+  ContentHashDeliveryTest() {
+    feature_list_.InitAndEnableFeatureWithParameters(
+        brave_shields::features::kBraveAdblockContentHashBlocking,
+        {{"measure_delivery", "true"},
+         {"prefill", "true"},
+         {"network_queue", "true"}});
+  }
+
+ private:
+  base::test::ScopedFeatureList feature_list_;
+};
+
+IN_PROC_BROWSER_TEST_F(ContentHashDeliveryTest, StreamedMissPreservesAllBytes) {
+  ASSERT_NO_FATAL_FAILURE(LoadVerifiedFixture());
+  CheckLargeMiss(ContentHashResult::kPrefixMismatch);
+}
+
+IN_PROC_BROWSER_TEST_F(ContentHashDeliveryTest, FullBufferPreservesAllBytes) {
+  // Hold a same-size miss to EOF. The approved body exceeds pipe capacity.
+  LoadContentHashList({{LargeScript('a'), kCanonicalPath}});
+  CheckLargeMiss(ContentHashResult::kAllowed);
+}
+
+IN_PROC_BROWSER_TEST_F(ContentHashDeliveryTest, BlockSendsNoOriginal) {
+  UpdateAdBlockInstanceWithRules(base::StrCat({kCanonicalPath, "$script"}));
+  ASSERT_NO_FATAL_FAILURE(LoadVerifiedFixture());
+  NavigateToURL(PageURL());
+  EXPECT_EQ("error", LoadScript("b.com", "/prefix-hit.js"));
+  EXPECT_EQ("undefined",
+            content::EvalJs(web_contents(), "typeof window.carbResult"));
+  ExpectContentHashResult(ContentHashResult::kBlocked);
+}
+
+IN_PROC_BROWSER_TEST_F(ContentHashDeliveryTest, ReplacementSendsOnlyStub) {
+  UpdateAdBlockResources(base::StrCat(
+      {R"([{"name":"carb-stub.js","aliases":[],"kind":{"mime":"application/javascript"},"content":")",
+       base::Base64Encode(kStubScript), R"("}])"}));
+  UpdateAdBlockInstanceWithRules(
+      base::StrCat({kCanonicalPath, "$script,redirect=carb-stub.js"}));
+  ASSERT_NO_FATAL_FAILURE(LoadVerifiedFixture());
+  NavigateToURL(PageURL());
+  EXPECT_EQ("stub", LoadScript("b.com", "/prefix-hit.js"));
+  ExpectContentHashResult(ContentHashResult::kReplaced);
 }
 
 // Exercise the original POC behavior with worker handling explicitly enabled.
