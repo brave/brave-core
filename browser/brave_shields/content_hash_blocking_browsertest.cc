@@ -464,6 +464,36 @@ IN_PROC_BROWSER_TEST_F(ContentHashWidePipeTest, BlockStillSuppressesOriginal) {
   ExpectContentHashResult(ContentHashResult::kBlocked);
 }
 
+class ContentHashSelectivePipeTest : public ContentHashPrefixTestBase {
+ public:
+  ContentHashSelectivePipeTest() {
+    feature_list_.InitAndEnableFeatureWithParameters(
+        brave_shields::features::kBraveAdblockContentHashBlocking,
+        {{"measure_delivery", "true"},
+         {"prefill", "true"},
+         {"selective", "true"}});
+  }
+
+ private:
+  base::test::ScopedFeatureList feature_list_;
+};
+
+IN_PROC_BROWSER_TEST_F(ContentHashSelectivePipeTest, PreservesStreamedMiss) {
+  ASSERT_NO_FATAL_FAILURE(LoadVerifiedFixture());
+  CheckLargeMiss(ContentHashResult::kPrefixMismatch, "/large-relay.js",
+                 1200000);
+}
+
+IN_PROC_BROWSER_TEST_F(ContentHashSelectivePipeTest, StillChecksLargeHit) {
+  UpdateAdBlockInstanceWithRules(base::StrCat({kCanonicalPath, "$script"}));
+  ASSERT_NO_FATAL_FAILURE(LoadVerifiedFixture());
+  NavigateToURL(PageURL());
+  EXPECT_EQ("error", LoadScript("b.com", "/prefix-hit.js"));
+  EXPECT_EQ("undefined",
+            content::EvalJs(web_contents(), "typeof window.carbResult"));
+  ExpectContentHashResult(ContentHashResult::kBlocked);
+}
+
 // Exercise the original POC behavior with worker handling explicitly enabled.
 class ContentHashBlockingTest : public ContentHashBlockingTestBase {
  private:

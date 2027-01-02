@@ -9,6 +9,7 @@
 #include <string_view>
 
 #include "base/functional/callback_helpers.h"
+#include "brave/components/body_sniffer/body_sniffer_throttle.h"
 #include "services/network/public/mojom/url_response_head.mojom.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
@@ -53,6 +54,19 @@ TEST_F(ContentHashBodyHandlerTest, OversizeStillReleasesBeforeCompletion) {
 TEST_F(ContentHashBodyHandlerTest, EmptyBypassesTransform) {
   EXPECT_EQ(Action::kComplete, handler_.OnBodyUpdated("", true));
   EXPECT_FALSE(handler_.IsTransformer());
+}
+
+TEST_F(ContentHashBodyHandlerTest, PipeUpgradeBudgetOnlyChargesLargeResponses) {
+  body_sniffer::PipeUpgradeBudget budget;
+  using Result = body_sniffer::PipeUpgradeBudget::Result;
+  for (int i = 0; i < 16; ++i) {
+    EXPECT_EQ(Result::kSmallOrUnknown, budget.Request(0));
+    EXPECT_EQ(Result::kSmallOrUnknown, budget.Request(65536));
+    EXPECT_EQ(Result::kUpgrade, budget.Request(65537));
+  }
+  EXPECT_EQ(Result::kExhausted, budget.Request(1000000));
+  EXPECT_EQ(Result::kSmallOrUnknown, budget.Request(42));
+  EXPECT_EQ(Result::kExhausted, budget.Request(65537));
 }
 
 TEST_F(ContentHashBodyHandlerTest, SplitPrefixMissStopsHoldingAt64) {

@@ -6,6 +6,8 @@
 #ifndef BRAVE_COMPONENTS_BODY_SNIFFER_BODY_SNIFFER_THROTTLE_H_
 #define BRAVE_COMPONENTS_BODY_SNIFFER_BODY_SNIFFER_THROTTLE_H_
 
+#include <atomic>
+#include <cstdint>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -20,6 +22,30 @@ namespace body_sniffer {
 class BodySnifferURLLoader;
 class BodyHandler;
 class BodyProducer;
+
+// Experimental per-renderer limit. Consumers may retain the pipe past relay
+// completion, so do not return a credit when the producer closes.
+class PipeUpgradeBudget {
+ public:
+  enum class Result { kSmallOrUnknown = 0, kUpgrade = 1, kExhausted = 2 };
+
+  Result Request(uint64_t length_hint) {
+    if (length_hint <= 64 * 1024) {
+      return Result::kSmallOrUnknown;
+    }
+    int remaining = remaining_.load();
+    while (remaining > 0) {
+      if (remaining_.compare_exchange_weak(remaining, remaining - 1)) {
+        return Result::kUpgrade;
+      }
+    }
+    return Result::kExhausted;
+  }
+
+ private:
+  // 16 x (256 - 64) KiB = 3 MiB of extra capacity per renderer lifetime.
+  std::atomic<int> remaining_{16};
+};
 
 // Base throttle used for implementing sniffing functionality
 class BodySnifferThrottle final : public blink::URLLoaderThrottle {
@@ -41,6 +67,7 @@ class BodySnifferThrottle final : public blink::URLLoaderThrottle {
     bool prefill;
     bool network_queue;
     int pipe_kib = 0;
+    bool selective = false;
   };
   void SetDeliveryOptions(DeliveryOptions options) { delivery_ = options; }
 

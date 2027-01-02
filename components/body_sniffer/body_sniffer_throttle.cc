@@ -7,6 +7,8 @@
 
 #include <utility>
 
+#include "base/byte_size.h"
+#include "base/logging.h"
 #include "brave/components/body_sniffer/body_sniffer_url_loader.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
@@ -109,11 +111,22 @@ void BodySnifferThrottle::WillProcessResponse(
   BodySnifferURLLoader* url_loader = nullptr;
   mojo::ScopedDataPipeConsumerHandle body;
 
+  int pipe_kib = delivery_ ? delivery_->pipe_kib : 0;
+  if (delivery_ && delivery_->selective) {
+    // Content-Length can describe encoded bytes and may be wrong. It only
+    // affects output pipe capacity, never eligibility or the verdict.
+    static PipeUpgradeBudget budget;
+    const auto length = response_head->headers
+                            ? response_head->headers->GetContentLength()
+                            : std::nullopt;
+    const auto choice = budget.Request(length ? length->InBytes() : 0u);
+    pipe_kib = choice == PipeUpgradeBudget::Result::kUpgrade ? 256 : 0;
+    VLOG(1) << "BodyCapacity: result=" << static_cast<int>(choice);
+  }
   std::tie(new_remote, new_receiver, url_loader, body) =
-      BodySnifferURLLoader::CreateLoader(weak_factory_.GetWeakPtr(),
-                                         response_head->Clone(),
-                                         std::move(handler), task_runner_,
-                                         delivery_ ? delivery_->pipe_kib : 0);
+      BodySnifferURLLoader::CreateLoader(
+          weak_factory_.GetWeakPtr(), response_head->Clone(),
+          std::move(handler), task_runner_, pipe_kib);
   if (!body) {
     CancelWithError(net::ERR_INSUFFICIENT_RESOURCES);
     return;
