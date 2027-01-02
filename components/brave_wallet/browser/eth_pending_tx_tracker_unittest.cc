@@ -87,6 +87,9 @@ class EthPendingTxTrackerUnitTest : public testing::Test {
         MakeAccountId(mojom::CoinType::ETH, mojom::KeyringId::kDefault,
                       mojom::AccountKind::kDerived,
                       "0x2f015c60e0be116b1f0cd534704db9c92118fb6b"));
+    eth_account_id_hardware_ = account_resolver_delegate_->RegisterAccount(
+        MakeAccountId(mojom::CoinType::ETH, mojom::KeyringId::kDefault,
+                      mojom::AccountKind::kHardware, eth_account_id_->address));
 
     network_manager_ = std::make_unique<NetworkManager>(GetPrefs());
     json_rpc_service_ = std::make_unique<JsonRpcService>(
@@ -162,6 +165,7 @@ class EthPendingTxTrackerUnitTest : public testing::Test {
   std::unique_ptr<EthTxStateManager> tx_state_manager_;
   mojom::AccountIdPtr eth_account_id_;
   mojom::AccountIdPtr eth_account_id_other_;
+  mojom::AccountIdPtr eth_account_id_hardware_;
   int receipt_requests_ = 0;
   int nonce_requests_ = 0;
 };
@@ -200,6 +204,51 @@ TEST_F(EthPendingTxTrackerUnitTest, DropsPendingTxWhenNonceTaken) {
   ASSERT_NE(tx_state_manager_->GetTx("sepolia_pending"), nullptr);
   EXPECT_EQ(tx_state_manager_->GetTx("sepolia_pending")->status(),
             mojom::TransactionStatus::Submitted);
+}
+
+TEST_F(EthPendingTxTrackerUnitTest, KeepsPendingTxWhenOtherAccountUsedNonce) {
+  EthNonceTracker nonce_tracker(tx_state_manager_.get(), json_rpc_service());
+  EthPendingTxTracker pending_tx_tracker(tx_state_manager_.get(),
+                                         json_rpc_service(), &nonce_tracker);
+
+  EthTxMeta meta(eth_account_id_other_, std::make_unique<EthTransaction>());
+  meta.set_chain_id(mojom::kMainnetChainId);
+  meta.tx()->set_nonce(uint256_t(123));
+  meta.set_id("other_account_confirmed");
+  meta.set_status(mojom::TransactionStatus::Confirmed);
+  ASSERT_TRUE(tx_state_manager_->AddOrUpdateTx(meta));
+  AddSubmittedTx("pending", 123);
+
+  // Nonces are counted per account, so a confirmed tx from another account does
+  // not take the nonce.
+  std::set<std::string> pending_chain_ids;
+  EXPECT_TRUE(pending_tx_tracker.UpdatePendingTransactions(
+      mojom::kMainnetChainId, &pending_chain_ids));
+  EXPECT_EQ(pending_chain_ids, std::set<std::string>{mojom::kMainnetChainId});
+  ASSERT_NE(tx_state_manager_->GetTx("pending"), nullptr);
+  EXPECT_EQ(tx_state_manager_->GetTx("pending")->status(),
+            mojom::TransactionStatus::Submitted);
+}
+
+TEST_F(EthPendingTxTrackerUnitTest, DropsPendingTxWhenSameAddressUsedNonce) {
+  EthNonceTracker nonce_tracker(tx_state_manager_.get(), json_rpc_service());
+  EthPendingTxTracker pending_tx_tracker(tx_state_manager_.get(),
+                                         json_rpc_service(), &nonce_tracker);
+
+  EthTxMeta meta(eth_account_id_hardware_, std::make_unique<EthTransaction>());
+  meta.set_chain_id(mojom::kMainnetChainId);
+  meta.tx()->set_nonce(uint256_t(123));
+  meta.set_id("hardware_account_confirmed");
+  meta.set_status(mojom::TransactionStatus::Confirmed);
+  ASSERT_TRUE(tx_state_manager_->AddOrUpdateTx(meta));
+  AddSubmittedTx("pending", 123);
+
+  // A hardware account can have the same address as another account.
+  std::set<std::string> pending_chain_ids;
+  EXPECT_TRUE(pending_tx_tracker.UpdatePendingTransactions(
+      mojom::kMainnetChainId, &pending_chain_ids));
+  EXPECT_TRUE(pending_chain_ids.empty());
+  EXPECT_EQ(tx_state_manager_->GetTx("pending"), nullptr);
 }
 
 TEST_F(EthPendingTxTrackerUnitTest, DropsFailedTxBelowNetworkNonce) {
