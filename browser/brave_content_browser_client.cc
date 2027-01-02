@@ -1052,7 +1052,8 @@ BraveContentBrowserClient::WorkerGetBraveShieldSettings(
       farbling_level, farbling_token, std::vector<std::string>(),
       brave_shields::IsReduceLanguageEnabledForProfile(pref_service),
       IsJsBlockingEnforced(browser_context, url),
-      brave_user_agent::ShouldHideBraveBrand(url));
+      brave_user_agent::ShouldHideBraveBrand(url),
+      /*content_hash_blocking_enabled=*/false);
 }
 
 #if BUILDFLAG(ENABLE_LOCAL_AI)
