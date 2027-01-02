@@ -23,6 +23,9 @@ BASE_FEATURE(kBraveAdblockCnameUncloaking, base::FEATURE_ENABLED_BY_DEFAULT);
 // renamed or proxied copies of known trackers can be blocked or replaced.
 BASE_FEATURE(kBraveAdblockContentHashBlocking,
              base::FEATURE_DISABLED_BY_DEFAULT);
+// Also requires CARB. Replacing a service worker can persist across restarts.
+BASE_FEATURE(kBraveAdblockContentHashWorkers,
+             base::FEATURE_DISABLED_BY_DEFAULT);
 // When enabled, Brave will apply HTML element collapsing to all images and
 // iframes that initiate a blocked network request.
 BASE_FEATURE(kBraveAdblockCollapseBlockedElements,

@@ -30,6 +30,7 @@
 #include "brave/browser/brave_shields/brave_shields_settings_service_factory.h"
 #include "brave/browser/brave_shields/brave_shields_web_contents_observer.h"
 #include "brave/browser/brave_shields/content_hash_checker_impl.h"
+#include "brave/browser/brave_shields/content_hash_worker_throttle.h"
 #include "brave/browser/brave_stats/first_run_util.h"
 #include "brave/browser/cosmetic_filters/cosmetic_filters_tab_helper.h"
 #include "brave/browser/debounce/debounce_service_factory.h"
@@ -1330,6 +1331,12 @@ BraveContentBrowserClient::CreateURLLoaderThrottles(
     result.push_back(std::move(throttle));
   }
 #endif  // BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+
+  // CARB also checks worker scripts without a WebContents.
+  if (auto throttle = brave_shields::MaybeCreateContentHashWorkerThrottle(
+          request, browser_context)) {
+    result.push_back(std::move(throttle));
+  }
 
   content::WebContents* contents = wc_getter.Run();
 

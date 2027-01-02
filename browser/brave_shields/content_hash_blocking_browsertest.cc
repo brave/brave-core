@@ -49,7 +49,25 @@ constexpr char kListedScript[] = "window.carbResult = 'original';";
 constexpr char kUnlistedScript[] = "window.carbResult = 'unlisted';";
 constexpr char kStubScript[] = "window.carbResult = 'stub';";
 
+// Worker main scripts. Each body's side effect names itself; listed and
+// unlisted bodies have the same size, so unlisted ones are hashed too.
+constexpr char kListedServiceWorkerPath[] = "/sw_listed.js";
+constexpr char kUnlistedServiceWorkerPath[] = "/sw_unlisted.js";
+// Like server-side GTM's first-party service worker.
+constexpr char kSgtmServiceWorkerPath[] = "/_/service_worker/6150/sw.js";
+constexpr char kSgtmCanonicalPath[] = "/service_worker/6al0/sw.js";
+constexpr char kListedServiceWorker[] =
+    "self.oninstall = e => e.waitUntil(caches.open('listed'));";
+constexpr char kUnlistedServiceWorker[] =
+    "self.oninstall = e => e.waitUntil(caches.open('unlist'));";
+constexpr char kStubServiceWorker[] =
+    "self.oninstall = e => e.waitUntil(caches.open('stub'));";
+constexpr char kListedWorkerPath[] = "/worker_listed.js";
+constexpr char kListedWorker[] = "postMessage('original');";
+
 constexpr char kResultHistogram[] = "Brave.Shields.ContentHash.Result";
+constexpr char kWorkerResultHistogram[] =
+    "Brave.Shields.ContentHash.Worker.Result";
 
 // Mirrors ContentHashResult in content_hash_body_handler.cc.
 enum class ContentHashResult {
@@ -68,6 +86,62 @@ constexpr char kLoadScript[] = R"(
     document.head.appendChild(script);
   }))";
 
+// Resolves to the names of the caches the worker's install created, "none" if
+// it created none, or "error" if registration failed.
+constexpr char kRegisterServiceWorker[] = R"(
+  (async () => {
+    let reg;
+    try {
+      reg = await navigator.serviceWorker.register($1);
+    } catch (e) {
+      return 'error';
+    }
+    const worker = reg.installing || reg.waiting || reg.active;
+    await new Promise(resolve => {
+      const check = () => {
+        if (worker.state === 'activated' || worker.state === 'redundant') {
+          resolve();
+        }
+      };
+      worker.addEventListener('statechange', check);
+      check();
+    });
+    return (await caches.keys()).sort().join(',') || 'none';
+  })())";
+
+// Clears caches, updates the registration for $1 and resolves like
+// kRegisterServiceWorker, or "unchanged" if the update found the same script.
+constexpr char kUpdateServiceWorker[] = R"(
+  (async () => {
+    for (const key of await caches.keys()) {
+      await caches.delete(key);
+    }
+    const reg = await navigator.serviceWorker.getRegistration($1);
+    await reg.update();
+    const worker = reg.installing || reg.waiting;
+    if (!worker) {
+      return 'unchanged';
+    }
+    await new Promise(resolve => {
+      const check = () => {
+        if (worker.state === 'activated' || worker.state === 'redundant') {
+          resolve();
+        }
+      };
+      worker.addEventListener('statechange', check);
+      check();
+    });
+    return (await caches.keys()).sort().join(',') || 'none';
+  })())";
+
+// Resolves to the worker's first message, or "error" if it failed to load.
+constexpr char kStartWorker[] = R"(
+  new Promise(resolve => {
+    const worker = new Worker($1);
+    worker.onmessage = e => resolve(e.data);
+    worker.onerror = () => resolve('error');
+  }))";
+
 std::unique_ptr<net::test_server::HttpResponse> HandleScriptRequest(
     const net::test_server::HttpRequest& request) {
   const GURL url = request.GetURL();
@@ -77,6 +151,13 @@ std::unique_ptr<net::test_server::HttpResponse> HandleScriptRequest(
     body = kListedScript;
   } else if (path == kUnlistedScriptPath) {
     body = kUnlistedScript;
+  } else if (path == kListedServiceWorkerPath ||
+             path == kSgtmServiceWorkerPath) {
+    body = kListedServiceWorker;
+  } else if (path == kUnlistedServiceWorkerPath) {
+    body = kUnlistedServiceWorker;
+  } else if (path == kListedWorkerPath) {
+    body = kListedWorker;
   } else {
     return nullptr;
   }
@@ -93,6 +174,8 @@ class ContentHashBlockingTestBase : public AdBlockServiceTest {
   void SetUpOnMainThread() override {
     // Must be registered before the base class starts the server.
     embedded_test_server()->RegisterRequestHandler(
+        base::BindRepeating(&HandleScriptRequest));
+    https_server_.RegisterRequestHandler(
         base::BindRepeating(&HandleScriptRequest));
     AdBlockServiceTest::SetUpOnMainThread();
     // The base fixture defaults to aggressive; standard is the product default.
@@ -126,6 +209,37 @@ class ContentHashBlockingTestBase : public AdBlockServiceTest {
     brave_shields::ContentHashList::GetInstance()->Load(list);
   }
 
+  void LoadWorkerContentHashList() {
+    LoadContentHashList({{kListedServiceWorker, kCanonicalPath},
+                         {kListedWorker, kCanonicalPath}});
+  }
+
+  GURL HttpsPageURL() { return https_server_.GetURL("a.com", "/simple.html"); }
+
+  content::EvalJsResult RegisterServiceWorker(std::string_view path) {
+    return content::EvalJs(web_contents(),
+                           content::JsReplace(kRegisterServiceWorker, path));
+  }
+
+  content::EvalJsResult UpdateServiceWorker(std::string_view path) {
+    return content::EvalJs(web_contents(),
+                           content::JsReplace(kUpdateServiceWorker, path));
+  }
+
+  content::EvalJsResult StartWorker(std::string_view path) {
+    return content::EvalJs(web_contents(),
+                           content::JsReplace(kStartWorker, path));
+  }
+
+  // Worker results are recorded in the browser process.
+  void ExpectWorkerResult(std::optional<ContentHashResult> result) {
+    if (!result) {
+      histogram_tester_.ExpectTotalCount(kWorkerResultHistogram, 0);
+      return;
+    }
+    histogram_tester_.ExpectUniqueSample(kWorkerResultHistogram, *result, 1);
+  }
+
   GURL PageURL() {
     return embedded_test_server()->GetURL("a.com", "/simple.html");
   }
@@ -155,10 +269,34 @@ class ContentHashBlockingTestBase : public AdBlockServiceTest {
   }
 };
 
-class ContentHashBlockingTest : public ContentHashBlockingTestBase {
+class ContentHashFrameOnlyTest : public ContentHashBlockingTestBase {
  private:
   base::test::ScopedFeatureList feature_list_{
       brave_shields::features::kBraveAdblockContentHashBlocking};
+};
+
+IN_PROC_BROWSER_TEST_F(ContentHashFrameOnlyTest, WorkersSkippedByDefault) {
+  UpdateAdBlockInstanceWithRules(base::StrCat({kCanonicalPath, "$script"}));
+  LoadContentHashList({{kListedScript, kCanonicalPath},
+                       {kListedServiceWorker, kCanonicalPath},
+                       {kListedWorker, kCanonicalPath}});
+  NavigateToURL(HttpsPageURL());
+
+  const auto load_script = content::JsReplace(kLoadScript, kListedScriptPath);
+  EXPECT_EQ("error", content::EvalJs(web_contents(), load_script));
+  ExpectContentHashResult(ContentHashResult::kBlocked);
+  EXPECT_EQ("original", StartWorker(kListedWorkerPath));
+  ASSERT_EQ("listed", RegisterServiceWorker(kListedServiceWorkerPath));
+  EXPECT_EQ("unchanged", UpdateServiceWorker(kListedServiceWorkerPath));
+  ExpectWorkerResult(std::nullopt);
+}
+
+// Exercise the original POC behavior with worker handling explicitly enabled.
+class ContentHashBlockingTest : public ContentHashBlockingTestBase {
+ private:
+  base::test::ScopedFeatureList feature_list_{
+      {brave_shields::features::kBraveAdblockContentHashBlocking,
+       brave_shields::features::kBraveAdblockContentHashWorkers}};
 };
 
 IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest, ReplacedByRedirectRule) {
@@ -305,11 +443,85 @@ IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest,
   ExpectContentHashResult(ContentHashResult::kReplaced);
 }
 
+// A listed service worker is replaced with a no-op rather than blocked, so the
+// registration succeeds but the original never runs.
+IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest, ServiceWorkerReplacedWithNoOp) {
+  UpdateAdBlockInstanceWithRules(base::StrCat({kCanonicalPath, "$script"}));
+  LoadWorkerContentHashList();
+  NavigateToURL(HttpsPageURL());
+
+  EXPECT_EQ("none", RegisterServiceWorker(kListedServiceWorkerPath));
+  // No frame to attribute it to.
+  EXPECT_EQ(0ULL, AdsBlocked());
+  ExpectWorkerResult(ContentHashResult::kReplaced);
+}
+
+IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest,
+                       ServiceWorkerReplacedByRedirectRule) {
+  UpdateAdBlockResources(
+      base::StrCat({R"([{"name": "carb-sw-stub.js", "aliases": [],
+            "kind": {"mime": "application/javascript"}, "content": ")",
+                    base::Base64Encode(kStubServiceWorker), R"("}])"}));
+  UpdateAdBlockInstanceWithRules(
+      base::StrCat({kCanonicalPath, "$script,redirect=carb-sw-stub.js"}));
+  LoadWorkerContentHashList();
+  NavigateToURL(HttpsPageURL());
+
+  EXPECT_EQ("stub", RegisterServiceWorker(kListedServiceWorkerPath));
+  ExpectWorkerResult(ContentHashResult::kReplaced);
+}
+
+IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest, UnlistedServiceWorkerRuns) {
+  UpdateAdBlockInstanceWithRules(base::StrCat({kCanonicalPath, "$script"}));
+  LoadWorkerContentHashList();
+  NavigateToURL(HttpsPageURL());
+
+  EXPECT_EQ("unlist", RegisterServiceWorker(kUnlistedServiceWorkerPath));
+  // Held and checked, not skipped.
+  ExpectWorkerResult(ContentHashResult::kAllowed);
+}
+
+// Server-side GTM serves its service worker from the site's own host.
+IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest, SgtmServiceWorkerReplaced) {
+  UpdateAdBlockInstanceWithRules(base::StrCat({kSgtmCanonicalPath, "$script"}));
+  LoadContentHashList({{kListedServiceWorker, kSgtmCanonicalPath}});
+  NavigateToURL(HttpsPageURL());
+
+  EXPECT_EQ("none", RegisterServiceWorker(kSgtmServiceWorkerPath));
+  ExpectWorkerResult(ContentHashResult::kReplaced);
+}
+
+// An installed tracker worker is neutralized on its next update.
+IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest,
+                       InstalledServiceWorkerReplacedOnUpdate) {
+  UpdateAdBlockInstanceWithRules(base::StrCat({kCanonicalPath, "$script"}));
+  NavigateToURL(HttpsPageURL());
+  // No list yet, so the original installs.
+  ASSERT_EQ("listed", RegisterServiceWorker(kListedServiceWorkerPath));
+  ExpectWorkerResult(std::nullopt);
+
+  LoadWorkerContentHashList();
+  // The server still sends the original; a new version means the browser
+  // stored different bytes, and no cache means the original didn't run.
+  EXPECT_EQ("none", UpdateServiceWorker(kListedServiceWorkerPath));
+  ExpectWorkerResult(ContentHashResult::kReplaced);
+}
+
+IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest, DedicatedWorkerBlocked) {
+  UpdateAdBlockInstanceWithRules(base::StrCat({kCanonicalPath, "$script"}));
+  LoadWorkerContentHashList();
+  NavigateToURL(HttpsPageURL());
+
+  EXPECT_EQ("error", StartWorker(kListedWorkerPath));
+  ExpectWorkerResult(ContentHashResult::kBlocked);
+}
+
 class ContentHashBlockingDisabledTest : public ContentHashBlockingTestBase {
  public:
   ContentHashBlockingDisabledTest() {
-    feature_list_.InitAndDisableFeature(
-        brave_shields::features::kBraveAdblockContentHashBlocking);
+    feature_list_.InitWithFeatures(
+        {brave_shields::features::kBraveAdblockContentHashWorkers},
+        {brave_shields::features::kBraveAdblockContentHashBlocking});
   }
 
  private:
@@ -324,4 +536,14 @@ IN_PROC_BROWSER_TEST_F(ContentHashBlockingDisabledTest, ListedScriptRuns) {
   EXPECT_EQ("original", LoadScript("b.com", kListedScriptPath));
   EXPECT_EQ(0ULL, AdsBlocked());
   ExpectContentHashResult(std::nullopt);
+}
+
+IN_PROC_BROWSER_TEST_F(ContentHashBlockingDisabledTest, WorkersRequireParent) {
+  UpdateAdBlockInstanceWithRules(base::StrCat({kCanonicalPath, "$script"}));
+  LoadWorkerContentHashList();
+  NavigateToURL(HttpsPageURL());
+
+  EXPECT_EQ("original", StartWorker(kListedWorkerPath));
+  EXPECT_EQ("listed", RegisterServiceWorker(kListedServiceWorkerPath));
+  ExpectWorkerResult(std::nullopt);
 }

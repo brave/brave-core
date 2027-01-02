@@ -15,6 +15,7 @@ source_set("brave_shields") {
     "brave_shields_tab_helper.h",
     "brave_shields_web_contents_observer.h",
     "content_hash_checker_impl.h",
+    "content_hash_worker_throttle.h",
     "filter_list_service_factory.h",
   ]
 
@@ -46,6 +47,7 @@ source_set("brave_shields_impl") {
     "brave_shields_tab_helper.cc",
     "brave_shields_web_contents_observer.cc",
     "content_hash_checker_impl.cc",
+    "content_hash_worker_throttle.cc",
     "filter_list_service_factory.cc",
   ]
 
@@ -54,8 +56,10 @@ source_set("brave_shields_impl") {
   deps = [
     "//base:i18n",
     "//brave/browser:browser_process",
+    "//brave/components/body_sniffer",
     "//brave/components/brave_perf_predictor/browser",
     "//brave/components/brave_shields/content/browser",
+    "//brave/components/brave_shields/content/common",
     "//brave/components/brave_shields/core/browser",
     "//brave/components/brave_shields/core/common",
     "//brave/components/brave_shields/core/common:mojom",
