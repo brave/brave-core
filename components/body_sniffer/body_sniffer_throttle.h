@@ -36,8 +36,13 @@ class BodySnifferThrottle final : public blink::URLLoaderThrottle {
   void AddHandler(std::unique_ptr<BodyHandler> handler);
 
   void Cancel();
+  // Lets a handler fail the request with a specific error, e.g. from an async
+  // Transform().
+  void CancelWithError(int error_code);
 
   void Resume();
+
+  base::WeakPtr<BodySnifferThrottle> GetWeakPtr();
 
  private:
   void WillStartRequest(network::ResourceRequest* request,

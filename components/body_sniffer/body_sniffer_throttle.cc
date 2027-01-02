@@ -131,11 +131,19 @@ void BodySnifferThrottle::InterceptAndStartLoader(
 }
 
 void BodySnifferThrottle::Cancel() {
-  delegate_->CancelWithError(net::ERR_ABORTED);
+  CancelWithError(net::ERR_ABORTED);
+}
+
+void BodySnifferThrottle::CancelWithError(int error_code) {
+  delegate_->CancelWithError(error_code);
 }
 
 void BodySnifferThrottle::Resume() {
   delegate_->Resume();
+}
+
+base::WeakPtr<BodySnifferThrottle> BodySnifferThrottle::GetWeakPtr() {
+  return weak_factory_.GetWeakPtr();
 }
 
 }  // namespace body_sniffer
