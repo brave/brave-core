@@ -1,0 +1,133 @@
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+#include "brave/components/brave_shields/core/browser/content_hash_list.h"
+
+#include "base/scoped_observation.h"
+#include "base/strings/strcat.h"
+#include "crypto/hash.h"
+#include "testing/gtest/include/gtest/gtest.h"
+
+namespace brave_shields {
+
+namespace {
+
+// SHA-256 of "a" and "b".
+constexpr char kHashA[] =
+    "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb";
+constexpr char kHashB[] =
+    "3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d";
+
+class CountingObserver : public ContentHashList::Observer {
+ public:
+  void OnContentHashListUpdated() override { ++count; }
+  int count = 0;
+};
+
+}  // namespace
+
+class ContentHashListTest : public testing::Test {
+ protected:
+  void TearDown() override { list()->Load(""); }
+  ContentHashList* list() { return ContentHashList::GetInstance(); }
+};
+
+TEST_F(ContentHashListTest, ParsesEntriesAndMaxSize) {
+  list()->Load(base::StrCat({"# comment\n", kHashA, ",1,/fp/a.js\n", kHashB,
+                             ",4096,/fingerprint2.min.js\n"}));
+
+  const auto* a = list()->Find(crypto::hash::Sha256("a"));
+  ASSERT_TRUE(a);
+  EXPECT_EQ(1u, a->size);
+  EXPECT_EQ("/fp/a.js", a->canonical_path);
+
+  const auto* b = list()->Find(crypto::hash::Sha256("b"));
+  ASSERT_TRUE(b);
+  EXPECT_EQ("/fingerprint2.min.js", b->canonical_path);
+
+  EXPECT_EQ(4096u, list()->max_size());
+  EXPECT_FALSE(list()->Find(crypto::hash::Sha256("c")));
+}
+
+TEST_F(ContentHashListTest, SkipsMalformedLines) {
+  list()->Load(base::StrCat({
+      "nothex,1,/a.js\n",  // bad hash
+      kHashA,
+      ",0,/a.js\n",  // zero size
+      kHashA,
+      ",abc,/a.js\n",  // bad size
+      kHashA,
+      ",1,a.js\n",  // path not absolute
+      kHashA,
+      ",1\n",  // missing field
+      kHashB,
+      ",7,/b.js\n",  // valid
+  }));
+  EXPECT_FALSE(list()->Find(crypto::hash::Sha256("a")));
+  EXPECT_TRUE(list()->Find(crypto::hash::Sha256("b")));
+  EXPECT_EQ(7u, list()->max_size());
+}
+
+TEST_F(ContentHashListTest, ParsesHostAndPath) {
+  list()->Load(
+      base::StrCat({kHashA, ",1,www.google-analytics.com/analytics.js\n",
+                    kHashB, ",1,/analytics.js\n"}));
+
+  const auto* a = list()->Find(crypto::hash::Sha256("a"));
+  ASSERT_TRUE(a);
+  EXPECT_EQ("www.google-analytics.com", a->canonical_host);
+  EXPECT_EQ("/analytics.js", a->canonical_path);
+
+  // Path-only, as before.
+  const auto* b = list()->Find(crypto::hash::Sha256("b"));
+  ASSERT_TRUE(b);
+  EXPECT_EQ("", b->canonical_host);
+  EXPECT_EQ("/analytics.js", b->canonical_path);
+}
+
+TEST_F(ContentHashListTest, RejectsInvalidHosts) {
+  for (const char* canonical : {
+           "a.com",              // no path
+           "a.com:8080/a.js",    // port
+           "[::1]/a.js",         // ':'
+           "user@a.com/a.js",    // credentials
+           "a b.com/a.js",       // whitespace
+           "a\tb.com/a.js",      // whitespace
+           "A.com/a.js",         // canonicalizes to a.com
+           "a%2Ecom/a.js",       // canonicalizes to a.com
+           "b\xC3\xBC.de/a.js",  // canonicalizes to punycode
+           "a.com?x/a.js",       // GURL host is a.com
+           "a.com#x/a.js",       // GURL host is a.com
+           "a.com\\x/a.js",      // GURL host is a.com
+           "a<b.com/a.js",       // invalid host
+       }) {
+    SCOPED_TRACE(canonical);
+    list()->Load(base::StrCat({kHashA, ",1,", canonical, "\n"}));
+    EXPECT_FALSE(list()->Find(crypto::hash::Sha256("a")));
+  }
+}
+
+TEST_F(ContentHashListTest, RejectsWrongLengthHash) {
+  list()->Load(base::StrCat({kHashA, ",1,/a.js\n"}));
+  const auto hash = crypto::hash::Sha256("a");
+  EXPECT_FALSE(list()->Find(base::span(hash).first(16u)));
+}
+
+TEST_F(ContentHashListTest, NotifiesObserversAndClears) {
+  CountingObserver observer;
+  base::ScopedObservation<ContentHashList, ContentHashList::Observer>
+      observation(&observer);
+  observation.Observe(list());
+
+  list()->Load(base::StrCat({kHashA, ",1,/a.js\n"}));
+  EXPECT_EQ(1, observer.count);
+
+  list()->Load("");
+  EXPECT_EQ(2, observer.count);
+  EXPECT_EQ(0u, list()->max_size());
+  EXPECT_FALSE(list()->Find(crypto::hash::Sha256("a")));
+}
+
+}  // namespace brave_shields
