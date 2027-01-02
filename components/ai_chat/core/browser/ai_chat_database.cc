@@ -99,16 +99,34 @@ void BindModifiedTime(sql::Statement& statement, int index, base::Time time) {
 }
 
 // Reads the result of a query for one row's modified_time. Returns nullopt
-// when the query fails, and the null time when there is no such row.
-std::optional<base::Time> ReadModifiedTime(sql::Statement& statement) {
+// when the query fails.
+std::optional<AIChatDatabase::ModifiedTime> ReadModifiedTime(
+    sql::Statement& statement) {
   if (statement.Step()) {
     // A NULL column reads as 0, which is the null time.
-    return statement.ColumnTime(0);
+    return AIChatDatabase::ModifiedTime::ForRow(statement.ColumnTime(0));
   }
   if (!statement.Succeeded()) {
     return std::nullopt;
   }
-  return base::Time();
+  return AIChatDatabase::ModifiedTime::NoRow();
+}
+
+// Returns the latest modified_time of any conversation or entry row, the null
+// time when none has one, or nullopt when the read fails. The aggregate MAX()
+// skips NULLs.
+std::optional<base::Time> ReadLatestModifiedTime(sql::Database& db) {
+  static constexpr char kQuery[] =
+      "SELECT MAX(modified_time) FROM ("
+      " SELECT modified_time FROM conversation"
+      " UNION ALL SELECT modified_time FROM conversation_entry)";
+  sql::Statement statement(db.GetUniqueStatement(kQuery));
+  CHECK(statement.is_valid());
+  if (!statement.Step()) {
+    return std::nullopt;
+  }
+  // With no time stored, MAX() is NULL, which reads as 0, the null time.
+  return statement.ColumnTime(0);
 }
 
 bool MigrateFrom1To2(sql::Database* db) {
@@ -490,6 +508,18 @@ sql::InitStatus AIChatDatabase::InitInternal() {
     return sql::InitStatus::INIT_FAILURE;
   }
 
+  // Read on every init, including after a raze. If the read fails, local
+  // changes are stamped by the clock alone, so one made after a record from a
+  // device whose clock is ahead can lose to that record. That's no reason to
+  // fail to open the database.
+  std::optional<base::Time> latest_modified_time =
+      ReadLatestModifiedTime(GetDB());
+  if (!latest_modified_time) {
+    DVLOG(0) << "Failed to read the latest modified time: "
+             << GetDB().GetErrorMessage();
+  }
+  latest_modified_time_ = latest_modified_time.value_or(base::Time());
+
   return sql::InitStatus::INIT_OK;
 }
 
@@ -674,7 +704,8 @@ AIChatDatabase::GetConversationEntryUuids(std::string_view conversation_uuid) {
   return entry_uuids;
 }
 
-std::optional<base::Time> AIChatDatabase::GetConversationModifiedTime(
+std::optional<AIChatDatabase::ModifiedTime>
+AIChatDatabase::GetConversationModifiedTime(
     std::string_view conversation_uuid) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   if (!LazyInit()) {
@@ -682,15 +713,16 @@ std::optional<base::Time> AIChatDatabase::GetConversationModifiedTime(
   }
 
   static constexpr char kQuery[] =
-      "SELECT modified_time FROM conversation WHERE uuid=?";
+      "SELECT modified_time FROM conversation"
+      " WHERE uuid=? AND NOT is_sync_stub";
   sql::Statement statement(GetDB().GetCachedStatement(SQL_FROM_HERE, kQuery));
   CHECK(statement.is_valid());
   statement.BindString(0, conversation_uuid);
   return ReadModifiedTime(statement);
 }
 
-std::optional<base::Time> AIChatDatabase::GetEntryModifiedTime(
-    std::string_view conversation_entry_uuid) {
+std::optional<AIChatDatabase::ModifiedTime>
+AIChatDatabase::GetEntryModifiedTime(std::string_view conversation_entry_uuid) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   if (!LazyInit()) {
     return std::nullopt;
@@ -1067,7 +1099,7 @@ bool AIChatDatabase::AddConversation(mojom::ConversationPtr conversation,
   BindOptionalString(statement, 2, conversation->model_key);
   statement.BindInt64(3, conversation->total_tokens);
   statement.BindInt64(4, conversation->trimmed_tokens);
-  statement.BindTime(5, base::Time::Now());
+  statement.BindTime(5, NextModifiedTime());
 
   if (!statement.Run()) {
     DVLOG(0) << "Failed to execute 'conversation' insert statement: "
@@ -1144,7 +1176,7 @@ bool AIChatDatabase::AddOrUpdateAssociatedContent(
     existing_ids_set = existing_ids;
   }
 
-  const base::Time now = base::Time::Now();
+  const base::Time modified_time = NextModifiedTime();
   for (size_t i = 0; i < associated_content.size(); ++i) {
     auto& content = associated_content[i];
 
@@ -1220,8 +1252,8 @@ bool AIChatDatabase::AddOrUpdateAssociatedContent(
       return false;
     }
 
-    if (changed &&
-        !SetEntryModifiedTime(*content->conversation_turn_uuid, now)) {
+    if (changed && !SetEntryModifiedTime(*content->conversation_turn_uuid,
+                                         modified_time)) {
       transaction.Rollback();
       return false;
     }
@@ -1374,7 +1406,7 @@ bool AIChatDatabase::AddConversationEntry(
   }
 
   // For an edit, this moves the time of the entry being edited.
-  if (!SetEntryModifiedTime(entry->uuid.value(), base::Time::Now())) {
+  if (!SetEntryModifiedTime(entry->uuid.value(), NextModifiedTime())) {
     return false;
   }
 
@@ -1556,7 +1588,7 @@ bool AIChatDatabase::UpdateUploadedFiles(
   delete_statement.BindString(0, entry_uuid);
   if (!delete_statement.Run() ||
       !AddUploadedFiles(entry_uuid, uploaded_files) ||
-      !SetEntryModifiedTime(entry_uuid, base::Time::Now())) {
+      !SetEntryModifiedTime(entry_uuid, NextModifiedTime())) {
     return false;
   }
 
@@ -1691,7 +1723,7 @@ bool AIChatDatabase::UpdateToolUseEvent(std::string_view entry_uuid,
     return false;
   }
   if (GetDB().GetLastChangeCount() > 0 &&
-      !SetEntryModifiedTime(entry_uuid, base::Time::Now())) {
+      !SetEntryModifiedTime(entry_uuid, NextModifiedTime())) {
     return false;
   }
   return transaction.Commit();
@@ -1715,7 +1747,7 @@ bool AIChatDatabase::UpdateConversationTitle(std::string_view conversation_uuid,
   if (!BindAndEncryptString(statement, 0, title)) {
     return false;
   }
-  statement.BindTime(1, base::Time::Now());
+  statement.BindTime(1, NextModifiedTime());
   statement.BindString(2, conversation_uuid);
 
   return statement.Run();
@@ -1741,7 +1773,7 @@ bool AIChatDatabase::UpdateConversationModelKey(
   CHECK(statement.is_valid());
 
   BindOptionalString(statement, 0, model_key);
-  statement.BindTime(1, base::Time::Now());
+  statement.BindTime(1, NextModifiedTime());
   statement.BindString(2, conversation_uuid);
   BindOptionalString(statement, 3, model_key);
 
@@ -2160,9 +2192,9 @@ AIChatDatabase::DeleteAssociatedWebContent(std::optional<base::Time> begin_time,
     return std::nullopt;
   }
 
-  const base::Time now = base::Time::Now();
+  const base::Time modified_time = NextModifiedTime();
   for (const auto& entry : cleared) {
-    if (!SetEntryModifiedTime(entry.entry_uuid, now)) {
+    if (!SetEntryModifiedTime(entry.entry_uuid, modified_time)) {
       return std::nullopt;
     }
   }
@@ -2457,6 +2489,9 @@ bool AIChatDatabase::ApplyRemoteConversationMetadata(
     return false;
   }
 
+  // A later local change is stamped after the record.
+  latest_modified_time_ = std::max(latest_modified_time_, modified_time);
+
   // Upsert by uuid: update the row in place, and insert only when there is
   // none. Chromium builds SQLite with SQLITE_OMIT_UPSERT, and INSERT OR REPLACE
   // would reset every column it doesn't name, whereas UPDATE keeps them.
@@ -2543,6 +2578,8 @@ bool AIChatDatabase::ApplyRemoteEntry(
   // row that ApplyRemoteConversationMetadata fills in when the metadata
   // record arrives. Until then the stub is hidden from GetAllConversations(),
   // so it can't be shown, replied to, or uploaded with placeholder metadata.
+  // GetConversationModifiedTime() reports a stub as no row, so the metadata
+  // record is always written over it.
   static constexpr char kInsertStubConversationQuery[] =
       "INSERT OR IGNORE INTO conversation"
       "  (uuid, title, model_key, total_tokens, trimmed_tokens, is_sync_stub)"
@@ -2586,12 +2623,21 @@ bool AIChatDatabase::ApplyRemoteEntry(
   }
 
   // AddConversationEntry() and AddOrUpdateAssociatedContent() are local write
-  // paths that stamp the current time; replace it with the record's own time.
+  // paths that stamp a local time; replace it with the record's own time. A
+  // later local change is stamped after the record.
   if (!SetEntryModifiedTime(entry_uuid, modified_time)) {
     return false;
   }
+  latest_modified_time_ = std::max(latest_modified_time_, modified_time);
 
   return transaction.Commit();
+}
+
+base::Time AIChatDatabase::NextModifiedTime() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  latest_modified_time_ = std::max(
+      base::Time::Now(), latest_modified_time_ + base::Microseconds(1));
+  return latest_modified_time_;
 }
 
 bool AIChatDatabase::SetEntryModifiedTime(

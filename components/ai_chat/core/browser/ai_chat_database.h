@@ -90,19 +90,48 @@ class AIChatDatabase : public syncer::SyncMetadataStore {
   virtual std::optional<std::vector<std::string>> GetConversationEntryUuids(
       std::string_view conversation_uuid);
 
+  // What GetConversationModifiedTime() and GetEntryModifiedTime() return: a
+  // row's modified time, or that there is no such row.
+  class ModifiedTime {
+   public:
+    // There is no such row. A stub conversation, which only holds synced
+    // entries until its metadata record arrives, reads as no row.
+    static ModifiedTime NoRow() { return ModifiedTime(std::nullopt); }
+    // A row modified at |time|. That's null, meaning the oldest, when no time
+    // is recorded, as for rows saved before the modified_time column was
+    // added.
+    static ModifiedTime ForRow(base::Time time) { return ModifiedTime(time); }
+
+    bool exists() const { return row_time_.has_value(); }
+    // The row's time, or null when there is no row.
+    base::Time time() const { return row_time_.value_or(base::Time()); }
+
+   private:
+    explicit ModifiedTime(std::optional<base::Time> row_time)
+        : row_time_(row_time) {}
+
+    // nullopt when there is no row.
+    std::optional<base::Time> row_time_;
+  };
+
   // These return when a conversation's title or model, or an entry's content,
   // last changed. Sync sends the time with each record, so a receiver can tell
-  // which of two copies is newer. Local writes set it to the current time, and
-  // ApplyRemoteConversationMetadata() and ApplyRemoteEntry() store the time
-  // the record carries. Token count updates don't move it. An edit moves the
-  // time of the entry it edits, which is the record sync sends. A null time,
-  // meaning the oldest, is returned when no time is recorded, as for rows
-  // saved before this was added, or when there is no such row. nullopt is
+  // which of two copies is newer. ApplyRemoteConversationMetadata() and
+  // ApplyRemoteEntry() store the time the record carries. A local write is
+  // stamped after every time this database has stored: the current time, or
+  // 1µs after the latest stored time when that's later. So a change made after
+  // another device's record arrived counts as newer than that record, even
+  // when this device's clock is behind. In exchange, a device whose clock is
+  // ahead pushes the other devices' later times ahead by at most its lead.
+  // Changes made on two devices before either receives the other's are still
+  // ordered by their clocks, as in the Chromium types that compare
+  // modification times. Token count updates don't move the time. An edit moves
+  // the time of the entry it edits, which is the record sync sends. nullopt is
   // returned when the read fails, so that it can't be taken for a missing row
   // or time.
-  virtual std::optional<base::Time> GetConversationModifiedTime(
+  virtual std::optional<ModifiedTime> GetConversationModifiedTime(
       std::string_view conversation_uuid);
-  virtual std::optional<base::Time> GetEntryModifiedTime(
+  virtual std::optional<ModifiedTime> GetEntryModifiedTime(
       std::string_view conversation_entry_uuid);
 
   // Returns new ID for the provided entry and any provided associated content
@@ -290,6 +319,17 @@ class AIChatDatabase : public syncer::SyncMetadataStore {
                                bool keep_workspace_content,
                                bool keep_threads);
 
+  // Returns the modified time for a local write, and records it as
+  // |latest_modified_time_|: the current time, or 1µs after
+  // |latest_modified_time_| when that's later. This is a hybrid logical
+  // clock. A local change is stamped after every time this device has stored,
+  // so it counts as newer than any record received before it, even when this
+  // device's clock is behind the sender's. The time must be strictly later:
+  // an equal time would count as the same version, so the other device would
+  // keep its own copy. It's database-wide rather than per record because an
+  // edit deletes the entry, and its time, before adding it back.
+  base::Time NextModifiedTime();
+
   // Sets the time GetEntryModifiedTime() returns. For an edit, that's the time
   // of the entry it edits, since sync sends an edited entry as one record
   // under the original entry's uuid.
@@ -311,6 +351,12 @@ class AIChatDatabase : public syncer::SyncMetadataStore {
       GUARDED_BY_CONTEXT(sequence_checker_);
   // The initialization status of the database. It's not set if never attempted.
   std::optional<sql::InitStatus> db_init_status_ = std::nullopt;
+
+  // The latest modified time this database has stored or NextModifiedTime()
+  // has handed out. Read from the tables on each init. A write that then
+  // stores another time, or fails, may still raise it. That's harmless, as it
+  // only has to be at least every stored time.
+  base::Time latest_modified_time_ GUARDED_BY_CONTEXT(sequence_checker_);
 
   // Verifies that all operations happen on the same sequence.
   SEQUENCE_CHECKER(sequence_checker_);
