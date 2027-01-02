@@ -6,11 +6,12 @@
 #ifndef BRAVE_BROWSER_UI_VIEWS_BRAVE_HELP_BUBBLE_BRAVE_HELP_BUBBLE_DELEGATE_VIEW_H_
 #define BRAVE_BROWSER_UI_VIEWS_BRAVE_HELP_BUBBLE_BRAVE_HELP_BUBBLE_DELEGATE_VIEW_H_
 
-#include <memory>
 #include <string>
 
 #include "ui/base/metadata/metadata_header_macros.h"
+#include "ui/gfx/font.h"
 #include "ui/views/bubble/bubble_dialog_delegate_view.h"
+#include "ui/views/controls/label.h"
 
 class BraveHelpBubbleDelegateView : public views::BubbleDialogDelegateView {
   METADATA_HEADER(BraveHelpBubbleDelegateView, views::BubbleDialogDelegateView)
@@ -25,8 +26,7 @@ class BraveHelpBubbleDelegateView : public views::BubbleDialogDelegateView {
 
  private:
   // views::BubbleDialogDelegate
-  std::unique_ptr<views::FrameView> CreateFrameView(
-      views::Widget* widget) override;
+  void OnWidgetInitialized() override;
 
   void SetUpLabel(views::Label* label,
                   const std::u16string& text,

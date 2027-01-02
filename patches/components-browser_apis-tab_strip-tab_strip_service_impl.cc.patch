@@ -1,8 +1,8 @@
 diff --git a/components/browser_apis/tab_strip/tab_strip_service_impl.cc b/components/browser_apis/tab_strip/tab_strip_service_impl.cc
-index e5452259534626a31de708b4e93baf1d3c10b10e..877c54b2bd1b5d92a78c7732b89879238b851a48 100644
+index 4fc921cc88d1b3e8af66f9bb40f35c01954ccb32..b48e1778578c24883e066183266d759a49b16e4e 100644
 --- a/components/browser_apis/tab_strip/tab_strip_service_impl.cc
 +++ b/components/browser_apis/tab_strip/tab_strip_service_impl.cc
-@@ -71,6 +71,9 @@ base::expected<void, mojo_base::mojom::ErrorPtr> ValidateInsertionPath(
+@@ -76,6 +76,9 @@ base::expected<void, mojo_base::mojom::ErrorPtr> ValidateInsertionPath(
        return base::ok();
      case tabs::TabCollection::Type::TABSTRIP:
      case tabs::TabCollection::Type::SPLIT:

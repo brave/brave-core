@@ -16,7 +16,6 @@
 #include "chrome/browser/ui/omnibox/omnibox_next_features.h"
 #include "chrome/browser/ui/ui_features.h"
 #include "chrome/common/chrome_features.h"
-#include "components/attribution_reporting/features.h"
 #include "components/autofill/core/common/autofill_debug_features.h"
 #include "components/autofill/core/common/autofill_features.h"
 #include "components/autofill/core/common/autofill_payments_features.h"
@@ -136,7 +135,6 @@ void ExpectCompileOverriddenFeatureDefault(const base::Feature& feature,
 TEST(FeatureDefaultsTest, DisabledFeatures) {
   // Please, keep alphabetized
   const base::Feature* disabled_features[] = {
-      &attribution_reporting::features::kConversionMeasurement,
       &autofill::features::kAutofillAiServerModel,
       &autofill::features::kAutofillAiWithDataSchema,
       &autofill::features::kAutofillAmbientAutofill,
@@ -165,7 +163,6 @@ TEST(FeatureDefaultsTest, DisabledFeatures) {
       &commerce::kPriceAnnotations,
       &commerce::kShoppingList,
       &commerce::kShoppingPDPMetrics,
-      &commerce::kRetailCoupons,
       &compose::features::kComposeEligible,
       &contextual_tasks::kContextualTasks,
       &contextual_tasks::kContextualTasksCookiePrefetch,
@@ -226,17 +223,12 @@ TEST(FeatureDefaultsTest, DisabledFeatures) {
       &features::kPrivacySandboxAdsAPIsOverride,
       &features::kPrivacySandboxAdsAPIsM1Override,
 #if !BUILDFLAG(IS_ANDROID)
-      &features::kPwaNavigationCapturing,
-#endif
-#if !BUILDFLAG(IS_ANDROID)
       &features::kReadAnythingOmniboxChip,
 #endif
       &features::kRoundedIcons,
-      &features::kSCTAuditingHashdance,
       &features::kServiceWorkerAutoPreload,
       &features::kSkillsEnabled,
       &features::kTabHoverCardImages,
-      &features::kToolbarGlowUp,
 #if !BUILDFLAG(IS_ANDROID)
       &features::kTrustSafetySentimentSurvey,
       &features::kTrustSafetySentimentSurveyV2,
@@ -260,7 +252,6 @@ TEST(FeatureDefaultsTest, DisabledFeatures) {
       &metrics::private_metrics::kPrivateMetricsFeature,
       &metrics::structured::kPhoneHubStructuredMetrics,
       &multistep_filter::kMultistepFilter,
-      &network::features::kBrowsingTopics,
       &network::features::kCacheSharingForPervasiveResources,
       &network::features::kPervasiveSharedDictionaries,
       &network_time::kNetworkTimeServiceQuerying,
@@ -386,6 +377,7 @@ TEST(FeatureDefaultsTest, DisabledBlinkRuntimeEnabledFeatures) {
       &blink::features::kAISummarizationAPI,
       &blink::features::kAIWriterAPI,
       &blink::features::kControlledFrame,
+      &blink::features::kExtendedTextMetrics,
       &blink::features::kExtensionScriptTagging,
       &blink::features::kFencedFramesRuntime,
       &blink::features::kGlobalPrivacyControlApi,
@@ -419,9 +411,15 @@ TEST(FeatureDefaultsTest, EnabledBlinkRuntimeEnabledFeatures) {
 
 TEST(FeatureDefaultsTest, DefaultFeatureParameters) {
 #if !BUILDFLAG(IS_ANDROID)
-  EXPECT_EQ(features::kLocationProviderManagerParam.default_value,
+#if BUILDFLAG(IS_LINUX)
+  // Linux has no usable platform provider yet, so it uses the network one.
+  EXPECT_EQ(features::GetLocationProviderManagerMode(),
+            device::mojom::LocationProviderManagerMode::kNetworkOnly);
+#else
+  EXPECT_EQ(features::GetLocationProviderManagerMode(),
             device::mojom::LocationProviderManagerMode::kPlatformOnly);
-#endif
+#endif  // BUILDFLAG(IS_LINUX)
+#endif  // !BUILDFLAG(IS_ANDROID)
 }
 
 // This feature flag is not exposed in a header file, so we must explicitly test

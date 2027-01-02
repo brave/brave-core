@@ -45,6 +45,10 @@ bool ContextualCueingServiceFactory::ServiceIsCreatedWithBrowserContext()
   return true;
 }
 
+bool ContextualCueingServiceFactory::ServiceIsCreatedAfterStartup() const {
+  return false;
+}
+
 bool ContextualCueingServiceFactory::ServiceIsNULLWhileTesting() const {
   return true;
 }

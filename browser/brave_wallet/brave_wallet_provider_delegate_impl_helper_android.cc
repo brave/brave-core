@@ -13,23 +13,23 @@
 namespace brave_wallet {
 
 void ShowPanel(content::WebContents*) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveWalletProviderDelegateImplHelper_showPanel(env);
 }
 
 void ShowWalletBackup() {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveWalletProviderDelegateImplHelper_showWalletBackup(env);
 }
 
 void UnlockWallet() {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveWalletProviderDelegateImplHelper_unlockWallet(env);
 }
 
 void ShowAccountCreation(content::WebContents*,
                          brave_wallet::mojom::CoinType coin_type) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveWalletProviderDelegateImplHelper_showAccountCreation(
       env, static_cast<int>(coin_type));
 }
@@ -39,11 +39,11 @@ void WalletInteractionDetected(content::WebContents* web_contents) {
     return;
   }
   Java_BraveWalletProviderDelegateImplHelper_walletInteractionDetected(
-      base::android::AttachCurrentThread(), web_contents->GetJavaWebContents());
+      jni_zero::AttachCurrentThread(), web_contents->GetJavaWebContents());
 }
 
 bool IsWeb3NotificationAllowed() {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
 
   return Java_BraveWalletProviderDelegateImplHelper_isWeb3NotificationAllowed(
       env);

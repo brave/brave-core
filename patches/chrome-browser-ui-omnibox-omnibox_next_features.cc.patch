@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/omnibox/omnibox_next_features.cc b/chrome/browser/ui/omnibox/omnibox_next_features.cc
-index 9080570668b2a29de6e935b471eddffe171bf2bd..a367ad5c1aec5322ecb2e6103fb5a3d66b525306 100644
+index 5097b24d786ed75160e0b592850f113bdb848937..0995b881cfd73dbfcc601fb43af0fba72f01af71 100644
 --- a/chrome/browser/ui/omnibox/omnibox_next_features.cc
 +++ b/chrome/browser/ui/omnibox/omnibox_next_features.cc
 @@ -46,11 +46,11 @@ namespace omnibox {
@@ -14,5 +14,5 @@ index 9080570668b2a29de6e935b471eddffe171bf2bd..a367ad5c1aec5322ecb2e6103fb5a3d6
 -BASE_FEATURE(kWebUIOmniboxAimPopup, ENABLED);
 +BASE_OVERRIDDEN_FEATURE(kWebUIOmniboxAimPopup, DISABLED);
  
- // If enabled, the Omnibox Popup will enable a different UI state when on a
- // webpage.
+ // If enabled, then both the input row and suggestions dropdown (in the Omnibox)
+ // will be rendered using the WebUI stack (i.e. the cutout for the location bar

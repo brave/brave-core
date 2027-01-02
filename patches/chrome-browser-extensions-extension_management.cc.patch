@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/extensions/extension_management.cc b/chrome/browser/extensions/extension_management.cc
-index 3918b982f9d8b6126f5067c8ee9e52864ed2f585..1b78f9bbe41ffe46f9e73dc7bb9e46dd362bb459 100644
+index 4b7304e68395ddf4df85f8ba3574fefba87c10ef..266bcf350610d58db64fcd5b9219fdfdd3e221f3 100644
 --- a/chrome/browser/extensions/extension_management.cc
 +++ b/chrome/browser/extensions/extension_management.cc
-@@ -1172,7 +1172,7 @@ ExtensionManagementFactory::BuildServiceInstanceForBrowserContext(
+@@ -1233,7 +1233,7 @@ ExtensionManagementFactory::BuildServiceInstanceForBrowserContext(
      content::BrowserContext* context) const {
    TRACE_EVENT0("browser,startup",
                 "ExtensionManagementFactory::BuildServiceInstanceFor");

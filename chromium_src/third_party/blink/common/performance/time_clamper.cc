@@ -1,0 +1,50 @@
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+#include "third_party/blink/public/common/performance/time_clamper.h"
+
+#include "base/feature_list.h"
+#include "base/time/time.h"
+#include "third_party/blink/public/common/features.h"
+
+#include <third_party/blink/common/performance/time_clamper.cc>
+
+namespace blink {
+
+namespace {
+
+constexpr int kBraveTimerResolutionMicroseconds = 1000;
+
+bool ShouldRound() {
+  return base::FeatureList::IsEnabled(features::kBraveRoundTimeStamps);
+}
+
+}  // namespace
+
+// static
+double TimeClamper::MaybeRoundMilliseconds(double value) {
+  return ShouldRound() ? round(value) : value;
+}
+
+// static
+base::TimeDelta TimeClamper::MaybeRoundTimeDelta(base::TimeDelta value) {
+  return ShouldRound() ? value.RoundToMultiple(base::Microseconds(
+                             kBraveTimerResolutionMicroseconds))
+                       : value;
+}
+
+// static
+int TimeClamper::FineResolutionMicroseconds() {
+  return ShouldRound() ? kBraveTimerResolutionMicroseconds
+                       : kFineResolutionMicroseconds_ChromiumImpl;
+}
+
+// static
+int TimeClamper::CoarseResolutionMicroseconds() {
+  return ShouldRound() ? kBraveTimerResolutionMicroseconds
+                       : kCoarseResolutionMicroseconds_ChromiumImpl;
+}
+
+}  // namespace blink

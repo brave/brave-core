@@ -13,14 +13,13 @@
 :host {
   --cr-slider-active-color: var(--leo-color-button-background);
   --cr-slider-container-color: var(--leo-color-primary-20);
-  --cr-slider-container-disabled-color: color-mix(in srgb, var(--cr-slider-container-color), transparent 40%);
+  --color-slider-disabled-container: color-mix(in srgb, var(--cr-slider-container-color), transparent 40%);
   --cr-slider-knob-color-rgb: 69, 81, 209;
 }
 
 :host-context([webui-refresh-2026]) {
   --cr-slider-active-color: var(--leo-color-button-background);
   --cr-slider-container-color: var(--leo-color-primary-20);
-  --cr-slider-container-disabled-color: color-mix(in srgb, var(--cr-slider-container-color), transparent 40%);
   --cr-slider-knob-color: rgb(var(--cr-slider-knob-color-rgb));
 }
 

@@ -1,5 +1,5 @@
 diff --git a/chrome/installer/setup/install_worker.cc b/chrome/installer/setup/install_worker.cc
-index a8e1e6e39477dc789fde5dcd16b4c405f702c56a..fb9d65fd59b9414444840a1a77ebc71fee5896a7 100644
+index 4a8159d75486260200665d6a1578caeacf4a42f2..358eb289adea72dcd85232c46bf7ee467f72e4e7 100644
 --- a/chrome/installer/setup/install_worker.cc
 +++ b/chrome/installer/setup/install_worker.cc
 @@ -108,6 +108,7 @@ void AddInstallerCopyTasks(const InstallParams& install_params,

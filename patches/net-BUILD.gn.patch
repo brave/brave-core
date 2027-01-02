@@ -1,8 +1,8 @@
 diff --git a/net/BUILD.gn b/net/BUILD.gn
-index c96fc5e67854cdb4b7bd8b29bb83ee1caaa76206..f91df0aa07229540d6f083decb47f7c5399ed689 100644
+index be11a4d82c7309856762aaa1f199fa075a66bcaa..cd0836288b5186fac49e4e0dbf09992cf8b59748 100644
 --- a/net/BUILD.gn
 +++ b/net/BUILD.gn
-@@ -1413,6 +1413,7 @@ component("net") {
+@@ -1419,6 +1419,7 @@ component("net") {
      "url_request/websocket_handshake_userdata_key.cc",
      "url_request/websocket_handshake_userdata_key.h",
    ]
@@ -10,8 +10,8 @@ index c96fc5e67854cdb4b7bd8b29bb83ee1caaa76206..f91df0aa07229540d6f083decb47f7c5
  
    if (is_posix || is_fuchsia) {
      sources += [ "base/net_errors_posix.cc" ]
-@@ -1441,6 +1442,7 @@ component("net") {
-     "//third_party/rust/sfv/v0_16/wrapper",
+@@ -1447,6 +1448,7 @@ component("net") {
+     "//third_party/rust/sfv/v0_17/wrapper",
      "//third_party/simdutf",
    ]
 +  deps += brave_net_deps

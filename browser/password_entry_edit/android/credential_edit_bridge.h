@@ -12,12 +12,12 @@
 
 #include <jni.h>
 
-#include "base/android/scoped_java_ref.h"
 #include "base/functional/callback_forward.h"
 #include "base/memory/raw_ptr.h"
 #include "components/password_manager/core/browser/ui/credential_ui_entry.h"
 #include "components/password_manager/core/browser/ui/insecure_credentials_manager.h"
 #include "components/password_manager/core/browser/ui/saved_passwords_presenter.h"
+#include "third_party/jni_zero/jni_zero.h"
 
 // This bridge is responsible for creating and releasing its Java counterpart,
 // in order to launch or dismiss the edit UI.
@@ -34,7 +34,7 @@ class CredentialEditBridge {
       std::vector<std::u16string> existing_usernames,
       password_manager::SavedPasswordsPresenter* saved_passwords_presenter,
       base::OnceClosure dismissal_callback,
-      const base::android::JavaRef<jobject>& context);
+      const jni_zero::JavaRef<jobject>& context);
   ~CredentialEditBridge();
 
   CredentialEditBridge(const CredentialEditBridge&) = delete;
@@ -64,8 +64,8 @@ class CredentialEditBridge {
       std::vector<std::u16string> existing_usernames,
       password_manager::SavedPasswordsPresenter* saved_passwords_presenter,
       base::OnceClosure dismissal_callback,
-      const base::android::JavaRef<jobject>& context,
-      base::android::ScopedJavaGlobalRef<jobject> java_bridge);
+      const jni_zero::JavaRef<jobject>& context,
+      jni_zero::ScopedJavaGlobalRef<jobject> java_bridge);
 
   // Returns the URL or app for which the credential was saved, formatted
   // for display.
@@ -95,7 +95,7 @@ class CredentialEditBridge {
   base::OnceClosure dismissal_callback_;
 
   // The corresponding java object.
-  base::android::ScopedJavaGlobalRef<jobject> java_bridge_;
+  jni_zero::ScopedJavaGlobalRef<jobject> java_bridge_;
 };
 
 #endif  // BRAVE_BROWSER_PASSWORD_ENTRY_EDIT_ANDROID_CREDENTIAL_EDIT_BRIDGE_H_

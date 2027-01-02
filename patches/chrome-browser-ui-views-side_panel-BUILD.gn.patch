@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/side_panel/BUILD.gn b/chrome/browser/ui/views/side_panel/BUILD.gn
-index 559ce6da36d338ad61fae6bbedacb855f27e2b43..26ba36b016cfc02c3a00425217808c7b1baf19a6 100644
+index b6a15fdd8dccf1f69febaec54bf285a64854d9e4..e6617859d72148c53c8393230514f562583d76b7 100644
 --- a/chrome/browser/ui/views/side_panel/BUILD.gn
 +++ b/chrome/browser/ui/views/side_panel/BUILD.gn
 @@ -2,6 +2,8 @@
@@ -11,7 +11,7 @@ index 559ce6da36d338ad61fae6bbedacb855f27e2b43..26ba36b016cfc02c3a00425217808c7b
  assert(is_win || is_mac || is_linux || is_chromeos)
  
  import("//chrome/common/features.gni")
-@@ -87,6 +89,7 @@ source_set("side_panel") {
+@@ -85,6 +87,7 @@ source_set("side_panel") {
      "//ui/views/controls/webview",
      "//url",
    ]
@@ -19,8 +19,8 @@ index 559ce6da36d338ad61fae6bbedacb855f27e2b43..26ba36b016cfc02c3a00425217808c7b
    deps = [
      "//base:i18n",
      "//chrome/app:generated_resources",
-@@ -175,6 +178,7 @@ source_set("side_panel") {
-     "//ui/gfx/geometry:geometry_skia",
+@@ -174,6 +177,7 @@ source_set("side_panel") {
+     "//ui/menus",
      "//ui/webui",
    ]
 +  deps += brave_browser_ui_views_side_panel_deps

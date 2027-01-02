@@ -32,7 +32,6 @@
 
 #if BUILDFLAG(IS_WIN)
 #include "brave/browser/brave_ads/application_state/notification_helper/notification_helper_impl_win.h"
-#include "chrome/browser/notifications/notification_platform_bridge_win.h"
 #endif  // BUILDFLAG(IS_WIN)
 
 namespace {
@@ -40,8 +39,6 @@ namespace {
 bool SystemNotificationsEnabled(Profile* profile) {
 #if BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_ANDROID)
   return true;
-#elif BUILDFLAG(IS_WIN)
-  return NotificationPlatformBridgeWin::SystemNotificationEnabled();
 #else
 #if BUILDFLAG(IS_LINUX)
   if (profile) {

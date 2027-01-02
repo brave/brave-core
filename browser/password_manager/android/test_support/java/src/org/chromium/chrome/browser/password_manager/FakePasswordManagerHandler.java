@@ -14,7 +14,7 @@ import android.content.Context;
 import androidx.annotation.Nullable;
 
 import org.chromium.base.Callback;
-import org.chromium.base.IntStringCallback;
+import org.chromium.base.Callback2;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.chrome.browser.password_manager.settings.PasswordListObserver;
 import org.chromium.chrome.browser.password_manager.settings.PasswordManagerHandler;
@@ -36,7 +36,7 @@ public final class FakePasswordManagerHandler implements PasswordManagerHandler 
     private ArrayList<String> mSavedPasswordExeptions = new ArrayList<>();
 
     // The following three data members are set once {@link #serializePasswords()} is called.
-    @Nullable private IntStringCallback mExportSuccessCallback;
+    @Nullable private Callback2<Integer, String> mExportSuccessCallback;
 
     @Nullable private Callback<String> mExportErrorCallback;
 
@@ -53,7 +53,7 @@ public final class FakePasswordManagerHandler implements PasswordManagerHandler 
     }
 
     @Nullable
-    public IntStringCallback getExportSuccessCallback() {
+    public Callback2<Integer, String> getExportSuccessCallback() {
         return mExportSuccessCallback;
     }
 
@@ -121,7 +121,9 @@ public final class FakePasswordManagerHandler implements PasswordManagerHandler 
 
     @Override
     public void serializePasswords(
-            String targetPath, IntStringCallback successCallback, Callback<String> errorCallback) {
+            String targetPath,
+            Callback2<Integer, String> successCallback,
+            Callback<String> errorCallback) {
         mExportSuccessCallback = successCallback;
         mExportErrorCallback = errorCallback;
         mExportTargetPath = targetPath;

@@ -1,8 +1,8 @@
 diff --git a/components/signin/internal/identity_manager/primary_account_manager.cc b/components/signin/internal/identity_manager/primary_account_manager.cc
-index 57155d183cb6a9b445fa2d6c7ef55cb22f0b0b63..0491b55b0e5df26ea26ca91bd016c06fdf0525c9 100644
+index 323bfa5097b68186392cd130c0317266feec59b5..df85ad27d457c32b9582c72ac5c3c35891f8a9ef 100644
 --- a/components/signin/internal/identity_manager/primary_account_manager.cc
 +++ b/components/signin/internal/identity_manager/primary_account_manager.cc
-@@ -663,9 +663,7 @@ void PrimaryAccountManager::RemovePrimaryAccountButKeepTokens(
+@@ -652,9 +652,7 @@ void PrimaryAccountManager::RemovePrimaryAccountButKeepTokens(
  
  #if !BUILDFLAG(IS_ANDROID)
  void PrimaryAccountManager::RevokeSyncConsent(

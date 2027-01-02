@@ -1,0 +1,24 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Include our switches.
+    add_include:
+      header:
+        - brave/components/constants/brave_switches.h
+
+  - description: |-
+      Keep `--tor` when forwarding a launch to a running browser.
+
+      Upstream filters the rendezvous command line down to an allowlist that
+      doesn't know about `--tor`, so `brave.exe --tor <url>` would open the URL
+      in the regular profile. We copy it here rather than extending
+      `kAllowedRendezvousSwitches`, which the elevation service shares.
+    add_after_line:
+      line: 'chrome::kAllowedRendezvousSwitches);'
+      code: |2-
+          if (command_line.HasSwitch(switches::kTor)) {
+            filtered_command_line.AppendSwitch(switches::kTor);
+          }

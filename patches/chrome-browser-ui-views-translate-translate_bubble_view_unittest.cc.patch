@@ -1,12 +1,18 @@
 diff --git a/chrome/browser/ui/views/translate/translate_bubble_view_unittest.cc b/chrome/browser/ui/views/translate/translate_bubble_view_unittest.cc
-index f14257abc3e8dfa22c9bae9d95a24f18d5bfe69e..39e979317a1326d3f85757352c210df50498bf86 100644
+index d8e320207e0cb00462ea4868e4265fdda6afd79d..a2547e15ab2603c131b28ede35adb3cb43dfa529 100644
 --- a/chrome/browser/ui/views/translate/translate_bubble_view_unittest.cc
 +++ b/chrome/browser/ui/views/translate/translate_bubble_view_unittest.cc
-@@ -249,6 +249,7 @@ class TranslateBubbleViewTest : public ChromeViewsTestBase {
+@@ -256,10 +256,13 @@ class ScopedTranslateLanguageSearchFeature {
+       bool enable_language_search_ui) {
+     scoped_feature_list_.InitWithFeatureState(
+         translate::kTranslateLanguageSearchUI, enable_language_search_ui);
++    brave_scoped_feature_list_.InitFromCommandLine("BraveEnableAutoTranslate",
++                                                   "");
+   }
  
-  protected:
-   void SetUp() override {
-+    scoped_feature_list_.InitFromCommandLine("BraveEnableAutoTranslate", "");
-     ChromeViewsTestBase::SetUp();
+  private:
+   base::test::ScopedFeatureList scoped_feature_list_;
++  base::test::ScopedFeatureList brave_scoped_feature_list_;
+ };
  
-     // The bubble needs the parent as an anchor.
+ }  // namespace

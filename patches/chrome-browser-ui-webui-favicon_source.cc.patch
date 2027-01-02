@@ -1,18 +1,8 @@
 diff --git a/chrome/browser/ui/webui/favicon_source.cc b/chrome/browser/ui/webui/favicon_source.cc
-index 047e68971f7820db707dd3a1eb904700da792fd1..ab78eb2e1643ef7ec991a76590dbac9105971912 100644
+index e919772dfa7e090f6a75985cd6197b52c151d057..f506882be716af9635300f8c48095eb00e70a67d 100644
 --- a/chrome/browser/ui/webui/favicon_source.cc
 +++ b/chrome/browser/ui/webui/favicon_source.cc
-@@ -261,6 +261,9 @@ bool FaviconSource::ShouldServiceRequest(
- 
- std::string FaviconSource::GetAccessControlAllowOriginForOrigin(
-     const std::string& origin) {
-+  if (BraveIsFavicon2AllowedOnOrigin(serve_untrusted_, origin)) {
-+    return origin;
-+  }
-   // chrome-untrusted://favicon2 serves the favicons that the Data Sharing
-   // page renders for the tabs of a shared tab group.
-   if (serve_untrusted_ &&
-@@ -361,11 +364,11 @@ void FaviconSource::SendDefaultResponse(
+@@ -341,11 +341,11 @@ void FaviconSource::SendDefaultResponse(
  #if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID)
      case 64:
        resource_id =

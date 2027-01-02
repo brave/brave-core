@@ -1,8 +1,8 @@
 diff --git a/build/config/unsafe_buffers_paths.txt b/build/config/unsafe_buffers_paths.txt
-index 1bc60565f7163aa799dff23a5833fa9ef2f71afa..1392df70ab6b30eb636ceaf14438861f872ccdcb 100644
+index 06346511a4e2775239ce2da9eacc21ed1e6aae39..db4678842a919848ec4518cefc5bebf2f0b82b74 100644
 --- a/build/config/unsafe_buffers_paths.txt
 +++ b/build/config/unsafe_buffers_paths.txt
-@@ -64,3 +64,11 @@ $../../
+@@ -63,3 +63,11 @@ $../../
  -third_party/angle/util/egl_loader_autogen.cpp
  -third_party/angle/util/gles_loader_autogen.cpp
  -third_party/angle/util/windows/wgl_loader_autogen.cpp

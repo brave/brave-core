@@ -327,9 +327,29 @@ TEST_F(WebUITest, WebUIsClearedOnNavigatingToNonWebUIPage) {
   EXPECT_EQ(0u, web_state_impl->GetWebUICountForTesting());
 }
 
-// Tests that the WebUIs are kept when a navigation commits to another WebUI
-// page.
+// Tests that the WebUIs are kept when a navigation commits to another page of
+// the main frame WebUI's origin.
 TEST_F(WebUITest, WebUIsKeptOnNavigatingToWebUIPage) {
+  auto* web_state_impl = WebStateImpl::FromWebState(web_state());
+  ASSERT_TRUE(
+      WaitForWebViewContainingTextInFrame(web_state(), kWebUIPage2Text));
+  ASSERT_EQ(2u, web_state_impl->GetWebUICountForTesting());
+
+  std::unique_ptr<NavigationContextImpl> context =
+      NavigationContextImpl::CreateNavigationContext(
+          web_state(), GURL("testwebui://testwebui/other"),
+          /*has_user_gesture=*/true, ui::PAGE_TRANSITION_LINK,
+          /*is_renderer_initiated=*/false);
+  context->SetHasCommitted(true);
+  web_state_impl->OnNavigationFinished(context.get());
+
+  EXPECT_TRUE(web_state_impl->HasWebUI());
+  EXPECT_EQ(2u, web_state_impl->GetWebUICountForTesting());
+}
+
+// Tests that every WebUI is cleared when a navigation commits to a WebUI of
+// another origin, which the main-frame Mojo capability isn't bound to.
+TEST_F(WebUITest, WebUIsClearedOnNavigatingToAnotherWebUIOrigin) {
   auto* web_state_impl = WebStateImpl::FromWebState(web_state());
   ASSERT_TRUE(
       WaitForWebViewContainingTextInFrame(web_state(), kWebUIPage2Text));
@@ -343,8 +363,8 @@ TEST_F(WebUITest, WebUIsKeptOnNavigatingToWebUIPage) {
   context->SetHasCommitted(true);
   web_state_impl->OnNavigationFinished(context.get());
 
-  EXPECT_TRUE(web_state_impl->HasWebUI());
-  EXPECT_EQ(2u, web_state_impl->GetWebUICountForTesting());
+  EXPECT_FALSE(web_state_impl->HasWebUI());
+  EXPECT_EQ(0u, web_state_impl->GetWebUICountForTesting());
 }
 
 // Tests that allowing a subframe navigation to a chrome-untrusted:// host that

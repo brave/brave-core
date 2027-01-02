@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/tabs/tab_menu_model.h b/chrome/browser/ui/tabs/tab_menu_model.h
-index 4f56e951baff2f3e440d9421268d68524fc9ac64..8ea9174abecd4004c7536e1d35ce30b1faf9afb9 100644
+index 024e973078a9e0d54da1bd0bf59d88f0a7385dfb..1a281dd3591c3234c9d40b72cd970a75ee3e12a7 100644
 --- a/chrome/browser/ui/tabs/tab_menu_model.h
 +++ b/chrome/browser/ui/tabs/tab_menu_model.h
-@@ -79,6 +79,7 @@ class TabMenuModel : public ui::SimpleMenuModel {
+@@ -78,6 +78,7 @@ class TabMenuModel : public ui::SimpleMenuModel {
  #endif
  
   private:

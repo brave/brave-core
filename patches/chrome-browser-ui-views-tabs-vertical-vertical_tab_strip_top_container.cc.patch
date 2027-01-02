@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-index 2574e3a457faf5ff3309f4f854013dcf4db0c32c..013bf7a6e2d05caaf1e6018424634f6d7a1f8544 100644
+index 38a773344fbc75a8516d70ed376b0bddcfae3828..5c0fa2accca7c0afc45949cb02ed425ce29ec207 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-@@ -147,7 +147,7 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+@@ -148,7 +148,7 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
      combo_button_orientation_ = views::LayoutOrientation::kVertical;
      int current_y = 0;
  
@@ -11,7 +11,7 @@ index 2574e3a457faf5ff3309f4f854013dcf4db0c32c..013bf7a6e2d05caaf1e6018424634f6d
        const gfx::Size pref_size = collapse_button_->GetPreferredSize();
        const int baseline_height = GetBaselineMinHeight();
        current_y = std::max(0, (baseline_height - pref_size.height()) / 2);
-@@ -269,7 +269,7 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+@@ -270,7 +270,7 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
      }
  
      int current_y = 0;
@@ -20,7 +20,7 @@ index 2574e3a457faf5ff3309f4f854013dcf4db0c32c..013bf7a6e2d05caaf1e6018424634f6d
        const gfx::Size pref_size = collapse_button_->GetPreferredSize();
        gfx::Rect bounds(left_alignment,
                         std::max(0, y_baseline - pref_size.height() / 2),
-@@ -475,7 +475,7 @@ gfx::Size VerticalTabStripTopContainer::GetComboButtonPreferredSize() const {
+@@ -476,7 +476,7 @@ gfx::Size VerticalTabStripTopContainer::GetComboButtonPreferredSize() const {
  
  int VerticalTabStripTopContainer::GetPreferredWidth() const {
    int total_width = GetComboButtonPreferredSize().width();
@@ -29,7 +29,7 @@ index 2574e3a457faf5ff3309f4f854013dcf4db0c32c..013bf7a6e2d05caaf1e6018424634f6d
      total_width +=
          collapse_button_->GetPreferredSize().width() +
          GetLayoutConstant(LayoutConstant::kVerticalTabStripTopButtonPadding);
-@@ -485,7 +485,7 @@ int VerticalTabStripTopContainer::GetPreferredWidth() const {
+@@ -486,7 +486,7 @@ int VerticalTabStripTopContainer::GetPreferredWidth() const {
  
  int VerticalTabStripTopContainer::GetBaselineMinHeight() const {
    int min_height = GetComboButtonPreferredSize().height();

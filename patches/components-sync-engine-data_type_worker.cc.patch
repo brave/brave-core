@@ -1,8 +1,8 @@
 diff --git a/components/sync/engine/data_type_worker.cc b/components/sync/engine/data_type_worker.cc
-index 227a256aebbbea271e109fb82c61d94726db539c..6df0896948c3259de373e9b3e3228f6761325cbc 100644
+index 70e03cedf2597d4a9ebd8792ac2a45c2684458e8..73607034cd6eb716f3e0c6e3fb49078b90e3f127 100644
 --- a/components/sync/engine/data_type_worker.cc
 +++ b/components/sync/engine/data_type_worker.cc
-@@ -29,6 +29,7 @@
+@@ -31,6 +31,7 @@
  #include "base/time/time.h"
  #include "base/trace_event/memory_usage_estimator.h"
  #include "base/uuid.h"
@@ -10,7 +10,7 @@ index 227a256aebbbea271e109fb82c61d94726db539c..6df0896948c3259de373e9b3e3228f67
  #include "components/autofill/core/browser/webdata/payments/payments_sync_util.h"
  #include "components/sync/base/client_tag_hash.h"
  #include "components/sync/base/data_type.h"
-@@ -1001,6 +1002,12 @@ std::unique_ptr<CommitContribution> DataTypeWorker::GetContribution(
+@@ -1008,6 +1009,12 @@ std::unique_ptr<CommitContribution> DataTypeWorker::GetContribution(
           (data_type_state_.encryption_key_name() ==
            cryptographer_->GetPrimaryEncryptionKeyName()));
  

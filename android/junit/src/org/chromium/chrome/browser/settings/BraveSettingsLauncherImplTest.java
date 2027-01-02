@@ -29,8 +29,6 @@ import org.chromium.chrome.browser.browsing_data.ClearBrowsingDataFragment;
 import org.chromium.chrome.browser.download.settings.BraveDownloadSettings;
 import org.chromium.chrome.browser.download.settings.DownloadSettings;
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
-import org.chromium.chrome.browser.safe_browsing.settings.BraveStandardProtectionSettingsFragment;
-import org.chromium.chrome.browser.safe_browsing.settings.StandardProtectionSettingsFragment;
 import org.chromium.components.browser_ui.settings.SettingsNavigation.SettingsFragment;
 
 /** Tests for {@link BraveSettingsLauncherImpl}. */
@@ -117,11 +115,6 @@ public class BraveSettingsLauncherImplTest {
                 showFragmentName(
                         mSettingsNavigation.createSettingsIntent(
                                 mContext, DownloadSettings.class)));
-        assertEquals(
-                BraveStandardProtectionSettingsFragment.class.getName(),
-                showFragmentName(
-                        mSettingsNavigation.createSettingsIntent(
-                                mContext, StandardProtectionSettingsFragment.class)));
     }
 
     @Test

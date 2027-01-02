@@ -19,7 +19,7 @@ namespace android {
 static jlong
 JNI_BraveOriginServiceFactory_GetInterfaceToBraveOriginSettingsHandler(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& profile_android) {
+    const jni_zero::JavaRef<JProfile>& profile_android) {
   auto* profile = Profile::FromJavaObject(profile_android);
   mojo::PendingRemote<brave_origin::mojom::BraveOriginSettingsHandler> pending;
   if (profile) {
@@ -41,7 +41,7 @@ JNI_BraveOriginServiceFactory_GetInterfaceToBraveOriginSettingsHandler(
 static int64_t
 JNI_BraveOriginServiceFactory_GetInterfaceToOriginActivationLimit(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& profile_android) {
+    const jni_zero::JavaRef<JProfile>& profile_android) {
   auto* profile = Profile::FromJavaObject(profile_android);
   mojo::PendingRemote<brave_origin::mojom::OriginActivationLimit> pending;
   if (profile) {

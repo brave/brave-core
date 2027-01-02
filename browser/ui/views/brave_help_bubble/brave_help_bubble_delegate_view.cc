@@ -26,8 +26,6 @@
 
 using views::BubbleBorder;
 using views::BubbleDialogDelegateView;
-using views::BubbleFrameView;
-using views::FrameView;
 
 namespace {
 
@@ -173,11 +171,8 @@ BraveHelpBubbleDelegateView::BraveHelpBubbleDelegateView(
 
 BraveHelpBubbleDelegateView::~BraveHelpBubbleDelegateView() = default;
 
-std::unique_ptr<FrameView> BraveHelpBubbleDelegateView::CreateFrameView(
-    views::Widget* widget) {
-  std::unique_ptr<FrameView> frame =
-      BubbleDialogDelegateView::CreateFrameView(widget);
-  CHECK(frame);
+void BraveHelpBubbleDelegateView::OnWidgetInitialized() {
+  BubbleDialogDelegateView::OnWidgetInitialized();
 
   std::unique_ptr<BorderWithArrow> border =
       std::make_unique<BorderWithArrow>(arrow(), background_color());
@@ -186,9 +181,7 @@ std::unique_ptr<FrameView> BraveHelpBubbleDelegateView::CreateFrameView(
     border->set_rounded_corners(gfx::RoundedCornersF(GetCornerRadius()));
   }
 
-  static_cast<BubbleFrameView*>(frame.get())
-      ->SetBubbleBorder(std::move(border));
-  return frame;
+  GetBubbleFrameView()->SetBubbleBorder(std::move(border));
 }
 
 void BraveHelpBubbleDelegateView::SetUpLabel(views::Label* label,

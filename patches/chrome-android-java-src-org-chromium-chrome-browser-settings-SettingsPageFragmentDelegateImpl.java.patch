@@ -1,8 +1,8 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsPageFragmentDelegateImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsPageFragmentDelegateImpl.java
-index fd65fd3a1005ea8ccf850563247659599d5b81bd..2bfe060ff8699dabb2289d2ad324c7a77ded10fd 100644
+index 59289d435522915a71041f351e565fb8afebe65b..2677bb4aca99a7cf074330acd93b9627fd2bbe56 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsPageFragmentDelegateImpl.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsPageFragmentDelegateImpl.java
-@@ -48,6 +48,7 @@ import org.chromium.chrome.browser.init.AsyncInitializationActivity;
+@@ -49,6 +49,7 @@ import org.chromium.chrome.browser.init.AsyncInitializationActivity;
  import org.chromium.chrome.browser.lifecycle.ActivityLifecycleDispatcherProvider;
  import org.chromium.chrome.browser.lifecycle.SaveInstanceStateObserver;
  import org.chromium.chrome.browser.profiles.Profile;
@@ -10,7 +10,7 @@ index fd65fd3a1005ea8ccf850563247659599d5b81bd..2bfe060ff8699dabb2289d2ad324c7a7
  import org.chromium.chrome.browser.settings.search.SettingsSearchCoordinator;
  import org.chromium.chrome.browser.tab.Tab;
  import org.chromium.chrome.browser.ui.messages.snackbar.SnackbarManager;
-@@ -754,7 +755,7 @@ public class SettingsPageFragmentDelegateImpl
+@@ -757,7 +758,7 @@ public class SettingsPageFragmentDelegateImpl
          }
  
          mSearchCoordinator =

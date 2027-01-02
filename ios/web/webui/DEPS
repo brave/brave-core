@@ -5,9 +5,13 @@ include_rules = [
   "+ios/chrome/browser/shared/model/profile",
   "+ios/chrome/browser/shared/model/url",
   "+ios/components/webui",
+  "+ios/web/js_messaging",
   "+ios/web/navigation",
   "+ios/web/webui",
   "+ios/web/web_state",
   "+ios/web/test",
+  "+services/network/public/cpp",
   "+services/network/public/mojom",
+  "+services/network/test",
+  "+third_party/ocmock",
 ]

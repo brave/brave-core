@@ -21,6 +21,7 @@
 #include "base/files/file_path.h"
 #include "base/files/file_util.h"
 #include "base/files/scoped_temp_dir.h"
+#include "base/functional/callback_helpers.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/strings/utf_string_conversions.h"
@@ -46,8 +47,8 @@
 
 namespace android {
 
-using base::android::AttachCurrentThread;
-using base::android::JavaRef;
+using jni_zero::AttachCurrentThread;
+using jni_zero::JavaRef;
 using password_manager::PasswordForm;
 using password_manager::TestPasswordStore;
 
@@ -142,7 +143,8 @@ TEST_F(PasswordUiViewAndroidTest, GetSerializedPasswords) {
   PasswordUiViewAndroid::SerializationResult serialized_passwords;
   password_ui_view->set_export_target_for_testing(&serialized_passwords);
   password_ui_view->HandleSerializePasswords(
-      env(), temp_dir().GetPath().AsUTF8Unsafe(), nullptr, nullptr);
+      env(), temp_dir().GetPath().AsUTF8Unsafe(), base::NullCallback(),
+      nullptr);
 
   ASSERT_TRUE(base::test::RunUntil([&] {
     return !serialized_passwords.exported_file_path.empty() ||
@@ -180,7 +182,8 @@ TEST_F(PasswordUiViewAndroidTest, GetSerializedPasswords_Cancelled) {
   serialized_passwords.exported_file_path = "somepath";
   password_ui_view->set_export_target_for_testing(&serialized_passwords);
   password_ui_view->HandleSerializePasswords(
-      env(), temp_dir().GetPath().AsUTF8Unsafe(), nullptr, nullptr);
+      env(), temp_dir().GetPath().AsUTF8Unsafe(), base::NullCallback(),
+      nullptr);
   // Register the PasswordUIView for deletion. It should not destruct itself
   // before the background tasks are run. The results of the background tasks
   // are waited for and then thrown out, so |serialized_passwords| should not be
@@ -207,7 +210,8 @@ TEST_F(PasswordUiViewAndroidTest, GetSerializedPasswords_WriteFailed) {
   PasswordUiViewAndroid::SerializationResult serialized_passwords;
   password_ui_view->set_export_target_for_testing(&serialized_passwords);
   password_ui_view->HandleSerializePasswords(
-      env(), "/This directory cannot be created", nullptr, nullptr);
+      env(), "/This directory cannot be created", base::NullCallback(),
+      nullptr);
   ASSERT_TRUE(base::test::RunUntil([&] {
     return !serialized_passwords.exported_file_path.empty() ||
            !serialized_passwords.error.empty();

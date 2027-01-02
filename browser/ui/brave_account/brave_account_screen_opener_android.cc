@@ -68,7 +68,7 @@ void OpenBraveAccountDialog(content::WebContents& web_contents,
                             mojom::DialogMode dialog_mode) {
   MaybeOpenScreen(web_contents, [&] {
     return Java_BraveAccountScreenOpener_openBraveAccountDialog(
-        base::android::AttachCurrentThread(), web_contents.GetJavaWebContents(),
+        jni_zero::AttachCurrentThread(), web_contents.GetJavaWebContents(),
         std::to_underlying(dialog_mode));
   });
 }
@@ -77,8 +77,8 @@ void OpenSettingsPage(content::WebContents& web_contents,
                       mojom::SettingsPage page) {
   if (MaybeOpenScreen(web_contents, [&] {
         return Java_BraveAccountScreenOpener_openSettingsPage(
-            base::android::AttachCurrentThread(),
-            web_contents.GetJavaWebContents(), std::to_underlying(page));
+            jni_zero::AttachCurrentThread(), web_contents.GetJavaWebContents(),
+            std::to_underlying(page));
       })) {
     web_contents.Close();
   }

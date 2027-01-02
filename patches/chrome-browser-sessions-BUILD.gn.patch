@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/sessions/BUILD.gn b/chrome/browser/sessions/BUILD.gn
-index e71c578d7adc63895d2d3c77bd0a05b04d18ed91..0ee997edd32d1b8906a24a677e09a094de479cc4 100644
+index 7f9d1071a9a1f62af577cff0bf67a98baa03704a..b4b0e53d8481fc73a31d9bebc24fcb85213191e8 100644
 --- a/chrome/browser/sessions/BUILD.gn
 +++ b/chrome/browser/sessions/BUILD.gn
 @@ -2,6 +2,7 @@

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/extensions/extension_tab_util.cc b/chrome/browser/extensions/extension_tab_util.cc
-index 90a45c68a79b53182757174da9b4a2b668422929..bd6f8da5e0b9e88a73420146fd9dfb05b5564506 100644
+index c928fdf7e913c93661e7b957a1010f446e2dd7da..9d0b56b96ef8b9534510c0c31bc9306e41573631 100644
 --- a/chrome/browser/extensions/extension_tab_util.cc
 +++ b/chrome/browser/extensions/extension_tab_util.cc
-@@ -953,7 +953,9 @@ std::optional<api::tab_groups::TabGroup> ExtensionTabUtil::CreateTabGroupObject(
+@@ -983,7 +983,9 @@ std::optional<api::tab_groups::TabGroup> ExtensionTabUtil::CreateTabGroupObject(
    if (!browser) {
      return std::nullopt;
    }

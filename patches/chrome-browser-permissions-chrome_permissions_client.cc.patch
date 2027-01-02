@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/permissions/chrome_permissions_client.cc b/chrome/browser/permissions/chrome_permissions_client.cc
-index b8b3bf7d6a330692d8e913cbcbe6e300a986f359..c9fcee9f07f522f9cf6a826bf0463f10256cb3d5 100644
+index fc2e25fafb2cd0240f16ab013f99ccf76fa8c24e..1dd1401325501ea5c5b4cb566b08fb00f9cb378a 100644
 --- a/chrome/browser/permissions/chrome_permissions_client.cc
 +++ b/chrome/browser/permissions/chrome_permissions_client.cc
 @@ -15,6 +15,7 @@
@@ -10,7 +10,7 @@ index b8b3bf7d6a330692d8e913cbcbe6e300a986f359..c9fcee9f07f522f9cf6a826bf0463f10
  #include "build/build_config.h"
  #include "chrome/browser/actor/actor_keyed_service.h"
  #include "chrome/browser/app_mode/app_mode_utils.h"
-@@ -138,6 +139,15 @@
+@@ -135,6 +136,15 @@
  #include "chrome/browser/safe_browsing/safe_browsing_service.h"
  #endif
  
@@ -26,7 +26,7 @@ index b8b3bf7d6a330692d8e913cbcbe6e300a986f359..c9fcee9f07f522f9cf6a826bf0463f10
  namespace {
  
  using permissions::PermissionPromptDisposition;
-@@ -312,6 +322,12 @@ permissions::ObjectPermissionContextBase*
+@@ -295,6 +305,12 @@ permissions::ObjectPermissionContextBase*
  ChromePermissionsClient::GetChooserContext(
      content::BrowserContext* browser_context,
      ContentSettingsType type) {
@@ -39,7 +39,7 @@ index b8b3bf7d6a330692d8e913cbcbe6e300a986f359..c9fcee9f07f522f9cf6a826bf0463f10
    switch (type) {
      case ContentSettingsType::USB_CHOOSER_DATA:
        return UsbChooserContextFactory::GetForProfile(
-@@ -726,9 +742,20 @@ ChromePermissionsClient::GetAutoApprovalStatus(
+@@ -709,9 +725,20 @@ ChromePermissionsClient::GetAutoApprovalStatus(
    return permissions::PermissionAction::IGNORED;
  }
  
@@ -61,7 +61,7 @@ index b8b3bf7d6a330692d8e913cbcbe6e300a986f359..c9fcee9f07f522f9cf6a826bf0463f10
  // TODO(crbug.com/532219239): This function should get url::Origin instead of
  // GURL directly.
  #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
-@@ -1004,6 +1031,12 @@ ChromePermissionsClient::MaybeCreateMessageUI(
+@@ -987,6 +1014,12 @@ ChromePermissionsClient::MaybeCreateMessageUI(
      content::WebContents* web_contents,
      const permissions::PermissionRequest& request,
      base::WeakPtr<permissions::PermissionPromptAndroid> prompt) {

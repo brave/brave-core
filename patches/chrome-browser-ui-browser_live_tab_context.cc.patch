@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/browser_live_tab_context.cc b/chrome/browser/ui/browser_live_tab_context.cc
-index 46ecb05b126af9ee81f69b561ea2e8001e710f26..ddedd1834b8ac7cb3e53c805996142c9dbedac9b 100644
+index 593872737ed534020daeb6b3c41368d60fc0e372..d017e4e7d5b20d3d302d88ff7ee5c905d6a66f44 100644
 --- a/chrome/browser/ui/browser_live_tab_context.cc
 +++ b/chrome/browser/ui/browser_live_tab_context.cc
 @@ -200,6 +200,7 @@ sessions::LiveTab* BrowserLiveTabContext::GetActiveLiveTab() const {

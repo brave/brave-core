@@ -1,5 +1,5 @@
 diff --git a/content/browser/host_zoom_map_impl.cc b/content/browser/host_zoom_map_impl.cc
-index 39273b7e4f3293966d27fb0f57aaf765734d7285..5e30b5d9afe4b5b09b50cac4735cf207f521f8b8 100644
+index 8331ce28bbf058e3643bac4950f9fe35b78aad67..db0fc66b34f85d28b2850023f7a72b9a06cb855b 100644
 --- a/content/browser/host_zoom_map_impl.cc
 +++ b/content/browser/host_zoom_map_impl.cc
 @@ -132,6 +132,7 @@ HostZoomMap* HostZoomMap::GetForStoragePartition(

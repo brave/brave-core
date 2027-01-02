@@ -1,0 +1,22 @@
+diff --git a/chrome/browser/policy/configuration_policy_handler_list_factory.cc b/chrome/browser/policy/configuration_policy_handler_list_factory.cc
+index 5ecf1710a93cd9e02ce996245ba6c0fe29193a13..3616fdecc5fbdfa780698f8ce1282c0c3271303d 100644
+--- a/chrome/browser/policy/configuration_policy_handler_list_factory.cc
++++ b/chrome/browser/policy/configuration_policy_handler_list_factory.cc
+@@ -2655,6 +2655,7 @@ void PopulatePolicyHandlerParameters(PolicyHandlerParameters* parameters) {
+ 
+ std::unique_ptr<ConfigurationPolicyHandlerList> BuildHandlerList(
+     const Schema& chrome_schema) {
++  std::unique_ptr<ConfigurationPolicyHandlerList> handler_list = [&]() -> std::unique_ptr<ConfigurationPolicyHandlerList> {
+   std::unique_ptr<ConfigurationPolicyHandlerList> handlers(
+       new ConfigurationPolicyHandlerList(
+           base::BindRepeating(&PopulatePolicyHandlerParameters),
+@@ -3853,6 +3854,9 @@ std::unique_ptr<ConfigurationPolicyHandlerList> BuildHandlerList(
+ #endif  // BUILDFLAG(ENTERPRISE_CACHE_ENCRYPTION)
+ 
+   return handlers;
++  }();
++  AddBraveHandlers(*handler_list);
++  return handler_list;
+ }
+ 
+ }  // namespace policy

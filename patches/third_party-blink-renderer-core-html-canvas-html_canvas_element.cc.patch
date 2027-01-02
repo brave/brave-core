@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/core/html/canvas/html_canvas_element.cc b/third_party/blink/renderer/core/html/canvas/html_canvas_element.cc
-index 53ed02b236f30974c6fa130755c94fbf0563d5f7..85728326c5aea10da6eb2eff528d2ec9b22bc3d7 100644
+index 8c10a5558f3a4e1ae647bc18a4d7bd3051ec4ce9..c30ff7a361a102f9d27a706df304e039f537be20 100644
 --- a/third_party/blink/renderer/core/html/canvas/html_canvas_element.cc
 +++ b/third_party/blink/renderer/core/html/canvas/html_canvas_element.cc
-@@ -1484,6 +1484,7 @@ String HTMLCanvasElement::ToDataURLInternal(
+@@ -1489,6 +1489,7 @@ String HTMLCanvasElement::ToDataURLInternal(
      if (!data_buffer)
        return String("data:,");
  

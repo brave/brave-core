@@ -186,7 +186,7 @@ private final class FakeWebViewProxy: WebViewProxy {
   var frame: CGRect { .zero }
   var isKeyboardVisible: Bool { false }
   var obscuredInsets: UIEdgeInsets = .zero
-  func setMinimumViewportInset(_ minInset: UIEdgeInsets, maximumViewportInset: UIEdgeInsets) {}
+  func updateMinimumViewportInset(_ minInset: UIEdgeInsets, maximumViewportInset: UIEdgeInsets) {}
   func overrideLayoutParameters(
     obscuredInsets: UIEdgeInsets,
     minimumViewportInset: UIEdgeInsets,

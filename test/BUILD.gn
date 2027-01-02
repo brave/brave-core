@@ -125,10 +125,10 @@ test("brave_unit_tests") {
     "//brave/browser/brave_content_browser_client_unittest.cc",
     "//brave/browser/browsing_data/brave_browsing_data_remover_delegate_unittest.cc",
     "//brave/browser/favicon/brave_favicon_utils_unittest.cc",
+    "//brave/browser/lookalikes/brave_lookalike_url_navigation_throttle_unittest.cc",
     "//brave/browser/profiles/profile_util_unittest.cc",
     "//brave/browser/sync/prefs/brave_chrome_syncable_prefs_database_unittest.cc",
     "//brave/chromium_src/chrome/browser/glic/public/glic_enabling_disabled_unittest.cc",
-    "//brave/chromium_src/chrome/browser/lookalikes/lookalike_url_navigation_throttle_unittest.cc",
     "//brave/chromium_src/chrome/browser/signin/account_consistency_disabled_unittest.cc",
     "//brave/chromium_src/components/autofill/core/browser/studies/autofill_experiments_unittest.cc",
     "//brave/chromium_src/components/variations/service/field_trial_unittest.cc",
@@ -370,6 +370,7 @@ test("brave_unit_tests") {
   }
 
   if (is_win) {
+    sources += [ "//brave/browser/chrome_browser_main_win_unittest.cc" ]
     deps += [
       "//brave/browser/day_zero_browser_ui_expt:unit_tests",
       "//brave/components/windows_recall",
@@ -521,6 +522,7 @@ test("brave_unit_tests") {
     sources += [
       "../utility/importer/chrome_importer_unittest.cc",
       "//brave/browser/brave_resources_util_unittest.cc",
+      "//brave/browser/profiles/brave_profile_avatar_icon_util_unittest.cc",
       "//brave/browser/profiles/brave_profile_manager_unittest.cc",
       "//brave/browser/resources/settings/brandcode_config_fetcher_unittest.cc",
       "//brave/browser/resources/settings/reset_report_uploader_unittest.cc",
@@ -528,8 +530,8 @@ test("brave_unit_tests") {
       "//brave/browser/ui/toolbar/brave_bookmark_context_menu_controller_unittest.cc",
       "//brave/browser/ui/toolbar/brave_location_bar_model_delegate_unittest.cc",
       "//brave/browser/ui/views/accelerator_table_unittest.cc",
+      "//brave/browser/ui/views/view_shadow_unittest.cc",
       "//brave/chromium_src/chrome/browser/devtools/url_constants_unittest.cc",
-      "//brave/chromium_src/chrome/browser/profiles/profile_avatar_icon_util_unittest.cc",
       "//brave/chromium_src/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler_unittest.cc",
       "//chrome/browser/push_messaging/push_messaging_app_identifier_unittest.cc",
       "//chrome/browser/push_messaging/push_messaging_notification_manager_unittest.cc",
@@ -547,7 +549,7 @@ test("brave_unit_tests") {
       "//brave/browser/ui/brave_shields_data_controller_unittest.cc",
       "//brave/chromium_src/components/search_engines/brave_template_url_prepopulate_data_unittest.cc",
       "//brave/chromium_src/components/search_engines/brave_template_url_service_util_unittest.cc",
-      "//brave/chromium_src/components/translate/core/browser/translate_manager_unittest.cc",
+      "//brave/components/translate/core/browser/brave_translate_manager_unittest.cc",
     ]
 
     deps += [
@@ -568,6 +570,7 @@ test("brave_unit_tests") {
       "//brave/browser/ui/screenshot:unit_tests",
       "//brave/browser/ui/tabs/test:unit_tests",
       "//brave/browser/ui/toolbar:brave_app_menu_unit_test",
+      "//brave/browser/ui/views:view_shadow",
       "//brave/browser/ui/views/download/bubble:unit_tests",
       "//brave/browser/ui/views/frame:unit_tests",
       "//brave/browser/ui/views/infobars:unit_tests",
@@ -670,6 +673,7 @@ test("brave_unit_tests") {
   if (is_android) {
     deps += [
       "//brave:brave_pak_assets",
+      "//brave/browser/android/preferences:unit_tests",
       "//brave/browser/android/youtube_script_injector:unit_tests",
       "//brave/browser/password_manager/android:unit_tests",
       "//brave/browser/safe_browsing:unit_tests",
@@ -1082,12 +1086,12 @@ test("brave_browser_tests") {
     "//brave/browser/ui/brave_browser_command_controller_browsertest.cc",
     "//brave/browser/ui/content_settings/brave_autoplay_blocked_image_model_browsertest.cc",
     "//brave/browser/ui/toolbar/brave_app_menu_model_browsertest.cc",
+    "//brave/browser/ui/views/location_bar/brave_location_bar_view_security_browsertest.cc",
     "//brave/browser/ui/webui/private_new_tab_page/brave_private_new_tab_page_browsertest.cc",
     "//brave/browser/ui/webui/welcome_page/brave_welcome_ui_browsertest.cc",
     "//brave/browser/web_package/signed_exchange_request_browsertest.cc",
     "//brave/chromium_src/chrome/browser/safe_browsing/download_protection/check_client_download_request_base_browsertest.cc",
     "//brave/chromium_src/chrome/browser/ui/hats/hats_service_browsertest.cc",
-    "//brave/chromium_src/chrome/browser/ui/views/location_bar/location_bar_view_browsertest.cc",
     "//brave/chromium_src/chrome/browser/ui/views/tabs/tab_hover_card_bubble_view_browsertest.cc",
     "//brave/common/brave_channel_info_browsertest.cc",
     "//brave/components/brave_perf_predictor/browser/perf_predictor_tab_helper_browsertest.cc",
@@ -1253,6 +1257,7 @@ test("brave_browser_tests") {
     "//chrome/browser",
     "//chrome/browser:browser_process",
     "//chrome/browser/content_settings:content_settings_factory",
+    "//chrome/browser/extensions:extension_test_resources",
     "//chrome/browser/media/router:media_router_feature",
     "//chrome/browser/prefetch",
     "//chrome/browser/preloading:prefs",
@@ -1348,8 +1353,10 @@ test("brave_browser_tests") {
 
     deps += [
       "//brave/browser/ui/commands",
+      "//brave/components/brave_origin/buildflags",
       "//brave/components/commands/common",
       "//chrome/browser/ui/browser_active_state_manager",
+      "//chrome/browser/ui/cocoa",
     ]
   }
 
@@ -1708,6 +1715,7 @@ test("brave_browser_tests") {
       "//brave/browser/file_select:browser_tests",
       "//brave/browser/password_manager:browser_tests",
       "//brave/browser/speech:on_device_speech_browser_tests",
+      "//brave/browser/ssl:browser_tests",
       "//brave/browser/ui/geolocation:browser_tests",
       "//brave/browser/ui/page_info",
       "//brave/browser/ui/tabs:tab_strip",
@@ -2095,6 +2103,7 @@ if (is_android) {
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.app",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.app_icon",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.autofill",
+      "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.bookmarks",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.brave_news",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.brave_origin",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.compositor",

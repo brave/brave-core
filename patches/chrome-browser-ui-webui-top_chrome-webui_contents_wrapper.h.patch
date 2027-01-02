@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui/top_chrome/webui_contents_wrapper.h b/chrome/browser/ui/webui/top_chrome/webui_contents_wrapper.h
-index 6a0dd274a61252299ce06fc4de37fae908a2bc1b..9b6b4bf23615cc74933f975b39ba708990838822 100644
+index da57e3a0ad2918902009790b6d380e2578e04c90..bcee216ca8d201b7c342db2c97affc09424db08b 100644
 --- a/chrome/browser/ui/webui/top_chrome/webui_contents_wrapper.h
 +++ b/chrome/browser/ui/webui/top_chrome/webui_contents_wrapper.h
 @@ -13,6 +13,7 @@
@@ -10,7 +10,7 @@ index 6a0dd274a61252299ce06fc4de37fae908a2bc1b..9b6b4bf23615cc74933f975b39ba7089
  #include "chrome/browser/ui/webui/top_chrome/top_chrome_web_ui_controller.h"
  #include "chrome/browser/ui/webui/top_chrome/top_chrome_webui_config.h"
  #include "chrome/browser/ui/webui_name_variants.h"
-@@ -187,6 +188,14 @@ class WebUIContentsWrapper
+@@ -193,6 +194,14 @@ class WebUIContentsWrapper
    void SetWebContentsForTesting(
        std::unique_ptr<content::WebContents> web_contents);
  

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/download/download_ui_model.cc b/chrome/browser/download/download_ui_model.cc
-index ceae0ed1e51d8fc528b7e96e975452aaeab34ed6..f3ea12f2f598f50db8ef8b8130f4bb55e1b30c64 100644
+index e7fa33631474804aab11bd0eefc7680ead866160..249d58c473c2021c0343dd903584a9de57f0ba98 100644
 --- a/chrome/browser/download/download_ui_model.cc
 +++ b/chrome/browser/download/download_ui_model.cc
-@@ -649,6 +649,9 @@ bool DownloadUIModel::IsCommandEnabled(
+@@ -657,6 +657,9 @@ bool DownloadUIModel::IsCommandEnabled(
      case DownloadCommands::ALWAYS_OPEN_TYPE:
      case DownloadCommands::OPEN_WITH_MEDIA_APP:
      case DownloadCommands::EDIT_WITH_MEDIA_APP:
@@ -12,7 +12,7 @@ index ceae0ed1e51d8fc528b7e96e975452aaeab34ed6..f3ea12f2f598f50db8ef8b8130f4bb55
        NOTREACHED();
      case DownloadCommands::CANCEL:
        return !IsDone();
-@@ -714,6 +717,9 @@ bool DownloadUIModel::IsCommandChecked(
+@@ -722,6 +725,9 @@ bool DownloadUIModel::IsCommandChecked(
      case DownloadCommands::CANCEL_DEEP_SCAN:
      case DownloadCommands::OPEN_WITH_MEDIA_APP:
      case DownloadCommands::EDIT_WITH_MEDIA_APP:
@@ -22,7 +22,7 @@ index ceae0ed1e51d8fc528b7e96e975452aaeab34ed6..f3ea12f2f598f50db8ef8b8130f4bb55
        return false;
    }
    return false;
-@@ -790,6 +796,9 @@ void DownloadUIModel::ExecuteCommand(DownloadCommands* download_commands,
+@@ -800,6 +806,9 @@ void DownloadUIModel::ExecuteCommand(DownloadCommands* download_commands,
        break;
      case DownloadCommands::OPEN_WITH_MEDIA_APP:
      case DownloadCommands::EDIT_WITH_MEDIA_APP:
@@ -32,7 +32,7 @@ index ceae0ed1e51d8fc528b7e96e975452aaeab34ed6..f3ea12f2f598f50db8ef8b8130f4bb55
  #if BUILDFLAG(IS_CHROMEOS)
        OpenUsingMediaApp();
        break;
-@@ -1137,7 +1146,7 @@ std::u16string
+@@ -1155,7 +1164,7 @@ std::u16string
  DownloadUIModel::StatusTextBuilderBase::GetCompletedRemovedOrSavedStatusText()
      const {
    if (model_->GetFileExternallyRemoved()) {

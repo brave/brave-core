@@ -8,9 +8,9 @@
 
 #include <jni.h>
 
-#include "base/android/scoped_java_ref.h"
 #include "base/memory/raw_ptr.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
+#include "third_party/jni_zero/jni_zero.h"
 #include "url/origin.h"
 
 namespace content {
@@ -42,13 +42,13 @@ class BraveDappPermissionPromptDialogController {
   // `brave_wallet::mojom::AccountId` to connect.
   void OnPrimaryButtonClicked(
       JNIEnv* env,
-      const base::android::JavaRef<jstring>& account_unique_key,
+      const jni_zero::JavaRef<jstring>& account_unique_key,
       int permission_lifetime_option);
   void OnNegativeButtonClicked(JNIEnv* env);
   void OnDialogDismissed(JNIEnv* env);
 
  private:
-  base::android::ScopedJavaGlobalRef<jobject> GetOrCreateJavaObject();
+  jni_zero::ScopedJavaGlobalRef<jobject> GetOrCreateJavaObject();
 
   raw_ptr<Delegate> delegate_ = nullptr;
   raw_ptr<content::WebContents> web_contents_ = nullptr;
@@ -56,7 +56,7 @@ class BraveDappPermissionPromptDialogController {
   url::Origin requesting_origin_;
 
   // The corresponding java object.
-  base::android::ScopedJavaGlobalRef<jobject> java_object_;
+  jni_zero::ScopedJavaGlobalRef<jobject> java_object_;
 };
 
 #endif  // BRAVE_BROWSER_PERMISSIONS_BRAVE_DAPP_PERMISSION_PROMPT_DIALOG_CONTROLLER_ANDROID_H_

@@ -1,5 +1,5 @@
 diff --git a/tools/gritsettings/resource_ids.spec b/tools/gritsettings/resource_ids.spec
-index f8bf44ab317c4113e6feff59399f1516c9859e9d..4475d6679a4e523690c93a68c66f8651f313be6d 100644
+index 27a6bf8cd2396b8773be008ccae833d0425c5fe6..7eeb72bd9ff1b216aacf841faa343438bb58143a 100644
 --- a/tools/gritsettings/resource_ids.spec
 +++ b/tools/gritsettings/resource_ids.spec
 @@ -38,6 +38,12 @@
@@ -42,7 +42,7 @@ index f8bf44ab317c4113e6feff59399f1516c9859e9d..4475d6679a4e523690c93a68c66f8651
      "includes": [4740],
    },
    "<(SHARED_INTERMEDIATE_DIR)/chrome/browser/resources/settings_shared/resources.grd": {
-@@ -1247,6 +1253,12 @@
+@@ -1239,6 +1245,12 @@
      "META": {"join": 2},
      "messages": [7020],
    },
@@ -55,7 +55,7 @@ index f8bf44ab317c4113e6feff59399f1516c9859e9d..4475d6679a4e523690c93a68c66f8651
    "components/components_google_chrome_strings.grd": {
      "messages": [7020],
    },
-@@ -1779,11 +1791,11 @@
+@@ -1771,11 +1783,11 @@
      "includes": [9980],
    },
    "<(SHARED_INTERMEDIATE_DIR)/ui/webui/resources/webui_code_cache_resources.grd": {

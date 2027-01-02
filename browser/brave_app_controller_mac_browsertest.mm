@@ -23,6 +23,7 @@
 #include "brave/browser/brave_browser_process.h"
 #include "brave/browser/ui/browser_commands.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
+#include "brave/components/brave_origin/buildflags/buildflags.h"
 #include "brave/components/tor/buildflags/buildflags.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/bookmarks/bookmark_model_factory.h"
@@ -252,6 +253,24 @@ IN_PROC_BROWSER_TEST_F(BraveAppControllerBrowserTest,
       std::u16string(kPersistBookmarkTitle),
       base::SysNSStringToUTF16([[normal_window_submenu itemAtIndex:4] title]));
 }
+
+#if BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
+IN_PROC_BROWSER_TEST_F(BraveAppControllerBrowserTest,
+                       ProfileMenuStashedUntilRestored) {
+  BraveAppController* ac = base::apple::ObjCCastStrict<BraveAppController>(
+      [[NSApplication sharedApplication] delegate]);
+  ASSERT_TRUE(ac);
+
+  // Startup needs no dialog here, so the menu has already been restored.
+  ASSERT_TRUE([[NSApp mainMenu] itemWithTag:IDC_PROFILE_MAIN_MENU]);
+
+  [ac initProfileMenu];
+  EXPECT_FALSE([[NSApp mainMenu] itemWithTag:IDC_PROFILE_MAIN_MENU]);
+
+  [ac restoreProfileMenu];
+  EXPECT_TRUE([[NSApp mainMenu] itemWithTag:IDC_PROFILE_MAIN_MENU]);
+}
+#endif  // BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
 
 #if BUILDFLAG(ENABLE_TOR)
 IN_PROC_BROWSER_TEST_F(BraveAppControllerBrowserTest, TorItemEnabled) {

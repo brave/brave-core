@@ -14,7 +14,6 @@
 #import "net/base/apple/url_conversions.h"
 
 @interface CRWWebUISchemeHandler (Override)
-- (void)dummy:(NSHTTPURLResponse*)response;
 - (NSHTTPURLResponse*)processResponse:(NSHTTPURLResponse*)response
                               fetcher:(web::URLFetcherBlockAdapter*)fetcher;
 @end
@@ -33,7 +32,8 @@ NSInteger GetErrorCodeForUrl(const GURL& URL);
 // The chrome-untrusted bypass is intentionally scoped to that scheme so two
 // distinct chrome:// WebUIs remain cross-origin-isolated from each other.
 bool IsBraveAllowedCrossHostSubResource(const GURL& URL) {
-  if (URL.DomainIs("image") || URL.DomainIs("favicon2")) {
+  // Exact matches, so that e.g. chrome://evil.image isn't admitted.
+  if (URL.host() == "image" || URL.host() == "favicon2") {
     return true;
   }
   if (URL.SchemeIs("chrome-untrusted") && GetErrorCodeForUrl(URL) == 0) {
@@ -44,31 +44,9 @@ bool IsBraveAllowedCrossHostSubResource(const GURL& URL) {
 
 }  // namespace
 
-// Override Chromium's `didReceiveResponse
-// So we can replace the responseHeaders with our own,
-// and whatever comes from the server, so WebKit can enforce CSP
-
-#define didReceiveResponse                                                   \
-  didReceiveResponse:[strongSelf processResponse:response fetcher:fetcher]]; \
-        [strongSelf dummy
-
-// Extend the upstream same-origin guard’s allow-list. Upstream sets
-// isSharedResourceRequest = true when the URL is chrome://resources so the
-// cross-origin SchemeHostPort check is skipped. This macro widens that
-// admission to also cover URLs accepted by IsBraveAllowedCrossHostSubResource,
-// treating them as shared resources (e.g. chrome://image, chrome://favicon2,
-// and registered chrome-untrusted:// WebUI iframes).
-#define DomainIs(host) DomainIs(host) || IsBraveAllowedCrossHostSubResource(URL)
-
 #include <ios/web/webui/crw_web_ui_scheme_handler.mm>
 
-#undef DomainIs
-#undef didReceiveResponse
-
 @implementation CRWWebUISchemeHandler (Override)
-- (void)dummy:(NSHTTPURLResponse*)response {
-}
-
 // Modify the `response` to add the headers from the `fetcher`
 // to enable CSPs
 // Chromium hard-codes headers which is wrong:

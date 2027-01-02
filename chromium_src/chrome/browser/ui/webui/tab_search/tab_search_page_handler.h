@@ -16,6 +16,7 @@
 #include "base/task/cancelable_task_tracker.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/local_ai/buildflags/buildflags.h"
+#include "components/prefs/pref_change_registrar.h"
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
 #include "brave/components/ai_chat/core/browser/engine/engine_consumer.h"

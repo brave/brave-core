@@ -1,0 +1,17 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Depend on the JNI header of `BraveSigninManager`.
+
+      `signin_manager_android.cc` is plastered to create the Brave Java signin
+      manager through its generated JNI header.
+    add_literal_to_list:
+      target: impl
+      type: source_set
+      list_name: deps
+      literal: '[ "//brave/browser/signin/services/android:jni_headers" ]'
+      conditional: is_android

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-index 9a3cbaabc1fc2dc165101dd58b86b833459377e5..1761add165099970957c49a73855d4e8026596df 100644
+index a814a52b16d67d118ea47942c0f6dae82518676b..19d55199f50482a2088c77f18f99cc3755c96cad 100644
 --- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
 +++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-@@ -841,7 +841,7 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+@@ -851,7 +851,7 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
    }
  
    BrowserLayoutParams params = layout_data_->revised_params;
@@ -11,7 +11,7 @@ index 9a3cbaabc1fc2dc165101dd58b86b833459377e5..1761add165099970957c49a73855d4e8
    const HorizontalLayout& horizontal_layout = layout_data_->horizontal_layout;
  
    const int target_organizer_width =
-@@ -971,14 +971,16 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+@@ -981,14 +981,16 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
  
        const int inset_amount = horizontal_layout.vertical_tab_strip_width -
                                 GetVerticalTabStripContentOverlap();
@@ -30,7 +30,7 @@ index 9a3cbaabc1fc2dc165101dd58b86b833459377e5..1761add165099970957c49a73855d4e8
        } else {
          unclipped_contents_region.Inset(gfx::Insets::TLBR(
              0, horizontal_layout.vertical_tab_strip_width, 0, 0));
-@@ -986,7 +988,7 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+@@ -996,7 +998,7 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
      }
      layout.AddChild(views().vertical_tab_strip_region_view,
                      vertical_tab_strip_bounds,

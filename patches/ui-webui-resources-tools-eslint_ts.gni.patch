@@ -1,10 +1,10 @@
 diff --git a/ui/webui/resources/tools/eslint_ts.gni b/ui/webui/resources/tools/eslint_ts.gni
-index e6a414a0a88dcb603c783bcc9476b4259191574d..4f88a6d89dc4becaae336ae72a890a98587f85bf 100644
+index 11b92ff557c57f593e95577873a0fb2dea3cb00f..54c43b1c2eb16224d5bb43df5f81120b67f21b3e 100644
 --- a/ui/webui/resources/tools/eslint_ts.gni
 +++ b/ui/webui/resources/tools/eslint_ts.gni
-@@ -71,5 +71,11 @@ template("eslint_ts") {
-     if (defined(enable_no_explicit_any) && enable_no_explicit_any) {
-       args += [ "--enable_no_explicit_any" ]
+@@ -76,5 +76,11 @@ template("eslint_ts") {
+     if (defined(enable_webui_test_checks) && enable_webui_test_checks) {
+       args += [ "--enable_webui_test_checks" ]
      }
 +    response_file_contents = args
 +    args = []

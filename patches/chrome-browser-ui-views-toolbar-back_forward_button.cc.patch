@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/views/toolbar/back_forward_button.cc b/chrome/browser/ui/views/toolbar/back_forward_button.cc
+index 5b5dd633cc7b9ebb3b24555e17c6ab93089eedd8..30043f9055a74edce93d226fa70596b9c939fed6 100644
+--- a/chrome/browser/ui/views/toolbar/back_forward_button.cc
++++ b/chrome/browser/ui/views/toolbar/back_forward_button.cc
+@@ -113,7 +113,7 @@ void BackForwardButton::NotifyClick(const ui::Event& event) {
+     base::RecordAction(base::UserMetricsAction("Toolbar_BackButton_Clicked"));
+   }
+ 
+-  bool play_animation = !ui::TouchUiController::Get()->touch_ui() &&
++  bool play_animation = /* DISABLES CODE */ (false) && !ui::TouchUiController::Get()->touch_ui() &&
+                         event.IsMouseEvent() &&
+                         event.AsMouseEvent()->IsOnlyLeftMouseButton();
+ 

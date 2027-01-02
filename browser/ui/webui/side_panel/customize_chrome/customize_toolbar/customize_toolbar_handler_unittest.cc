@@ -38,6 +38,9 @@ class MockPage
               (side_panel::customize_chrome::mojom::ActionId action_id,
                bool pinned));
   MOCK_METHOD(void, NotifyActionsUpdated, ());
+  MOCK_METHOD(void,
+              SetAgentSettings,
+              (side_panel::customize_chrome::mojom::AgentSettingsPtr settings));
 
   mojo::Receiver<side_panel::customize_chrome::mojom::CustomizeToolbarClient>
       receiver_{this};

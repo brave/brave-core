@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/tabs/tab_style.h b/chrome/browser/ui/tabs/tab_style.h
-index c425e7661bd1bcea094b8a6282f3ba4f7b482214..1539f3f13ad015b56525a130409af3dbf6f99784 100644
+index a425c689d9f6a7bfa74228c90274a225ae6c32b6..39ed2468b422291c3a0cec08841cddbade6c2565 100644
 --- a/chrome/browser/ui/tabs/tab_style.h
 +++ b/chrome/browser/ui/tabs/tab_style.h
-@@ -108,47 +108,47 @@ class TabStyle {
+@@ -102,47 +102,47 @@ class TabStyle {
  
    TabStyle(const TabStyle&) = delete;
    TabStyle& operator=(const TabStyle&) = delete;
@@ -60,7 +60,7 @@ index c425e7661bd1bcea094b8a6282f3ba4f7b482214..1539f3f13ad015b56525a130409af3db
  
    // Returns the horizontal extent of the tab's bottom corner flare/extension.
    int GetBottomExtensionWidth() const;
-@@ -204,7 +204,7 @@ class TabStyle {
+@@ -198,7 +198,7 @@ class TabStyle {
  
    // Returns how far from the leading and trailing edges of a tab the contents
    // should actually be laid out.

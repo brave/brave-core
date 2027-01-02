@@ -24,10 +24,10 @@ static jlong JNI_BlockchainRegistryFactory_GetInterfaceToBlockchainRegistry(
   return static_cast<jlong>(pending.PassPipe().release().value());
 }
 
-static base::android::ScopedJavaLocalRef<jstring>
+static jni_zero::ScopedJavaLocalRef<jstring>
 JNI_BlockchainRegistryFactory_GetTokensIconsLocation(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& profile_android) {
+    const jni_zero::JavaRef<JProfile>& profile_android) {
   auto* profile = Profile::FromJavaObject(profile_android);
 
   std::optional<base::Version> version =

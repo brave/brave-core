@@ -26,6 +26,7 @@
 #include "components/permissions/permissions_client.h"
 #include "components/permissions/resolvers/content_setting_permission_resolver.h"
 #include "content/public/browser/browser_context.h"
+#include "content/public/browser/permission_controller.h"
 #include "content/public/browser/permission_controller_delegate.h"
 #include "content/public/browser/permission_descriptor_util.h"
 #include "content/public/browser/permission_request_description.h"
@@ -245,10 +246,12 @@ void BraveWalletPermissionContext::RequestWalletPermissions(
     desc.embedded_permission_request_descriptor =
         blink::mojom::EmbeddedPermissionRequestDescriptor::New();
 
-    delegate->RequestPermissionsFromCurrentDocument(
-        rfh, desc,
-        base::BindOnce(&HandleWalletPermissionResult, account.Clone())
-            .Then(barrier_callback));
+    web_contents->GetBrowserContext()
+        ->GetPermissionController()
+        ->RequestPermissionsFromCurrentDocument(
+            rfh, desc,
+            base::BindOnce(&HandleWalletPermissionResult, account.Clone())
+                .Then(barrier_callback));
   }
 }
 

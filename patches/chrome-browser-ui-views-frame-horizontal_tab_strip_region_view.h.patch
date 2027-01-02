@@ -1,16 +1,16 @@
 diff --git a/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.h b/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.h
-index 3e54f51348fab57f44249fe39aff09cae08b0afa..58171f2ce3189a8ddcae17a54c24b7e4cce91adc 100644
+index cabc00b43eb5421ac0be040dd9aeb8e5a34774a4..f9ef364133d1a71cd856857b37151b7be9ab6f0b 100644
 --- a/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.h
 +++ b/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.h
-@@ -7,6 +7,7 @@
- 
+@@ -8,6 +8,7 @@
  #include <memory>
  
+ #include "base/callback_list.h"
 +#include "base/gtest_prod_util.h"
  #include "base/memory/raw_ptr.h"
  #include "build/buildflag.h"
  #include "chrome/browser/ui/tabs/tab_data.h"
-@@ -119,13 +120,20 @@ class HorizontalTabStripRegionViewOld : public TabStripRegionView {
+@@ -115,13 +116,20 @@ class HorizontalTabStripRegionViewOld : public TabStripRegionView {
  
    bool HasLeadingButtons() const;
  

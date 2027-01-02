@@ -133,8 +133,13 @@ const CWVUserAgentType CWVUserAgentTypeDesktop =
   self.webState->GetWebViewProxy().obscuredInsets = obscuredInsets;
 }
 
-- (void)setMinimumViewportInset:(UIEdgeInsets)minInset
-           maximumViewportInset:(UIEdgeInsets)maxInset {
+- (void)updateMinimumViewportInset:(UIEdgeInsets)minInset
+              maximumViewportInset:(UIEdgeInsets)maxInset {
+  if (@available(iOS 26.0, *)) {
+    // Upstream's setter also re-applies the insets after a WebState reset.
+    [self setMinimumViewportInset:minInset maximumViewportInset:maxInset];
+    return;
+  }
   [self.webState->GetWebViewProxy() setMinimumViewportInset:minInset
                                        maximumViewportInset:maxInset];
 }

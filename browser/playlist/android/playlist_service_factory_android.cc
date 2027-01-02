@@ -14,7 +14,7 @@ namespace chrome {
 namespace android {
 static jlong JNI_PlaylistServiceFactoryAndroid_GetInterfaceToPlaylistService(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& profile_android) {
+    const jni_zero::JavaRef<JProfile>& profile_android) {
   auto* profile = Profile::FromJavaObject(profile_android);
   auto pending =
       playlist::PlaylistServiceFactory::GetInstance()->GetRemoteForProfile(

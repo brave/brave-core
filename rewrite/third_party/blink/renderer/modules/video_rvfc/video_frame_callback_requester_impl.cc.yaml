@@ -1,0 +1,23 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |
+      Check the coarse resolution against upstream's constant.
+
+      Brave renames it to `_ChromiumImpl` in `time_clamper.h`.
+    regex:
+      re_pattern: '(GetCoarseClampedTimeInSeconds\(.*?TimeClamper::)kCoarseResolutionMicroseconds\b'
+      re_flags: [DOTALL]
+      replace: '\1kCoarseResolutionMicroseconds_ChromiumImpl'
+
+  - description: |
+      Floor video frame callback times to Brave's coarse resolution.
+
+      With `kBraveRoundTimeStamps` on, it is Brave's 1ms.
+    regex:
+      re_pattern: '(GetCoarseClampedTimeInSeconds\(.*?time\.FloorToMultiple\()kCoarseResolution\)'
+      re_flags: [DOTALL]
+      replace: '\1base::Microseconds(TimeClamper::CoarseResolutionMicroseconds()))'

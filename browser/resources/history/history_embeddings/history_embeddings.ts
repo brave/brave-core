@@ -8,24 +8,24 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import '//resources/cr_elements/cr_lazy_render/cr_lazy_render_lit.js'
-import '//resources/cr_elements/cr_action_menu/cr_action_menu.js'
-import '//resources/cr_elements/cr_icon/cr_icon.js'
-import '//resources/cr_elements/cr_icon_button/cr_icon_button.js'
-import '//resources/cr_elements/cr_loading_gradient/cr_loading_gradient.js'
-import '//resources/cr_elements/cr_url_list_item/cr_url_list_item.js'
+import 'ui/webui/resources/cr_elements/cr_lazy_render/cr_lazy_render_lit.js'
+import 'ui/webui/resources/cr_elements/cr_action_menu/cr_action_menu.js'
+import 'ui/webui/resources/cr_elements/cr_icon/cr_icon.js'
+import 'ui/webui/resources/cr_elements/cr_icon_button/cr_icon_button.js'
+import 'ui/webui/resources/cr_elements/cr_loading_gradient/cr_loading_gradient.js'
+import 'ui/webui/resources/cr_elements/cr_url_list_item/cr_url_list_item.js'
 import './icons.html.js'
 
-import { getInstance as getAnnouncerInstance } from '//resources/cr_elements/cr_a11y_announcer/cr_a11y_announcer.js'
-import type { CrActionMenuElement } from '//resources/cr_elements/cr_action_menu/cr_action_menu.js'
-import type { CrLazyRenderLitElement } from '//resources/cr_elements/cr_lazy_render/cr_lazy_render_lit.js'
-import { I18nMixinLit } from '//resources/cr_elements/i18n_mixin_lit.js'
-import { assert } from '//resources/js/assert.js'
-import { loadTimeData } from '//resources/js/load_time_data.js'
-import { CrLitElement } from '//resources/lit/v3_0/lit.rollup.js'
-import type { PropertyValues } from '//resources/lit/v3_0/lit.rollup.js'
+import { getInstance as getAnnouncerInstance } from 'ui/webui/resources/cr_elements/cr_a11y_announcer/cr_a11y_announcer.js'
+import type { CrActionMenuElement } from 'ui/webui/resources/cr_elements/cr_action_menu/cr_action_menu.js'
+import type { CrLazyRenderLitElement } from 'ui/webui/resources/cr_elements/cr_lazy_render/cr_lazy_render_lit.js'
+import { I18nMixinLit } from 'ui/webui/resources/cr_elements/i18n_mixin_lit.js'
+import { assert } from 'ui/webui/resources/js/assert.js'
+import { loadTimeData } from 'ui/webui/resources/js/load_time_data.js'
+import { CrLitElement } from 'third_party/lit/v3_0/lit.rollup.js'
+import type { PropertyValues } from 'third_party/lit/v3_0/lit.rollup.js'
 
-import { BrowserProxyImpl } from '../browser_proxy.js'
+import { browserProxyFactory as historyBrowserProxyFactory } from 'ui/webui/resources/cr_components/history/history.mojom-webui.js'
 import { getCss } from './history_embeddings.css.js'
 import { getHtml } from './history_embeddings.html.js'
 import { browserProxyFactory } from '../history_embeddings.mojom-webui.js'
@@ -193,7 +193,7 @@ export class BraveHistoryEmbeddingsElement extends BraveHistoryEmbeddingsElement
     )
     this.searchResultDirty_ = true
     await this.updateComplete
-    BrowserProxyImpl.getInstance().handler.removeVisits([
+    historyBrowserProxyFactory.getInstance().handler.removeVisits([
       {
         url: this.actionMenuItem_.url,
         timestamps: [this.actionMenuItem_.lastUrlVisitTimestamp],

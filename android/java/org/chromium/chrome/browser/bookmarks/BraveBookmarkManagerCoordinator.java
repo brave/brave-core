@@ -5,8 +5,9 @@
 
 package org.chromium.chrome.browser.bookmarks;
 
-import android.app.Activity;
 import android.view.View;
+
+import androidx.fragment.app.FragmentActivity;
 
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
@@ -32,7 +33,7 @@ public class BraveBookmarkManagerCoordinator extends BookmarkManagerCoordinator 
 
     public BraveBookmarkManagerCoordinator(
             WindowAndroid windowAndroid,
-            Activity activity,
+            FragmentActivity activity,
             boolean isDialogUi,
             SnackbarManager snackbarManager,
             Supplier<BottomSheetController> bottomSheetControllerSupplier,

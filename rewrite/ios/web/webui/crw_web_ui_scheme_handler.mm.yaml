@@ -1,0 +1,56 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Treat Brave's cross-host WebUI sub-resources as shared resources.
+
+      Upstream skips the same-origin check for chrome://resources. Brave WebUIs
+      also load chrome://image, chrome://favicon2 and registered
+      chrome-untrusted:// iframes from other hosts, which
+      `IsBraveAllowedCrossHostSubResource()` admits.
+    regex:
+      re_pattern:
+        '(bool is_shared_resource_request =\s*)(url\.host\(\) ==
+        web::kWebUIResourcesHost)'
+      replace: '\1(\2 || IsBraveAllowedCrossHostSubResource(url))'
+
+  - description: |-
+      Admit Brave's cross-host WebUI sub-resources in host-pinned mode.
+
+      Upstream only admits the pinned host and chrome://resources.
+    regex:
+      re_pattern:
+        '(url\.host\(\) == allowed_host \|\|\s*url\.host\(\) ==
+        web::kWebUIResourcesHost)\)'
+      replace: '\1 || IsBraveAllowedCrossHostSubResource(url))'
+
+  - description: |-
+      Don't validate Brave's untrusted iframes against the pinned host.
+
+      Upstream next asks the factory about the request's scheme with the pinned
+      host, which isn't a registered chrome-untrusted:// WebUI.
+      `IsBraveAllowedCrossHostSubResource()` has already validated the URL.
+    regex:
+      pattern: 'GURL::Replacements replacements;'
+      replace: |-
+        if (url.SchemeIs("chrome-untrusted") &&
+              IsBraveAllowedCrossHostSubResource(url)) {
+            return 0;
+          }
+
+          GURL::Replacements replacements;
+
+  - description: |-
+      Pass the fetched response's own headers on to WebKit.
+
+      Upstream builds the response with hard-coded headers. `processResponse:`
+      copies the real ones from the fetcher, so WebKit enforces the WebUI's
+      CSP.
+    regex:
+      pattern: '[URLSchemeTask didReceiveResponse:response];'
+      replace: |-
+        [URLSchemeTask
+            didReceiveResponse:[self processResponse:response fetcher:fetcher]];

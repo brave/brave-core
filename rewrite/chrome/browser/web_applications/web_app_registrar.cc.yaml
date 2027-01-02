@@ -5,17 +5,12 @@
 
 substitutions:
   - description: |-
-      Keep link capturing off while kPwaNavigationCapturing is off.
+      Keep link capturing off.
 
-      Upstream inlined the flag as launched, so CapturesLinksInScope() and
-      FindAppThatCapturesLinksInScope() would treat installed apps as capturing
-      on Windows, Mac and Linux, where Brave ships it off.
+      Otherwise CapturesLinksInScope() and FindAppThatCapturesLinksInScope()
+      treat installed apps as capturing, where Brave keeps navigation capturing
+      off.
     preempt_function_impl:
       function_name: WebAppRegistrar::CanCaptureLinksInScope
-      return_if: '!base::FeatureList::IsEnabled(::features::kPwaNavigationCapturing)'
+      return_if: '/* DISABLES CODE */ (true)'
       return_value: 'false'
-
-  - description: Make kPwaNavigationCapturing available.
-    add_include:
-      header:
-        - content/public/common/content_features.h

@@ -6,18 +6,14 @@
 #ifndef BRAVE_BROWSER_UI_VIEWS_FRAME_BRAVE_BROWSER_FRAME_VIEW_LINUX_NATIVE_H_
 #define BRAVE_BROWSER_UI_VIEWS_FRAME_BRAVE_BROWSER_FRAME_VIEW_LINUX_NATIVE_H_
 
-#include <memory>
-
 #include "chrome/browser/ui/views/frame/browser_frame_view_linux_native.h"
 
 class BraveBrowserFrameViewLinuxNative : public BrowserFrameViewLinuxNative {
   METADATA_HEADER(BraveBrowserFrameViewLinuxNative, BrowserFrameViewLinuxNative)
  public:
-  BraveBrowserFrameViewLinuxNative(
-      BrowserWidget* frame,
-      BrowserView* browser_view,
-      BrowserFrameViewLayoutLinuxNative* layout,
-      std::unique_ptr<ui::NavButtonProvider> nav_button_provider);
+  BraveBrowserFrameViewLinuxNative(BrowserWidget* frame,
+                                   BrowserView* browser_view,
+                                   BrowserFrameViewLayoutLinuxNative* layout);
   ~BraveBrowserFrameViewLinuxNative() override;
 
   // BrowserFrameViewLinuxNative:

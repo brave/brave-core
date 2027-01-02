@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/chrome_browser_main_mac.mm b/chrome/browser/chrome_browser_main_mac.mm
-index 3362a526b879f4e9da34853929f3f94810fca459..219e9400910efea45695af7c0792135dbcd307f0 100644
+index 6629c84f078e831a0abbd7073fc6e23694484667..d36c8dfc65a6afaed1b6fe7acc95a36d5de7ec4d 100644
 --- a/chrome/browser/chrome_browser_main_mac.mm
 +++ b/chrome/browser/chrome_browser_main_mac.mm
-@@ -104,6 +104,7 @@ void ChromeBrowserMainPartsMac::PreCreateMainMessageLoop() {
+@@ -106,6 +106,7 @@ void ChromeBrowserMainPartsMac::PreCreateMainMessageLoop() {
    // ChromeBrowserMainParts should have loaded the resource bundle by this
    // point (needed to load the nib).
    CHECK(ui::ResourceBundle::HasSharedInstance());

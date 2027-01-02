@@ -40,8 +40,7 @@ substitutions:
 
       Brave settings show search suggestions with the search engine settings.
     regex:
-      re_pattern:
-        '(\$\{this\.showSearchSuggestToggle_\(\) \? html`.*?` : ''''\}\n)'
+      re_pattern: '(\$\{this\.showSearchSuggestToggle_ \? html`.*?` : ''''\}\n)'
       re_flags: [DOTALL]
       replace: '<if expr="_google_chrome">\n\1</if><!-- _google_chrome -->\n'
 

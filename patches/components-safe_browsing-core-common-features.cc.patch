@@ -1,8 +1,8 @@
 diff --git a/components/safe_browsing/core/common/features.cc b/components/safe_browsing/core/common/features.cc
-index 1447bfa7ceea7bd777e5d93f98c6d7360cc07564..01bed5d4f81cf055bfb4b150132544585ba127a0 100644
+index 28761958bdb77fa4f4e5614a133c24d05500f734..b7d86d97766aa8dcee4d8022a7968f00ffe388c6 100644
 --- a/components/safe_browsing/core/common/features.cc
 +++ b/components/safe_browsing/core/common/features.cc
-@@ -42,7 +42,7 @@ BASE_FEATURE(kAdSamplerTriggerFeature,
+@@ -43,7 +43,7 @@ BASE_FEATURE(kAdSamplerTriggerFeature,
  BASE_FEATURE(kAddWarningShownTSToClientSafeBrowsingReport,
               base::FEATURE_ENABLED_BY_DEFAULT);
  
@@ -11,7 +11,7 @@ index 1447bfa7ceea7bd777e5d93f98c6d7360cc07564..01bed5d4f81cf055bfb4b15013254458
               base::FEATURE_DISABLED_BY_DEFAULT);
  
  BASE_FEATURE(kAutoRevokeSuspiciousNotification,
-@@ -71,12 +71,9 @@ constexpr base::FeatureParam<std::string> kClientSideDetectionBypassTiersList{
+@@ -72,12 +72,9 @@ constexpr base::FeatureParam<std::string> kClientSideDetectionBypassTiersList{
      &kClientSideDetectionBypassTiers, "ClientSideDetectionBypassTiersList",
      /*default_value=*/""};
  
@@ -25,7 +25,7 @@ index 1447bfa7ceea7bd777e5d93f98c6d7360cc07564..01bed5d4f81cf055bfb4b15013254458
  constexpr base::FeatureParam<double> kCsdClipboardCopyApiHCAcceptanceRate{
      &kClientSideDetectionClipboardCopyApi, "HCAcceptanceRate",
      /*default_value=*/1.0};
-@@ -405,9 +402,9 @@ constexpr base::FeatureParam<double>
+@@ -401,9 +398,9 @@ constexpr base::FeatureParam<double>
  BASE_FEATURE(kGlobalCacheListForGatingNotificationProtections,
               base::FEATURE_ENABLED_BY_DEFAULT);
  
@@ -37,19 +37,24 @@ index 1447bfa7ceea7bd777e5d93f98c6d7360cc07564..01bed5d4f81cf055bfb4b15013254458
  
  BASE_FEATURE(kGooglePlayProtectReducesWarnings,
               "SafeBrowsingGooglePlayProtectReducesWarnings",
-@@ -454,9 +451,9 @@ constexpr base::FeatureParam<int> kHashPrefixRealTimeLookupsSampleRate{
+@@ -450,14 +447,9 @@ constexpr base::FeatureParam<int> kHashPrefixRealTimeLookupsSampleRate{
      &kHashPrefixRealTimeLookupsSamplePing,
      "HashPrefixRealTimeLookupsSampleRate", /*default_value=*/5};
  
 -BASE_FEATURE(kLocalListsUseSBv5,
 +BASE_OVERRIDDEN_FEATURE(kLocalListsUseSBv5,
               "SafeBrowsingLocalListsUseSBv5",
--             base::FEATURE_ENABLED_BY_DEFAULT);
-+             base::FEATURE_DISABLED_BY_DEFAULT);
+-#if BUILDFLAG(GOOGLE_CHROME_BRANDING)
+-             base::FEATURE_ENABLED_BY_DEFAULT
+-#else
+-             base::FEATURE_DISABLED_BY_DEFAULT
+-#endif
+-);
++base::FEATURE_DISABLED_BY_DEFAULT);
  
  BASE_FEATURE(kMigrateToBlockV8OptimizerOnUnfamiliarSites,
               base::FEATURE_DISABLED_BY_DEFAULT);
-@@ -478,7 +475,7 @@ BASE_FEATURE_PARAM(bool,
+@@ -479,7 +471,7 @@ BASE_FEATURE_PARAM(bool,
  
  BASE_FEATURE(kNoticeQueueForEsb, base::FEATURE_ENABLED_BY_DEFAULT);
  

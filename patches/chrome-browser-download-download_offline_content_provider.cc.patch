@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/download/download_offline_content_provider.cc b/chrome/browser/download/download_offline_content_provider.cc
-index e610f86861c46a2cd26754a62dd079e8d6032695..4c51e2bceb5babff5b064acaa93bd3ed83514f28 100644
+index d06c533aeba44d8c49b048cff3f09ec19c76573d..25a06f9a0291b0767db49c891f76c57e89b19e71 100644
 --- a/chrome/browser/download/download_offline_content_provider.cc
 +++ b/chrome/browser/download/download_offline_content_provider.cc
 @@ -491,7 +491,7 @@ void DownloadOfflineContentProvider::OnDownloadUpdated(DownloadItem* item) {

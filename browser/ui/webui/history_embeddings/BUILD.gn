@@ -10,7 +10,7 @@ assert(enable_local_ai)
 
 mojom("mojo_bindings") {
   sources = [ "history_embeddings.mojom" ]
-  webui_module_path = "/"
+  webui_module_path = "REPO_PATHS"
   public_deps = [ "//url/mojom:url_mojom_gurl" ]
 }
 

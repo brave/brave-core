@@ -21,7 +21,7 @@ class GraphNode;
 class NodeResource;
 
 struct RequestInstance {
-  raw_ptr<GraphNode, UnprotectedInRelease> requester;
+  raw_ptr<GraphNode> requester;
   const FrameId frame_id;
 };
 
@@ -67,15 +67,14 @@ class TrackedRequest {
     kSuccess,
   };
 
-  const raw_ptr<PageGraphContext, UnprotectedInRelease> page_graph_context_ =
-      nullptr;
+  const raw_ptr<PageGraphContext> page_graph_context_ = nullptr;
 
   const InspectorId request_id_;
 
   blink::Vector<RequestInstance> request_instances_;
   blink::String resource_type_;
 
-  raw_ptr<NodeResource, UnprotectedInRelease> resource_ = nullptr;
+  raw_ptr<NodeResource> resource_ = nullptr;
 
   std::optional<RequestStatus> request_status_;
 

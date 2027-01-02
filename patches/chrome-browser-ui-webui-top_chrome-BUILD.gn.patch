@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui/top_chrome/BUILD.gn b/chrome/browser/ui/webui/top_chrome/BUILD.gn
-index a5371be4330d0240e1510fff09148bc6ab73c872..ef1583bc092f7d0262bb67f8a17d52dbf32c9da4 100644
+index 7be1d98de86b61e9295e2e1d60cc8daac0597530..70ab7b4f526ca359f3a9a6eb95b23844dbfbe33f 100644
 --- a/chrome/browser/ui/webui/top_chrome/BUILD.gn
 +++ b/chrome/browser/ui/webui/top_chrome/BUILD.gn
 @@ -39,6 +39,7 @@ source_set("top_chrome") {

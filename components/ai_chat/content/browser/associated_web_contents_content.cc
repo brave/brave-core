@@ -22,6 +22,7 @@
 #include "base/strings/string_util.h"
 #include "base/strings/utf_ostream_operators.h"
 #include "base/strings/utf_string_conversions.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/types/fixed_array.h"
 #include "base/uuid.h"
 #include "brave/components/ai_chat/content/browser/ai_page_content_fetcher.h"
@@ -391,36 +392,11 @@ void AssociatedWebContentsContent::GetContentTools(
     return;
   }
 
-  // |AIPageContentAgent| is bound to the RenderFrameHost so we just keep the
-  // remote for one request by storing it in the callback to avoid talking to
-  // the wrong RFH.
-  mojo::Remote<blink::mojom::AIPageContentAgent> agent;
-  rfh->GetRemoteInterfaces()->GetInterface(agent.BindNewPipeAndPassReceiver());
-  auto* agent_ptr = agent.get();
-  auto options = blink::mojom::AIPageContentOptions::New();
-  options->mode = blink::mojom::AIPageContentMode::kDefault;
-  options->on_critical_path = true;
-  agent_ptr->GetAIPageContent(
-      std::move(options),
-      mojo::WrapCallbackWithDefaultInvokeIfNotRun(
-          base::BindOnce(&AssociatedWebContentsContent::OnContentToolsFetched,
-                         weak_ptr_factory_.GetWeakPtr(), std::move(callback),
-                         rfh->GetWeakDocumentPtr(), std::move(agent)),
-          nullptr));
-}
-
-void AssociatedWebContentsContent::OnContentToolsFetched(
-    GetContentToolsCallback callback,
-    content::WeakDocumentPtr rfh,
-    mojo::Remote<blink::mojom::AIPageContentAgent> agent,
-    blink::mojom::AIPageContentPtr result) {
-  std::vector<std::unique_ptr<Tool>> tools;
-  if (result && result->frame_data) {
-    for (const auto& script_tool : result->frame_data->script_tools) {
-      tools.push_back(std::make_unique<ContentTool>(*script_tool, rfh));
-    }
-  }
-  std::move(callback).Run(std::move(tools));
+  // Reply asynchronously: the manager asks from its tools-changed notification,
+  // and its reply notifies the same observers.
+  base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+      FROM_HERE,
+      base::BindOnce(std::move(callback), CreateContentToolsForFrame(*rfh)));
 }
 
 void AssociatedWebContentsContent::OnAssociatedWithConversation() {

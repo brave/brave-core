@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/base/SplitChromeApplication.java b/chrome/android/java/src/org/chromium/chrome/browser/base/SplitChromeApplication.java
-index d4e1bc768647fd9434df182392ef2b287fb591ee..4941fb51cd04c3eaf071d4f3c9561bbd5b22b48f 100644
+index e20f5fa8626e89ddb1bf6d293b8b6344b31f3466..1ebdc447082a5908567b9f6a53730cbbea34cb76 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/base/SplitChromeApplication.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/base/SplitChromeApplication.java
 @@ -4,6 +4,8 @@
@@ -11,12 +11,12 @@ index d4e1bc768647fd9434df182392ef2b287fb591ee..4941fb51cd04c3eaf071d4f3c9561bbd
  import android.annotation.SuppressLint;
  import android.app.Activity;
  import android.content.Context;
-@@ -219,7 +221,7 @@ public class SplitChromeApplication extends SplitCompatApplication {
-                             InitializeFeatureList.initializeFeatureList();
-                         }
-                     };
--        } else if ((BuildConfig.IS_CHROME_BRANDED
-+        } else if ((VersionInfo.isOfficialBuild()
-                         || CommandLine.getInstance()
-                                 .hasSwitch(VariationsSwitches.VARIATIONS_SERVER_URL))
-                 && VariationsSeedFetcher.shouldFetchSeed()) {
+@@ -243,7 +245,7 @@ public class SplitChromeApplication extends SplitCompatApplication {
+      */
+     static boolean shouldWaitForFirstRunSeed() {
+         CommandLine commandLine = CommandLine.getInstance();
+-        if (!BuildConfig.IS_CHROME_BRANDED
++        if (!VersionInfo.isOfficialBuild()
+                 && !commandLine.hasSwitch(VariationsSwitches.VARIATIONS_SERVER_URL)) {
+             return false;
+         }

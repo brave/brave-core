@@ -1,8 +1,8 @@
 diff --git a/chrome/updater/mac/privileged_helper/service.mm b/chrome/updater/mac/privileged_helper/service.mm
-index 4a3b62ba77e64f6d58bdacddfbdd56f3f392406c..0d659b65c803fb3f1f94f0a3fd5c868e9717cc50 100644
+index ff072c128c6d9d6534238899173db85b44bf3752..5da94b563d5b9746f9758daf985ec5f9c51f2614 100644
 --- a/chrome/updater/mac/privileged_helper/service.mm
 +++ b/chrome/updater/mac/privileged_helper/service.mm
-@@ -118,7 +118,7 @@
+@@ -124,7 +124,7 @@
            .IdentifierIsOneOf({MAC_BROWSER_BUNDLE_IDENTIFIER_STRING,
                                MAC_BROWSER_BUNDLE_IDENTIFIER_STRING ".beta",
                                MAC_BROWSER_BUNDLE_IDENTIFIER_STRING ".dev",

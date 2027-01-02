@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.idl b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.idl
-index 9e89121b5a6f7a8e9ba6e82ba66eadd5f6c3371b..c8ce46004b467da5136e0f421537ada8304dba14 100644
+index a231bf04db501c6354bea05bc37a00b8792ee652..968f3f0870d7fd61804ff25c30eeca5f315d75df 100644
 --- a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.idl
 +++ b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.idl
-@@ -30,8 +30,8 @@ interface mixin BaseRenderingContext2D {
+@@ -26,8 +26,8 @@ interface mixin BaseRenderingContext2D {
      [RaisesException] ImageData createImageData(ImageData imagedata);
      [RaisesException] ImageData createImageData([EnforceRange] long sw, [EnforceRange] long sh);
      [RaisesException] ImageData createImageData([EnforceRange] long sw, [EnforceRange] long sh, ImageDataSettings imageDataSettings);

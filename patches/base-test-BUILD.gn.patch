@@ -1,5 +1,5 @@
 diff --git a/base/test/BUILD.gn b/base/test/BUILD.gn
-index 95a3966d08b2316b284036d582782098740f9996..8700884599b99f6f0aa112a2aedfd35dc17bd5c8 100644
+index 7f10f79d2bc7d3053750b61af963e51f0d1da352..d8fd16a04d114b6cfe18de758a3b063577ecf888 100644
 --- a/base/test/BUILD.gn
 +++ b/base/test/BUILD.gn
 @@ -2,6 +2,7 @@

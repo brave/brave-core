@@ -1,13 +1,13 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/homepage/HomepageManager.java b/chrome/android/java/src/org/chromium/chrome/browser/homepage/HomepageManager.java
-index 61ab6004c8a265e29314ffa135d61a161437efa9..215ade21ff02a05794358ad184bac0ae6bb74802 100644
+index ff0b6de26a2f9e13f3f40540b1fde721a7523a2d..f995b2b3afbecbde61db212dd50c52a50aa6b968 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/homepage/HomepageManager.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/homepage/HomepageManager.java
-@@ -64,7 +64,7 @@ public class HomepageManager
+@@ -76,7 +76,7 @@ public class HomepageManager
      private final SharedPreferencesManager mSharedPreferencesManager;
      private final ObserverList<HomepageStateListener> mHomepageStateListeners;
  
--    private HomepageManager() {
-+    HomepageManager() {
+-    private HomepageManager(ProfileToken profileToken) {
++    HomepageManager(ProfileToken profileToken) {
+         mProfileToken = profileToken;
          mSharedPreferencesManager = ChromeSharedPreferences.getInstance();
          mHomepageStateListeners = new ObserverList<>();
-         HomepagePolicyManager.getInstance().addListener(this);

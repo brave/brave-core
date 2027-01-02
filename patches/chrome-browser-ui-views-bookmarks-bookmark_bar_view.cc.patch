@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/bookmarks/bookmark_bar_view.cc b/chrome/browser/ui/views/bookmarks/bookmark_bar_view.cc
-index ff9df43d315f933b5afbfb63f316c20de224e3d7..8af7ac6d3187fa64a3941cb8f9f5f18573d3bdbf 100644
+index b702808c1eec22cf1e9954beca1c3708817d7a1c..3909469ba8f1c86054afd11e139ac7cd4d43f493 100644
 --- a/chrome/browser/ui/views/bookmarks/bookmark_bar_view.cc
 +++ b/chrome/browser/ui/views/bookmarks/bookmark_bar_view.cc
-@@ -887,6 +887,8 @@ void BookmarkBarView::Layout(PassKey) {
+@@ -874,6 +874,8 @@ void BookmarkBarView::Layout(PassKey) {
      }
    }
  

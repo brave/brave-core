@@ -420,4 +420,57 @@ IN_PROC_BROWSER_TEST_F(
   EXPECT_EQ(2u, RefreshAndGetTools(manager).size());
 }
 
+// A tool's result reaches the model as text: a string as it is, rather than as
+// the JSON string WebMCP reports, and anything else as JSON.
+IN_PROC_BROWSER_TEST_F(WebMcpBrowserTest, ToolResultsReachTheModelAsText) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), https_server()->GetURL("a.com", kPageWithToolsPath)));
+  ASSERT_EQ(2, WaitForPageToolCount());
+  ASSERT_EQ(4, content::EvalJs(GetActiveWebContents(), R"JS(
+      (async () => {
+        await document.modelContext.registerTool({
+          name: "object",
+          description: "Returns an object",
+          execute: async () => ({a: 1}),
+        });
+        // Half of an emoji, as truncating a string can leave behind.
+        await document.modelContext.registerTool({
+          name: "lone_surrogate",
+          description: "Returns a lone surrogate",
+          execute: async () => "half \uD83D",
+        });
+        return (await document.modelContext.getTools()).length;
+      })()
+  )JS"));
+
+  AssociatedContentDelegate* content = GetActiveContent();
+  ASSERT_TRUE(content);
+  base::test::TestFuture<std::vector<std::unique_ptr<Tool>>> tools;
+  content->GetContentTools(tools.GetCallback());
+
+  auto run_tool = [&](std::string_view name, const std::string& input_json) {
+    for (const auto& tool : tools.Get()) {
+      if (tool->Name() != name) {
+        continue;
+      }
+      base::test::TestFuture<Tool::ToolResult, Tool::ToolArtifacts> result;
+      tool->UseTool(input_json, result.GetCallback());
+      const Tool::ToolResult& output = result.Get<0>();
+      if (output.size() != 1u || !output[0]->is_text_content_block()) {
+        ADD_FAILURE() << name << " returned no text";
+        return std::string();
+      }
+      return output[0]->get_text_content_block()->text;
+    }
+    ADD_FAILURE() << "no tool named " << name;
+    return std::string();
+  };
+
+  EXPECT_EQ("line one\nsaid \"hi\" \\ bye",
+            run_tool("web_a_com_echo",
+                     R"({"text": "line one\nsaid \"hi\" \\ bye"})"));
+  EXPECT_EQ(R"({"a":1})", run_tool("web_a_com_object", "{}"));
+  EXPECT_EQ("half \uFFFD", run_tool("web_a_com_lone_surrogate", "{}"));
+}
+
 }  // namespace ai_chat

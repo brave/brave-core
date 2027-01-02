@@ -10,8 +10,8 @@
 
 #include <string>
 
-#include "base/android/scoped_java_ref.h"
 #include "net/base/completion_once_callback.h"
+#include "third_party/jni_zero/jni_zero.h"
 
 namespace android_brave_referrer {
 
@@ -30,7 +30,7 @@ class BraveReferrer {
   void OnReferrerReady(JNIEnv* env, const std::string& gbraid);
 
  private:
-  base::android::ScopedJavaGlobalRef<jobject> java_obj_;
+  jni_zero::ScopedJavaGlobalRef<jobject> java_obj_;
   InitReferrerCallback init_referrer_callback_;
 };
 

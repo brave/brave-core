@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/resources/history/synced_device_manager.ts b/chrome/browser/resources/history/synced_device_manager.ts
-index 14829e9674723b5efc216e4359bb8fbf2d42c52b..b369980a45c259333d233dba08fb2cf36d221f4e 100644
+index 2a4c8c6ee6917dce531746b5618e773f209a37cc..e3191e5037bedc9aa9c5e8feecf07f11047b8c12 100644
 --- a/chrome/browser/resources/history/synced_device_manager.ts
 +++ b/chrome/browser/resources/history/synced_device_manager.ts
-@@ -453,15 +453,6 @@ export class HistorySyncedDeviceManagerElement extends CrLitElement {
+@@ -452,15 +452,6 @@ export class HistorySyncedDeviceManagerElement extends CrLitElement {
      }
  
      this.fire('history-view-changed');

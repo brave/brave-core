@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/hovercard/hover_card_anchor_target.h b/chrome/browser/ui/views/tabs/hovercard/hover_card_anchor_target.h
-index 62470627e755d1f72facb45952f911c53e1e93b7..39953e2b66c377326187a98b8320dc8dfef7993c 100644
+index b224f9d789e22358eb78f04976ad388cbab90e55..7df0627c5e23250d1a423257fb2327010ca5b264 100644
 --- a/chrome/browser/ui/views/tabs/hovercard/hover_card_anchor_target.h
 +++ b/chrome/browser/ui/views/tabs/hovercard/hover_card_anchor_target.h
-@@ -105,6 +105,10 @@ class HoverCardAnchorTarget {
+@@ -99,6 +99,10 @@ class HoverCardAnchorTarget {
    base::CallbackListSubscription RegisterDestroyingCallback(
        base::OnceClosure callback);
  

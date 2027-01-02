@@ -11,8 +11,7 @@ substitutions:
       code: |-
         MaybeAppendContainerSubmenu(i, menu_model, menu_);
 
-  - description: |-
-      Rename BookmarkContextMenuController to BraveBookmarkContextMenuController
-    rename_class:
-      class_name: 'BookmarkContextMenuController'
-      rename: 'BraveBookmarkContextMenuController'
+  - description: 'Create the Brave bookmark context menu controller.'
+    regex:
+      pattern: 'controller_(new BookmarkContextMenuController('
+      replace: 'controller_(new BraveBookmarkContextMenuController('

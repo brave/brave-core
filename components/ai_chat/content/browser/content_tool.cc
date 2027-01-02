@@ -5,6 +5,7 @@
 
 #include "brave/components/ai_chat/content/browser/content_tool.h"
 
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -12,6 +13,7 @@
 #include <vector>
 
 #include "absl/strings/ascii.h"
+#include "base/check.h"
 #include "base/functional/bind.h"
 #include "base/json/json_reader.h"
 #include "base/strings/strcat.h"
@@ -70,6 +72,24 @@ std::string EscapeMarkdown(std::string_view text) {
 }
 
 }  // namespace
+
+std::vector<std::unique_ptr<Tool>> CreateContentToolsForFrame(
+    content::RenderFrameHost& rfh,
+    bool requires_permission) {
+  std::vector<std::unique_ptr<Tool>> tools;
+  for (const auto& script_tool : rfh.GetScriptToolsForHostedAgents()) {
+    CHECK(script_tool->natural_language_properties);
+    const auto& annotations =
+        script_tool->natural_language_properties->annotations;
+    if (annotations &&
+        annotations->audience == blink::mojom::ToolAudience::kDeveloper) {
+      continue;
+    }
+    tools.push_back(std::make_unique<ContentTool>(
+        *script_tool, rfh.GetWeakDocumentPtr(), requires_permission));
+  }
+  return tools;
+}
 
 ContentTool::ContentTool(const blink::mojom::ScriptTool& script_tool,
                          content::WeakDocumentPtr rfh,

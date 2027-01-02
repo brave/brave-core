@@ -35,6 +35,23 @@ source_set("preferences") {
   ]
 }
 
+source_set("unit_tests") {
+  testonly = true
+
+  sources = [ "adaptive_toolbar_prefs_migration_unittest.cc" ]
+
+  deps = [
+    "//base",
+    "//base/test:test_support",
+    "//chrome/browser/android",
+    "//chrome/browser/android:pref_names",
+    "//chrome/browser/preferences:android",
+    "//chrome/common:constants",
+    "//components/sync_preferences:test_support",
+    "//testing/gtest",
+  ]
+}
+
 java_cpp_strings("java_pref_names_srcjar") {
   sources = [
     "//brave/components/ai_chat/core/common/pref_names.h",

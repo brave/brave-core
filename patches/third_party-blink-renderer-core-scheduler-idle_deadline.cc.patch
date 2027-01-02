@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/renderer/core/scheduler/idle_deadline.cc b/third_party/blink/renderer/core/scheduler/idle_deadline.cc
-index f14e0505597b57d324aa5ca8ff3edf1c1ba418cd..c195a6c70aaf5c5ff18b8a1ff2d0dcf3298fdfc4 100644
+index 9a8786a39ac961ae56f1e7edbf78a7ced457ba30..a6146f8a38e5e9055e8ba8e7e54da0decab038d7 100644
 --- a/third_party/blink/renderer/core/scheduler/idle_deadline.cc
 +++ b/third_party/blink/renderer/core/scheduler/idle_deadline.cc
 @@ -34,8 +34,8 @@ double IdleDeadline::timeRemaining() const {

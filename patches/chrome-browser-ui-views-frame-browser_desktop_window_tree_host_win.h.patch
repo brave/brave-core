@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/browser_desktop_window_tree_host_win.h b/chrome/browser/ui/views/frame/browser_desktop_window_tree_host_win.h
-index 2f5e7d43e3c42ea3fea86305d316850a99b6f275..38ebc25bb0188eb0c2baf8c8aae8332f850fe295 100644
+index efe899f3a3d3bc7d5665d520f20d04d1c6a3c0a6..a806347d663462d519156b5cad07dbac649643b2 100644
 --- a/chrome/browser/ui/views/frame/browser_desktop_window_tree_host_win.h
 +++ b/chrome/browser/ui/views/frame/browser_desktop_window_tree_host_win.h
-@@ -32,23 +32,24 @@ class DesktopNativeWidgetAura;
+@@ -39,24 +39,25 @@ class DesktopNativeWidgetAura;
  class NativeMenuWin;
  }  // namespace views
  
@@ -10,7 +10,8 @@ index 2f5e7d43e3c42ea3fea86305d316850a99b6f275..38ebc25bb0188eb0c2baf8c8aae8332f
 +class BrowserDesktopWindowTreeHostWin_ChromiumImpl
      : public BrowserDesktopWindowTreeHost,
        public views::DesktopWindowTreeHostWin,
-       public ProfileAttributesStorage::Observer {
+       public ProfileAttributesStorage::Observer,
+       public agents::AgentService::Observer {
   public:
 -  BrowserDesktopWindowTreeHostWin(
 +  BrowserDesktopWindowTreeHostWin_ChromiumImpl(
@@ -33,8 +34,8 @@ index 2f5e7d43e3c42ea3fea86305d316850a99b6f275..38ebc25bb0188eb0c2baf8c8aae8332f
    views::NativeMenuWin* GetSystemMenu();
  
    // Overridden from BrowserDesktopWindowTreeHost:
-@@ -115,7 +116,7 @@ class BrowserDesktopWindowTreeHostWin
-   // This will be null pre Win10.
+@@ -140,7 +141,7 @@ class BrowserDesktopWindowTreeHostWin
+ 
    scoped_refptr<VirtualDesktopHelper> virtual_desktop_helper_;
  
 -  base::WeakPtrFactory<BrowserDesktopWindowTreeHostWin> weak_factory_{this};

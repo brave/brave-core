@@ -35,17 +35,28 @@ source_set("webui") {
 
 source_set("ios_web_webui_unittests") {
   testonly = true
-  sources = [ "mojo_facade_unittest.mm" ]
+  sources = [
+    "crw_web_ui_scheme_handler_unittest.mm",
+    "mojo_facade_unittest.mm",
+  ]
   deps = [
     "//base",
     "//base/test:test_support",
+    "//ios/web/js_messaging",
     "//ios/web/public/test",
     "//ios/web/public/test:test_fixture",
     "//ios/web/public/test/fakes",
+    "//ios/web/public/webui",
     "//ios/web/test:mojo_bindings",
+    "//ios/web/test:test_constants",
     "//ios/web/web_state:web_state_impl_header",
     "//ios/web/webui",
+    "//net",
+    "//services/network:test_support",
+    "//services/network/public/cpp",
     "//testing/gtest",
+    "//third_party/ocmock",
+    "//url",
   ]
 }
 

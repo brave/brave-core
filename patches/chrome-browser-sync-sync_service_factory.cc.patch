@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/sync/sync_service_factory.cc b/chrome/browser/sync/sync_service_factory.cc
-index ce2cb90cdf5ec048e814aa669f9e4c485f26650a..e2c46b22d2d4ec61ca6671b78afb5ab8c598f678 100644
+index 32b5305e3b8cbffa6374b02417d0765668d231a8..8390d90fe5b3ca53ea75f97a583f9e445bd46be3 100644
 --- a/chrome/browser/sync/sync_service_factory.cc
 +++ b/chrome/browser/sync/sync_service_factory.cc
-@@ -461,7 +461,7 @@ std::unique_ptr<KeyedService> BuildSyncService(
+@@ -508,7 +508,7 @@ std::unique_ptr<KeyedService> BuildSyncService(
    }
  
    auto sync_service =

@@ -586,11 +586,9 @@ void BraveToolbarView::ShowBookmarkBubble(const GURL& url,
     anchor_view = bookmark_;
   }
 
-  // Passing `nullptr` to `highlighted_button` as this argument only gets used
-  // by the legacy page action framework.
-  BookmarkBubbleView::ShowBubble(
-      views::BubbleAnchor(anchor_view), GetWebContents(),
-      /*highlighted_button=*/nullptr, browser_, url, already_bookmarked);
+  BookmarkBubbleView::ShowBubble(views::BubbleAnchor(anchor_view),
+                                 GetWebContents(), browser_, url,
+                                 already_bookmarked);
 }
 
 void BraveToolbarView::VisibilityChanged(views::View* starting_from,

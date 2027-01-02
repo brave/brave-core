@@ -12,6 +12,11 @@
   OnDemandUpdate(const std::vector<std::string>& ids, Priority priority,   \
                  Callback callback) override;                              \
   void EnsureInstalled(const std::string& id, Callback callback) override; \
+  void EnsureInstalledAfterPurge(const std::string& id, Callback callback, \
+                                 base::TimeTicks start_time);              \
+  void OnDemandUpdateAfterPurge(const std::vector<std::string>& ids,       \
+                                Priority priority, Callback callback,      \
+                                base::TimeTicks start_time);               \
   void OnDemandUpdate
 
 #include <components/component_updater/component_updater_service_internal.h>  // IWYU pragma: export

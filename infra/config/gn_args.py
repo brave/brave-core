@@ -148,6 +148,10 @@ gn_args.config(
         # BraveAndroidExtensions feature, so this only controls whether the code
         # is in the APK.
         'enable_extensions_core': True,
+        # Keep generating the legacy `Java_<Class>_<method>()` JNI wrappers
+        # until Brave's callers move to the typed `<Class>Jni::` calls
+        # (crbug.com/599708331).
+        'omit_legacy_called_by_natives': False,
     },
 )
 
@@ -198,7 +202,6 @@ gn_args.config(
 gn_args.config(
     name='ci_desktop_defaults',
     args={
-        'enable_hangout_services_extension': False,
         'use_libfuzzer': False,
     },
 )

@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/signin/BUILD.gn b/chrome/browser/signin/BUILD.gn
+index 09824f7dcf595b4a59c7935eff5461dde6cbcdd7..9a2d7da545ffb23a5f648f3b4c674db5ad6a39bf 100644
+--- a/chrome/browser/signin/BUILD.gn
++++ b/chrome/browser/signin/BUILD.gn
+@@ -387,6 +387,7 @@ source_set("impl") {
+       "//components/password_manager/core/browser/features:password_features",
+       "//components/signin/public/android:jni_headers",
+     ]
++    deps += [ "//brave/browser/signin/services/android:jni_headers" ]
+   }
+ 
+   if (!is_android) {

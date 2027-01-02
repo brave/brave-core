@@ -1,5 +1,5 @@
 diff --git a/components/browser_actuator/public/features.cc b/components/browser_actuator/public/features.cc
-index 85085d468e0778f8b9840fd57d34d2fda67b939c..9996bd761dd6e47ae8f180e5bbb39de13e4a907d 100644
+index 4815bc7702a80f6cfae580ed35a9f6d79cd676da..891a744744ef63742a0864cf4f5739f305a156b3 100644
 --- a/components/browser_actuator/public/features.cc
 +++ b/components/browser_actuator/public/features.cc
 @@ -32,14 +32,14 @@ const base::FeatureParam<std::string> kRecordLogsPathParam{

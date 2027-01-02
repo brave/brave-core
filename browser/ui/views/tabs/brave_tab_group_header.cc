@@ -104,15 +104,10 @@ void BraveTabGroupHeader::LayoutTitleChipForVerticalTabs() {
   // Upstream caps the title at half a horizontal tab's width. Instead, make
   // |title_chip_| span the entire width of the vertical tab bar, and let
   // |title_| use the remaining space. Space around |title_| (insets,
-  // |sync_icon_|, |attention_indicator_|) is kept.
+  // |sync_icon_|) is kept.
   const int trailing_space = title_chip_->width() - title_->bounds().right();
   const int title_width =
       std::max(0, available_bounds.width() - title_->x() - trailing_space);
-
-  if (attention_indicator_->GetVisible()) {
-    attention_indicator_->SetX(attention_indicator_->x() + title_width -
-                               title_->width());
-  }
 
   title_chip_->SetBounds(available_bounds.x(), available_bounds.y(),
                          available_bounds.width(), available_bounds.height());

@@ -1,5 +1,5 @@
 diff --git a/components/permissions/android/BUILD.gn b/components/permissions/android/BUILD.gn
-index 9834407830c6910556e3da9304198ce75e1e92e0..df1888999ab81c1f53876e501ace67ccadabcdfb 100644
+index 0e38fc1ee289bc2f9da3ebe15d8aac9adef603c9..c6583cb36994c07a76d804136b4177e767e82af5 100644
 --- a/components/permissions/android/BUILD.gn
 +++ b/components/permissions/android/BUILD.gn
 @@ -186,6 +186,7 @@ android_library("java") {
@@ -10,7 +10,7 @@ index 9834407830c6910556e3da9304198ce75e1e92e0..df1888999ab81c1f53876e501ace67cc
    deps = [
      ":content_settings_enums_java",
      ":core_java",
-@@ -214,6 +215,7 @@ android_library("java") {
+@@ -213,6 +214,7 @@ android_library("java") {
      "//ui/android:ui_java",
      "//url:gurl_java",
    ]

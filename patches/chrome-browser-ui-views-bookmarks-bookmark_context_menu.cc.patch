@@ -1,9 +1,9 @@
 diff --git a/chrome/browser/ui/views/bookmarks/bookmark_context_menu.cc b/chrome/browser/ui/views/bookmarks/bookmark_context_menu.cc
-index dfcb10ce399440b53bccab9a16165ca8f8b99ae1..b8eb1e2a74187916d3102675906f00f70fb7ca6a 100644
+index cdcbd93579e03f85d266c6995f885a411e787f17..a6670f3a5ee69a64d0eac70ac8f154bf1e9d46e3 100644
 --- a/chrome/browser/ui/views/bookmarks/bookmark_context_menu.cc
 +++ b/chrome/browser/ui/views/bookmarks/bookmark_context_menu.cc
-@@ -51,7 +51,7 @@ BookmarkContextMenu::BookmarkContextMenu(
-         selection,
+@@ -49,7 +49,7 @@ BookmarkContextMenu::BookmarkContextMenu(
+     const BookmarkContextMenuController::Selection& selection,
      bool close_on_remove,
      bool can_paste)
 -    : controller_(new BookmarkContextMenuController(
@@ -11,7 +11,7 @@ index dfcb10ce399440b53bccab9a16165ca8f8b99ae1..b8eb1e2a74187916d3102675906f00f7
            parent_widget ? parent_widget->GetNativeWindow()
                          : gfx::NativeWindow(),
            this,
-@@ -72,6 +72,7 @@ BookmarkContextMenu::BookmarkContextMenu(
+@@ -70,6 +70,7 @@ BookmarkContextMenu::BookmarkContextMenu(
    for (size_t i = 0; i < menu_model->GetItemCount(); ++i) {
      views::MenuModelAdapter::AppendMenuItemFromModel(
          menu_model, i, menu_, menu_model->GetCommandIdAt(i));

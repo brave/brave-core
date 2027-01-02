@@ -32,6 +32,7 @@ import org.chromium.chrome.browser.homepage.HomepageManager;
 import org.chromium.chrome.browser.homepage.HomepagePolicyManager;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.profiles.ProfileManager;
+import org.chromium.chrome.browser.profiles.ProfileTokenProvider;
 import org.chromium.components.bookmarks.BookmarkId;
 import org.chromium.components.bookmarks.BookmarkType;
 import org.chromium.components.browser_ui.widget.RadioButtonWithDescription;
@@ -123,7 +124,8 @@ public class BraveHomepageSettingsUnitTest {
     public void testMobileBookmarksClick() throws Exception {
         launchBraveHomepageSettings();
 
-        HomepageManager homepageManager = HomepageManager.getInstance();
+        HomepageManager homepageManager =
+                HomepageManager.getForProfileToken(ProfileTokenProvider.DEFAULT_PROFILE_TOKEN);
 
         // Check initial state.
         Assert.assertTrue(mChromeNtpRadioButton.isChecked());

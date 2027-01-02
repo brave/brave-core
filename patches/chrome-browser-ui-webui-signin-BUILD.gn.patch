@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui/signin/BUILD.gn b/chrome/browser/ui/webui/signin/BUILD.gn
-index b46a0b8ffe1690a7c222bfd4b2a2e371eefa6166..8f53efb6c36ce17dcf4d4069da0a5be5c1ea2067 100644
+index 5d6cb3ea2d2cb145c507ef97d5e0f93612ff6c60..17eddcb4d0f73632ee94160cd44dbfae79b8f16b 100644
 --- a/chrome/browser/ui/webui/signin/BUILD.gn
 +++ b/chrome/browser/ui/webui/signin/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index b46a0b8ffe1690a7c222bfd4b2a2e371eefa6166..8f53efb6c36ce17dcf4d4069da0a5be5
  import("//chrome/common/features.gni")
  import("//components/signin/features.gni")
  
-@@ -423,6 +424,13 @@ if (!is_chromeos) {
+@@ -424,6 +425,13 @@ if (!is_chromeos) {
      if (is_win || is_mac || is_linux) {
        deps += [ "//chrome/browser/ui/views/profiles:profile_management_types" ]
      }

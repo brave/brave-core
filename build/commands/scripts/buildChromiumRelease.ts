@@ -137,8 +137,6 @@ function getChromiumGnArgs(): Record<string, any> {
 
   if (targetOs === 'android') {
     args.debuggable_apks = false
-  } else {
-    args.enable_hangout_services_extension = false
   }
 
   if (targetOs === 'mac') {

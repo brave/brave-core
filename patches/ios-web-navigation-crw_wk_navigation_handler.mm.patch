@@ -1,8 +1,8 @@
 diff --git a/ios/web/navigation/crw_wk_navigation_handler.mm b/ios/web/navigation/crw_wk_navigation_handler.mm
-index 648e1b90c98e9a9af0f6ab44b94e704886b51660..ef58e30f9ab959661b922cf285d105c712d039c9 100644
+index 3019bb570755b9c8e21b5ddf547e875cef099f3e..39a34e7df6eb43763abe560e0814dc76664cdf78 100644
 --- a/ios/web/navigation/crw_wk_navigation_handler.mm
 +++ b/ios/web/navigation/crw_wk_navigation_handler.mm
-@@ -1578,6 +1578,9 @@ NSError* SanitizeNavigationError(
+@@ -1669,6 +1669,9 @@ NSError* SanitizeNavigationError(
                                            webView:(WKWebView*)webView {
    GURL requestURL = net::GURLWithNSURL(action.request.URL);
    DCHECK(web::GetWebClient()->IsAppSpecificURL(requestURL));
@@ -12,7 +12,7 @@ index 648e1b90c98e9a9af0f6ab44b94e704886b51660..ef58e30f9ab959661b922cf285d105c7
    web::NavigationItem* lastItem =
        self.webStateImpl->GetNavigationManager()->GetLastCommittedItem();
    if (lastItem &&
-@@ -1820,7 +1823,9 @@ NSError* SanitizeNavigationError(
+@@ -1911,7 +1914,9 @@ NSError* SanitizeNavigationError(
      // The WebUI is bound to this WebState's main frame. Subframe navigations
      // and new-window navigations (where `targetFrame` is nil) must not replace
      // the WebUI controller and Mojo bindings of the already-loaded main frame.

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/unload_controller.h b/chrome/browser/ui/unload_controller.h
-index e54eca24639460167ed7eca876075db974eb24fb..da28052df8a75d9efaf0441e84653e77d5cbaa4f 100644
+index b582103bc2b701c61a188ed4d989d5821eea9ead..a14c913c063b8418a32d3869adffcb972af8cc42 100644
 --- a/chrome/browser/ui/unload_controller.h
 +++ b/chrome/browser/ui/unload_controller.h
 @@ -94,6 +94,9 @@ class UnloadController : public WebContentsCollection::Observer,
@@ -12,7 +12,7 @@ index e54eca24639460167ed7eca876075db974eb24fb..da28052df8a75d9efaf0441e84653e77
    // Handles a `WebContentsDelegate::CloseContents()` request for `contents`
    // after its unload handler (`ClosePage()`) has completed. When `browser_` is
    // attempting to close, this clears `contents`'s unload state and advances
-@@ -496,6 +499,10 @@ class UnloadController : public WebContentsCollection::Observer,
+@@ -506,6 +509,10 @@ class UnloadController : public WebContentsCollection::Observer,
    // shortly (after a PostTask).
    bool is_delete_scheduled_ = false;
  
@@ -21,5 +21,5 @@ index e54eca24639460167ed7eca876075db974eb24fb..da28052df8a75d9efaf0441e84653e77
 +  bool confirmed_to_close_ = false;
 +
    base::WeakPtrFactory<UnloadController> weak_factory_{this};
+ };
  
-   // For custom confirmation callbacks, which must stay valid when

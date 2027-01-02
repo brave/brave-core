@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/side_panel/bookmarks/bookmarks.mojom b/chrome/browser/ui/webui/side_panel/bookmarks/bookmarks.mojom
-index 8c5fff96ee53160e8c1da64500e955d9ed2f9411..aeba5cc9fd2c978f9070ed1520e8833102cb39cd 100644
+index a5094c516cb54b0d8b45ba57caf191d64a439c52..f601f21bb69600b0fafde9b6363b5c7ecb8ae186 100644
 --- a/chrome/browser/ui/webui/side_panel/bookmarks/bookmarks.mojom
 +++ b/chrome/browser/ui/webui/side_panel/bookmarks/bookmarks.mojom
-@@ -23,9 +23,10 @@ enum SortOrder {
+@@ -16,9 +16,10 @@ enum SortOrder {
    kLastOpened = 2,
    kAlphabetical = 3,
    kReverseAlphabetical = 4,

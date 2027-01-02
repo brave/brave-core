@@ -16,7 +16,6 @@
 #include "base/android/jni_android.h"
 #include "base/android/jni_array.h"
 #include "base/android/jni_string.h"
-#include "base/android/scoped_java_ref.h"
 #include "base/memory/ptr_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "chrome/grit/generated_resources.h"
@@ -36,10 +35,10 @@ std::unique_ptr<CredentialEditBridge> CredentialEditBridge::MaybeCreate(
     std::vector<std::u16string> existing_usernames,
     password_manager::SavedPasswordsPresenter* saved_passwords_presenter,
     base::OnceClosure dismissal_callback,
-    const base::android::JavaRef<jobject>& context) {
-  base::android::ScopedJavaGlobalRef<jobject> java_bridge;
-  java_bridge.Reset(Java_CredentialEditBridge_maybeCreate(
-      base::android::AttachCurrentThread()));
+    const jni_zero::JavaRef<jobject>& context) {
+  jni_zero::ScopedJavaGlobalRef<jobject> java_bridge;
+  java_bridge.Reset(
+      Java_CredentialEditBridge_maybeCreate(jni_zero::AttachCurrentThread()));
   if (!java_bridge) {
     return nullptr;
   }
@@ -55,8 +54,8 @@ CredentialEditBridge::CredentialEditBridge(
     std::vector<std::u16string> existing_usernames,
     password_manager::SavedPasswordsPresenter* saved_passwords_presenter,
     base::OnceClosure dismissal_callback,
-    const base::android::JavaRef<jobject>& context,
-    base::android::ScopedJavaGlobalRef<jobject> java_bridge)
+    const jni_zero::JavaRef<jobject>& context,
+    jni_zero::ScopedJavaGlobalRef<jobject> java_bridge)
     : credential_(std::move(credential)),
       is_insecure_credential_(is_insecure_credential),
       existing_usernames_(std::move(existing_usernames)),
@@ -64,13 +63,13 @@ CredentialEditBridge::CredentialEditBridge(
       dismissal_callback_(std::move(dismissal_callback)),
       java_bridge_(java_bridge) {
   Java_CredentialEditBridge_initAndLaunchUi(
-      base::android::AttachCurrentThread(), java_bridge_,
-      jni_zero::MakeRaw(this), context, credential.blocked_by_user,
+      jni_zero::AttachCurrentThread(), java_bridge_, jni_zero::MakeRaw(this),
+      context, credential.blocked_by_user,
       credential.federation_origin.IsValid());
 }
 
 CredentialEditBridge::~CredentialEditBridge() {
-  Java_CredentialEditBridge_destroy(base::android::AttachCurrentThread(),
+  Java_CredentialEditBridge_destroy(jni_zero::AttachCurrentThread(),
                                     java_bridge_);
 }
 

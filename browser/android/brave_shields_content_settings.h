@@ -7,8 +7,10 @@
 #define BRAVE_BROWSER_ANDROID_BRAVE_SHIELDS_CONTENT_SETTINGS_H_
 
 #include <jni.h>
+
 #include <string>
-#include "base/android/scoped_java_ref.h"
+
+#include "third_party/jni_zero/jni_zero.h"
 
 namespace chrome {
 namespace android {
@@ -16,7 +18,7 @@ namespace android {
 class BraveShieldsContentSettings {
  public:
   BraveShieldsContentSettings(JNIEnv* env,
-                              const base::android::JavaRef<jobject>& obj);
+                              const jni_zero::JavaRef<jobject>& obj);
   ~BraveShieldsContentSettings();
 
   void Destroy(JNIEnv* env);
@@ -32,7 +34,7 @@ class BraveShieldsContentSettings {
                                    const std::string& subresource);
 
  private:
-  base::android::ScopedJavaGlobalRef<jobject> jobj_;
+  jni_zero::ScopedJavaGlobalRef<jobject> jobj_;
 };
 
 }  // namespace android

@@ -20,7 +20,7 @@ static void JNI_BraveActivity_RestartStatsUpdater(JNIEnv* env) {
   g_brave_browser_process->brave_stats_updater()->Start();
 }
 
-static base::android::ScopedJavaLocalRef<jstring>
+static jni_zero::ScopedJavaLocalRef<jstring>
 JNI_BraveActivity_GetSafeBrowsingApiKey(JNIEnv* env) {
   return base::android::ConvertUTF8ToJavaString(
       env, BUILDFLAG(SAFEBROWSING_API_KEY));

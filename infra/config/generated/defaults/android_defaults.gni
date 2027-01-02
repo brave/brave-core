@@ -5,3 +5,4 @@ safe_browsing_mode = 2
 enable_mdns = true
 disable_android_lint = false
 enable_extensions_core = true
+omit_legacy_called_by_natives = false

@@ -5,6 +5,13 @@
 ## why the filter is required and create an associated tracking issue.
 ##
 
+# #brave-mpris-name
+# These tests fail because Brave names its MPRIS bus
+# org.mpris.MediaPlayer2.brave.instance<pid> outside a snap, instead of using
+# "chromium".
+-SystemMediaControlsLinuxServiceNameTest.Default
+-SystemMediaControlsLinuxServiceNameTest.InvalidSnapNameFallsBack
+
 # #undiagnosed
 # Tests below this point have not been diagnosed or had issues created yet.
 -PrefServiceTest.GetValueWithTypeConversion

@@ -1,8 +1,8 @@
 diff --git a/components/send_tab_to_self/entry_point_display_reason.cc b/components/send_tab_to_self/entry_point_display_reason.cc
-index 4956a9ff921c0c0ae43791847b482481b0dbb24e..d9cfa24c3f33ded4578a567adbe982cf4094d62f 100644
+index bc448254faf5779c12ed59bd0030d964fcb28dcd..eec8b023d4ddd53adbc77590f10773dbce7fede4 100644
 --- a/components/send_tab_to_self/entry_point_display_reason.cc
 +++ b/components/send_tab_to_self/entry_point_display_reason.cc
-@@ -98,6 +98,7 @@ std::optional<EntryPointDisplayReason> GetEntryPointDisplayReason(
+@@ -64,6 +64,7 @@ std::optional<EntryPointDisplayReason> GetEntryPointDisplayReason(
      syncer::SyncService* sync_service,
      SendTabToSelfModel* send_tab_to_self_model,
      PrefService* pref_service) {
@@ -10,7 +10,7 @@ index 4956a9ff921c0c0ae43791847b482481b0dbb24e..d9cfa24c3f33ded4578a567adbe982cf
    if (url_to_share.has_value() &&
        !SendTabToSelfEntry::IsValidUrl(*url_to_share)) {
      return std::nullopt;
-@@ -131,6 +132,8 @@ std::optional<EntryPointDisplayReason> GetEntryPointDisplayReason(
+@@ -97,6 +98,8 @@ std::optional<EntryPointDisplayReason> GetEntryPointDisplayReason(
    }
  
    return EntryPointDisplayReason::kOfferFeature;

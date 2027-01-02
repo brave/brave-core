@@ -1,5 +1,5 @@
 diff --git a/components/search_engines/android/java/src/org/chromium/components/search_engines/TemplateUrlService.java b/components/search_engines/android/java/src/org/chromium/components/search_engines/TemplateUrlService.java
-index d39cfae08a741f0b8fdacb678a8d4ec0d91b4fcd..4f204a7178feda8cddb5c93377ebd92285a4cae1 100644
+index c5ac554746afcc3b24e42ba363dd369ede277472..e5d1e56fd598759533eec0ef84473f27ed251dca 100644
 --- a/components/search_engines/android/java/src/org/chromium/components/search_engines/TemplateUrlService.java
 +++ b/components/search_engines/android/java/src/org/chromium/components/search_engines/TemplateUrlService.java
 @@ -35,6 +35,15 @@ import java.util.List;

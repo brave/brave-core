@@ -1,0 +1,25 @@
+diff --git a/third_party/blink/renderer/core/loader/document_load_timing.cc b/third_party/blink/renderer/core/loader/document_load_timing.cc
+index 8a0869e4b44201222d93fddc3826d2e9f9f6dcd2..877a0358b6ef2aeb0c8bd6fd77b7913b3e9f4581 100644
+--- a/third_party/blink/renderer/core/loader/document_load_timing.cc
++++ b/third_party/blink/renderer/core/loader/document_load_timing.cc
+@@ -27,6 +27,7 @@
+ 
+ #include "base/memory/scoped_refptr.h"
+ #include "services/network/public/mojom/timing_allow_origin.mojom-blink.h"
++#include "third_party/blink/public/common/performance/time_clamper.h"
+ #include "third_party/blink/renderer/core/frame/local_frame.h"
+ #include "third_party/blink/renderer/core/inspector/identifiers_factory.h"
+ #include "third_party/blink/renderer/core/loader/document_loader.h"
+@@ -71,9 +72,12 @@ void DocumentLoadTiming::EnsureReferenceTimesSet() {
+ 
+ base::TimeDelta DocumentLoadTiming::MonotonicTimeToZeroBasedDocumentTime(
+     base::TimeTicks monotonic_time) const {
++  base::TimeDelta document_time = [&]() -> base::TimeDelta {
+   if (monotonic_time.is_null() || reference_monotonic_time_.is_null())
+     return base::TimeDelta();
+   return monotonic_time - reference_monotonic_time_;
++  }();
++  return TimeClamper::MaybeRoundTimeDelta(document_time);
+ }
+ 
+ int64_t DocumentLoadTiming::ZeroBasedDocumentTimeToMonotonicTime(

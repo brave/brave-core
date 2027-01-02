@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/layout_constants.cc b/chrome/browser/ui/layout_constants.cc
-index 01c89d9f34609f6e53cc8a0ca09ca32d7772e714..171cd5b9b1697e845a0e58542bc45d9151d4b3c5 100644
+index 0144f4d37345f2512c2995092900bb76b6caaa35..448f03fee2cf5376aadd1cda78ec81c2a33d55cf 100644
 --- a/chrome/browser/ui/layout_constants.cc
 +++ b/chrome/browser/ui/layout_constants.cc
 @@ -18,6 +18,10 @@

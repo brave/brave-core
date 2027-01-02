@@ -10,6 +10,7 @@
 
 #include "base/android/callback_android.h"
 #include "base/android/jni_android.h"
+#include "base/android/jni_string.h"
 #include "base/functional/bind.h"
 #include "base/task/sequenced_task_runner.h"
 #include "chrome/browser/extensions/extension_util.h"
@@ -44,17 +45,17 @@
 // Must come after all headers that specialize FromJniType() / ToJniType().
 #include "brave/browser/ui/android/extensions/jni_headers/ExtensionsSettingsBridge_jni.h"
 
-using base::android::JavaRef;
-using base::android::ScopedJavaGlobalRef;
-using base::android::ScopedJavaLocalRef;
+using jni_zero::JavaRef;
+using jni_zero::ScopedJavaGlobalRef;
+using jni_zero::ScopedJavaLocalRef;
 
 namespace extensions {
 
 namespace {
 
-void OnIconLoaded(ScopedJavaGlobalRef<jobject> callback,
+void OnIconLoaded(ScopedJavaGlobalRef<JCallback<JBitmap>> callback,
                   const gfx::Image& image) {
-  ScopedJavaLocalRef<jobject> java_bitmap;
+  ScopedJavaLocalRef<JBitmap> java_bitmap;
   const SkBitmap bitmap = image.AsBitmap();
   if (!bitmap.drawsNothing()) {
     java_bitmap =
@@ -117,23 +118,24 @@ ExtensionsSettingsBridge::GetExtensions(JNIEnv* env) {
   return java_extensions;
 }
 
-void ExtensionsSettingsBridge::LoadIcon(JNIEnv* env,
-                                        const ExtensionId& extension_id,
-                                        int32_t size_px,
-                                        const JavaRef<jobject>& callback) {
+void ExtensionsSettingsBridge::LoadIcon(
+    JNIEnv* env,
+    const ExtensionId& extension_id,
+    int32_t size_px,
+    const JavaRef<JCallback<JBitmap>>& callback) {
   const Extension* extension = GetInstalledExtension(extension_id);
   ExtensionResource icon =
       extension ? IconsInfo::GetIconResource(extension, size_px,
                                              ExtensionIconSet::Match::kBigger)
                 : ExtensionResource();
   if (icon.empty()) {
-    base::android::RunObjectCallbackAndroid(callback,
-                                            ScopedJavaLocalRef<jobject>());
+    base::android::RunObjectCallbackAndroid(callback, nullptr);
     return;
   }
   ImageLoader::Get(profile_)->LoadImageAsync(
       extension, icon, gfx::Size(size_px, size_px),
-      base::BindOnce(&OnIconLoaded, ScopedJavaGlobalRef<jobject>(callback)));
+      base::BindOnce(&OnIconLoaded,
+                     ScopedJavaGlobalRef<JCallback<JBitmap>>(callback)));
 }
 
 bool ExtensionsSettingsBridge::SetEnabled(JNIEnv* env,
@@ -331,7 +333,7 @@ void ExtensionsSettingsBridge::PostChanged() {
 void ExtensionsSettingsBridge::NotifyChanged() {
   change_pending_ = false;
   Java_ExtensionsSettingsBridge_onExtensionsChanged(
-      base::android::AttachCurrentThread(), java_object_);
+      jni_zero::AttachCurrentThread(), java_object_);
 }
 
 static jni_zero::JniUniquePtr<ExtensionsSettingsBridge>

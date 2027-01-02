@@ -1,8 +1,8 @@
 diff --git a/content/browser/gpu/gpu_process_host.h b/content/browser/gpu/gpu_process_host.h
-index 68d2f4d98e824db7f180a8c4bbb220074b1ee38d..48b6969b6348815461bf973ef3853fe308f29684 100644
+index d71c73b2045dc504cc65e8fdd5f1ef963f88a622..ccfa751179aeefbe7d5444b4cf1c866b7547ab4c 100644
 --- a/content/browser/gpu/gpu_process_host.h
 +++ b/content/browser/gpu/gpu_process_host.h
-@@ -136,6 +136,16 @@ class GpuProcessHost final : public BrowserChildProcessHostDelegate,
+@@ -137,6 +137,16 @@ class GpuProcessHost final : public BrowserChildProcessHostDelegate,
    }
  #endif
  

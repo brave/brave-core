@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/core/page/create_window.cc b/third_party/blink/renderer/core/page/create_window.cc
-index 17b600934496338b006286c05776f9e1fb0b2e66..3950477d85575d0d4f25f19e6781ba6a7ab77788 100644
+index 1e7ce05798b030f8d230b7f9b3976f9023adc3fb..53906a1833d952cb9e6b42b367f4c361e0892303 100644
 --- a/third_party/blink/renderer/core/page/create_window.cc
 +++ b/third_party/blink/renderer/core/page/create_window.cc
-@@ -308,12 +308,16 @@ WebWindowFeatures ParseWindowFeatures(const String& feature_string,
+@@ -309,12 +309,16 @@ WebWindowFeatures ParseWindowFeatures(const String& feature_string,
  
  WebWindowFeatures GetWindowFeaturesFromString(const String& feature_string,
                                                LocalDOMWindow* dom_window) {
@@ -19,7 +19,7 @@ index 17b600934496338b006286c05776f9e1fb0b2e66..3950477d85575d0d4f25f19e6781ba6a
    if (!feature_string.IsNull() &&
        RuntimeEnabledFeatures::WindowOpenSplitTabEnabled(dom_window)) {
      UseCounter::Count(dom_window,
-@@ -321,6 +325,8 @@ WebWindowFeatures GetWindowFeaturesFromAttribute(const String& feature_string,
+@@ -322,6 +326,8 @@ WebWindowFeatures GetWindowFeaturesFromAttribute(const String& feature_string,
    }
    return ParseWindowFeatures(feature_string, dom_window,
                               WindowFeaturesSource::kAttribute);

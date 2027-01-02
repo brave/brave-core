@@ -1,5 +1,5 @@
 diff --git a/chrome/common/webui_url_constants.cc b/chrome/common/webui_url_constants.cc
-index 81d242a5ca60fa531119a16b3875e34e98479842..15049d826c967af1eea6f6b202b187e028ca28e9 100644
+index bfa3ac96d9c92d5f3b86d77dd609977071abeae6..24bf800722d45dfb9bda5955f513995b9d840a60 100644
 --- a/chrome/common/webui_url_constants.cc
 +++ b/chrome/common/webui_url_constants.cc
 @@ -8,6 +8,8 @@

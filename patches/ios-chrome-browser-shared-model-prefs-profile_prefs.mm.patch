@@ -1,8 +1,8 @@
 diff --git a/ios/chrome/browser/shared/model/prefs/profile_prefs.mm b/ios/chrome/browser/shared/model/prefs/profile_prefs.mm
-index 6aa34d5347c80b6c981db5e2ca3b187b7afdd75a..92e6bfeeb60b47882912d486f67e3f2b41929c9c 100644
+index 086e7fe23bab64886c69b384d23bba85dad27901..91ed251b17e97f4d16a9c9ad0fde0a14874d6dc9 100644
 --- a/ios/chrome/browser/shared/model/prefs/profile_prefs.mm
 +++ b/ios/chrome/browser/shared/model/prefs/profile_prefs.mm
-@@ -624,6 +624,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
+@@ -639,6 +639,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
  
    // Register deprecated prefs.
    RegisterDeprecatedPreferences(registry, kDeprecatedPreferences);
@@ -10,9 +10,9 @@ index 6aa34d5347c80b6c981db5e2ca3b187b7afdd75a..92e6bfeeb60b47882912d486f67e3f2b
  }
  
  void MigrateObsoleteProfilePrefs(PrefService* prefs) {
-@@ -635,4 +636,5 @@ void MigrateObsoleteProfilePrefs(PrefService* prefs) {
-   // Added 06/2026.
-   syncer::ClearAccountKeyedPrefValue(
-       prefs, autofill::prefs::kAutofillAiOptInStatus, {});
+@@ -662,4 +663,5 @@ void MigrateObsoleteProfilePrefs(PrefService* prefs) {
+     prefs->ClearPref(
+         personal_context::prefs::kAmbientAutofillNoticeAcknowledgedTimestamp);
+   }
 +  brave::MigrateObsoleteProfilePrefs(prefs);
  }

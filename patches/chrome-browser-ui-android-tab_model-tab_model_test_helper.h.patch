@@ -1,16 +1,16 @@
 diff --git a/chrome/browser/ui/android/tab_model/tab_model_test_helper.h b/chrome/browser/ui/android/tab_model/tab_model_test_helper.h
-index 5d110a08a87cac943a683cb625acae0500751c09..14c3500359637537bd068202ffb5bcfc7b9ccd0e 100644
+index d35d45fd156b0db1c18d00473971026bbbd07dde..a11c3f34bce54eda762b6df51b11a6581d3eac55 100644
 --- a/chrome/browser/ui/android/tab_model/tab_model_test_helper.h
 +++ b/chrome/browser/ui/android/tab_model/tab_model_test_helper.h
-@@ -13,6 +13,7 @@
+@@ -12,6 +12,7 @@
  #include "base/observer_list.h"
  #include "base/scoped_observation.h"
  #include "base/sequence_checker.h"
 +#include "build/build_config.h"
  #include "chrome/browser/android/tab_android.h"
  #include "chrome/browser/flags/android/chrome_session_state.h"
- #include "chrome/browser/ui/android/tab_model/tab_model.h"
-@@ -155,9 +156,8 @@ class TestTabModel : public TabModel {
+ #include "chrome/browser/tabmodel/jni_headers/TabModel_shared_jni.h"
+@@ -157,9 +158,8 @@ class TestTabModel : public TabModel {
    bool IsThisTabListEditable() override;
    bool IsClosingAllTabs() override;
  

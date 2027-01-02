@@ -19,6 +19,7 @@
 #include "chrome/browser/ui/singleton_tabs.h"
 #include "chrome/browser/ui/webui/constrained_web_dialog_ui.h"
 #include "components/autofill/content/browser/content_autofill_driver.h"
+#include "components/autofill/core/common/aliases.h"
 #include "content/public/browser/context_menu_params.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui.h"
@@ -142,7 +143,8 @@ class EmailAliasesDialogDelegate
                            autofill::FieldGlobalId{
                                autofill_driver->GetFrameToken(),
                                autofill::FieldRendererId(field_renderer_id_)},
-                           base::UTF8ToUTF16(email));
+                           base::UTF8ToUTF16(email),
+                           autofill::IsSensitiveValue(false));
   }
 
   void OnManageAliases() override {

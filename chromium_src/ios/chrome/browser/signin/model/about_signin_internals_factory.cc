@@ -8,7 +8,7 @@
 #include <utility>
 
 #include "components/pref_registry/pref_registry_syncable.h"
-#include "components/signin/core/browser/about_signin_internals.h"
+#include "components/signin/public/browser/about_signin_internals.h"
 #include "ios/chrome/browser/shared/model/profile/profile_ios.h"
 
 namespace ios {

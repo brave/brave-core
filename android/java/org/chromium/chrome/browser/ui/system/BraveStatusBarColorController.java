@@ -22,6 +22,7 @@ import org.chromium.chrome.browser.theme.BraveDynamicColors;
 import org.chromium.chrome.browser.theme.TopUiThemeColorProvider;
 import org.chromium.chrome.browser.ui.bottombar.BottomBarConfigUtils;
 import org.chromium.chrome.browser.ui.bottombar.BottomBarUtils;
+import org.chromium.chrome.browser.ui.edge_to_edge.EdgeToEdgeController;
 import org.chromium.chrome.browser.ui.system.StatusBarColorController.StatusBarColorProvider;
 import org.chromium.components.browser_ui.desktop_windowing.DesktopWindowStateManager;
 import org.chromium.ui.edge_to_edge.EdgeToEdgeSystemBarColorHelper;
@@ -43,7 +44,8 @@ public class BraveStatusBarColorController extends StatusBarColorController {
             EdgeToEdgeSystemBarColorHelper edgeToEdgeSystemBarColorHelper,
             @Nullable DesktopWindowStateManager desktopWindowStateManager,
             NonNullObservableSupplier<Integer> overviewColorSupplier,
-            BrowserControlsStateProvider browserControlsStateProvider) {
+            BrowserControlsStateProvider browserControlsStateProvider,
+            MonotonicObservableSupplier<EdgeToEdgeController> edgeToEdgeControllerSupplier) {
         super(
                 activity,
                 isTablet,
@@ -55,7 +57,8 @@ public class BraveStatusBarColorController extends StatusBarColorController {
                 edgeToEdgeSystemBarColorHelper,
                 desktopWindowStateManager,
                 overviewColorSupplier,
-                browserControlsStateProvider);
+                browserControlsStateProvider,
+                edgeToEdgeControllerSupplier);
 
         // Dark theme doesn't have the regression, apply adjustment to light one only.
         // Skip when dynamic colors are enabled — the themed surface color should be used instead.

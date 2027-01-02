@@ -9,13 +9,16 @@ substitutions:
       import: //brave/components/brave_wallet/common/buildflags/buildflags.gni
 
   - description: |-
-      Add the dependencies of the Brave Wallet additions to
-      `chrome_permissions_client.cc`.
+      Add the dependencies of the Brave additions to
+      `chrome_permissions_client.cc` and `permission_manager_factory.cc`.
     append_to_target:
       target: permissions
       type: source_set
       code: |-
-        deps += [ "//brave/components/brave_wallet/common/buildflags" ]
+        deps += [
+          "//brave/browser/geolocation",
+          "//brave/components/brave_wallet/common/buildflags",
+        ]
         if (enable_brave_wallet) {
           deps += [
             "//brave/components/brave_wallet/common",

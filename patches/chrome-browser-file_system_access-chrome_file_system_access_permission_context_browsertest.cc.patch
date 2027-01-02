@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/file_system_access/chrome_file_system_access_permission_context_browsertest.cc b/chrome/browser/file_system_access/chrome_file_system_access_permission_context_browsertest.cc
-index 4c6ead7c60a056664111e3f447528e7205f0d80d..8f53238b8323e0b5c6e68a429f96ea437cd298e1 100644
+index a470b9c524e73397cf82ce61365f4bc8a5562e86..4d7975848de160e1f4f72a343a132f8217f8012f 100644
 --- a/chrome/browser/file_system_access/chrome_file_system_access_permission_context_browsertest.cc
 +++ b/chrome/browser/file_system_access/chrome_file_system_access_permission_context_browsertest.cc
-@@ -309,9 +309,7 @@ class ChromeFileSystemAccessPermissionContextBrowserTest
+@@ -310,9 +310,7 @@ class ChromeFileSystemAccessPermissionContextBrowserTest
    ChromeFileSystemAccessPermissionContextBrowserTest() {
      scoped_feature_list_.InitWithFeatures(
          {features::kFileSystemAccessPersistentPermissions,

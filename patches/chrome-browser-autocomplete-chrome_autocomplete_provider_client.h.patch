@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/autocomplete/chrome_autocomplete_provider_client.h b/chrome/browser/autocomplete/chrome_autocomplete_provider_client.h
-index 151d8cba2e4bc45f1d1390e991555037ecfce9f6..d7b65331035b8e2d1e210b39da347d0d86c73173 100644
+index 3442b94fabaf2c6eb76d770225c9bbcfbb1475ab..13d4cda507511cb6122fea74bf431afa0012273a 100644
 --- a/chrome/browser/autocomplete/chrome_autocomplete_provider_client.h
 +++ b/chrome/browser/autocomplete/chrome_autocomplete_provider_client.h
-@@ -172,6 +172,9 @@ class ChromeAutocompleteProviderClient : public AutocompleteProviderClient {
+@@ -176,6 +176,9 @@ class ChromeAutocompleteProviderClient : public AutocompleteProviderClient {
      storage_partition_ = storage_partition;
    }
  

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/tabs/tab_strip_model_observer.h b/chrome/browser/ui/tabs/tab_strip_model_observer.h
-index 862802b6f353cf6ffd699099c0d5aae9c808ab4c..eb3fa72e64e39cc44049cbd333e71f9f56fcecb7 100644
+index 8da057413ce7351abc946d80eee695a92d7cca6f..310e7f9d84b0258d5752a1e1b13e668a43923614 100644
 --- a/chrome/browser/ui/tabs/tab_strip_model_observer.h
 +++ b/chrome/browser/ui/tabs/tab_strip_model_observer.h
-@@ -653,6 +653,8 @@ class TabStripModelObserver {
+@@ -661,6 +661,8 @@ class TabStripModelObserver {
    void StoppedObserving(ModelPasskey, TabStripModel* model);
    void ModelDestroyed(ModelPasskey, TabStripModel* model);
  

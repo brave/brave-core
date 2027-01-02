@@ -6,6 +6,7 @@
 #include <optional>
 #include <string>
 
+#include "base/android/jni_string.h"
 #include "brave/browser/extensions/android/brave_extension_management.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/notifications/notification_platform_bridge.h"

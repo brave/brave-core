@@ -3,6 +3,9 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+// We intentionally override upstream's tests here: we disable HaTS surveys, so
+// many of them would fail.
+
 #include "chrome/browser/ui/hats/hats_service.h"
 
 #include <optional>

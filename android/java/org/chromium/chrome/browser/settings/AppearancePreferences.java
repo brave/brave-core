@@ -30,6 +30,7 @@ import org.chromium.chrome.browser.bookmarks.bar.BookmarkBarUtils;
 import org.chromium.chrome.browser.brave_leo.BraveLeoPrefUtils;
 import org.chromium.chrome.browser.crypto_wallet.BraveWalletPolicy;
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
+import org.chromium.chrome.browser.flags.ChromeFeatures;
 import org.chromium.chrome.browser.homepage.HomepageManager;
 import org.chromium.chrome.browser.homepage.settings.BraveHomepageSettings;
 import org.chromium.chrome.browser.multiwindow.BraveMultiWindowDialogFragment;
@@ -478,7 +479,7 @@ public class AppearancePreferences extends AppearanceSettingsFragment
         boolean isDisabled = BraveLeoPrefUtils.isLeoDisabledByPolicy(getProfile());
         BraveRadioButtonGroupAdaptiveToolbarPreference.setLeoDisabledByPolicy(isDisabled);
         if (isDisabled) {
-            resetToolbarShortcutIfSelected(AdaptiveToolbarButtonVariant.LEO);
+            resetToolbarShortcutIfSelected(getProfile(), AdaptiveToolbarButtonVariant.LEO);
         }
     }
 
@@ -491,14 +492,14 @@ public class AppearancePreferences extends AppearanceSettingsFragment
         boolean isDisabled = BraveWalletPolicy.isDisabledByPolicy(getProfile());
         BraveRadioButtonGroupAdaptiveToolbarPreference.setWalletDisabledByPolicy(isDisabled);
         if (isDisabled) {
-            resetToolbarShortcutIfSelected(AdaptiveToolbarButtonVariant.WALLET);
+            resetToolbarShortcutIfSelected(getProfile(), AdaptiveToolbarButtonVariant.WALLET);
         }
     }
 
     /** Resets the toolbar shortcut to its default if the given one, now disabled, was selected. */
     private static void resetToolbarShortcutIfSelected(
-            @AdaptiveToolbarButtonVariant int disabledVariant) {
-        if (BraveAdaptiveToolbarPrefs.getCustomizationSetting() != disabledVariant) {
+            Profile profile, @AdaptiveToolbarButtonVariant int disabledVariant) {
+        if (BraveAdaptiveToolbarPrefs.getCustomizationSetting(profile) != disabledVariant) {
             return;
         }
         @AdaptiveToolbarButtonVariant
@@ -507,7 +508,7 @@ public class AppearancePreferences extends AppearanceSettingsFragment
                                 ContextUtils.getApplicationContext())
                         ? AdaptiveToolbarButtonVariant.SHARE
                         : AdaptiveToolbarButtonVariant.NEW_TAB;
-        AdaptiveToolbarPrefs.saveToolbarButtonManualOverride(defaultVariant);
+        AdaptiveToolbarPrefs.saveToolbarButtonManualOverride(profile, defaultVariant);
     }
 
     public static final ChromeBaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
@@ -534,7 +535,8 @@ public class AppearancePreferences extends AppearanceSettingsFragment
                     // settings and the upstream copy would be a second search result for the same
                     // screen.
                     if (!BottomBarConfigUtils.shouldMoveToolbarSettingsToAppearance(context)
-                            || !HomepageManager.shouldShowHomepageSettings()) {
+                            || !HomepageManager.getForProfile(profile)
+                                    .shouldShowHomepageSettings()) {
                         indexData.removeEntryForKey(
                                 AppearancePreferences.class.getName(),
                                 AppearanceSettingsFragment.PREF_HOMEPAGE);
@@ -577,7 +579,7 @@ public class AppearancePreferences extends AppearanceSettingsFragment
                                 frag, AppearanceSettingsFragment.PREF_BOOKMARK_BAR);
                         indexData.removeEntryForKey(
                                 frag, AppearanceSettingsFragment.PREF_BOOKMARK_BAR_SWITCH);
-                    } else if (ChromeFeatureList.sBookmarksBarNTP.isEnabled()) {
+                    } else if (ChromeFeatures.BookmarksBarNTP.isEnabled()) {
                         indexData.removeEntryForKey(
                                 frag, AppearanceSettingsFragment.PREF_BOOKMARK_BAR_SWITCH);
                         indexData.updateEntrySummaryForKey(

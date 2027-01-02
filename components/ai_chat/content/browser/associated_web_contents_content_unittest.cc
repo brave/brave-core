@@ -33,6 +33,7 @@
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
+#include "third_party/blink/public/common/tokens/tokens.h"
 #include "third_party/blink/public/mojom/content_extraction/ai_page_content.mojom.h"
 #include "third_party/blink/public/mojom/content_extraction/script_tools.mojom.h"
 
@@ -95,6 +96,7 @@ class FakeAIPageContentAgent : public blink::mojom::AIPageContentAgent {
   }
 
   void GetImageBytes(int32_t dom_node_id,
+                     const blink::DocumentToken& document_token,
                      GetImageBytesCallback callback) override {
     std::move(callback).Run(/*result=*/nullptr);
   }
@@ -140,14 +142,6 @@ blink::mojom::AIPageContentPtr CreateAIPageContentWithText(
   frame_data->frame_interaction_info =
       blink::mojom::AIPageContentFrameInteractionInfo::New();
   content->frame_data = std::move(frame_data);
-  return content;
-}
-
-// Builds an AIPageContent response carrying the supplied set of script tools.
-blink::mojom::AIPageContentPtr CreateAIPageContentWithScriptTools(
-    std::vector<blink::mojom::ScriptToolPtr> script_tools) {
-  auto content = CreateAIPageContentWithText("");
-  content->frame_data->script_tools = std::move(script_tools);
   return content;
 }
 
@@ -763,23 +757,19 @@ TEST_P(AssociatedWebContentsContentUnitTest,
 }
 
 // Tests for the WebMCP script-tool plumbing. AssociatedWebContentsContent
-// asks blink's AIPageContentAgent for the page's set of script tools and
-// converts each entry into a ScriptTool. Behaviour is gated on the
-// enable-webmcp-testing flag end-to-end, but at the brave layer the contract
-// is just: "given a populated AIPageContent response, expose one Tool per
-// entry in frame_data->script_tools". These tests fake that response.
+// exposes one Tool per tool the main frame's document offers browser-hosted
+// agents (RenderFrameHost::GetScriptToolsForHostedAgents()), which these tests
+// fake.
 TEST_P(AssociatedWebContentsContentUnitTest,
-       GetContentTools_ReturnsToolsFromFrameData) {
-  auto* agent = SetUpFakeAIPageContentAgent();
+       GetContentTools_ReturnsToolsForHostedAgents) {
+  NavigateTo(GURL("https://www.example.com"));
   std::vector<blink::mojom::ScriptToolPtr> script_tools;
   script_tools.push_back(MakeScriptTool("search", "Search the page"));
   script_tools.push_back(
       MakeScriptTool("summarize", "Summarize the article",
                      R"({"type":"object","properties":{}})"));
-  agent->SetResponse(
-      CreateAIPageContentWithScriptTools(std::move(script_tools)));
-
-  NavigateTo(GURL("https://www.example.com"));
+  content::RenderFrameHostTester::For(main_rfh())
+      ->SetScriptToolsForHostedAgents(std::move(script_tools));
 
   base::test::TestFuture<std::vector<std::unique_ptr<Tool>>> future;
   GetContentTools(future.GetCallback());
@@ -799,25 +789,7 @@ TEST_P(AssociatedWebContentsContentUnitTest,
 }
 
 TEST_P(AssociatedWebContentsContentUnitTest,
-       GetContentTools_NoToolsWhenFrameDataEmpty) {
-  auto* agent = SetUpFakeAIPageContentAgent();
-  // CreateAIPageContentWithText leaves script_tools empty.
-  agent->SetResponse(CreateAIPageContentWithText("hello"));
-
-  NavigateTo(GURL("https://www.example.com"));
-
-  base::test::TestFuture<std::vector<std::unique_ptr<Tool>>> future;
-  GetContentTools(future.GetCallback());
-  EXPECT_TRUE(future.Take().empty());
-}
-
-TEST_P(AssociatedWebContentsContentUnitTest, GetContentTools_NullResponse) {
-  // If the renderer drops the call (no model context, feature disabled, etc.)
-  // the WrapCallbackWithDefaultInvokeIfNotRun helper delivers a null result
-  // and the callback must still fire with an empty list.
-  auto* agent = SetUpFakeAIPageContentAgent();
-  agent->SetResponse(nullptr);
-
+       GetContentTools_NoToolsWhenNoneRegistered) {
   NavigateTo(GURL("https://www.example.com"));
 
   base::test::TestFuture<std::vector<std::unique_ptr<Tool>>> future;
@@ -826,18 +798,24 @@ TEST_P(AssociatedWebContentsContentUnitTest, GetContentTools_NullResponse) {
 }
 
 TEST_P(AssociatedWebContentsContentUnitTest,
-       GetContentTools_DroppedConnectionReturnsEmpty) {
-  // When the renderer goes away, the agent's interface request is dropped and
-  // GetAIPageContent never responds. The WrapCallbackWithDefaultInvokeIfNotRun
-  // helper must still deliver a null result so the callback fires with an empty
-  // list rather than hanging.
+       GetContentTools_LeavesOutDeveloperTools) {
   NavigateTo(GURL("https://www.example.com"));
-  content::WebContentsTester::For(web_contents())
-      ->SetIsCrashed(base::TERMINATION_STATUS_PROCESS_CRASHED, 0);
+  std::vector<blink::mojom::ScriptToolPtr> script_tools;
+  script_tools.push_back(MakeScriptTool("search", "Search the page"));
+  auto developer_tool = MakeScriptTool("inspect", "For developer tooling");
+  developer_tool->natural_language_properties->annotations =
+      blink::mojom::ScriptToolAnnotations::New();
+  developer_tool->natural_language_properties->annotations->audience =
+      blink::mojom::ToolAudience::kDeveloper;
+  script_tools.push_back(std::move(developer_tool));
+  content::RenderFrameHostTester::For(main_rfh())
+      ->SetScriptToolsForHostedAgents(std::move(script_tools));
 
   base::test::TestFuture<std::vector<std::unique_ptr<Tool>>> future;
   GetContentTools(future.GetCallback());
-  EXPECT_TRUE(future.Take().empty());
+  auto tools = future.Take();
+  ASSERT_EQ(1u, tools.size());
+  EXPECT_EQ(tools[0]->Name(), "web_www_example_com_search");
 }
 
 #if BUILDFLAG(ENABLE_PDF)

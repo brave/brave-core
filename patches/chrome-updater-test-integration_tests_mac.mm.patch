@@ -1,5 +1,5 @@
 diff --git a/chrome/updater/test/integration_tests_mac.mm b/chrome/updater/test/integration_tests_mac.mm
-index b9be3028797edc273d7e42664aa5940355116a46..56c3b20724c7de4a00a71068cf0db579bde3b294 100644
+index ba1abe085ffca5930ad613c6fae1cd988db78ea4..c8c1db75561c64b9ccba2d133c2442f76535de12 100644
 --- a/chrome/updater/test/integration_tests_mac.mm
 +++ b/chrome/updater/test/integration_tests_mac.mm
 @@ -89,7 +89,7 @@ std::optional<base::FilePath> GetActiveFile(UpdaterScope /*scope*/,

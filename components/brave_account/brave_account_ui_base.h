@@ -46,7 +46,9 @@ class BraveAccountUIBase {
       Profile* profile,
       base::OnceCallback<void(WebUIDataSource*,
                               base::span<const webui::ResourcePath>,
-                              int)> setup_webui_data_source = base::DoNothing())
+                              int,
+                              bool)> setup_webui_data_source =
+          base::DoNothing())
       : brave_account_service_(
             CHECK_DEREF(BraveAccountServiceFactory::GetFor(profile))) {
     CHECK(brave_account::features::IsBraveAccountEnabled());
@@ -54,7 +56,8 @@ class BraveAccountUIBase {
     auto* source = WebUIDataSource::CreateAndAdd(profile, kBraveAccountHost);
     std::move(setup_webui_data_source)
         .Run(source, kBraveAccountResources,
-             IDR_BRAVE_ACCOUNT_BRAVE_ACCOUNT_PAGE_HTML);
+             IDR_BRAVE_ACCOUNT_BRAVE_ACCOUNT_PAGE_HTML,
+             /*enable_replace_i18n_in_js=*/true);
     SetupWebUIDataSource(source);
   }
 

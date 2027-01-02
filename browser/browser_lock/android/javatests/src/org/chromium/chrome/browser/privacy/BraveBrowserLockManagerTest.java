@@ -21,6 +21,7 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 
 import androidx.activity.ComponentActivity;
+import androidx.fragment.app.FragmentActivity;
 
 import org.junit.Before;
 import org.junit.Rule;
@@ -76,7 +77,7 @@ public class BraveBrowserLockManagerTest {
     }
 
     /** An Activity exposing a mock ModalDialogManager, for testing dialog-dismissal on lock. */
-    private static class TestActivityWithDialogManager extends Activity
+    private static class TestActivityWithDialogManager extends FragmentActivity
             implements ModalDialogManagerHolder {
         final ModalDialogManager mModalDialogManager = mock(ModalDialogManager.class);
 
@@ -101,7 +102,7 @@ public class BraveBrowserLockManagerTest {
 
     @Before
     public void setUp() {
-        mActivity = Robolectric.buildActivity(Activity.class).create().get();
+        mActivity = Robolectric.buildActivity(FragmentActivity.class).create().get();
         ReauthenticatorBridge.setInstanceForTesting(mReauthenticatorBridge);
         // IncognitoReauthManager checks this instead of mReauthenticatorBridge directly when
         // ChromeFeatureList.DEVICE_REAUTH_REFACTOR is enabled; stub it so reauth actually reaches
@@ -227,7 +228,7 @@ public class BraveBrowserLockManagerTest {
 
     @Test
     public void firstLaunch_lockEnabled_armsAndShowsLock() {
-        mActivity = Robolectric.buildActivity(Activity.class).create().start().get();
+        mActivity = Robolectric.buildActivity(FragmentActivity.class).create().start().get();
         ChromeSharedPreferences.getInstance()
                 .writeBoolean(BravePreferenceKeys.BRAVE_BROWSER_LOCK, true);
 
@@ -243,7 +244,7 @@ public class BraveBrowserLockManagerTest {
 
     @Test
     public void firstLaunch_lockDisabled_doesNotArmOrShowLock() {
-        mActivity = Robolectric.buildActivity(Activity.class).create().start().get();
+        mActivity = Robolectric.buildActivity(FragmentActivity.class).create().start().get();
 
         TestManager manager = new TestManager();
         ProfileManager.setLastUsedProfileForTesting(mProfile);
@@ -274,7 +275,7 @@ public class BraveBrowserLockManagerTest {
 
     @Test
     public void secondNativeInit_lockArmedByPriorBackground_catchUpShowsLock() {
-        mActivity = Robolectric.buildActivity(Activity.class).create().start().get();
+        mActivity = Robolectric.buildActivity(FragmentActivity.class).create().start().get();
         ChromeSharedPreferences.getInstance()
                 .writeBoolean(BravePreferenceKeys.BRAVE_BROWSER_LOCK, true);
 
@@ -338,7 +339,7 @@ public class BraveBrowserLockManagerTest {
 
     @Test
     public void preNativeOverlay_lockArmed_overlayShownOnActivityStart() {
-        mActivity = Robolectric.buildActivity(Activity.class).create().start().get();
+        mActivity = Robolectric.buildActivity(FragmentActivity.class).create().start().get();
 
         TestManager manager = new TestManager(); // Native not yet initialized.
         manager.setLockArmedForTesting(true);
@@ -350,7 +351,7 @@ public class BraveBrowserLockManagerTest {
 
     @Test
     public void preNativeOverlay_lockNotArmed_noOverlay() {
-        mActivity = Robolectric.buildActivity(Activity.class).create().start().get();
+        mActivity = Robolectric.buildActivity(FragmentActivity.class).create().start().get();
 
         TestManager manager = new TestManager();
         // mLockArmed stays false
@@ -364,7 +365,7 @@ public class BraveBrowserLockManagerTest {
     public void preNativeOverlay_removedOnNativeInitialized() {
         ChromeSharedPreferences.getInstance()
                 .writeBoolean(BravePreferenceKeys.BRAVE_BROWSER_LOCK, true);
-        mActivity = Robolectric.buildActivity(Activity.class).create().start().get();
+        mActivity = Robolectric.buildActivity(FragmentActivity.class).create().start().get();
 
         TestManager manager = new TestManager();
         manager.setLockArmedForTesting(true);
@@ -381,7 +382,7 @@ public class BraveBrowserLockManagerTest {
     public void preNativeOverlay_isClickableAndFocusable() {
         // Regression coverage: a plain, non-clickable View lets touches fall through to the
         // content beneath it despite looking opaque.
-        mActivity = Robolectric.buildActivity(Activity.class).create().start().get();
+        mActivity = Robolectric.buildActivity(FragmentActivity.class).create().start().get();
 
         TestManager manager = new TestManager();
         manager.setLockArmedForTesting(true);
@@ -396,7 +397,7 @@ public class BraveBrowserLockManagerTest {
     public void showLock_blocksContentDescendantFocus_restoresOnReauthSuccess() {
         ChromeSharedPreferences.getInstance()
                 .writeBoolean(BravePreferenceKeys.BRAVE_BROWSER_LOCK, true);
-        mActivity = Robolectric.buildActivity(Activity.class).create().start().get();
+        mActivity = Robolectric.buildActivity(FragmentActivity.class).create().start().get();
 
         TestManager manager = createTestManager();
         manager.setLockArmedForTesting(true);
@@ -417,7 +418,7 @@ public class BraveBrowserLockManagerTest {
         ChromeSharedPreferences.getInstance()
                 .writeBoolean(BravePreferenceKeys.BRAVE_BROWSER_LOCK, true);
         ComponentActivity activity =
-                Robolectric.buildActivity(ComponentActivity.class).create().start().get();
+                Robolectric.buildActivity(FragmentActivity.class).create().start().get();
 
         TestManager manager = createTestManager();
         manager.setLockArmedForTesting(true);
@@ -495,7 +496,7 @@ public class BraveBrowserLockManagerTest {
     public void secondActivityStarted_whileFirstLocked_alsoGetsLocked() {
         ChromeSharedPreferences.getInstance()
                 .writeBoolean(BravePreferenceKeys.BRAVE_BROWSER_LOCK, true);
-        Activity secondActivity = Robolectric.buildActivity(Activity.class).create().get();
+        Activity secondActivity = Robolectric.buildActivity(FragmentActivity.class).create().get();
 
         MultiInstanceTestManager manager = new MultiInstanceTestManager();
         ProfileManager.setLastUsedProfileForTesting(mProfile);
@@ -516,7 +517,7 @@ public class BraveBrowserLockManagerTest {
     public void secondActivityStarted_whileFirstReauthPending_doesNotStartConcurrentReauth() {
         ChromeSharedPreferences.getInstance()
                 .writeBoolean(BravePreferenceKeys.BRAVE_BROWSER_LOCK, true);
-        Activity secondActivity = Robolectric.buildActivity(Activity.class).create().get();
+        Activity secondActivity = Robolectric.buildActivity(FragmentActivity.class).create().get();
 
         MultiInstanceTestManager manager = new MultiInstanceTestManager();
         ProfileManager.setLastUsedProfileForTesting(mProfile);
@@ -540,7 +541,7 @@ public class BraveBrowserLockManagerTest {
     public void reauthFailure_startsQueuedSecondActivityReauth() {
         ChromeSharedPreferences.getInstance()
                 .writeBoolean(BravePreferenceKeys.BRAVE_BROWSER_LOCK, true);
-        Activity secondActivity = Robolectric.buildActivity(Activity.class).create().get();
+        Activity secondActivity = Robolectric.buildActivity(FragmentActivity.class).create().get();
 
         MultiInstanceTestManager manager = new MultiInstanceTestManager();
         ProfileManager.setLastUsedProfileForTesting(mProfile);
@@ -564,7 +565,7 @@ public class BraveBrowserLockManagerTest {
     public void reauthSuccess_hidesAllActivityLocks() {
         ChromeSharedPreferences.getInstance()
                 .writeBoolean(BravePreferenceKeys.BRAVE_BROWSER_LOCK, true);
-        Activity secondActivity = Robolectric.buildActivity(Activity.class).create().get();
+        Activity secondActivity = Robolectric.buildActivity(FragmentActivity.class).create().get();
 
         MultiInstanceTestManager manager = new MultiInstanceTestManager();
         ProfileManager.setLastUsedProfileForTesting(mProfile);

@@ -30,12 +30,12 @@
 #include "url/gurl.h"
 
 using base::android::ConvertUTF8ToJavaString;
-using base::android::JavaRef;
-using base::android::ScopedJavaLocalRef;
 using brave_shields::ControlType;
 using brave_shields::prefs::kAdsBlocked;
 using brave_shields::prefs::kHttpsUpgradesStat;
 using brave_shields::prefs::kTrackersBlocked;
+using jni_zero::JavaRef;
+using jni_zero::ScopedJavaLocalRef;
 
 namespace {
 
@@ -79,7 +79,7 @@ namespace android {
 // This file is deprecated, prefs should be accessed directly from Java
 void JNI_BravePrefServiceBridge_SetCookiesBlockType(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& type) {
+    const jni_zero::JavaRef<jstring>& type) {
   brave_shields::SetCookieControlType(
       HostContentSettingsMapFactory::GetForProfile(GetOriginalProfile()),
       GetOriginalProfile()->GetPrefs(),
@@ -88,7 +88,7 @@ void JNI_BravePrefServiceBridge_SetCookiesBlockType(
       GURL(), g_browser_process->local_state());
 }
 
-base::android::ScopedJavaLocalRef<jstring>
+jni_zero::ScopedJavaLocalRef<jstring>
 JNI_BravePrefServiceBridge_GetCookiesBlockType(JNIEnv* env) {
   brave_shields::ControlType control_type = brave_shields::GetCookieControlType(
       HostContentSettingsMapFactory::GetForProfile(GetOriginalProfile()),
@@ -122,21 +122,21 @@ jboolean JNI_BravePrefServiceBridge_GetDesktopModeEnabled(JNIEnv* env) {
 
 jlong JNI_BravePrefServiceBridge_GetTrackersBlockedCount(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   Profile* profile = Profile::FromJavaObject(j_profile);
   return profile->GetPrefs()->GetUint64(kTrackersBlocked);
 }
 
 jlong JNI_BravePrefServiceBridge_GetAdsBlockedCount(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   Profile* profile = Profile::FromJavaObject(j_profile);
   return profile->GetPrefs()->GetUint64(kAdsBlocked);
 }
 
 jlong JNI_BravePrefServiceBridge_GetDataSaved(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   Profile* profile = Profile::FromJavaObject(j_profile);
   return profile->GetPrefs()->GetUint64(
       brave_perf_predictor::prefs::kBandwidthSavedBytes);
@@ -144,7 +144,7 @@ jlong JNI_BravePrefServiceBridge_GetDataSaved(
 
 void JNI_BravePrefServiceBridge_SetOldTrackersBlockedCount(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& j_profile,
+    const jni_zero::JavaRef<JProfile>& j_profile,
     jlong count) {
   if (count <= 0) {
     return;
@@ -157,7 +157,7 @@ void JNI_BravePrefServiceBridge_SetOldTrackersBlockedCount(
 
 void JNI_BravePrefServiceBridge_SetOldAdsBlockedCount(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& j_profile,
+    const jni_zero::JavaRef<JProfile>& j_profile,
     jlong count) {
   if (count <= 0) {
     return;
@@ -169,7 +169,7 @@ void JNI_BravePrefServiceBridge_SetOldAdsBlockedCount(
 
 void JNI_BravePrefServiceBridge_SetOldHttpsUpgradesCount(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& j_profile,
+    const jni_zero::JavaRef<JProfile>& j_profile,
     jlong count) {
   if (count <= 0) {
     return;

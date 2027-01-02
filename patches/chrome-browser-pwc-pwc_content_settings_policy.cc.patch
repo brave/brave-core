@@ -1,11 +1,11 @@
 diff --git a/chrome/browser/pwc/pwc_content_settings_policy.cc b/chrome/browser/pwc/pwc_content_settings_policy.cc
-index 8d091d093702466c00deced8108f7db3d5a59f36..1f5e5aadc4fbb730b36353a44d21c7cf6afc73bc 100644
+index 743db4250c6668643477806c371ad9e154bfe766..fd27e68a4390714751d876fea4d29f95f22931c3 100644
 --- a/chrome/browser/pwc/pwc_content_settings_policy.cc
 +++ b/chrome/browser/pwc/pwc_content_settings_policy.cc
-@@ -56,6 +56,12 @@ PwcContentSettingPolicy GetPwcContentSettingPolicy(ContentSettingsType type) {
-     case ContentSettingsType::LOCAL_NETWORK:
+@@ -57,6 +57,12 @@ PwcContentSettingPolicy GetPwcContentSettingPolicy(ContentSettingsType type) {
      case ContentSettingsType::LOOPBACK_NETWORK:
      case ContentSettingsType::PUBLIC_KEY_CREDENTIALS_REMOTE_CLIENT_DATA_JSON:
+     case ContentSettingsType::GPU:
 +    case ContentSettingsType::BRAVE_ETHEREUM:
 +    case ContentSettingsType::BRAVE_SOLANA:
 +    case ContentSettingsType::BRAVE_CARDANO:
@@ -15,7 +15,7 @@ index 8d091d093702466c00deced8108f7db3d5a59f36..1f5e5aadc4fbb730b36353a44d21c7cf
        return PwcContentSettingPolicy::kDelegated;
  
      // Site settings that are not web permissions and are never queried through
-@@ -155,6 +161,41 @@ PwcContentSettingPolicy GetPwcContentSettingPolicy(ContentSettingsType type) {
+@@ -156,6 +162,41 @@ PwcContentSettingPolicy GetPwcContentSettingPolicy(ContentSettingsType type) {
      case ContentSettingsType::SUSPICIOUS_NOTIFICATION_SHOW_ORIGINAL:
      case ContentSettingsType::SUSPICIOUS_SITE_WARNING_DATA:
      case ContentSettingsType::WEBAUTHN_AMBIENT_SIGNIN_DATA:

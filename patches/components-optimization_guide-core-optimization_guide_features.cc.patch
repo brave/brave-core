@@ -1,5 +1,5 @@
 diff --git a/components/optimization_guide/core/optimization_guide_features.cc b/components/optimization_guide/core/optimization_guide_features.cc
-index fdeff5abe82f645637113a319eb3ef78166ff97b..4c103113c7e9afe443b851fa08bececf68d8817f 100644
+index d180a07783be7a202b5d6f46830eb3932d752b97..7923fea53e9c831619f00e0a83b40cfc608baa41 100644
 --- a/components/optimization_guide/core/optimization_guide_features.cc
 +++ b/components/optimization_guide/core/optimization_guide_features.cc
 @@ -45,7 +45,7 @@ constexpr auto enabled_by_default_mobile_only =
@@ -11,7 +11,7 @@ index fdeff5abe82f645637113a319eb3ef78166ff97b..4c103113c7e9afe443b851fa08bececf
  
  // Enables the prediction of optimization targets.
  BASE_FEATURE(kOptimizationTargetPrediction, base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -70,9 +70,9 @@ BASE_FEATURE(kBuildTFLiteModelExecutionTaskOnLoadingThread,
+@@ -64,9 +64,9 @@ BASE_FEATURE(kBuildTFLiteModelExecutionTaskOnLoadingThread,
  
  // Killswitch for fetching on search results from a remote Optimization Guide
  // Service.
@@ -23,7 +23,7 @@ index fdeff5abe82f645637113a319eb3ef78166ff97b..4c103113c7e9afe443b851fa08bececf
  
  // Kill switch for disabling model quality logging.
  BASE_FEATURE(kModelQualityLogging, base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -85,8 +85,8 @@ BASE_FEATURE(kOptimizationGuidePredictionModelKillswitch,
+@@ -79,8 +79,8 @@ BASE_FEATURE(kOptimizationGuidePredictionModelKillswitch,
               base::FEATURE_DISABLED_BY_DEFAULT);
  
  // Whether to enable model execution.

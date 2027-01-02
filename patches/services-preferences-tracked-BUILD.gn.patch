@@ -1,5 +1,5 @@
 diff --git a/services/preferences/tracked/BUILD.gn b/services/preferences/tracked/BUILD.gn
-index 450f29ee62208efe7ba6865c5ca19f554452314f..f973f5adf4be8c09fde7676af450a0ae2ca15e9d 100644
+index 64bdf8b3daee90699cfa1a36b86dba3b64d20af6..b26e878e7c6943fc02b79193bce9b47a37cad281 100644
 --- a/services/preferences/tracked/BUILD.gn
 +++ b/services/preferences/tracked/BUILD.gn
 @@ -2,6 +2,8 @@

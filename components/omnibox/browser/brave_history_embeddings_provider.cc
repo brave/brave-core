@@ -57,8 +57,8 @@ void BraveHistoryEmbeddingsProvider::Start(const AutocompleteInput& input,
   // Remove the keyword from input if we're in keyword mode for a starter pack
   // engine.
   const auto [adjusted_input, starter_pack_engine] =
-      AdjustInputForStarterPackKeyword(input,
-                                       client()->GetTemplateURLService());
+      AdjustInputForStarterPackKeyword(input, client()->GetTemplateURLService(),
+                                       client()->IsOffTheRecord());
   input_ = adjusted_input;
   starter_pack_engine_ = starter_pack_engine;
 
@@ -122,7 +122,7 @@ AutocompleteMatch BraveHistoryEmbeddingsProvider::CreateMatch(
   match.destination_url = scored_url_row.row.url();
 
   match.description =
-      AutocompleteMatch::SanitizeString(scored_url_row.row.title());
+      AutocompleteInput::SanitizeString(scored_url_row.row.title());
   match.description_class = ClassifyTermMatches(
       FindTermMatches(input_.text(), match.description),
       match.description.size(), ACMatchClassification::MATCH,

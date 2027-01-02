@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/toolbar/browser_app_menu_button.h b/chrome/browser/ui/views/toolbar/browser_app_menu_button.h
-index ec7c460cdcd4f8d69837a953bd8f799653f85099..b5f99e55c8cee54ea7a1cea85149ae91b14c0749 100644
+index 5ae7e5371b331e51b0b7453367a7070e686c2992..04588a20dbd0cffd285c0b67b95a49c5f911ed37 100644
 --- a/chrome/browser/ui/views/toolbar/browser_app_menu_button.h
 +++ b/chrome/browser/ui/views/toolbar/browser_app_menu_button.h
-@@ -65,6 +65,7 @@ class BrowserAppMenuButton : public AppMenuButton {
+@@ -55,6 +55,7 @@ class BrowserAppMenuButton : public AppMenuButton {
    gfx::Size GetMinimumSize() const override;
  
   private:
@@ -10,7 +10,7 @@ index ec7c460cdcd4f8d69837a953bd8f799653f85099..b5f99e55c8cee54ea7a1cea85149ae91
    void OnTouchUiChanged();
  
    void ButtonPressed(const ui::Event& event);
-@@ -73,13 +74,13 @@ class BrowserAppMenuButton : public AppMenuButton {
+@@ -63,12 +64,12 @@ class BrowserAppMenuButton : public AppMenuButton {
  
    bool ShouldPaintBorder() const override;
    std::optional<SkColor> GetHighlightTextColor() const override;
@@ -18,7 +18,6 @@ index ec7c460cdcd4f8d69837a953bd8f799653f85099..b5f99e55c8cee54ea7a1cea85149ae91
 +  virtual std::optional<SkColor> GetHighlightColor() const;
  
    SkColor GetForegroundColor(ButtonState state) const override;
-   void SetHasInProductHelpPromo(bool has_in_product_help_promo);
  
    // Sets the padding values depending on whether label is visible.
 -  void UpdateLayoutInsets();

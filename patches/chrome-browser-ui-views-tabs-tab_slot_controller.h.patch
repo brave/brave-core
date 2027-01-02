@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/tab_slot_controller.h b/chrome/browser/ui/views/tabs/tab_slot_controller.h
-index 35ccad8e5d81d24b055405a292bc9d61d5737583..66381085f362506ddf17c52f0ec683cf1ce606ca 100644
+index 848e9e344ccaef21afba7c16101e9e01a3687796..2784cab3cb9b79eacac5ac27ec13a589ce296b71 100644
 --- a/chrome/browser/ui/views/tabs/tab_slot_controller.h
 +++ b/chrome/browser/ui/views/tabs/tab_slot_controller.h
-@@ -247,6 +247,50 @@ class TabSlotController {
+@@ -249,6 +249,50 @@ class TabSlotController {
  
    virtual BrowserWindowInterface* GetBrowserWindowInterface() = 0;
  

@@ -531,6 +531,11 @@ IN_PROC_BROWSER_TEST_F(PeekBrowserTest, OpenGrowsCard) {
   ASSERT_TRUE(card->layer());
   ASSERT_TRUE(base::test::RunUntil(
       [&] { return card->layer()->GetAnimator()->is_animating(); }));
+
+  // An opaque layer would hide the page behind the translucent scrim.
+  ASSERT_TRUE(peek_view->scrim_for_testing()->layer());
+  EXPECT_FALSE(
+      peek_view->scrim_for_testing()->layer()->fills_bounds_opaquely());
 }
 
 // The card hangs from the toolbar, so page content can't pass itself off as

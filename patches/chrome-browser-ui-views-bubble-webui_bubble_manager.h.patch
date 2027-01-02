@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/bubble/webui_bubble_manager.h b/chrome/browser/ui/views/bubble/webui_bubble_manager.h
-index 42b60081dba2f9972c3a9104c7400e2081715a8e..85177ee1a52ac79711162282789b31e91205f4c7 100644
+index 3f62b2f243f1008f668f2123fb438a6b6aede33c..46de9d3938a41a39661d2bf63e570816351197b4 100644
 --- a/chrome/browser/ui/views/bubble/webui_bubble_manager.h
 +++ b/chrome/browser/ui/views/bubble/webui_bubble_manager.h
-@@ -165,10 +165,12 @@ class WebUIBubbleManagerImpl : public WebUIBubbleManager {
+@@ -170,10 +170,12 @@ class WebUIBubbleManagerImpl : public WebUIBubbleManager {
  
   private:
    // WebUIBubbleManager:

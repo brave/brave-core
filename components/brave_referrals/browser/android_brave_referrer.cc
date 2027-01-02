@@ -15,17 +15,17 @@
 namespace android_brave_referrer {
 
 BraveReferrer::BraveReferrer() {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   java_obj_ = Java_BraveReferrer_create(env, reinterpret_cast<intptr_t>(this));
 }
 
 BraveReferrer::~BraveReferrer() {
-  Java_BraveReferrer_destroy(base::android::AttachCurrentThread(), java_obj_);
+  Java_BraveReferrer_destroy(jni_zero::AttachCurrentThread(), java_obj_);
 }
 
 void BraveReferrer::InitReferrer(InitReferrerCallback init_referrer_callback) {
   init_referrer_callback_ = std::move(init_referrer_callback);
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   return Java_BraveReferrer_initReferrer(env, java_obj_);
 }
 

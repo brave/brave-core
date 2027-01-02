@@ -56,6 +56,8 @@ std::optional<gfx::Insets> GetBraveLayoutInsets(LayoutInset inset) {
 std::optional<int> GetBraveLayoutConstant(LayoutConstant constant) {
   const bool touch = ui::TouchUiController::Get()->touch_ui();
   switch (constant) {
+    case LayoutConstant::kAppMenuButtonImageLabelPadding:
+      return 2;
     case LayoutConstant::kTabHeight:
       return tabs::GetHorizontalTabHeight();
     case LayoutConstant::kTabStripHeight:

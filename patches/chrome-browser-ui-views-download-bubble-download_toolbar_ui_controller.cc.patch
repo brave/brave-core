@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.cc b/chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.cc
-index 94acbfe3facb0c6ff8204131bb25b574070843c2..33cf19c0559f790c0e64885f23f8a898ca0bc14f 100644
+index 699ff9cf0d7a91a22a6bdf1106941eaa47c37226..1427179e259984a8cc0d554429fa7ca06ee2c927 100644
 --- a/chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.cc
 +++ b/chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.cc
-@@ -414,6 +414,7 @@ void DownloadToolbarUIController::UpdateIcon() {
+@@ -418,6 +418,7 @@ void DownloadToolbarUIController::UpdateIcon() {
    button->UpdateProgressRing(ring_status, progress_info_.progress_percentage);
    button->UpdateBadge(is_active, progress_download_count, badge_text_color,
                        badge_background_color);

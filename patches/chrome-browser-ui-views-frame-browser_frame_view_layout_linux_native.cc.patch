@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/browser_frame_view_layout_linux_native.cc b/chrome/browser/ui/views/frame/browser_frame_view_layout_linux_native.cc
-index ad415957267d28e46daf0ae3308a39fb355d1431..73d1720e6b136bd3e6bef812725bdb36b52e2eb6 100644
+index 7717dc9950fe1f8d9c0deab34bb26e6882dfb402..f0380379ed0b8d97c622308eac1b8eda08758ed2 100644
 --- a/chrome/browser/ui/views/frame/browser_frame_view_layout_linux_native.cc
 +++ b/chrome/browser/ui/views/frame/browser_frame_view_layout_linux_native.cc
-@@ -182,6 +182,7 @@ void BrowserFrameViewLayoutLinuxNative::LayoutTitleBar(views::View* host) {
+@@ -183,6 +183,7 @@ void BrowserFrameViewLayoutLinuxNative::LayoutTitleBar(views::View* host) {
  }
  
  bool BrowserFrameViewLayoutLinuxNative::ShouldUseNativeHeaderBar() const {

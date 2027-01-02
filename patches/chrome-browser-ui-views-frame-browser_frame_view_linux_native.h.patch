@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/browser_frame_view_linux_native.h b/chrome/browser/ui/views/frame/browser_frame_view_linux_native.h
-index ba38e705c4e224f39015c070dc1bf844a148318c..aee1c1c42ea972dfb3f0ca9d8ed4448a9ab2b78a 100644
+index a20b6f9c2703eef3931aa61250c5b9664938d43d..9d2f8f2cefbd219baf2704230a5191d0b36fa5bb 100644
 --- a/chrome/browser/ui/views/frame/browser_frame_view_linux_native.h
 +++ b/chrome/browser/ui/views/frame/browser_frame_view_linux_native.h
-@@ -47,6 +47,7 @@ class BrowserFrameViewLinuxNative : public BrowserFrameViewLinux {
+@@ -45,6 +45,7 @@ class BrowserFrameViewLinuxNative : public BrowserFrameViewLinux {
    void PaintRestoredFrameBorder(gfx::Canvas* canvas) const override;
  
   private:

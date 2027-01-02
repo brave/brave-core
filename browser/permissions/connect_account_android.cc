@@ -20,8 +20,8 @@
 
 static bool JNI_ConnectAccountFragment_ConnectAccount(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& java_account_unique_key,
-    const base::android::JavaRef<jobject>& java_web_contents) {
+    const jni_zero::JavaRef<jstring>& java_account_unique_key,
+    const jni_zero::JavaRef<JWebContents>& java_web_contents) {
   content::WebContents* web_contents =
       content::WebContents::FromJavaWebContents(java_web_contents);
 

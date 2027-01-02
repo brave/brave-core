@@ -42,6 +42,7 @@ import org.chromium.chrome.browser.lifecycle.ActivityLifecycleDispatcher;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.theme.TopUiThemeColorProvider;
 import org.chromium.chrome.browser.ui.bottombar.BottomBarUtils;
+import org.chromium.chrome.browser.ui.edge_to_edge.EdgeToEdgeController;
 import org.chromium.chrome.browser.ui.system.StatusBarColorController.StatusBarColorProvider;
 import org.chromium.components.browser_ui.desktop_windowing.DesktopWindowStateManager;
 import org.chromium.ui.base.TestActivity;
@@ -64,6 +65,8 @@ public class BraveStatusBarColorControllerUnitTest {
     @Mock private BrowserControlsStateProvider mBrowserControlsStateProvider;
 
     private final MonotonicObservableSupplier<LayoutManager> mLayoutManagerSupplier =
+            ObservableSuppliers.alwaysNull();
+    private final MonotonicObservableSupplier<EdgeToEdgeController> mEdgeToEdgeControllerSupplier =
             ObservableSuppliers.alwaysNull();
     private final ActivityTabProvider mActivityTabProvider = new ActivityTabProvider();
     private final SettableNonNullObservableSupplier<Integer> mOverviewColorSupplier =
@@ -167,6 +170,7 @@ public class BraveStatusBarColorControllerUnitTest {
                 mSystemBarColorHelper,
                 mDesktopWindowStateManager,
                 mOverviewColorSupplier,
-                mBrowserControlsStateProvider);
+                mBrowserControlsStateProvider,
+                mEdgeToEdgeControllerSupplier);
     }
 }

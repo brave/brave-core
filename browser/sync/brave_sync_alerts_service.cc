@@ -94,7 +94,7 @@ void BraveSyncAlertsService::ShowSyncCannotRunInfobar() {
 
 void BraveSyncAlertsService::ShowInfobar() {
 #if BUILDFLAG(IS_ANDROID)
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveSyncAccountDeletedInformer_show(env);
 #else
   BrowserWindowInterface* browser =

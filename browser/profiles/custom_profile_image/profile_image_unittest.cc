@@ -33,11 +33,9 @@
 #include "chrome/browser/profiles/profile_attributes_storage.h"
 #include "chrome/browser/profiles/profile_avatar_icon_util.h"
 #include "chrome/browser/profiles/profile_manager.h"
-#include "chrome/common/pref_names.h"
 #include "chrome/test/base/testing_browser_process.h"
 #include "chrome/test/base/testing_profile.h"
 #include "chrome/test/base/testing_profile_manager.h"
-#include "components/prefs/pref_service.h"
 #include "content/public/test/browser_task_environment.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/skia/include/core/SkBitmap.h"
@@ -116,9 +114,6 @@ class CustomProfileImageTest : public testing::Test {
   base::FilePath ImagePath() const {
     return path_.Append(profiles::kGAIAPictureFileName);
   }
-  bool UsingGaiaPref() {
-    return profile_->GetPrefs()->GetBoolean(prefs::kProfileUsingGAIAAvatar);
-  }
   // A second storage over the same Local State, as after a restart. It has
   // not cached the image.
   std::unique_ptr<ProfileAttributesStorage> Reload() {
@@ -137,9 +132,8 @@ class CustomProfileImageTest : public testing::Test {
     }
     return count;
   }
-  // As ProfileImpl does when SetDefaultProfileAvatarIndex changes the prefs.
+  // As upstream's Settings action does when the user picks a preset avatar.
   void ChoosePreset(bool placeholder) {
-    profile_->GetPrefs()->SetBoolean(prefs::kProfileUsingGAIAAvatar, false);
     entry().SetIsUsingGAIAPicture(false);
     entry().SetIsUsingDefaultAvatar(placeholder);
   }
@@ -230,7 +224,7 @@ TEST_F(CustomProfileImageTest, ReplaceSavesSelectsAndNotifies) {
   EXPECT_EQ(last_color, SK_ColorRED);
   EXPECT_TRUE(HasSavedImage(entry()));
   EXPECT_EQ(CountSelectedPresets(), 0u);
-  EXPECT_TRUE(UsingGaiaPref());
+  EXPECT_FALSE(entry().IsUsingDefaultAvatar());
   EXPECT_TRUE(base::PathExists(ImagePath()));
   // Brave renames upstream's "Google Profile Picture.png".
   EXPECT_EQ(ImagePath().BaseName(),
@@ -252,9 +246,7 @@ TEST_F(CustomProfileImageTest, UnusableBitmapIsRejected) {
   EXPECT_FALSE(HasSavedImage(entry()));
   EXPECT_FALSE(IsSelected(entry()));
   EXPECT_EQ(observer.changes(), 0);
-  EXPECT_FALSE(UsingGaiaPref());
-  EXPECT_TRUE(
-      profile_->GetPrefs()->GetBoolean(prefs::kProfileUsingDefaultAvatar));
+  EXPECT_TRUE(entry().IsUsingDefaultAvatar());
 }
 
 TEST_F(CustomProfileImageTest, OtherColorTypesAreSavedAsN32) {
@@ -290,7 +282,6 @@ TEST_F(CustomProfileImageTest, RemoveDeletesImageAndSelectsPreset) {
   EXPECT_FALSE(IsSelected(entry()));
   EXPECT_EQ(IconColor(entry()), preset);
   EXPECT_EQ(CountSelectedPresets(), 1u);
-  EXPECT_FALSE(UsingGaiaPref());
   // The deletion posts no reply, so wait for the thread pool instead.
   base::ThreadPoolInstance::Get()->FlushForTesting();
   EXPECT_FALSE(base::PathExists(ImagePath()));

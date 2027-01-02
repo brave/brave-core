@@ -1,0 +1,12 @@
+diff --git a/chrome/test/data/webui/check_unit_tests.py b/chrome/test/data/webui/check_unit_tests.py
+index b2e01a3d07660e2b31b1603e49795b9baa046304..f5a0b38763f3191fbc7d2580d62b2dc85bbd9924 100755
+--- a/chrome/test/data/webui/check_unit_tests.py
++++ b/chrome/test/data/webui/check_unit_tests.py
+@@ -240,5 +240,7 @@ def main(argv: list[str]) -> None:
+     f.write('OK')
+ 
+ 
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
++from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
+ if __name__ == '__main__':
+   main(sys.argv[1:])

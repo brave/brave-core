@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/toolbar/app_menu.cc b/chrome/browser/ui/views/toolbar/app_menu.cc
-index c3c2ba342920f60ecc55190bcf639c1a016ac6c7..f97ec144d0ee1e21adbb6273c3e205a72bf32c4e 100644
+index 3e61765e154a255e73967fea4e1c3cc879c8675e..676baf5f21b194aaaaf88d8ac2cfbf1cb433a179 100644
 --- a/chrome/browser/ui/views/toolbar/app_menu.cc
 +++ b/chrome/browser/ui/views/toolbar/app_menu.cc
-@@ -1601,8 +1601,10 @@ views::View* AppMenu::GetZoomAppMenuViewForTest(views::MenuItemView* root) {
+@@ -1459,8 +1459,10 @@ bool AppMenu::HasCommandIdForTesting(int command_id) const {
  }
  
  void AppMenu::PopulateMenu(MenuItemView* parent, MenuModel* model) {
@@ -13,7 +13,7 @@ index c3c2ba342920f60ecc55190bcf639c1a016ac6c7..f97ec144d0ee1e21adbb6273c3e205a7
  
    for (size_t i = 0, max = model->GetItemCount(); i < max; ++i) {
      // Add the menu item at the end.
-@@ -1620,9 +1622,9 @@ void AppMenu::PopulateMenu(MenuItemView* parent, MenuModel* model) {
+@@ -1478,9 +1480,9 @@ void AppMenu::PopulateMenu(MenuItemView* parent, MenuModel* model) {
      auto add_menu_row_background = [item](int vertical_margin,
                                            ui::ColorId background_color_id) {
        constexpr int kBackgroundCornerRadius = 12;
@@ -25,7 +25,7 @@ index c3c2ba342920f60ecc55190bcf639c1a016ac6c7..f97ec144d0ee1e21adbb6273c3e205a7
        item->SetSelectedColorId(ui::kColorAppMenuRowBackgroundHovered);
      };
  
-@@ -1753,10 +1755,11 @@ void AppMenu::PopulateMenu(MenuItemView* parent, MenuModel* model) {
+@@ -1596,10 +1598,11 @@ void AppMenu::PopulateMenu(MenuItemView* parent, MenuModel* model) {
        default:
          if (IsOtherProfileCommand(model->GetCommandIdAt(i))) {
            ui::ImageModel icon = model->GetIconAt(i);

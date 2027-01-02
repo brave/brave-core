@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/side_panel/side_panel_toolbar_pinning_controller.cc b/chrome/browser/ui/views/side_panel/side_panel_toolbar_pinning_controller.cc
-index d2d179e562f596b448ed63bad336a900fa97f640..dda16400c1870871f697ff5f9b3066b6c50952d9 100644
+index 401ccfdb198db603a727a281b563657df6505662..b3863a62a745a321d0044c01b133b687af390d10 100644
 --- a/chrome/browser/ui/views/side_panel/side_panel_toolbar_pinning_controller.cc
 +++ b/chrome/browser/ui/views/side_panel/side_panel_toolbar_pinning_controller.cc
 @@ -178,6 +178,9 @@ bool SidePanelToolbarPinningController::ShouldShowActiveInToolbar(

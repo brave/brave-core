@@ -21,10 +21,12 @@ import org.chromium.base.BravePreferenceKeys;
 import org.chromium.base.supplier.ObservableSuppliers;
 import org.chromium.base.supplier.OneshotSupplier;
 import org.chromium.base.test.BaseRobolectricTestRunner;
+import org.chromium.base.test.util.Features.DisableFeatures;
 import org.chromium.chrome.browser.browser_controls.BottomControlsStacker;
 import org.chromium.chrome.browser.browser_controls.BottomControlsStacker.LayerType;
 import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider;
 import org.chromium.chrome.browser.browser_controls.BrowserStateBrowserControlsVisibilityDelegate;
+import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.fullscreen.FullscreenManager;
 import org.chromium.chrome.browser.overlay_panel.PanelState;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
@@ -39,6 +41,9 @@ import org.chromium.ui.modelutil.PropertyModel;
  * tab group UI to request a new visibility (which only happens on a tab switch).
  */
 @RunWith(BaseRobolectricTestRunner.class)
+// Brave builds without the fieldtrial testing config that turns ControlsInBrowser on in tests, and
+// these tests check the composited view, which ControlsInBrowser hides.
+@DisableFeatures(ChromeFeatureList.CONTROLS_IN_BROWSER)
 public class BraveBottomControlsMediatorTest {
     private static final int BOTTOM_CONTROLS_HEIGHT = 60;
 

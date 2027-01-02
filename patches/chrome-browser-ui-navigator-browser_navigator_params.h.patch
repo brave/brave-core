@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/navigator/browser_navigator_params.h b/chrome/browser/ui/navigator/browser_navigator_params.h
-index 00aa7793410a08066d376b6b0ba849d589867483..28655d14417f548251b96c22abef97d5560749c5 100644
+index fc17b46aaec7ffdda86e4f88df33536e7d10e561..ae8788f6e288ac3b7c958e79491995c2c63e246b 100644
 --- a/chrome/browser/ui/navigator/browser_navigator_params.h
 +++ b/chrome/browser/ui/navigator/browser_navigator_params.h
-@@ -14,6 +14,7 @@
+@@ -13,6 +13,7 @@
  #include "base/memory/raw_ptr.h"
  #include "base/memory/scoped_refptr.h"
  #include "base/time/time.h"
@@ -10,15 +10,15 @@ index 00aa7793410a08066d376b6b0ba849d589867483..28655d14417f548251b96c22abef97d5
  #include "build/android_buildflags.h"
  #include "build/build_config.h"
  #include "chrome/browser/ui/tabs/tab_enums.h"
-@@ -25,6 +26,7 @@
+@@ -23,6 +24,7 @@
+ #include "content/public/browser/initiator_navigation_state.h"
  #include "content/public/browser/reload_type.h"
- #include "content/public/browser/render_frame_host.h"
  #include "content/public/browser/site_instance.h"
 +#include "content/public/browser/storage_partition_config.h"
  #include "content/public/common/referrer.h"
  #include "services/network/public/cpp/resource_request_body.h"
  #include "services/network/public/cpp/shared_url_loader_factory.h"
-@@ -74,6 +76,9 @@ struct OpenURLParams;
+@@ -77,6 +79,9 @@ struct OpenURLParams;
  
  // TODO(thestig): Split or ifdef out more fields that are not used on Android.
  struct NavigateParams {

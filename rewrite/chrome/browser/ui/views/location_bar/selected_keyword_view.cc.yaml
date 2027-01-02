@@ -24,10 +24,10 @@ substitutions:
 
       `GetAskBraveSearchStarterPackIcon` is declared in the chromium_src shadow
       and defined in brave/browser/ui/views/location_bar. The new branch is
-      inserted into the starter pack `if` chain.
+      inserted into the starter pack `if` chain that picks `vector_icon`.
     regex:
       re_pattern: |-
-        (SelectedKeywordView::GetKeywordIcon\(.*?)(if \(template_url &&\s*?template_url->starter_pack_id\(\))
+        (SelectedKeywordView::GetKeywordIcon\(.*?auto\* vector_icon =.*?)(if \(template_url &&\s*?template_url->starter_pack_id\(\))
       re_flags: [DOTALL]
       replace: |-
         \1if (template_url &&

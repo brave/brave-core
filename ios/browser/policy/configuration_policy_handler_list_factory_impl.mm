@@ -13,8 +13,7 @@ namespace brave {
 std::unique_ptr<policy::ConfigurationPolicyHandlerList> BuildPolicyHandlerList(
     std::unique_ptr<policy::ConfigurationPolicyHandlerList> handlers) {
   for (const auto& entry : policy::kBraveSimplePolicyMap) {
-    handlers->AddHandler(std::make_unique<policy::SimplePolicyHandler>(
-        entry.policy_name, entry.preference_path, entry.value_type));
+    handlers->AddHandler(entry.CreateHandler());
   }
   return handlers;
 }

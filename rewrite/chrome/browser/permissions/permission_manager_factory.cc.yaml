@@ -1,0 +1,34 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Include the Brave geolocation delegate used below.
+    add_include:
+      header:
+        - brave/browser/geolocation/brave_geolocation_permission_context_delegate.h
+
+  - description: |-
+      Use Brave's geolocation permission context delegate on desktop.
+
+      It lets Brave adjust geolocation permission decisions, e.g. for
+      precise location.
+    regex:
+      pattern: 'std::make_unique<GeolocationPermissionContextDelegate>(profile)'
+      replace: 'std::make_unique<BraveGeolocationPermissionContextDelegate>(profile)'
+
+  - description: |-
+      Add Brave's permission contexts to the ones every profile gets.
+
+      `AddBravePermissionContexts()` (in the `chromium_src` override) adds
+      the Brave Wallet, Google Sign-In and AI Chat contexts, and gives every
+      context the permission lifetime manager when that feature is on.
+    regex:
+      re_pattern:
+        '(CreatePermissionContexts\(\s*Profile\* profile\) \{.*?)(\n\s*return
+        permission_contexts;)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+          AddBravePermissionContexts(profile, permission_contexts);\2

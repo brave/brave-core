@@ -1,8 +1,8 @@
 diff --git a/content/browser/service_worker/service_worker_context_wrapper.cc b/content/browser/service_worker/service_worker_context_wrapper.cc
-index 9faa2009c48d6741f4a38149723204f547c696b5..24a8c91c5c30fea4c4357ccff31cff28951ca580 100644
+index ac0873f1495d523885b88cc5171e7cd22a6bcb07..4b9bcc2ee2008a8539fa77d1298dcd5e708f430c 100644
 --- a/content/browser/service_worker/service_worker_context_wrapper.cc
 +++ b/content/browser/service_worker/service_worker_context_wrapper.cc
-@@ -2089,6 +2089,8 @@ ServiceWorkerContextWrapper::GetLoaderFactoryForBrowserInitiatedRequest(
+@@ -2090,6 +2090,8 @@ ServiceWorkerContextWrapper::GetLoaderFactoryForBrowserInitiatedRequest(
        loader_factory_bundle_info =
            context()->loader_factory_bundle_for_update_check()->Clone();
  

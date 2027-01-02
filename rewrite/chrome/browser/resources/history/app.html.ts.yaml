@@ -11,4 +11,4 @@ substitutions:
       enableBraveHistoryEmbeddings to decide whether to render it.
     add_import:
       entry:
-        import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
+        import {loadTimeData} from 'ui/webui/resources/js/load_time_data.js';

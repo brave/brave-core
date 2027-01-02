@@ -1,10 +1,10 @@
 diff --git a/chrome/browser/ui/views/tabs/tab_strip_control_button.h b/chrome/browser/ui/views/tabs/tab_strip_control_button.h
-index 432a8f1c8be0a0b03605295d40501c3b1a6a53d8..8a8088e7ff047a7870b0bffbfab38582b29c2ff7 100644
+index 989464d169b408188e5659f9b0c8e827b4f5f63b..595afa8738a1c8337856337fdeb2a80abd25aadc 100644
 --- a/chrome/browser/ui/views/tabs/tab_strip_control_button.h
 +++ b/chrome/browser/ui/views/tabs/tab_strip_control_button.h
-@@ -27,36 +27,36 @@ enum class Edge {
-   kRight,
- };
+@@ -23,22 +23,22 @@ struct VectorIcon;
+ class BrowserFrameView;
+ class BrowserWindowInterface;
  
 -class TabStripControlButton : public views::LabelButton,
 +class TabStripControlButton_ChromiumImpl : public views::LabelButton,
@@ -20,23 +20,7 @@ index 432a8f1c8be0a0b03605295d40501c3b1a6a53d8..8a8088e7ff047a7870b0bffbfab38582
 +  TabStripControlButton_ChromiumImpl(BrowserWindowInterface* browser_window_interface,
                          PressedCallback callback,
                          const gfx::VectorIcon& icon,
-                         Edge fixed_flat_edge = Edge::kNone,
-                         Edge animated_flat_edge = Edge::kNone);
- 
--  TabStripControlButton(BrowserWindowInterface* browser_window_interface,
-+  TabStripControlButton_ChromiumImpl(BrowserWindowInterface* browser_window_interface,
-                         PressedCallback callback,
-                         const std::u16string& text,
-                         Edge fixed_flat_edge = Edge::kNone,
-                         Edge animated_flat_edge = Edge::kNone);
- 
--  TabStripControlButton(BrowserWindowInterface* browser_window_interface,
-+  TabStripControlButton_ChromiumImpl(BrowserWindowInterface* browser_window_interface,
-                         PressedCallback callback,
-                         const gfx::VectorIcon& icon,
-                         const std::u16string& text,
-                         Edge fixed_flat_edge = Edge::kNone,
-                         Edge animated_flat_edge = Edge::kNone);
+                         const std::u16string& text = std::u16string());
  
 -  TabStripControlButton(const TabStripControlButton&) = delete;
 -  TabStripControlButton& operator=(const TabStripControlButton&) = delete;

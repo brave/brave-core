@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/android/toolbar/location_bar_model_android.h b/chrome/browser/ui/android/toolbar/location_bar_model_android.h
-index b1f6667bd41a3f8eb9f2bea41a639cfc0a3edbfc..0940469f2c698154c89942dfeeddbfec4d1cf5a1 100644
+index e6adc7ea3fd7da29fb6e576c02cbb5cfa8ef7d5c..7cf55e07e3852b6a26207390ea1c3ff0936c934a 100644
 --- a/chrome/browser/ui/android/toolbar/location_bar_model_android.h
 +++ b/chrome/browser/ui/android/toolbar/location_bar_model_android.h
 @@ -17,7 +17,7 @@ class WebContents;

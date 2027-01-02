@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/browser_frame_view_factory_views.cc b/chrome/browser/ui/views/frame/browser_frame_view_factory_views.cc
-index 81d7f2a0b6feb8b97aaba8bfb495cc6a519b7547..ef27c54facdb9d1c1b661175ad04d84256c3ebbc 100644
+index 05caa19e17c57c530eb2e9acfc5900f78af3bb2b..60f34c32b516c2da8f6c45af1d3efacc8b5d0e20 100644
 --- a/chrome/browser/ui/views/frame/browser_frame_view_factory_views.cc
 +++ b/chrome/browser/ui/views/frame/browser_frame_view_factory_views.cc
 @@ -34,7 +34,7 @@ namespace chrome {
@@ -15,9 +15,9 @@ index 81d7f2a0b6feb8b97aaba8bfb495cc6a519b7547..ef27c54facdb9d1c1b661175ad04d842
                      ui::FrameType::kBrowser, solid_frame, tiled, maximized);
                },
                native_widget, linux_ui_theme));
--      return std::make_unique<BrowserFrameViewLinuxNative>(
-+      return std::make_unique<BraveBrowserFrameViewLinuxNative>(
-           widget, browser_view, layout, std::move(nav_button_provider));
+-      return std::make_unique<BrowserFrameViewLinuxNative>(widget, browser_view,
++      return std::make_unique<BraveBrowserFrameViewLinuxNative>(widget, browser_view,
+                                                            layout);
      }
    }
 @@ -113,10 +113,10 @@ std::unique_ptr<BrowserFrameView> CreateBrowserFrameViewWin(

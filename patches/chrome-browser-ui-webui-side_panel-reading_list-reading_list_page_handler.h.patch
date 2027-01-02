@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/side_panel/reading_list/reading_list_page_handler.h b/chrome/browser/ui/webui/side_panel/reading_list/reading_list_page_handler.h
-index f80dc9fddf5d1cbe29b91bbe263e1bbdafda2336..3e4f2bd9eebb56c397a305289f3eb2426ffd54eb 100644
+index 41d5fbc09950103f45cacbe2979fea07878e6f81..2c24369bf525ed5f5773120797385c67c2d75d8a 100644
 --- a/chrome/browser/ui/webui/side_panel/reading_list/reading_list_page_handler.h
 +++ b/chrome/browser/ui/webui/side_panel/reading_list/reading_list_page_handler.h
-@@ -88,6 +88,7 @@ class ReadingListPageHandler : public reading_list::mojom::PageHandler,
+@@ -86,6 +86,7 @@ class ReadingListPageHandler : public reading_list::mojom::PageHandler,
        GURL url);
  
   private:

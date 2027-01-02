@@ -9,7 +9,7 @@ import android.os.Bundle;
 
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.search_engines.R;
-import org.chromium.components.omnibox.OmniboxFeatures;
+import org.chromium.components.omnibox.OmniboxFeaturesClass;
 
 public class BraveSearchEnginePreference extends SearchEngineSettings {
     // These members will be deleted in bytecode, member from parent class will be used instead.
@@ -34,7 +34,7 @@ public class BraveSearchEnginePreference extends SearchEngineSettings {
         if (mSearchEngineAdapter != null) return;
 
         Runnable siteSearchClickHandler =
-                OmniboxFeatures.sOmniboxSiteSearch.isEnabled()
+                OmniboxFeaturesClass.OmniboxSiteSearch.isEnabled()
                         ? this::openSiteSearchSettings
                         : null;
         mSearchEngineAdapter =

@@ -49,11 +49,11 @@
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
 #include "chrome/browser/ui/browser_window/public/create_browser_window.h"
+#include "chrome/browser/ui/initial_webui/window_creation.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_group_model.h"
 #include "chrome/browser/ui/tabs/tab_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/browser/ui/waap/window_creation.h"
 #include "components/grit/brave_components_strings.h"
 #include "components/keyed_service/core/service_access_type.h"
 #include "components/tab_groups/tab_group_color.h"
@@ -1045,9 +1045,9 @@ BrowserWindowInterface* TabManagementTool::FindOrCreateTargetWindow(
     // Create a new window
     BrowserWindowCreateParams create_params(profile_, true);
     BrowserWindowInterface* target_browser =
-        waap::CreateBrowserWindowAndRecordCreationSource(
+        initial_webui::CreateBrowserWindowAndRecordCreationSource(
             std::move(create_params),
-            waap::NewWindowCreationSource::kMoveTabsToNewWindow);
+            initial_webui::NewWindowCreationSource::kMoveTabsToNewWindow);
     if (!target_browser) {
       *error_out = "Failed to create new browser window";
       return nullptr;

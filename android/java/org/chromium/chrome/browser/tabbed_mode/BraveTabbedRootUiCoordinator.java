@@ -220,8 +220,8 @@ public class BraveTabbedRootUiCoordinator extends TabbedRootUiCoordinator {
     }
 
     @Override
-    public void onFinishNativeInitialization() {
-        super.onFinishNativeInitialization();
+    protected void initProfileDependentFeatures(Profile currentlySelectedProfile) {
+        super.initProfileDependentFeatures(currentlySelectedProfile);
 
         // Replace the upstream coordinator (which uses PrivacySettings.class) with one that
         // points to BravePrivacySettings so the advanced protection message navigates correctly.
@@ -229,7 +229,15 @@ public class BraveTabbedRootUiCoordinator extends TabbedRootUiCoordinator {
             mAdvancedProtectionCoordinator.destroy();
         }
         mAdvancedProtectionCoordinator =
-                new AdvancedProtectionCoordinator(mWindowAndroid, BravePrivacySettings.class);
+                new AdvancedProtectionCoordinator(
+                        mWindowAndroid,
+                        currentlySelectedProfile.getOriginalProfile(),
+                        BravePrivacySettings.class);
+    }
+
+    @Override
+    public void onFinishNativeInitialization() {
+        super.onFinishNativeInitialization();
 
         BraveBrowserLockManager lockManager = BraveBrowserLockManager.getInstance();
         if (lockManager != null && ProfileManager.isInitialized()) {

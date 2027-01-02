@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/browser_window_factory.cc b/chrome/browser/ui/views/frame/browser_window_factory.cc
-index baab1888847f865915b5aa5c5e50ca4bd4fbf934..3e652efd9aa3d6aca2aa5a44fcce2de84401f97f 100644
+index 3fd2322baf8fd43d41fc0da4d1bf7c06817823b7..e69f9021bf0f704b73c452534a7f66fdb2db391b 100644
 --- a/chrome/browser/ui/views/frame/browser_window_factory.cc
 +++ b/chrome/browser/ui/views/frame/browser_window_factory.cc
 @@ -47,13 +47,13 @@ BrowserWindow::CreateBrowserWindow(BrowserWindowInterface* browser,

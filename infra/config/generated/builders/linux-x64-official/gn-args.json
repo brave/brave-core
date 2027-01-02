@@ -6,7 +6,6 @@
     "brave_google_api_key": "dummy",
     "disable_fieldtrial_testing_config": true,
     "enable_cdm_host_verification": false,
-    "enable_hangout_services_extension": false,
     "enable_hevc_parser_and_hw_decoder": true,
     "enable_platform_hevc": true,
     "enable_precompiled_headers": false,

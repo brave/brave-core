@@ -6,6 +6,7 @@
 #ifndef BRAVE_COMPONENTS_AI_CHAT_CONTENT_BROWSER_CONTENT_TOOL_H_
 #define BRAVE_COMPONENTS_AI_CHAT_CONTENT_BROWSER_CONTENT_TOOL_H_
 
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -15,7 +16,17 @@
 #include "content/public/browser/weak_document_ptr.h"
 #include "third_party/blink/public/mojom/content_extraction/script_tools.mojom-forward.h"
 
+namespace content {
+class RenderFrameHost;
+}  // namespace content
+
 namespace ai_chat {
+
+// Returns a ContentTool for each tool |rfh|'s document offers browser-hosted
+// agents, leaving out those meant only for developer tooling.
+std::vector<std::unique_ptr<Tool>> CreateContentToolsForFrame(
+    content::RenderFrameHost& rfh,
+    bool requires_permission = true);
 
 // A page-defined content tool registered via the Model Context web API.
 // Executes via the renderer's PageContentExtractor mojo interface.

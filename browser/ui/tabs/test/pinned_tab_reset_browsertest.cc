@@ -293,7 +293,8 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest,
                        ContextMenuCloseClosesPinnedTab) {
   ASSERT_NO_FATAL_FAILURE(SetUpPinnedTabNavigatedAway());
 
-  model()->ExecuteContextMenuCommand(0, TabStripModel::CommandCloseTab);
+  model()->ExecuteContextMenuCommand(model()->GetTabAtIndex(0)->GetHandle(),
+                                     TabStripModel::CommandCloseTab);
 
   EXPECT_EQ(1, model()->count());
   EXPECT_FALSE(model()->IsTabPinned(0));
@@ -347,7 +348,8 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest, PinningMovedTabRecordsUrl) {
 IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest,
                        RestoredClosedTabKeepsPinnedUrl) {
   ASSERT_NO_FATAL_FAILURE(SetUpPinnedTabNavigatedAway());
-  model()->ExecuteContextMenuCommand(0, TabStripModel::CommandCloseTab);
+  model()->ExecuteContextMenuCommand(model()->GetTabAtIndex(0)->GetHandle(),
+                                     TabStripModel::CommandCloseTab);
   ASSERT_EQ(1, model()->count());
 
   chrome::RestoreTab(browser());

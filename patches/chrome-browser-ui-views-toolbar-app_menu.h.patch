@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/toolbar/app_menu.h b/chrome/browser/ui/views/toolbar/app_menu.h
-index fbba40b9fb55990cbb35a358cb19518dd6410169..4cd01ec4077000f67cc9e8e087c366c479f23867 100644
+index c4a7642839579fbc7e34fcfea725a6fcfb8557d9..7ce34548ce51ee77543bf0f7fe6158dcc080476d 100644
 --- a/chrome/browser/ui/views/toolbar/app_menu.h
 +++ b/chrome/browser/ui/views/toolbar/app_menu.h
 @@ -35,7 +35,7 @@ class MenuRunner;
@@ -32,11 +32,11 @@ index fbba40b9fb55990cbb35a358cb19518dd6410169..4cd01ec4077000f67cc9e8e087c366c4
        views::Widget* parent,
        const gfx::Rect& anchor_screen_bounds,
        ui::mojom::MenuSourceType source_type = ui::mojom::MenuSourceType::kNone);
-@@ -143,6 +146,7 @@ class AppMenu final : public views::MenuDelegate,
-   static views::View* GetZoomAppMenuViewForTest(views::MenuItemView* root);
+@@ -144,6 +147,7 @@ class AppMenu final : public views::MenuDelegate,
+   bool HasCommandIdForTesting(int command_id) const;
  
   private:
 +  friend class BraveAppMenu;
-   class CutCopyPasteView;
    class RecentTabsMenuModelDelegate;
    class ZoomView;
+ 

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/browser_widget.h b/chrome/browser/ui/views/frame/browser_widget.h
-index cb63b377f5569821b2e8630332abdb13dc693ba8..88c7d92003673c774161a2a6ba5dbac0d08fad76 100644
+index a04491641dd8118b42bb57d160a66f44f98048ae..d3051782907369de1f31b5ac869abc1c583290af 100644
 --- a/chrome/browser/ui/views/frame/browser_widget.h
 +++ b/chrome/browser/ui/views/frame/browser_widget.h
-@@ -151,7 +151,7 @@ class BrowserWidget : public views::Widget,
+@@ -155,7 +155,7 @@ class BrowserWidget : public views::Widget,
      return browser_native_widget_;
    }
  
@@ -11,7 +11,7 @@ index cb63b377f5569821b2e8630332abdb13dc693ba8..88c7d92003673c774161a2a6ba5dbac0
    TabDragKind tab_drag_kind() const { return tab_drag_kind_; }
  
    // Returns the insets of the parts of the widget that the platform does not
-@@ -182,6 +182,7 @@ class BrowserWidget : public views::Widget,
+@@ -186,6 +186,7 @@ class BrowserWidget : public views::Widget,
    ui::ColorProviderKey GetColorProviderKey() const override;
  
   private:
@@ -19,7 +19,7 @@ index cb63b377f5569821b2e8630332abdb13dc693ba8..88c7d92003673c774161a2a6ba5dbac0
    class WebContentsColorProviderSource
        : public ui::ColorProviderSource,
          public ui::ColorProviderSourceObserver {
-@@ -217,9 +218,9 @@ class BrowserWidget : public views::Widget,
+@@ -221,9 +222,9 @@ class BrowserWidget : public views::Widget,
    };
  
    const ui::ThemeProvider* GetBaseThemeProvider() const;

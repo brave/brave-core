@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/tab_style_views.cc b/chrome/browser/ui/views/tabs/tab_style_views.cc
-index 9ed4e9a31b7769f316c7245c97e95409f608316b..d912fb320cdad571bd05530d875581200314b45c 100644
+index b3020f564bc3fac90aa8ccc6578573e3bd614bfa..64cbf3a20c56f45982f0e657f4396ef61b11c206 100644
 --- a/chrome/browser/ui/views/tabs/tab_style_views.cc
 +++ b/chrome/browser/ui/views/tabs/tab_style_views.cc
-@@ -61,6 +61,7 @@ ui::metadata::TypeConverter<TabStyle::TabColors>::GetValidStrings() {
+@@ -67,6 +67,7 @@ bool TabStyleViewDelegate::ShouldPaintMergedWithSplit() const {
  
  // TabStyleViews ---------------------------------------------------------------
  
@@ -10,7 +10,7 @@ index 9ed4e9a31b7769f316c7245c97e95409f608316b..d912fb320cdad571bd05530d87558120
  // static
  std::unique_ptr<TabStyleViews> TabStyleViews::Create(
      std::unique_ptr<TabStyleViewDelegate> delegate,
-@@ -70,6 +71,7 @@ std::unique_ptr<TabStyleViews> TabStyleViews::Create(
+@@ -76,6 +77,7 @@ std::unique_ptr<TabStyleViews> TabStyleViews::Create(
    }
    return std::make_unique<HorizontalTabStyleViews>(std::move(delegate));
  }

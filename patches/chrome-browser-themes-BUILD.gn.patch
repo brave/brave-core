@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/themes/BUILD.gn b/chrome/browser/themes/BUILD.gn
-index 95a2158338d2fc67bb5fcca0fca56aff05ba864f..d166059f7c6728db939498d627df0c7d658c6858 100644
+index f0790f98432978c9da6d054a7fc88d010a45a31c..97d136911c45e6d6442ff5d172820c3890748194 100644
 --- a/chrome/browser/themes/BUILD.gn
 +++ b/chrome/browser/themes/BUILD.gn
 @@ -2,6 +2,7 @@

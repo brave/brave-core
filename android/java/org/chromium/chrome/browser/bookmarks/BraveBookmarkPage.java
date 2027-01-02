@@ -5,7 +5,7 @@
 
 package org.chromium.chrome.browser.bookmarks;
 
-import android.app.Activity;
+import androidx.fragment.app.FragmentActivity;
 
 import org.chromium.chrome.browser.app.BraveActivity;
 import org.chromium.chrome.browser.back_press.BackPressManager;
@@ -27,7 +27,7 @@ public class BraveBookmarkPage extends BookmarkPage {
 
     public BraveBookmarkPage(
             WindowAndroid windowAndroid,
-            Activity activity,
+            FragmentActivity activity,
             SnackbarManager snackbarManager,
             Supplier<BottomSheetController> bottomSheetControllerSupplier,
             ActivityResultTracker activityResultTracker,

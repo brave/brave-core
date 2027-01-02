@@ -23,6 +23,7 @@
 #include "base/strings/strcat.h"
 #include "base/strings/string_util.h"
 #include "base/task/bind_post_task.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/time/time.h"
 #include "base/uuid.h"
 #include "brave/components/ai_chat/content/browser/content_tool.h"
@@ -231,21 +232,12 @@ void WorkspaceAssociatedContent::GetContentTools(
     return;
   }
 
-  // |AIPageContentAgent| is bound to the RenderFrameHost, so keep the remote
-  // alive only for this request by moving it into the callback.
-  mojo::Remote<blink::mojom::AIPageContentAgent> agent;
-  rfh->GetRemoteInterfaces()->GetInterface(agent.BindNewPipeAndPassReceiver());
-  auto* agent_ptr = agent.get();
-  auto options = blink::mojom::AIPageContentOptions::New();
-  options->mode = blink::mojom::AIPageContentMode::kDefault;
-  options->on_critical_path = true;
-  agent_ptr->GetAIPageContent(
-      std::move(options),
-      mojo::WrapCallbackWithDefaultInvokeIfNotRun(
-          base::BindOnce(&WorkspaceAssociatedContent::OnContentToolsFetched,
-                         weak_ptr_factory_.GetWeakPtr(), std::move(callback),
-                         rfh->GetWeakDocumentPtr(), std::move(agent)),
-          nullptr));
+  // Reply asynchronously, as AssociatedWebContentsContent::GetContentTools()
+  // does.
+  base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+      FROM_HERE,
+      base::BindOnce(std::move(callback),
+                     CreateContentToolsForFrame(*rfh, HasFolderAccess())));
 }
 
 void WorkspaceAssociatedContent::OnAssociatedWithConversation() {
@@ -415,22 +407,6 @@ bool WorkspaceAssociatedContent::HasFolderAccess() const {
          map->GetContentSetting(origin_url, origin_url,
                                 ContentSettingsType::FILE_SYSTEM_WRITE_GUARD) ==
              CONTENT_SETTING_ALLOW;
-}
-
-void WorkspaceAssociatedContent::OnContentToolsFetched(
-    GetContentToolsCallback callback,
-    content::WeakDocumentPtr rfh,
-    mojo::Remote<blink::mojom::AIPageContentAgent> agent,
-    blink::mojom::AIPageContentPtr result) {
-  std::vector<std::unique_ptr<Tool>> tools;
-  if (result && result->frame_data) {
-    const bool requires_permission = HasFolderAccess();
-    for (const auto& script_tool : result->frame_data->script_tools) {
-      tools.push_back(std::make_unique<ContentTool>(*script_tool, rfh,
-                                                    requires_permission));
-    }
-  }
-  std::move(callback).Run(std::move(tools));
 }
 
 WorkspaceDataDeleterDelegate::WorkspaceDataDeleterDelegate(

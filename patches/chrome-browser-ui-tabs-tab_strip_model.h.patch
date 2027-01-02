@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/tabs/tab_strip_model.h b/chrome/browser/ui/tabs/tab_strip_model.h
-index 000d12e90b27e46bbe43cbfdf08b0d42fedb9659..20df231d5b79629cf9a3360248f95efa0b57c79d 100644
+index 6d44db7ed3e63d4886db170aff42bec1d2a6311a..5b16766c81281446239288d7a7048880fd25421a 100644
 --- a/chrome/browser/ui/tabs/tab_strip_model.h
 +++ b/chrome/browser/ui/tabs/tab_strip_model.h
-@@ -51,7 +51,7 @@
+@@ -50,7 +50,7 @@
  #error This file should only be included on desktop.
  #endif
  
@@ -38,7 +38,7 @@ index 000d12e90b27e46bbe43cbfdf08b0d42fedb9659..20df231d5b79629cf9a3360248f95efa
  
    // Retrieves the TabStripModelDelegate associated with this TabStripModel.
    TabStripModelDelegate* delegate() const { return delegate_; }
-@@ -379,10 +379,10 @@ class TabStripModel {
+@@ -382,10 +382,10 @@ class TabStripModel {
    void DetachAndDeleteWebContentsAt(int index);
    void DetachAndDeleteWebContents(tabs::TabHandle tab);
  
@@ -51,7 +51,7 @@ index 000d12e90b27e46bbe43cbfdf08b0d42fedb9659..20df231d5b79629cf9a3360248f95efa
                             std::unique_ptr<DetachedTabCollection>>>
    DetachTabsAndCollectionsForInsertion(
        const std::vector<tabs::TabHandle>& tabs);
-@@ -661,7 +661,7 @@ class TabStripModel {
+@@ -664,7 +664,7 @@ class TabStripModel {
    // returns the index of the tabs in the current model that would end up being
    // the adjacent tabs of the selected unpinned tabs post move operation.
    std::pair<std::optional<int>, std::optional<int>>
@@ -60,7 +60,7 @@ index 000d12e90b27e46bbe43cbfdf08b0d42fedb9659..20df231d5b79629cf9a3360248f95efa
                                     int destination_index);
  
    // Updates the layout for the tabs with `split_id` and notifies observers.
-@@ -1002,7 +1002,12 @@ class TabStripModel {
+@@ -1032,7 +1032,12 @@ class TabStripModel {
    tabs::TabInterface* GetTabForWebContents(
        const content::WebContents* contents) const;
  
@@ -73,7 +73,7 @@ index 000d12e90b27e46bbe43cbfdf08b0d42fedb9659..20df231d5b79629cf9a3360248f95efa
    FRIEND_TEST_ALL_PREFIXES(TabStripModelTest, HasTabsClosedByCommand);
    FRIEND_TEST_ALL_PREFIXES(TabStripModelTest, GetSortedIndicesForTabs);
    // Temporary private API.
-@@ -1524,7 +1529,9 @@ class TabStripModel {
+@@ -1554,7 +1559,9 @@ class TabStripModel {
  
    // Determine where to shift selection after a tab or collection is closed.
    std::optional<int> DetermineNewSelectedIndex(

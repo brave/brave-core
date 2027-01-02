@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/multi_contents_view.cc b/chrome/browser/ui/views/frame/multi_contents_view.cc
-index 51f336643a338f005de05c3e6bfedc3041d0fda4..f804a891c2b2fbbba094bc50190035408051a7a1 100644
+index ae9c2ae41e1904a46ceeaa3a07cb27ab553ba7a1..6000d20a76e5b0bbd1346ab04702c31ab1321e70 100644
 --- a/chrome/browser/ui/views/frame/multi_contents_view.cc
 +++ b/chrome/browser/ui/views/frame/multi_contents_view.cc
-@@ -81,7 +81,7 @@ MultiContentsView::MultiContentsView(
+@@ -82,7 +82,7 @@ MultiContentsView::MultiContentsView(
        AddChildView(std::make_unique<MultiContentsBackgroundView>(browser_view));
  
    contents_container_views_.push_back(
@@ -11,7 +11,7 @@ index 51f336643a338f005de05c3e6bfedc3041d0fda4..f804a891c2b2fbbba094bc5019003540
    contents_container_views_[0]
        ->contents_view()
        ->set_is_primary_web_contents_for_window(true);
-@@ -90,7 +90,7 @@ MultiContentsView::MultiContentsView(
+@@ -91,7 +91,7 @@ MultiContentsView::MultiContentsView(
    resize_area_->SetVisible(false);
  
    contents_container_views_.push_back(
