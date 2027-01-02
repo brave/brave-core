@@ -9,6 +9,7 @@
 #include "brave/components/brave_search/renderer/backup_results_url_loader_throttle.h"
 #include "brave/components/tor/buildflags/buildflags.h"
 #include "brave/renderer/brave_content_renderer_client.h"
+#include "brave/renderer/brave_shields/content_hash_throttle.h"
 #include "services/network/public/cpp/resource_request.h"
 #include "third_party/blink/public/common/loader/resource_type_util.h"
 #include "third_party/blink/public/web/web_local_frame.h"
@@ -41,6 +42,11 @@ std::unique_ptr<blink::URLLoaderThrottle> MaybeCreateOnionDomainThrottle(
   if (brave_client->IsBackupResultsProcess()) {                            \
     throttles.emplace_back(                                                \
         std::make_unique<brave_search::BackupResultsURLLoaderThrottle>()); \
+  }                                                                        \
+  if (auto content_hash_throttle =                                         \
+          brave_shields::MaybeCreateContentHashThrottle(local_frame_token, \
+                                                        request)) {        \
+    throttles.emplace_back(std::move(content_hash_throttle));              \
   }                                                                        \
   blink::IsRequestDestinationFrame
 
